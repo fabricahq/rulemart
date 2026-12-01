@@ -123,7 +123,7 @@ func homePage(c chrome, v homeView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<br class=\"max-narrow:hidden\">agent skills and rules</h1><p class=\"mx-auto max-w-[50rem] text-[18px] text-balance text-muted\">Discover useful skills and rules, then add them directly to your project, one by one or as a complete skill stack.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<br class=\"max-narrow:hidden\">agent skills and rules</h1><p class=\"mx-auto max-w-[50rem] text-[18px] text-balance text-muted\">Discover useful skills and rules, then add them directly to your project, individually or as a complete skill stack.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
