@@ -389,7 +389,8 @@ func (q *Queries) ListGroups(ctx context.Context, libraryID int64) ([]ListGroups
 const listLibraries = `-- name: ListLibraries :many
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY ($1::text[]))::boolean AS vetted,
-       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count
+       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count,
+       (SELECT count(*) FROM skills k WHERE k.library_id = l.id) AS skill_count
 FROM libraries l
 WHERE l.host || ':' || l.host_repository_id = ANY ($1::text[])
    OR ($2::boolean
@@ -410,10 +411,11 @@ type ListLibrariesRow struct {
 	OwnerAvatarUrl string
 	Vetted         bool
 	RuleCount      int64
+	SkillCount     int64
 }
 
 // ListLibraries returns the libraries vetted holds, and with include_unvetted, the ones a listing names too, each
-// with whether vetted holds it and how many current rules it holds.
+// with whether vetted holds it and how many current rules and skills it holds.
 func (q *Queries) ListLibraries(ctx context.Context, arg ListLibrariesParams) ([]ListLibrariesRow, error) {
 	rows, err := q.db.Query(ctx, listLibraries, arg.Vetted, arg.IncludeUnvetted)
 	if err != nil {
@@ -431,6 +433,7 @@ func (q *Queries) ListLibraries(ctx context.Context, arg ListLibrariesParams) ([
 			&i.OwnerAvatarUrl,
 			&i.Vetted,
 			&i.RuleCount,
+			&i.SkillCount,
 		); err != nil {
 			return nil, err
 		}
@@ -531,7 +534,8 @@ func (q *Queries) ListMarkdown(ctx context.Context, ids []int64) ([]ListMarkdown
 
 const listOwnerLibraries = `-- name: ListOwnerLibraries :many
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url,
-       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count
+       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count,
+       (SELECT count(*) FROM skills k WHERE k.library_id = l.id) AS skill_count
 FROM libraries l
 WHERE l.host || ':' || l.host_repository_id = ANY ($1::text[]) AND lower(l.owner) = lower($2)
 ORDER BY lower(l.owner), lower(l.name)
@@ -549,6 +553,7 @@ type ListOwnerLibrariesRow struct {
 	Description    string
 	OwnerAvatarUrl string
 	RuleCount      int64
+	SkillCount     int64
 }
 
 // ListOwnerLibraries returns the libraries vetted holds whose owner is login, matched without regard to case, as
@@ -569,6 +574,7 @@ func (q *Queries) ListOwnerLibraries(ctx context.Context, arg ListOwnerLibraries
 			&i.Description,
 			&i.OwnerAvatarUrl,
 			&i.RuleCount,
+			&i.SkillCount,
 		); err != nil {
 			return nil, err
 		}
@@ -839,7 +845,8 @@ func (q *Queries) ListRuleLinks(ctx context.Context, libraryID int64) ([]ListRul
 
 const listUnvettedLibraries = `-- name: ListUnvettedLibraries :many
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url,
-       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count
+       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count,
+       (SELECT count(*) FROM skills k WHERE k.library_id = l.id) AS skill_count
 FROM libraries l
 WHERE NOT l.host || ':' || l.host_repository_id = ANY ($1::text[])
   AND EXISTS (SELECT 1 FROM listings s WHERE s.host = l.host AND s.host_repository_id = l.host_repository_id)
@@ -853,6 +860,7 @@ type ListUnvettedLibrariesRow struct {
 	Description    string
 	OwnerAvatarUrl string
 	RuleCount      int64
+	SkillCount     int64
 }
 
 // ListUnvettedLibraries returns the libraries a listing names that vetted doesn't hold, as ListLibraries returns the
@@ -873,6 +881,7 @@ func (q *Queries) ListUnvettedLibraries(ctx context.Context, vetted []string) ([
 			&i.Description,
 			&i.OwnerAvatarUrl,
 			&i.RuleCount,
+			&i.SkillCount,
 		); err != nil {
 			return nil, err
 		}

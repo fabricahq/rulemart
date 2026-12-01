@@ -261,6 +261,9 @@ templ libraryRow(lib libraryCard, headed bool) {
 					<span class="mono">
 						@breakable(lib.owner + "/" + lib.name)
 					</span>
+					if lib.skills > 0 {
+						· { plural(lib.skills, "skill", "skills") }
+					}
 					· { plural(lib.rules, "rule", "rules") }
 				</div>
 			</div>

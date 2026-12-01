@@ -24,7 +24,7 @@ func TestGroupPageListsItsRulesBesideTheFilters(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Technologies › techs/go Go 3 rules from 2 libraries · The Go language.",
+		"Technologies › techs/go Go The Go language.",
 		"Libraries example/ rules 1 other/ go-rules 2 Impact Critical and high Medium and lower Stars Any 10+ 50+ 100+ "+
 			"Retired Show retired rules Unvetted Include unvetted libraries",
 		"3 rules in 2 libraries Most starred Newest",
@@ -99,7 +99,7 @@ func TestGroupPageSaysWhenNoRulePassesTheFiltersOrNoLibraryHoldsIt(t *testing.T)
 	page := get(t, handler, "/g/techs/go?stars=100").Body.String()
 	empty := get(t, handler, "/g/practices/accessibility")
 
-	assertShows(t, page, "3 rules from 2 libraries · The Go language.", "Rules No rules match these filters. Clear filters")
+	assertShows(t, page, "The Go language.", "Rules No rules match these filters. Clear filters")
 	if strings.Contains(visibleText(t, page), "0 rules") {
 		t.Error("the page counts no rules beside saying none match")
 	}
@@ -128,7 +128,7 @@ func TestGroupPageCountsOnlyItsCurrentRulesWhileShowingRetiredOnes(t *testing.T)
 
 	page := get(t, newSite(t, c), "/g/techs/go?retired=1").Body.String()
 
-	assertShows(t, page, "Go 3 rules from 2 libraries · The Go language.", "relic/ rules 1")
+	assertShows(t, page, "Go The Go language.", "relic/ rules 1")
 }
 
 // A group whose rules are all retired says so while it hides them, rather than that no library has its rules, and leads

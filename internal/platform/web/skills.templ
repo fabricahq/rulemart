@@ -277,12 +277,12 @@ templ stackPage(c chrome, v stackView) {
 			<div class="mt-7 grid grid-cols-[minmax(0,1fr)_320px] gap-9 max-wide:grid-cols-1">
 				<div class="min-w-0">
 					if v.html != "" {
-						<h2 class={ sectionTitleStyle }>README</h2>
+						<h2 class={ sectionTitleStyle, "mb-3" }>README</h2>
 						<div class="prose mb-10">
 							@templ.Raw(v.html)
 						</div>
 					}
-					<h2 class={ sectionTitleStyle }>
+					<h2 class={ sectionTitleStyle, "mb-3" }>
 						Skills in this stack
 						<span class="font-normal text-faint">· { strconv.Itoa(len(v.skills)) }</span>
 					</h2>
@@ -337,9 +337,6 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 						<span class="mono text-faint">{ v.name }</span>
 						@skillBadges(v.level, forkSource(v), curatedSource(v), false)
 					</div>
-					if v.description != "" {
-						<p class="mt-3 text-[15px] text-muted">{ v.description }</p>
-					}
 				</div>
 			</div>
 			if v.isCurated() {
@@ -406,6 +403,8 @@ templ skillOverview(v skillView) {
 		<div class="prose mb-9">
 			@templ.Raw(v.html)
 		</div>
+	} else if v.description != "" {
+		<p class="mb-9 text-[15px] text-muted">{ v.description }</p>
 	} else {
 		<p class="mb-9 rounded-card border border-dashed border-border-strong p-[18px] text-[14px] text-muted">This skill has no README yet. Its <a href={ templ.SafeURL(v.href + "?tab=skill") }>SKILL.md</a> tells your agent how to use it.</p>
 	}
@@ -417,26 +416,29 @@ templ skillOverview(v skillView) {
 templ skillRelations(v skillView) {
 	if len(v.uses) > 0 {
 		<section class="mb-8" aria-labelledby="skill-uses">
-			@labelHeading("mb-1") {
-				<span id="skill-uses">Uses · { strconv.Itoa(len(v.uses)) }</span>
-			}
+			<h2 id="skill-uses" class={ sectionTitleStyle, "mb-1" }>
+				Uses
+				<span class="font-normal text-faint">· { strconv.Itoa(len(v.uses)) }</span>
+			</h2>
 			<p class="mb-2.5 text-[13px] text-faint">These skills install with { v.name }.</p>
 			@skillLinks(v.uses)
 		</section>
 	}
 	if len(v.usedBy) > 0 {
 		<section class="mb-8" aria-labelledby="skill-used-by">
-			@labelHeading("mb-2") {
-				<span id="skill-used-by">Used by · { strconv.Itoa(len(v.usedBy)) }</span>
-			}
+			<h2 id="skill-used-by" class={ sectionTitleStyle, "mb-3" }>
+				Used by
+				<span class="font-normal text-faint">· { strconv.Itoa(len(v.usedBy)) }</span>
+			</h2>
 			@skillLinks(v.usedBy)
 		</section>
 	}
 	if len(v.rules) > 0 {
 		<section class="mb-8" aria-labelledby="skill-rules">
-			@labelHeading("mb-1") {
-				<span id="skill-rules">Rules it applies · { strconv.Itoa(len(v.rules)) }</span>
-			}
+			<h2 id="skill-rules" class={ sectionTitleStyle, "mb-1" }>
+				Rules it applies
+				<span class="font-normal text-faint">· { strconv.Itoa(len(v.rules)) }</span>
+			</h2>
 			<p class="mb-2.5 text-[13px] text-faint">The skill cites these rules instead of restating them. Add them to your project so your agent and your reviews follow the same standard.</p>
 			<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper text-[14px]">
 				for _, r := range v.rules {
@@ -643,9 +645,9 @@ templ installOptions(id string, lib libraryView, keys []string, label, prompt, c
 	</div>
 }
 
-// sectionTitleStyle is a section's heading on a stack's page, below the eyebrow and title, as the home page's
-// subheadings are.
-const sectionTitleStyle = "mb-3 text-[1.25rem] font-medium tracking-[-.03em]"
+// sectionTitleStyle is a section's heading on a stack's or skill's page, below its title, as the home page's
+// subheadings are; each adds its own margin.
+const sectionTitleStyle = "text-[1.25rem] font-medium tracking-[-.03em]"
 
 // commandsNote says what copying n install commands copies.
 func commandsNote(n int) string {

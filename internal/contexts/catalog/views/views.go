@@ -25,8 +25,8 @@ type LibraryCard struct {
 	Owner, Name, Description string
 	// OwnerAvatarURL is empty when the host reported none.
 	OwnerAvatarURL string
-	// Rules counts the library's current rules.
-	Rules int
+	// Rules counts the library's current rules, and Skills the skills its latest release publishes.
+	Rules, Skills int
 	// Vetted is false for a library that's only listed, which a list includes only when the visitor asks for unvetted
 	// libraries.
 	Vetted bool

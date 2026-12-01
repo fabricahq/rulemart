@@ -272,9 +272,9 @@ func TestBrowseAndSearchShowEveryIngestedLibrary(t *testing.T) {
 	handler := newTwoLibrarySite(t)
 
 	for path, want := range map[string]string{
-		"/":               "Popular Go Testing Rules One engineering practice each, versioned on its own, so you adopt exactly what fits. Find them by technology or practice. Technologies Browse all → Go 2 rules · 2 libraries Practices Browse all → Testing 1 rule · 1 library",
+		"/":               "Popular Go Testing Rules Each rule is one best practice. Technologies Browse all → Go 2 rules · 2 libraries Practices Browse all → Testing 1 rule · 1 library",
 		"/browse/techs":   "Go 2 rules 2 libraries",
-		"/g/techs/go":     "2 rules from 2 libraries · The Go programming language and its standard tooling.",
+		"/g/techs/go":     "The Go programming language and its standard tooling.",
 		"/search?q=retry": "Rules matching “retry”",
 		"/search?q=go":    "Rules matching “go”",
 		// The filters and orders read the catalog: a library alone, and every rule, newest first.

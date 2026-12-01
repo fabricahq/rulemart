@@ -71,7 +71,7 @@ func (s *Store) OwnerLibraries(ctx context.Context, vetted []domain.LibraryKey, 
 		for i, row := range rows {
 			cards[i] = views.LibraryCard{
 				Owner: row.Owner, Name: row.Name, Description: row.Description, OwnerAvatarURL: row.OwnerAvatarUrl,
-				Rules: int(row.RuleCount), Vetted: true,
+				Rules: int(row.RuleCount), Skills: int(row.SkillCount), Vetted: true,
 			}
 		}
 		return nil
@@ -95,7 +95,7 @@ func (s *Store) UnvettedLibraries(ctx context.Context, vetted []domain.LibraryKe
 		for i, row := range rows {
 			cards[i] = views.LibraryCard{
 				Owner: row.Owner, Name: row.Name, Description: row.Description, OwnerAvatarURL: row.OwnerAvatarUrl,
-				Rules: int(row.RuleCount),
+				Rules: int(row.RuleCount), Skills: int(row.SkillCount),
 			}
 		}
 		return nil
@@ -135,7 +135,7 @@ func libraries(ctx context.Context, q *catalogdb.Queries, vetted []domain.Librar
 	for i, row := range rows {
 		cards[i] = views.LibraryCard{
 			Owner: row.Owner, Name: row.Name, Description: row.Description, OwnerAvatarURL: row.OwnerAvatarUrl,
-			Rules: int(row.RuleCount), Vetted: row.Vetted,
+			Rules: int(row.RuleCount), Skills: int(row.SkillCount), Vetted: row.Vetted,
 		}
 	}
 	return cards, nil

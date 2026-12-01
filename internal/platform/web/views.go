@@ -180,7 +180,7 @@ func newLibraryView(lib views.Library) libraryView {
 // libraryCard is a library's row in a list of libraries.
 type libraryCard struct {
 	href, owner, name, description, avatar string
-	rules                                  int
+	rules, skills                          int
 	// vetted marks a library the release vets, which shows the check mark; any other is only listed, and its link
 	// carries nofollow.
 	vetted bool
@@ -195,7 +195,7 @@ func newLibraryCards(libraries []views.LibraryCard, tagUnvetted bool) []libraryC
 	for i, lib := range libraries {
 		cards[i] = libraryCard{
 			href: libraryHref(lib.Owner, lib.Name), owner: lib.Owner, name: lib.Name, description: lib.Description,
-			avatar: lib.OwnerAvatarURL, rules: lib.Rules, vetted: lib.Vetted, tagged: tagUnvetted && !lib.Vetted,
+			avatar: lib.OwnerAvatarURL, rules: lib.Rules, skills: lib.Skills, vetted: lib.Vetted, tagged: tagUnvetted && !lib.Vetted,
 		}
 	}
 	return cards
