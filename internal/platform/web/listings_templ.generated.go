@@ -12,7 +12,7 @@ package web
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+import "github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 
 // unvettedWarning says a library hasn't been vetted, in the decided words, and why that matters: rules are
 // instructions a coding agent follows. With plural, it says so of every library on the page.
@@ -50,7 +50,7 @@ func unvettedWarning(plural bool) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if plural {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<p class=\"text-[15px] leading-[1.5] font-semibold text-warn-ink\">These libraries have not been vetted. Be sure to review their skills and rules carefully.</p><p class=\"mt-1 text-[14px] text-ink\">A library's maintainers can list it on Rulemart, and Rulemart hasn't reviewed these. Their skills and rules are instructions your coding agent follows.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<p class=\"text-[15px] leading-[1.5] font-semibold text-warn-ink\">These libraries have not been vetted. Be sure to review their skills and rules carefully.</p><p class=\"mt-1 text-[14px] text-ink\">A library's maintainers can list it on Skillmart, and Skillmart hasn't reviewed these. Their skills and rules are instructions your coding agent follows.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -68,7 +68,7 @@ func unvettedWarning(plural bool) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p><p class=\"mt-1 text-[14px] text-ink\">A library's maintainers can list it on Rulemart, and Rulemart hasn't reviewed this one. Its skills and rules are instructions your coding agent follows.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p><p class=\"mt-1 text-[14px] text-ink\">A library's maintainers can list it on Skillmart, and Skillmart hasn't reviewed this one. Its skills and rules are instructions your coding agent follows.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -205,7 +205,7 @@ func unvettedPage(c chrome, libraries []libraryCard, canList bool) templ.Compone
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</div><p class=\"mt-1.5 mb-[22px] max-w-[46rem] text-muted\">Libraries people listed that Rulemart hasn't vetted. Search and browsing leave them out unless you include unvetted libraries.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</div><p class=\"mt-1.5 mb-[22px] max-w-[46rem] text-muted\">Libraries people listed that Skillmart hasn't vetted. Search and browsing leave them out unless you include unvetted libraries.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -285,7 +285,7 @@ func unvettedPage(c chrome, libraries []libraryCard, canList bool) templ.Compone
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: "Unvetted libraries · Rulemart", unvetted: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var7), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: "Unvetted libraries · Skillmart", unvetted: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var7), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -300,7 +300,7 @@ const pageActionStyle = "inline-flex min-h-11 shrink-0 items-center justify-cent
 const inputStyle = "h-11 w-full min-w-0 rounded-[10px] border border-border-strong bg-paper px-3 text-[14px] text-ink placeholder:text-faint hover:border-ink focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_1px_var(--focus)] focus-visible:outline-none aria-invalid:border-del-ink aria-invalid:focus-visible:shadow-[0_0_0_1px_var(--del-ink)]"
 
 // removeListingPage asks the visitor to confirm removing their listing l, and says what removing it does, which
-// depends on its state: a listed library leaves Rulemart, a vetted one stays, and one never listed is only forgotten.
+// depends on its state: a listed library leaves Skillmart, a vetted one stays, and one never listed is only forgotten.
 func removeListingPage(c chrome, l listingView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -414,22 +414,22 @@ func removeListingPage(c chrome, l listingView) templ.Component {
 			}
 			switch l.state {
 			case domain.ListingListed:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "Its library leaves Rulemart: its pages stop showing, and links to them stop working. You can list it again later.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "Its library leaves Skillmart: its pages stop showing, and links to them stop working. You can list it again later.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			case domain.ListingVetted:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Rulemart has vetted its library, so the library stays on Rulemart. Only your listing goes.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Skillmart has vetted its library, so the library stays on Skillmart. Only your listing goes.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			case domain.ListingFailed:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "Rulemart forgets it, and it stops taking one of your places.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "Skillmart forgets it, and it stops taking one of your places.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			default:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "Rulemart stops checking it, so its library won't show on Rulemart, and it stops taking one of your places.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "Skillmart stops checking it, so its library won't show on Skillmart, and it stops taking one of your places.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -510,7 +510,7 @@ func removeListingPage(c chrome, l listingView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: "Remove a listing · Rulemart", noindex: true, narrow: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var15), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: "Remove a listing · Skillmart", noindex: true, narrow: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var15), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -616,7 +616,7 @@ func listingMessagePage(c chrome, title, message string) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: title + " · Rulemart", noindex: true, narrow: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var29), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: title + " · Skillmart", noindex: true, narrow: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var29), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

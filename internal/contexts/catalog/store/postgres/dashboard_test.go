@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -35,7 +35,7 @@ func TestDashboardListsTheLibrariesTheOwnersPublishWithTheirStars(t *testing.T) 
 }
 
 // The libraries projects import come with each rule as it stands, current with its version or retired, so update counts
-// compare them; one Rulemart neither vets nor lists is missing.
+// compare them; one Skillmart neither vets nor lists is missing.
 func TestDashboardReadsTheRulesOfTheImportedLibraries(t *testing.T) {
 	c := newListingCatalog(t)
 	got, err := c.web.Dashboard(context.Background(), vettedBoth, nil, []string{"Acme/Backend", "stranger/rules", "nobody/rules"})

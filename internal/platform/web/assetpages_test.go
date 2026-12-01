@@ -9,14 +9,14 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	shipped "github.com/fabricahq/rulemart/catalog"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
+	shipped "github.com/fabricahq/skillmart/catalog"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
 )
 
 // The paths of the asset library's rule and its assets' pages.
@@ -30,7 +30,7 @@ const (
 	behaviorQuery = "?rule=practices/testing/test-changed-behavior"
 )
 
-// loopSVG is an image a rule shows, with a script that must never run from Rulemart's origin.
+// loopSVG is an image a rule shows, with a script that must never run from Skillmart's origin.
 const loopSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><script>alert(1)</script><rect width="4" height="4"/></svg>`
 
 // newAssetSite ingests assetLibrary, and returns the pages' handler.
@@ -68,7 +68,7 @@ changes:
 	return lib
 }
 
-// A rule's text leads to its assets' pages, a shared one's naming the rule, loads its images from Rulemart when it
+// A rule's text leads to its assets' pages, a shared one's naming the rule, loads its images from Skillmart when it
 // keeps them, and leads any other relative link to GitHub.
 func TestRulePageLinksAndListsItsAssets(t *testing.T) {
 	handler := newAssetSite(t)
@@ -76,7 +76,7 @@ func TestRulePageLinksAndListsItsAssets(t *testing.T) {
 	page := get(t, handler, behaviorRule).Body.String()
 
 	if !strings.Contains(page, `<img src="`+loopPage+`?raw=1" alt="The loop"/>`) {
-		t.Errorf("the rule's image doesn't load from Rulemart:\n%s", page)
+		t.Errorf("the rule's image doesn't load from Skillmart:\n%s", page)
 	}
 	for text, want := range map[string]string{
 		"why":           whyPage,
@@ -189,7 +189,7 @@ func TestLibrariesWithTheSamePathsShowOnlyTheirOwn(t *testing.T) {
 }
 
 // Each asset's page says what it is to the rule and shows it: Markdown rendered with its links, code highlighted, an
-// image from Rulemart, or, for a file Rulemart doesn't keep, a link to it on GitHub; the Assets panel marks it.
+// image from Skillmart, or, for a file Skillmart doesn't keep, a link to it on GitHub; the Assets panel marks it.
 func TestAssetPagesShowEachAsset(t *testing.T) {
 	handler := newAssetSite(t)
 
@@ -208,7 +208,7 @@ func TestAssetPagesShowEachAsset(t *testing.T) {
 		casesPage: {[]string{"cases.json Supporting file for this rule, part of version 1.0.0 · 19 B"}, `<pre><code class="language-json">`},
 		loopPage:  {[]string{"loop.svg Supporting file"}, `<img class="mx-auto block h-auto max-w-full rounded-[8px]" src="` + loopPage + `?raw=1" alt="Test the behavior you changed: loop.svg">`},
 		bigPage: {
-			[]string{"big.png Supporting file for this rule, part of version 1.0.0 · 300 KB", "Rulemart doesn't keep a copy of this file. View it on GitHub"},
+			[]string{"big.png Supporting file for this rule, part of version 1.0.0 · 300 KB", "Skillmart doesn't keep a copy of this file. View it on GitHub"},
 			`href="https://github.com/example/rules/blob/release/1/practices/testing/assets/test-changed-behavior/big.png"`,
 		},
 		glossaryPage + behaviorQuery: {[]string{
@@ -256,9 +256,9 @@ func TestSharedAssetPageShowsTheRuleItsAddressNames(t *testing.T) {
 	}
 }
 
-// Rulemart serves an image it keeps from its own origin, as the type ingestion recorded, for a day, under a policy
+// Skillmart serves an image it keeps from its own origin, as the type ingestion recorded, for a day, under a policy
 // that runs nothing; it serves no other file, and no image it doesn't keep.
-func TestAssetImagesAreServedFromRulemartOnly(t *testing.T) {
+func TestAssetImagesAreServedFromSkillmartOnly(t *testing.T) {
 	handler := newAssetSite(t)
 
 	resp := get(t, handler, loopPage+"?raw=1")

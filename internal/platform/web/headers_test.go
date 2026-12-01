@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // newSiteWith returns the pages' handler, reading from newBrowsingCatalog, with options and a log that discards.
@@ -38,7 +38,7 @@ func policy(resp *httptest.ResponseRecorder) map[string][]string {
 }
 
 // Every response, a page, a static file, a missing page, or a redirect, carries the headers that keep browsers on
-// HTTPS, off other sites' frames, and away from features Rulemart never uses.
+// HTTPS, off other sites' frames, and away from features Skillmart never uses.
 func TestEveryResponseCarriesTheSecurityHeaders(t *testing.T) {
 	handler := newSiteWith(t, web.Options{})
 	stylesheet := regexp.MustCompile(`href="(/_static/[0-9a-f]+/generated/app\.css)"`).FindStringSubmatch(get(t, handler, "/").Body.String())
@@ -72,7 +72,7 @@ func TestEveryResponseCarriesTheSecurityHeaders(t *testing.T) {
 }
 
 // Without a token, pages load no analytics, and the policy allows no other site's script, and connections only to
-// Rulemart, which the cart's checkout makes.
+// Skillmart, which the cart's checkout makes.
 func TestPagesLoadNoAnalyticsWithoutAToken(t *testing.T) {
 	resp := get(t, newSiteWith(t, web.Options{}), "/")
 

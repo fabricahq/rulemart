@@ -103,17 +103,17 @@ func TestHandlePassesCookiesBothWays(t *testing.T) {
 	if err := json.Unmarshal([]byte(functionURLRequest), &event); err != nil {
 		t.Fatal(err)
 	}
-	event["cookies"] = []string{"__Host-rulemart-session=token-value", "other=1"}
+	event["cookies"] = []string{"__Host-skillmart-session=token-value", "other=1"}
 	raw, err := json.Marshal(event)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var got string
 	pages := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if c, err := r.Cookie("__Host-rulemart-session"); err == nil {
+		if c, err := r.Cookie("__Host-skillmart-session"); err == nil {
 			got = c.Value
 		}
-		http.SetCookie(w, &http.Cookie{Name: "__Host-rulemart-session", Value: "new-value", Path: "/", Secure: true, HttpOnly: true})
+		http.SetCookie(w, &http.Cookie{Name: "__Host-skillmart-session", Value: "new-value", Path: "/", Secure: true, HttpOnly: true})
 		w.WriteHeader(http.StatusSeeOther)
 	})
 
@@ -126,7 +126,7 @@ func TestHandlePassesCookiesBothWays(t *testing.T) {
 		t.Errorf("the pages read the session cookie as %q", got)
 	}
 	resp := out.(events.APIGatewayV2HTTPResponse)
-	if len(resp.Cookies) != 1 || resp.Cookies[0] != "__Host-rulemart-session=new-value; Path=/; HttpOnly; Secure" {
+	if len(resp.Cookies) != 1 || resp.Cookies[0] != "__Host-skillmart-session=new-value; Path=/; HttpOnly; Secure" {
 		t.Errorf("answered with cookies %q", resp.Cookies)
 	}
 }

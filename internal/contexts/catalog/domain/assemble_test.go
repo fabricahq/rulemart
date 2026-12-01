@@ -749,7 +749,7 @@ library:
 }
 
 // A release in the trailguide directory's layout is a library only when its configuration has a library section in a
-// library schema version Rulemart reads.
+// library schema version Skillmart reads.
 func TestAssembleRefusesALatestReleaseInTheTrailGuideDirectoryWithoutAManifest(t *testing.T) {
 	for name, tc := range map[string]struct {
 		manifest, want string
@@ -762,7 +762,7 @@ func TestAssembleRefusesALatestReleaseInTheTrailGuideDirectoryWithoutAManifest(t
 		"no library schema version": {"schemaVersion: 2\nsources: {}\nlibrary:\n  license: {spdxExpression: MIT, file: LICENSE.md, notices: []}\n",
 			"release/1: example/rules/.trailguide/config.yaml: library.schemaVersion: missing; the library doesn't declare"},
 		"a newer library schema version": {"schemaVersion: 2\nsources: {}\nlibrary:\n  schemaVersion: 4\n  license: {spdxExpression: MIT, file: LICENSE.md, notices: []}\n",
-			"release/1: .trailguide/config.yaml declares library schema version 4, which Rulemart doesn't read yet"},
+			"release/1: .trailguide/config.yaml declares library schema version 4, which Skillmart doesn't read yet"},
 		"a curated skill from an undeclared source": {"schemaVersion: 2\nsources: {}\nlibrary:\n  schemaVersion: 2\n  name: example\n  skills: {required: [anthropic:skills/skill-creator]}\n",
 			"release/1: example/rules/.trailguide/config.yaml: library.skills.required[0]: anthropic:skills/skill-creator comes from anthropic, which isn't a source in sources"},
 	} {

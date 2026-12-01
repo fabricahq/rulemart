@@ -1,4 +1,4 @@
-// GitHub snapshots: what Rulemart read of a visitor's GitHub account, which the dashboard, the add-a-library picker,
+// GitHub snapshots: what Skillmart read of a visitor's GitHub account, which the dashboard, the add-a-library picker,
 // and checkout's project picker show without reading GitHub on every page view.
 
 package domain
@@ -33,7 +33,7 @@ const MaxConfigBytes = 1 << 20
 // read keeps it.
 const RefreshInterval = time.Minute
 
-// ErrGitHubTokenRefused reports a token GitHub refused, such as one whose user revoked Rulemart's authorization:
+// ErrGitHubTokenRefused reports a token GitHub refused, such as one whose user revoked Skillmart's authorization:
 // signing in again gives a new one.
 var ErrGitHubTokenRefused = errors.New("GitHub refused the token")
 
@@ -49,7 +49,7 @@ type Repository struct {
 // FullName returns the repository as owner/name.
 func (r Repository) FullName() string { return r.Owner + "/" + r.Name }
 
-// GitHubRepository is a repository GitHub listed for a read, before Rulemart looked into it.
+// GitHubRepository is a repository GitHub listed for a read, before Skillmart looked into it.
 type GitHubRepository struct {
 	Repository
 	// PushedAt is when someone last pushed to it, which orders a read's repositories, the newest first.
@@ -57,8 +57,8 @@ type GitHubRepository struct {
 	// Installation is the installation of the GitHub App that reads it, for a private repository, or 0 for one the
 	// visitor's own token reads.
 	Installation int64
-	// Writable is true when the visitor's token may push to it, so they may add it to Rulemart. It is always false
-	// for a repository read with an installation's token, which Rulemart never lists.
+	// Writable is true when the visitor's token may push to it, so they may add it to Skillmart. It is always false
+	// for a repository read with an installation's token, which Skillmart never lists.
 	Writable bool
 }
 
@@ -122,7 +122,7 @@ type PublishableRepository struct {
 	Repository
 	// Release is the number of its latest library release.
 	Release int
-	// Writable is true when the visitor's token may push to it, so they may add it to Rulemart.
+	// Writable is true when the visitor's token may push to it, so they may add it to Skillmart.
 	Writable bool
 }
 

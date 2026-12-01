@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -41,7 +41,7 @@ type Writer interface {
 type Listings interface {
 	// CheckListing reports whether the account may list the repository owner/name, without listing it. It fails with
 	// a *ListingConflict when a listing or vetted library already has that name, with ErrAccountListingLimit when the
-	// account holds domain.MaxAccountListings unvetted listings, with ErrListingsFull when Rulemart holds
+	// account holds domain.MaxAccountListings unvetted listings, with ErrListingsFull when Skillmart holds
 	// domain.MaxUnvettedListings, and with ErrListingTooOften or ErrListingsBusy when the account, or every account
 	// together, asked for as many checks as it may.
 	CheckListing(ctx context.Context, vetted []domain.LibraryKey, accountID int64, owner, name string) error
@@ -129,8 +129,8 @@ var ErrAlreadyListed = errors.New("another listing names the repository")
 // ErrAccountListingLimit reports an account that holds domain.MaxAccountListings unvetted listings.
 var ErrAccountListingLimit = errors.New("the account holds as many unvetted listings as it may")
 
-// ErrListingsFull reports that Rulemart holds domain.MaxUnvettedListings unvetted listings.
-var ErrListingsFull = errors.New("Rulemart holds as many unvetted listings as it takes")
+// ErrListingsFull reports that Skillmart holds domain.MaxUnvettedListings unvetted listings.
+var ErrListingsFull = errors.New("Skillmart holds as many unvetted listings as it takes")
 
 // ErrListingTooOften reports an account that listed or retried domain.MaxAccountListingRequests times in the last
 // day.
@@ -138,7 +138,7 @@ var ErrListingTooOften = errors.New("the account asked for as many checks today 
 
 // ErrListingsBusy reports that every account together listed or retried domain.MaxListingRequestsPerHour times in the
 // last hour.
-var ErrListingsBusy = errors.New("Rulemart took as many listings this hour as it takes")
+var ErrListingsBusy = errors.New("Skillmart took as many listings this hour as it takes")
 
 // Reader reads what the catalog's pages show. Each read sees one committed state of the catalog, so a page never
 // mixes two ingestions. Reads across libraries find only the libraries in vetted; a library's own pages also find a

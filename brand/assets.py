@@ -1,7 +1,7 @@
 """Make the site's files that the package doesn't ship as the site needs them: the social image and favicon.ico.
 
 The social image is the dark horizontal logo over the tagline, centered on the surface color, at 1200x630.
-favicon.ico holds the package's dedicated favicon artwork, favicons/rulemart-dark-{16,32,48}.png, one frame a size:
+favicon.ico holds the package's dedicated favicon artwork, favicons/skillmart-dark-{16,32,48}.png, one frame a size:
 the package's own ICO scales its 256-pixel app tile down, which leaves a gray smudge at 16 pixels.
 
 Requires Pillow and rsvg-convert. Run from anywhere: python3 brand/assets.py
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT.parent / "internal/platform/web/static"
 
-LOGO = ROOT / "logos/rulemart-horizontal-dark.svg"
+LOGO = ROOT / "logos/skillmart-horizontal-dark.svg"
 SIZE = (1200, 630)
 SURFACE = "#f6f6f6"
 # The guide's muted gray, so the tagline reads below the logo rather than beside it.
@@ -91,7 +91,7 @@ def social_image():
 
 
 def favicon_ico():
-    frames = [Image.open(ROOT / f"favicons/rulemart-dark-{size}.png") for size in FAVICON_SIZES]
+    frames = [Image.open(ROOT / f"favicons/skillmart-dark-{size}.png") for size in FAVICON_SIZES]
     largest = frames[-1]
     largest.save(STATIC / "favicon.ico", sizes=[f.size for f in frames], append_images=frames[:-1])
 

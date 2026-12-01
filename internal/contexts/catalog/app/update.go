@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // Update is what one update of a library did.
@@ -38,7 +38,7 @@ func (in Ingester) Update(ctx context.Context, library domain.LibraryKey) (Updat
 
 func (in Ingester) update(ctx context.Context, library domain.LibraryKey) (Update, error) {
 	if library.Host != domain.GitHub {
-		return Update{}, errors.New("github is the only code host Rulemart reads libraries from")
+		return Update{}, errors.New("github is the only code host Skillmart reads libraries from")
 	}
 	return in.updateFrom(ctx, library, nil)
 }

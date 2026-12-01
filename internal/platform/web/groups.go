@@ -7,9 +7,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // groupPageView is what a group's page shows.
@@ -55,14 +55,14 @@ func groupAddress(path string, choices domain.ListChoices) string {
 func (v groupPageView) truncated() bool { return v.list.total > len(v.rows) }
 
 // title is the group's page's document title.
-func (v groupPageView) title() string { return v.label.display() + " rules · Rulemart" }
+func (v groupPageView) title() string { return v.label.display() + " rules · Skillmart" }
 
 // summary describes the group to search engines: its description, or else what it holds.
 func (v groupPageView) summary() string {
 	if v.description != "" {
 		return v.description
 	}
-	return v.label.id + ": rules for coding agents from the trailguide libraries that chose this group, on Rulemart."
+	return v.label.id + ": rules for coding agents from the trailguide libraries that chose this group, on Skillmart."
 }
 
 // group shows the page of the group of kind that the path names, with the choices its address holds that the visitor

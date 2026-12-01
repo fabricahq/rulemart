@@ -1,4 +1,4 @@
-// A rule's assets: the page of each one, the list of them beside a rule, and the images Rulemart serves.
+// A rule's assets: the page of each one, the list of them beside a rule, and the images Skillmart serves.
 
 package web
 
@@ -12,17 +12,17 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // assetCache lets browsers and CloudFront keep an image for a day: a library release that changes it shows within one,
 // and its page links it again.
 const assetCache = "public, max-age=86400"
 
-// assetPolicy is the content security policy of an image Rulemart serves, in place of a page's: it loads nothing,
-// runs nothing, and opens in a sandbox, so an SVG a library wrote can't act as a page of Rulemart's, even opened on its
+// assetPolicy is the content security policy of an image Skillmart serves, in place of a page's: it loads nothing,
+// runs nothing, and opens in a sandbox, so an SVG a library wrote can't act as a page of Skillmart's, even opened on its
 // own.
 const assetPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
 
@@ -61,7 +61,7 @@ func (s *server) orAsset(next http.HandlerFunc) http.HandlerFunc {
 }
 
 // asset shows the asset at assetPath, a path in the repository, of the rule at rulePath on a page of its own, or with
-// the raw parameter, serves it, when it's an image Rulemart keeps. A shared asset's page shows it with the rule the rule
+// the raw parameter, serves it, when it's an image Skillmart keeps. A shared asset's page shows it with the rule the rule
 // parameter names, or the first rule that lists it. An address that spells the library, or a rule whose own asset it
 // is, otherwise redirects to the library's spelling, as a rule's page does.
 func (s *server) asset(w http.ResponseWriter, r *http.Request, rulePath, assetPath string) {
@@ -106,7 +106,7 @@ func (s *server) asset(w http.ResponseWriter, r *http.Request, rulePath, assetPa
 	s.render(w, r, http.StatusOK, assetPage(s.pageChrome(canonical), rule, assets[i], assets, html))
 }
 
-// assetImage serves the image at assetPath, of the rule at rulePath or shared, in the library owner/repo that Rulemart
+// assetImage serves the image at assetPath, of the rule at rulePath or shared, in the library owner/repo that Skillmart
 // keeps, as the type ingestion recorded, for a day, under a policy that runs and loads nothing, or the missing page. An
 // address that spells the library, or the rule, otherwise redirects to the library's spelling, as the asset's page does.
 func (s *server) assetImage(w http.ResponseWriter, r *http.Request, owner, repo, rulePath, assetPath string) {
@@ -150,7 +150,7 @@ type assetView struct {
 	// on its page.
 	current    bool
 	otherRules int
-	// kept reports whether Rulemart keeps the file's bytes, and image is where it serves an image it keeps.
+	// kept reports whether Skillmart keeps the file's bytes, and image is where it serves an image it keeps.
 	kept  bool
 	image string
 	// release is the library release whose commit the copy is from, and githubURL and rawURL the file there on GitHub.

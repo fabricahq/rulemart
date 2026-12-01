@@ -15,17 +15,17 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambdacontext"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/platform/secret"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/platform/secret"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 const (
 	// functionARN is the web function's ARN, as Lambda passes it for a request through the function's own URL, which
 	// CloudFront signs.
-	functionARN = "arn:aws:lambda:us-east-1:123456789012:function:rulemart-web"
+	functionARN = "arn:aws:lambda:us-east-1:123456789012:function:skillmart-web"
 	// aliasARN is the ARN Lambda passes for a request through the webhook alias's URL, which nothing signs.
 	aliasARN = functionARN + ":webhook"
 	// webhookSecret is the secret the test site's GitHub App signs its webhook's deliveries with.
@@ -76,7 +76,7 @@ func invokedAt(arn string) context.Context {
 func newSiteFunction(t *testing.T) *function {
 	t.Helper()
 	gitHubApp := github.NewApp(github.AppConfig{
-		ID: 1, ClientID: "Iv1.abc", Slug: "rulemart-by-fabrica", PrivateKey: secret.FromValue("pem"), WebhookSecret: secret.FromValue(webhookSecret),
+		ID: 1, ClientID: "Iv1.abc", Slug: "skillmart-by-fabrica", PrivateKey: secret.FromValue("pem"), WebhookSecret: secret.FromValue(webhookSecret),
 	}, nil)
 	site, err := web.New(app.Pages{}, web.Options{
 		Log:            slog.New(slog.NewTextHandler(io.Discard, nil)),
@@ -119,7 +119,7 @@ func refusedPlainly(resp events.APIGatewayV2HTTPResponse) bool {
 func TestThroughTheWebhookAliasOnlyDeliveriesReachTheWebhook(t *testing.T) {
 	f := newSiteFunction(t)
 	browser := map[string]string{"Origin": "https://attacker.example", "Sec-Fetch-Site": "cross-site"}
-	stale := []string{"__Host-rulemart-session=stale", "__Host-rulemart-notice=unknown"}
+	stale := []string{"__Host-skillmart-session=stale", "__Host-skillmart-notice=unknown"}
 	delivery := func(signature string) map[string]string {
 		headers := map[string]string{"X-GitHub-Delivery": "delivery-1", "X-GitHub-Event": "ping", "X-Hub-Signature-256": signature}
 		for name, value := range browser {
@@ -173,18 +173,18 @@ func TestOnlyTheSitesInvocationsReachThePages(t *testing.T) {
 		"another alias":                   {invokedAt(functionARN + ":live"), false},
 		"an ARN that isn't a function's":  {invokedAt("arn:aws:lambda:us-east-1:123456789012"), false},
 		"no Lambda context":               {context.Background(), false},
-		"another partition's function":    {invokedAt("arn:aws-us-gov:lambda:us-gov-west-1:123456789012:function:rulemart-web"), true},
-		"another partition's version":     {invokedAt("arn:aws-cn:lambda:cn-north-1:123456789012:function:rulemart-web:7"), true},
+		"another partition's function":    {invokedAt("arn:aws-us-gov:lambda:us-gov-west-1:123456789012:function:skillmart-web"), true},
+		"another partition's version":     {invokedAt("arn:aws-cn:lambda:cn-north-1:123456789012:function:skillmart-web:7"), true},
 		"every field empty":               {invokedAt("arn::lambda:::function:x"), false},
-		"an empty partition":              {invokedAt("arn::lambda:us-east-1:123456789012:function:rulemart-web"), false},
-		"an empty region":                 {invokedAt("arn:aws:lambda::123456789012:function:rulemart-web"), false},
-		"an empty account":                {invokedAt("arn:aws:lambda:us-east-1::function:rulemart-web"), false},
+		"an empty partition":              {invokedAt("arn::lambda:us-east-1:123456789012:function:skillmart-web"), false},
+		"an empty region":                 {invokedAt("arn:aws:lambda::123456789012:function:skillmart-web"), false},
+		"an empty account":                {invokedAt("arn:aws:lambda:us-east-1::function:skillmart-web"), false},
 		"an empty name":                   {invokedAt("arn:aws:lambda:us-east-1:123456789012:function:"), false},
 		"an empty qualifier":              {invokedAt(functionARN + ":"), false},
-		"an account of 11 digits":         {invokedAt("arn:aws:lambda:us-east-1:12345678901:function:rulemart-web"), false},
-		"an account that isn't digits":    {invokedAt("arn:aws:lambda:us-east-1:12345678901x:function:rulemart-web"), false},
-		"another service":                 {invokedAt("arn:aws:states:us-east-1:123456789012:function:rulemart-web"), false},
-		"a name Lambda can't give":        {invokedAt("arn:aws:lambda:us-east-1:123456789012:function:rulemart.web"), false},
+		"an account of 11 digits":         {invokedAt("arn:aws:lambda:us-east-1:12345678901:function:skillmart-web"), false},
+		"an account that isn't digits":    {invokedAt("arn:aws:lambda:us-east-1:12345678901x:function:skillmart-web"), false},
+		"another service":                 {invokedAt("arn:aws:states:us-east-1:123456789012:function:skillmart-web"), false},
+		"a name Lambda can't give":        {invokedAt("arn:aws:lambda:us-east-1:123456789012:function:skillmart.web"), false},
 		"a name too long":                 {invokedAt("arn:aws:lambda:us-east-1:123456789012:function:" + strings.Repeat("a", 65)), false},
 		"a version, then more":            {invokedAt(functionARN + ":42:extra"), false},
 		"$LATEST, then more":              {invokedAt(functionARN + ":$LATEST:42"), false},

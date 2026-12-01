@@ -12,14 +12,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // baseURL returns the public origin tests serve pages at.
 func baseURL(t *testing.T) web.Options {
 	t.Helper()
-	base, err := web.ParseBaseURL("https://rulemart.example")
+	base, err := web.ParseBaseURL("https://skillmart.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestRobotsKeepCrawlersOutOfPrivateAndEndlessPages(t *testing.T) {
 		t.Fatalf("answered %d, %q", resp.Code, resp.Header().Get("Content-Type"))
 	}
 	lines := strings.Split(resp.Body.String(), "\n")
-	for _, want := range []string{"User-agent: *", "Sitemap: https://rulemart.example/sitemap.xml"} {
+	for _, want := range []string{"User-agent: *", "Sitemap: https://skillmart.example/sitemap.xml"} {
 		if !slices.Contains(lines, want) {
 			t.Errorf("robots.txt lacks %q:\n%s", want, resp.Body)
 		}
@@ -157,38 +157,38 @@ func TestSitemapListsEveryIndexablePageByItsCanonicalAddress(t *testing.T) {
 		lastMod[u.Loc] = u.LastMod
 	}
 	want := []string{
-		"https://rulemart.example/",
-		"https://rulemart.example/libraries",
-		"https://rulemart.example/browse/techs",
-		"https://rulemart.example/browse/techs/other",
-		"https://rulemart.example/browse/practices",
-		"https://rulemart.example/browse/practices/other",
-		"https://rulemart.example/about",
-		"https://rulemart.example/about/vetting",
-		"https://rulemart.example/privacy",
-		"https://rulemart.example/faq",
-		"https://rulemart.example/feedback",
-		"https://rulemart.example/g/practices/testing",
-		"https://rulemart.example/g/techs/go",
-		"https://rulemart.example/example",
-		"https://rulemart.example/o/faq",
-		"https://rulemart.example/example/rules",
-		"https://rulemart.example/example/rules/practices/testing",
-		"https://rulemart.example/example/rules/techs/go",
-		"https://rulemart.example/example/rules/practices/testing/verify-retry-limits",
-		"https://rulemart.example/example/rules/techs/go/return-errors",
-		"https://rulemart.example/faq/go.rules",
+		"https://skillmart.example/",
+		"https://skillmart.example/libraries",
+		"https://skillmart.example/browse/techs",
+		"https://skillmart.example/browse/techs/other",
+		"https://skillmart.example/browse/practices",
+		"https://skillmart.example/browse/practices/other",
+		"https://skillmart.example/about",
+		"https://skillmart.example/about/vetting",
+		"https://skillmart.example/privacy",
+		"https://skillmart.example/faq",
+		"https://skillmart.example/feedback",
+		"https://skillmart.example/g/practices/testing",
+		"https://skillmart.example/g/techs/go",
+		"https://skillmart.example/example",
+		"https://skillmart.example/o/faq",
+		"https://skillmart.example/example/rules",
+		"https://skillmart.example/example/rules/practices/testing",
+		"https://skillmart.example/example/rules/techs/go",
+		"https://skillmart.example/example/rules/practices/testing/verify-retry-limits",
+		"https://skillmart.example/example/rules/techs/go/return-errors",
+		"https://skillmart.example/faq/go.rules",
 	}
 	if !slices.Equal(locs, want) {
 		t.Fatalf("lists\n%s\nwant\n%s", strings.Join(locs, "\n"), strings.Join(want, "\n"))
 	}
 	for loc, date := range map[string]string{
-		"https://rulemart.example/example/rules":                                       "2026-09-03",
-		"https://rulemart.example/example/rules/practices/testing/verify-retry-limits": "2026-09-02",
-		"https://rulemart.example/example/rules/techs/go":                              "2026-09-03",
-		"https://rulemart.example/faq/go.rules":                                        "2026-09-04",
-		"https://rulemart.example/example":                                             "",
-		"https://rulemart.example/browse/techs":                                        "",
+		"https://skillmart.example/example/rules":                                       "2026-09-03",
+		"https://skillmart.example/example/rules/practices/testing/verify-retry-limits": "2026-09-02",
+		"https://skillmart.example/example/rules/techs/go":                              "2026-09-03",
+		"https://skillmart.example/faq/go.rules":                                        "2026-09-04",
+		"https://skillmart.example/example":                                             "",
+		"https://skillmart.example/browse/techs":                                        "",
 	} {
 		if lastMod[loc] != date {
 			t.Errorf("%s: lastmod %q, want %q", loc, lastMod[loc], date)
@@ -224,7 +224,7 @@ func TestSitemapLeavesOutLibraryPagesTheSiteTakes(t *testing.T) {
 	}
 	var listed []string
 	for _, u := range got.URLs {
-		listed = append(listed, strings.TrimPrefix(u.Loc, "https://rulemart.example"))
+		listed = append(listed, strings.TrimPrefix(u.Loc, "https://skillmart.example"))
 	}
 	// After the site's own pages and the groups', the owners' pages, then the libraries' and their rules'.
 	listed = listed[slices.Index(listed, "/o/about"):]
@@ -269,7 +269,7 @@ func TestSitemapListsTheLibraryGroupsTheCatalogNamesWhateverRulesIDsNest(t *test
 	}
 	var listed []string
 	for _, u := range got.URLs {
-		listed = append(listed, strings.TrimPrefix(u.Loc, "https://rulemart.example")+" "+u.LastMod)
+		listed = append(listed, strings.TrimPrefix(u.Loc, "https://skillmart.example")+" "+u.LastMod)
 	}
 	listed = listed[slices.Index(listed, "/example/rules 2026-09-03"):]
 	want := []string{
@@ -378,7 +378,7 @@ func TestSitemapNamesAnOwnerOnceWhateverCaseTheirLibrariesSpell(t *testing.T) {
 	}
 	var owners []string
 	for _, u := range got.URLs {
-		if path := strings.TrimPrefix(u.Loc, "https://rulemart.example"); strings.Count(path, "/") == 1 && (path == "/Acme" || path == "/acme" || path == "/zed") {
+		if path := strings.TrimPrefix(u.Loc, "https://skillmart.example"); strings.Count(path, "/") == 1 && (path == "/Acme" || path == "/acme" || path == "/zed") {
 			owners = append(owners, path)
 		}
 	}

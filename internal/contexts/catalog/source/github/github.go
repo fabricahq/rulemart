@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // Client looks up repositories in GitHub's REST API.
@@ -132,7 +132,7 @@ func (g Client) get(ctx context.Context, path string) (githubRepository, error) 
 	}
 	switch {
 	case found.Private:
-		return githubRepository{}, fmt.Errorf("GitHub has %w: the repository is private, and Rulemart lists public libraries only", domain.ErrNoPublicRepository)
+		return githubRepository{}, fmt.Errorf("GitHub has %w: the repository is private, and Skillmart lists public libraries only", domain.ErrNoPublicRepository)
 	case found.ID <= 0 || found.Owner.Login == "" || found.Name == "":
 		return githubRepository{}, errors.New("GitHub's response has no repository ID, owner, or name")
 	case !strings.HasPrefix(found.CloneURL, "https://github.com/"):

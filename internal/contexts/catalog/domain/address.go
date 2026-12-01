@@ -34,7 +34,7 @@ func RuleAssetDir(rulePath string) string {
 // covers.
 const SharedAssetDir = "assets/"
 
-// AssetPagePath returns the path of the page Rulemart shows an asset of the rule at rulePath in the library fullName
+// AssetPagePath returns the path of the page Skillmart shows an asset of the rule at rulePath in the library fullName
 // on, owner/name: a file of the rule's own, at /owner/name/<rule ID>/assets/<its path in the rule's asset directory>,
 // and a shared one, whose path starts with SharedAssetDir, at /owner/name/<its path>.
 func AssetPagePath(fullName, rulePath, assetPath string) string {
@@ -44,11 +44,11 @@ func AssetPagePath(fullName, rulePath, assetPath string) string {
 	return "/" + EscapePath(fullName) + "/" + EscapePath(assetPath)
 }
 
-// AssetRawParam is the query parameter that asks an asset's page for the asset's bytes instead, which Rulemart
+// AssetRawParam is the query parameter that asks an asset's page for the asset's bytes instead, which Skillmart
 // serves for images it keeps.
 const AssetRawParam = "raw"
 
-// AssetImagePath returns where Rulemart serves the bytes of the image whose page is at page.
+// AssetImagePath returns where Skillmart serves the bytes of the image whose page is at page.
 func AssetImagePath(page string) string { return page + "?" + AssetRawParam + "=1" }
 
 // EscapePath percent-encodes each segment of a repository path for a URL.

@@ -1,4 +1,4 @@
-module github.com/fabricahq/rulemart
+module github.com/fabricahq/skillmart
 
 go 1.27.2
 

@@ -1,4 +1,4 @@
-# Contributing to Rulemart
+# Contributing to Skillmart
 
 ## Set up
 
@@ -14,11 +14,11 @@ Tests create their own databases on that server and drop them afterward. `make d
 
 ## Run the site locally
 
-`make db` also creates a `rulemart` database for local development, and the roles infrastructure creates in
-production: three group roles that can't log in, `rulemart_catalog_reader`, `rulemart_accounts_writer`, and
-`rulemart_catalog_writer`, and the functions' login roles that are their members: `rulemart_web` of the first two,
-and `rulemart_worker` of the third. Migrate the database as its
-owner, ingest a library as `rulemart_worker`, then serve the pages at <http://127.0.0.1:8080>:
+`make db` also creates a `skillmart` database for local development, and the roles infrastructure creates in
+production: three group roles that can't log in, `skillmart_catalog_reader`, `skillmart_accounts_writer`, and
+`skillmart_catalog_writer`, and the functions' login roles that are their members: `skillmart_web` of the first two,
+and `skillmart_worker` of the third. Migrate the database as its
+owner, ingest a library as `skillmart_worker`, then serve the pages at <http://127.0.0.1:8080>:
 
 ```sh
 make migrate
@@ -26,7 +26,7 @@ make ingest URL=https://github.com/fabricahq/public-rules
 make web
 ```
 
-To try signed-in pages, run `make web-dev` instead of `make web`: it builds the site with the `rulemartdev` tag, whose
+To try signed-in pages, run `make web-dev` instead of `make web`: it builds the site with the `skillmartdev` tag, whose
 sign-in page offers two test users, `test_user` and `test_user_2`, so you can sign in without GitHub. Without GitHub
 sign-in, that build also serves a fake GitHub in memory,
 [githubtest's `DevFake`](internal/contexts/accounts/github/githubtest/dev.go), so the dashboard at
@@ -35,8 +35,8 @@ the two libraries below, so `/me/add` lists them, and two projects import them. 
 older versions, so once it's listed or vetted locally, as below, they have updates waiting. The fake lists only public libraries real GitHub has, since the worker reads real GitHub. Continue to GitHub on `/me/private` installs the fake's GitHub App at once, which adds a private library
 and a private project. Nothing runs the worker locally, so a library added at `/me/add` stays in progress on
 `/me/add/run` until you run `make worker`, in another terminal, which checks it once, against the same database when
-`make web-dev` uses the local `rulemart` one; for another, give `make worker` that database too, such as
-`LOCAL_WORKER_DATABASE_URL='postgres://rulemart_worker:rulemart-worker-local@127.0.0.1:55432/rulemart_dev?sslmode=disable' make worker`.
+`make web-dev` uses the local `skillmart` one; for another, give `make worker` that database too, such as
+`LOCAL_WORKER_DATABASE_URL='postgres://skillmart_worker:skillmart-worker-local@127.0.0.1:55432/skillmart_dev?sslmode=disable' make worker`.
 After three minutes the page says
 the check is taking longer than usual, as it does when a deployed check's job is late. Each session seals its GitHub token with a key the build makes at start, so
 after a restart the dashboard asks you to sign in again before it reads the fake again.
@@ -51,14 +51,14 @@ repositories too, through a GitHub App of your own whose setup URL is `http://12
 such as a tunnel, so locally an uninstalled app is forgotten at the next read instead.
 
 Deployed, each secret comes from an SSM SecureString that the variable of the same name with `_PARAMETER` names, as
-[cmd/web](cmd/web/main.go) documents: `GITHUB_CLIENT_SECRET_PARAMETER` names `/rulemart/prod/github-client-secret`,
-`TOKEN_KEY_PARAMETER` `/rulemart/prod/token-key`, 32 random bytes in base64, `GITHUB_APP_PRIVATE_KEY_PARAMETER`
-`/rulemart/prod/github-app-key`, and `GITHUB_APP_WEBHOOK_SECRET_PARAMETER` `/rulemart/prod/github-app-webhook-secret`.
-`GITHUB_CLIENT_ID`, `GITHUB_APP_ID`, `GITHUB_APP_CLIENT_ID`, and `GITHUB_APP_SLUG` aren't secret. Rulemart's cookies are `Secure`, which Chrome accepts from
+[cmd/web](cmd/web/main.go) documents: `GITHUB_CLIENT_SECRET_PARAMETER` names `/skillmart/prod/github-client-secret`,
+`TOKEN_KEY_PARAMETER` `/skillmart/prod/token-key`, 32 random bytes in base64, `GITHUB_APP_PRIVATE_KEY_PARAMETER`
+`/skillmart/prod/github-app-key`, and `GITHUB_APP_WEBHOOK_SECRET_PARAMETER` `/skillmart/prod/github-app-webhook-secret`.
+`GITHUB_CLIENT_ID`, `GITHUB_APP_ID`, `GITHUB_APP_CLIENT_ID`, and `GITHUB_APP_SLUG` aren't secret. Skillmart's cookies are `Secure`, which Chrome accepts from
 `http://127.0.0.1`, as it would from no other plain-HTTP host but `localhost`.
 
 [catalog/vetted.yaml](catalog/vetted.yaml) vets fabricahq/public-rules, which has one release, so each of its rules has
-one version. The test library, fabricahq/code-rules-test-library, has what public-rules doesn't yet, but Rulemart
+one version. The test library, fabricahq/code-rules-test-library, has what public-rules doesn't yet, but Skillmart
 doesn't vet it, so locally its pages answer 404 until you list it or vet it. Listed, by signing in with
 `make web-dev`, adding it at `/me/add`, and running `make worker`, its pages show under the unvetted warning. Vetted,
 by ingesting it with `make ingest URL=https://github.com/fabricahq/code-rules-test-library` and adding it to
@@ -68,28 +68,28 @@ compare: its Releases tab, `/fabricahq/code-rules-test-library?tab=releases`, co
 rule's Versions tab compares two of its versions. Its `practices/testing/verify-retries` rule is retired, and its
 `techs/go/use-contexts` rule has assets of its own and shared ones, such as
 `/fabricahq/code-rules-test-library/techs/go/use-contexts/assets/example.go`. Run `make ingest` again to bring a
-library up to date, or `make worker` to update every vetted or listed one. To keep the local `rulemart` database for
+library up to date, or `make worker` to update every vetted or listed one. To keep the local `skillmart` database for
 other work, point the commands at another database on the same server, such as
-`LOCAL_DATABASE_URL='postgres://postgres:postgres@127.0.0.1:55432/rulemart_dev?sslmode=disable' make migrate`, after
-creating it with `docker exec rulemart-postgres createdb -U postgres rulemart_dev`; `make ingest` and `make web` take
+`LOCAL_DATABASE_URL='postgres://postgres:postgres@127.0.0.1:55432/skillmart_dev?sslmode=disable' make migrate`, after
+creating it with `docker exec skillmart-postgres createdb -U postgres skillmart_dev`; `make ingest` and `make web` take
 `LOCAL_WORKER_DATABASE_URL` and `LOCAL_WEB_DATABASE_URL` the same way.
 
 The [Makefile](Makefile) names the local database's connections. `make migrate` connects as the database's owner,
-with `LOCAL_DATABASE_URL`, and `make ingest` and `make worker` as `rulemart_worker`, with
+with `LOCAL_DATABASE_URL`, and `make ingest` and `make worker` as `skillmart_worker`, with
 `LOCAL_WORKER_DATABASE_URL`, unless you set `DATABASE_URL` or `DATABASE_URL_PARAMETER`; then they never fall back to
 the local database. `make ingest` and `make worker` read either one. `make migrate` needs a direct connection: it
 refuses a pooled `DATABASE_URL`, and from `DATABASE_URL_PARAMETER` it reads Neon's pooled connection string, as the
-functions do, and derives the direct one. `make web` connects with `LOCAL_WEB_DATABASE_URL` as `rulemart_web`. Each
-login may only do what its group roles' grants allow, as the deployed functions do: `rulemart_web` reads the
-catalog and writes accounts, sessions, GitHub snapshots and installations, listings, and stars, and `rulemart_worker` writes the catalog and records listings' checks. Each starts from `LOCAL_DB_HOST` and `LOCAL_DB_PORT`, as does
-`RULEMART_TEST_DATABASE_URL`, the server where tests create their databases.
+functions do, and derives the direct one. `make web` connects with `LOCAL_WEB_DATABASE_URL` as `skillmart_web`. Each
+login may only do what its group roles' grants allow, as the deployed functions do: `skillmart_web` reads the
+catalog and writes accounts, sessions, GitHub snapshots and installations, listings, and stars, and `skillmart_worker` writes the catalog and records listings' checks. Each starts from `LOCAL_DB_HOST` and `LOCAL_DB_PORT`, as does
+`SKILLMART_TEST_DATABASE_URL`, the server where tests create their databases.
 
 `make web-dev` names <http://127.0.0.1:8080>, the loopback address it serves at, as the pages' canonical origin, so
 robots.txt names <http://127.0.0.1:8080/sitemap.xml> and the social card points there too; `make web` names none, so
-it has no sitemap, unless `RULEMART_BASE_URL` names one, such as `https://rulemart.example`. To try Cloudflare
+it has no sitemap, unless `SKILLMART_BASE_URL` names one, such as `https://skillmart.example`. To try Cloudflare
 Web Analytics, set `CLOUDFLARE_WEB_ANALYTICS_TOKEN` to a site's token: pages then load its beacon, and the content
-security policy allows it. `/about` and `/privacy` describe Rulemart and what it keeps; when a change alters what
-Rulemart keeps, logs, or shares, update `/privacy` in `internal/platform/web/content/privacy.md` with it, as
+security policy allows it. `/about` and `/privacy` describe Skillmart and what it keeps; when a change alters what
+Skillmart keeps, logs, or shares, update `/privacy` in `internal/platform/web/content/privacy.md` with it, as
 [Edit a content page](#edit-a-content-page) says.
 
 Pages show the libraries [catalog/vetted.yaml](catalog/vetted.yaml) lists, by code host and the host's
@@ -114,12 +114,12 @@ and of all of them, the number of objects, the size of each file it reads, the c
 library is stored, and the rules' assets it lists and the bytes it keeps of them. It ingests any public library, vetted or not, so use it to backfill one.
 Set `GITHUB_TOKEN` if GitHub's rate limit for anonymous requests gets in the way. Against Neon, set
 `DATABASE_URL_PARAMETER` to the SSM parameter holding the worker's connection string,
-`/rulemart/prod/worker-database-url`, instead of `DATABASE_URL`, as the worker does. Ingestion parses libraries with
+`/skillmart/prod/worker-database-url`, instead of `DATABASE_URL`, as the worker does. Ingestion parses libraries with
 trailguide's `github.com/fabricahq/trailguide/trailguide` package at the version `go.mod` pins, so it reads only
 libraries released with a trailguide version that writes a format that version reads.
 
 To try a library that isn't on GitHub yet, such as one you just released into a local repository, pass `FROM`, a Git
-URL or a directory: `make ingest URL=https://github.com/fabricahq/public-library FROM=/path/to/library`. Rulemart still
+URL or a directory: `make ingest URL=https://github.com/fabricahq/public-library FROM=/path/to/library`. Skillmart still
 looks the repository up on GitHub by `URL`, which names it, then fetches the release tags from `FROM` instead. The
 catalog records `FROM` as where the worker fetches the library, so `FROM` works only with a database on this machine,
 and refuses a URL with credentials.
@@ -160,7 +160,7 @@ refuses to start when one names a value `contentValues` lacks or the front matte
 see it:
 
 ```sh
-make generate && go test -tags rulemartdev ./internal/platform/web -run 'About|Vetting|Privacy|Help|Content'
+make generate && go test -tags skillmartdev ./internal/platform/web -run 'About|Vetting|Privacy|Help|Content'
 
 For a live loop, run `make web-watch` instead of `make web-dev`: it regenerates, rebuilds, and restarts the server a few
 seconds after any Markdown, templ, CSS, Go, or JavaScript file changes; refresh the browser to see the result.
@@ -198,7 +198,7 @@ one they no longer generate, such as a file under an old name.
 
 ## Layout
 
-Rulemart runs on AWS and Neon. Fabrica's private infrastructure repositories define and deploy the AWS resources.
+Skillmart runs on AWS and Neon. Fabrica's private infrastructure repositories define and deploy the AWS resources.
 
 ```text
 CloudFront -> web Lambda (Function URL) -> Neon Postgres
@@ -231,7 +231,7 @@ web Lambda -> SQS, one job per new listing
   - `store` is the persistence contract, and `store/postgres` implements it, with every catalog query in `queries`
     and sqlc's output in `generated/catalogdb`.
   - `views` holds the plain values pages read.
-- `internal/contexts/accounts` owns accounts and sessions, and what Rulemart reads of each visitor's GitHub account,
+- `internal/contexts/accounts` owns accounts and sessions, and what Skillmart reads of each visitor's GitHub account,
   in the same layout: `domain` holds identities, accounts, session tokens, the key that seals each session's GitHub
   token, the GitHub snapshot, and the parser of a project's provenance file; `app` signs visitors in and out, reads
   their GitHub accounts into snapshots, and records the GitHub App's installations; `github` signs them in with
@@ -240,13 +240,13 @@ web Lambda -> SQS, one job per new listing
   with sqlc's output in `generated/accountsdb`.
 - `internal/platform` holds shared runtime: `database` owns the connection to Neon, `database/migrate` the
   migrations, `web` the HTTP server, templates, and static files, with the canonical address each page names from
-  `RULEMART_BASE_URL`, robots.txt and the sitemap, the about and privacy pages, the security headers and optional
+  `SKILLMART_BASE_URL`, robots.txt and the sitemap, the about and privacy pages, the security headers and optional
   analytics, sign-in, sign-out, the dashboard, adding a library and following its check, the GitHub App's install
-  return and webhook, listings, stars, rules' assets' pages and the images Rulemart serves,
+  return and webhook, listings, stars, rules' assets' pages and the images Skillmart serves,
   and the cart's page, its script, and its checkout, `queue` sends to the jobs queue, `secret`
   reads a secret from the environment or SSM, `logging` the JSON logger every command builds from
-  `LOG_LEVEL` and `RULEMART_RELEASE`, and `postgrestest` and `database/databasetest` the test databases.
-- `internal/lib/textdiff` compares two versions' text for the comparison pages, within bounded work. Rulemart parses
+  `LOG_LEVEL` and `SKILLMART_RELEASE`, and `postgrestest` and `database/databasetest` the test databases.
+- `internal/lib/textdiff` compares two versions' text for the comparison pages, within bounded work. Skillmart parses
   libraries with trailguide's `github.com/fabricahq/trailguide/trailguide` package, which `go.mod` pins.
 - `db/migrations` holds the schema as numbered SQL files.
 - `.github/ISSUE_TEMPLATE` holds the issue forms that pages link to report a library, ask to vet one, or report a
@@ -269,12 +269,12 @@ go tool goose -dir db/migrations -s create add_libraries sql
 - Migrations change the schema, not data for testing.
 - Give each catalog table an `id` primary key and keep its natural key, such as a library and a rule's path, as
   a unique constraint. Ingestion upserts on the natural keys, so a row keeps its id for as long as it exists.
-- Grant `rulemart_catalog_reader` what the web function needs from each new table, usually `SELECT` on what the
-  pages read, and nothing on tables the pages don't read. Grant `rulemart_catalog_writer` what ingestion writes,
-  and `rulemart_accounts_writer` what signing in and out, reading visitors' GitHub accounts, listing, and starring
-  write, and nothing more. Never grant to `rulemart_web`, `rulemart_worker`, or another login role: infrastructure owns
+- Grant `skillmart_catalog_reader` what the web function needs from each new table, usually `SELECT` on what the
+  pages read, and nothing on tables the pages don't read. Grant `skillmart_catalog_writer` what ingestion writes,
+  and `skillmart_accounts_writer` what signing in and out, reading visitors' GitHub accounts, listing, and starring
+  write, and nothing more. Never grant to `skillmart_web`, `skillmart_worker`, or another login role: infrastructure owns
   the logins and their memberships, and migrations own the grants, so a login can be replaced or rotated without a
-  migration. The site's tests read as `rulemart_web` and ingest as `rulemart_worker`, through their memberships, so
+  migration. The site's tests read as `skillmart_web` and ingest as `skillmart_worker`, through their memberships, so
   a missing grant fails them.
 - A migration must work with the release that's still running, because the schema changes before the functions
   do. Make a breaking change in two releases: add the new shape first, and remove the old one after nothing uses

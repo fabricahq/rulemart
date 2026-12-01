@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // skillsCatalog returns newCatalog with skills in example/rules: a stack of one forked skill, a standalone skill that
@@ -144,8 +144,8 @@ func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
 	}
 }
 
-// The page of a skill or stack in a library Rulemart hasn't vetted offers no way to install it, as checkout leaves
-// such skills out: it says Rulemart hasn't reviewed them and links to their source.
+// The page of a skill or stack in a library Skillmart hasn't vetted offers no way to install it, as checkout leaves
+// such skills out: it says Skillmart hasn't reviewed them and links to their source.
 func TestAnUnvettedLibrarysSkillAndStackPagesOfferNoInstall(t *testing.T) {
 	c := skillsCatalog()
 	skills := c.skills["example/rules"]
@@ -158,8 +158,8 @@ func TestAnUnvettedLibrarysSkillAndStackPagesOfferNoInstall(t *testing.T) {
 
 	for _, path := range []string{library + "/skills/build", library + "/skills/acme-correct", library + "/stacks/verification"} {
 		body := get(t, handler, path).Body.String()
-		if text := visibleText(t, body); !strings.Contains(text, "Rulemart hasn't reviewed this library's skills") || !strings.Contains(text, "Read the source") {
-			t.Errorf("%s doesn't say Rulemart hasn't reviewed the skills, with a link to their source", path)
+		if text := visibleText(t, body); !strings.Contains(text, "Skillmart hasn't reviewed this library's skills") || !strings.Contains(text, "Read the source") {
+			t.Errorf("%s doesn't say Skillmart hasn't reviewed the skills, with a link to their source", path)
 		}
 		if strings.Contains(body, "data-cart-add-skills") || strings.Contains(body, "trailguide project add source") {
 			t.Errorf("%s offers to install the skills", path)
@@ -186,7 +186,7 @@ func TestACuratedSkillAtABranchSaysItMoves(t *testing.T) {
 	}
 }
 
-// Search tags the skills and stacks of a library Rulemart hasn't vetted, which it shows when the visitor asks, and asks
+// Search tags the skills and stacks of a library Skillmart hasn't vetted, which it shows when the visitor asks, and asks
 // search engines not to follow their links, as it does an unvetted library's rules; a vetted library's it leaves be.
 func TestSearchTagsUnvettedSkillsAndStacks(t *testing.T) {
 	c := skillsCatalog()

@@ -1,4 +1,4 @@
-// Command ingest stores what a trailguide library's release tags published in Rulemart's catalog:
+// Command ingest stores what a trailguide library's release tags published in Skillmart's catalog:
 //
 //	ingest https://github.com/<owner>/<repository>
 //
@@ -9,7 +9,7 @@
 //
 // Set DATABASE_URL to a connection string, or DATABASE_URL_PARAMETER to the SSM parameter holding one, such as the
 // worker's, whose login can write the catalog and nothing else. GITHUB_TOKEN, or GITHUB_TOKEN_PARAMETER naming the SSM
-// parameter that holds it, authenticates the GitHub lookup when set. LOG_LEVEL and RULEMART_RELEASE configure its logs, as internal/platform/logging describes.
+// parameter that holds it, authenticates the GitHub lookup when set. LOG_LEVEL and SKILLMART_RELEASE configure its logs, as internal/platform/logging describes.
 package main
 
 import (
@@ -26,16 +26,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/github"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database"
-	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
-	"github.com/fabricahq/rulemart/internal/platform/logging"
-	"github.com/fabricahq/rulemart/internal/platform/secret"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/github"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database"
+	"github.com/fabricahq/skillmart/internal/platform/database/migrate"
+	"github.com/fabricahq/skillmart/internal/platform/logging"
+	"github.com/fabricahq/skillmart/internal/platform/secret"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 

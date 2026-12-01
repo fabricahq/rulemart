@@ -1,6 +1,6 @@
 // Package githubtest is a fake of the parts of GitHub's REST API that accounts read: users and their organizations,
 // repositories with files and tags, and installations of one GitHub App, which checks the app's JWTs. Tests serve it
-// with httptest, and a local build with the rulemartdev tag serves DevFake, so the dashboard works without GitHub.
+// with httptest, and a local build with the skillmartdev tag serves DevFake, so the dashboard works without GitHub.
 package githubtest
 
 import (
@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/lib/githubapp/githubapptest"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp/githubapptest"
 )
 
 // Fake is a fake GitHub. Set its fields before serving it; Handler serves it.
@@ -264,7 +264,7 @@ func (f *Fake) repositoryPage(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	// A user's token tells their permissions; an installation's reads, and pushes nothing, for Rulemart.
+	// A user's token tells their permissions; an installation's reads, and pushes nothing, for Skillmart.
 	push := false
 	for _, u := range f.Users {
 		if u.Token != "" && u.Token == bearer(r) {

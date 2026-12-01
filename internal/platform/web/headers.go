@@ -1,5 +1,5 @@
 // The headers every response carries: the content security policy, with Cloudflare's analytics when a token turns
-// them on, HTTPS only, and no frames, sniffing, or browser features Rulemart doesn't use.
+// them on, HTTPS only, and no frames, sniffing, or browser features Skillmart doesn't use.
 
 package web
 
@@ -15,7 +15,7 @@ import (
 const gitHubAuthorization = "https://github.com/login/oauth/authorize"
 
 // Cloudflare Web Analytics' beacon: the script pages load, and where it reports page views. Manual setup, for a site
-// Cloudflare doesn't proxy, as Rulemart, needs both in the content security policy.
+// Cloudflare doesn't proxy, as Skillmart, needs both in the content security policy.
 const (
 	analyticsScript   = "https://static.cloudflareinsights.com/beacon.min.js"
 	analyticsOrigin   = "https://static.cloudflareinsights.com"
@@ -34,9 +34,9 @@ type policies struct {
 }
 
 // newPolicies returns the policies for a site, with Cloudflare's analytics when analytics is true. Each allows only
-// Rulemart's own files, images from GitHub's avatar and raw file hosts, which rules and library owners use, requests to
-// Rulemart from its own scripts, such as the cart's checkout, and forms that submit to Rulemart, such as search. Rule
-// content comes from repositories Rulemart doesn't control, so nothing else may load or run, and no page may be framed.
+// Skillmart's own files, images from GitHub's avatar and raw file hosts, which rules and library owners use, requests to
+// Skillmart from its own scripts, such as the cart's checkout, and forms that submit to Skillmart, such as search. Rule
+// content comes from repositories Skillmart doesn't control, so nothing else may load or run, and no page may be framed.
 func newPolicies(analytics bool) policies {
 	build := func(formAction string) string {
 		scripts, connect := "'self'", "'self'"
@@ -69,13 +69,13 @@ func analyticsBeacon(token string) (string, error) {
 	return string(data), nil
 }
 
-// strictTransportSecurity keeps browsers on HTTPS for a year once they've visited, on Rulemart's domain and any name
+// strictTransportSecurity keeps browsers on HTTPS for a year once they've visited, on Skillmart's domain and any name
 // under it. CloudFront already redirects HTTP to HTTPS; this spares the redirect, and the unencrypted request before
 // it. It leaves out preload, which would commit the domain for good, while the domain may still change. Browsers ignore
 // it over plain HTTP, as locally.
 const strictTransportSecurity = "max-age=31536000; includeSubDomains"
 
-// permissionsPolicy turns off the browser features a page could ask for that Rulemart never uses, so neither its pages
+// permissionsPolicy turns off the browser features a page could ask for that Skillmart never uses, so neither its pages
 // nor a library's content can, and opts out of interest-based advertising's topics.
 var permissionsPolicy = strings.Join([]string{
 	"accelerometer=()", "browsing-topics=()", "camera=()", "display-capture=()", "geolocation=()", "gyroscope=()",
@@ -91,7 +91,7 @@ func withSecurityHeaders(policy string, next http.Handler) http.Handler {
 		header.Set("X-Content-Type-Options", "nosniff")
 		header.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		header.Set("Permissions-Policy", permissionsPolicy)
-		// Pages open no other window, so none can reach Rulemart's through window.opener, nor Rulemart another's.
+		// Pages open no other window, so none can reach Skillmart's through window.opener, nor Skillmart another's.
 		header.Set("Cross-Origin-Opener-Policy", "same-origin")
 		next.ServeHTTP(w, r)
 	})

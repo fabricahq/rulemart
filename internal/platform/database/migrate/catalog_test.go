@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // A rule, and each of its versions, belong to one library, so a reference to another library's group or release

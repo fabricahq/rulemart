@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -66,11 +66,11 @@ type Library struct {
 	// ingested.
 	AddedBy string
 	AddedAt time.Time
-	// SkillsKnown is whether Rulemart reads the skills of the library's latest release, which it does in library
+	// SkillsKnown is whether Skillmart reads the skills of the library's latest release, which it does in library
 	// schema version 3, and RequiredSkills the IDs of the skills it requires, which install with anything taken from it.
 	SkillsKnown    bool
 	RequiredSkills []string
-	// CuratedByVetted is whether a library Rulemart vets curates a skill from this library's repository.
+	// CuratedByVetted is whether a library Skillmart vets curates a skill from this library's repository.
 	CuratedByVetted bool
 }
 
@@ -142,7 +142,7 @@ type CanonicalGroup struct {
 	Name string
 	// Description is the list's one line saying which rules belong in the group.
 	Description string
-	// Icon is zero when Rulemart has no icon for the group.
+	// Icon is zero when Skillmart has no icon for the group.
 	Icon GroupIcon
 }
 
@@ -237,7 +237,7 @@ type Asset struct {
 	MediaType string
 	// Release is the number of the library release whose commit the copy is from.
 	Release int
-	// Kept reports whether the catalog keeps the file's bytes: Rulemart serves an image it keeps, and a page shows
+	// Kept reports whether the catalog keeps the file's bytes: Skillmart serves an image it keeps, and a page shows
 	// Markdown or text it keeps.
 	Kept bool
 }
@@ -253,7 +253,7 @@ type AssetPage struct {
 	Rules int
 }
 
-// AssetContent is the media type and bytes of an asset the catalog keeps, of which Rulemart serves only images.
+// AssetContent is the media type and bytes of an asset the catalog keeps, of which Skillmart serves only images.
 type AssetContent struct {
 	// Owner and Name are the library's spelling of its repository, as the code host spells it now.
 	Owner, Name string
@@ -600,12 +600,12 @@ type CartLibrary struct {
 	// Vetted is false for a library the release doesn't vet, which a listing names.
 	Vetted bool
 	// LatestRelease is the number of the library's latest release, and LatestCommit the commit its tag pointed to when
-	// Rulemart ingested it.
+	// Skillmart ingested it.
 	LatestRelease int
 	LatestCommit  string
-	// SkillsKnown is whether Rulemart reads the skills of the latest release, which it does in library schema version 3.
+	// SkillsKnown is whether Skillmart reads the skills of the latest release, which it does in library schema version 3.
 	SkillsKnown bool
-	// CuratedByVetted is whether a library Rulemart vets curates a skill from this library's repository.
+	// CuratedByVetted is whether a library Skillmart vets curates a skill from this library's repository.
 	CuratedByVetted bool
 	// Rules are the rules, current and retired, of the groups the cart names of the library, a rule's or a whole
 	// group's, in group path, then title and ID order.
@@ -779,7 +779,7 @@ type SitemapRule struct {
 type Dashboard struct {
 	// Owned are ordered by owner and name, without regard to case.
 	Owned []OwnedLibrary
-	// Imported are the libraries Rulemart has of those the projects name, ordered as Owned.
+	// Imported are the libraries Skillmart has of those the projects name, ordered as Owned.
 	Imported []ImportedLibrary
 }
 
@@ -804,7 +804,7 @@ type ImportedLibrary struct {
 // rules list apart, so it can remove it.
 type UncountedStar struct {
 	Library LibraryRef
-	// Vetted is false for a library Rulemart doesn't vet now, and Listed true when a listing names it.
+	// Vetted is false for a library Skillmart doesn't vet now, and Listed true when a listing names it.
 	Vetted, Listed bool
 	// Path is the starred rule's ID, and Title its newest version's title, or empty when the catalog has none.
 	Path, Title string

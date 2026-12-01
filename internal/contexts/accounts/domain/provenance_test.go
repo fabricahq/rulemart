@@ -9,10 +9,10 @@ import (
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
-// Rulemart's own provenance file, as Code Rules 0.2.0 wrote it before Code Rules was renamed trailguide, names one source
+// Skillmart's own provenance file, as Code Rules 0.2.0 wrote it before Code Rules was renamed trailguide, names one source
 // from GitHub, its release and groups, and every rule it holds at version 1.0.0.
 func TestParseProvenanceReadsAFileCodeRulesWrote(t *testing.T) {
-	data, err := os.ReadFile("testdata/rulemart-provenance.json")
+	data, err := os.ReadFile("testdata/skillmart-provenance.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +127,7 @@ func TestParseProvenanceLeavesOutASourceWhoseNameTrailGuideWouldNotTake(t *testi
 }
 
 // trailguide takes a source's address as written, so a project may name a GitHub library by its SSH address, and
-// Rulemart still knows which library that is; an address on another host names none.
+// Skillmart still knows which library that is; an address on another host names none.
 func TestGitHubLibraryReadsHTTPSAndSSHAddresses(t *testing.T) {
 	for address, want := range map[string]string{
 		"https://github.com/fabricahq/public-library":      "fabricahq/public-library",

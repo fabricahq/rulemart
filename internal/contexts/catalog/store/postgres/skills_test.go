@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // withSkills returns lib with a stack of one forked skill, a standalone skill that uses a curated one, and the curated
@@ -90,9 +90,9 @@ func TestCartLibrariesHoldTheLibrarysSkills(t *testing.T) {
 	}
 }
 
-// A library's page and the cart say whether Rulemart reads the skills of its latest release, which it does in library
+// A library's page and the cart say whether Skillmart reads the skills of its latest release, which it does in library
 // schema version 3's layout, and which skills it requires, which install with anything taken from it.
-func TestLibrariesSayWhichSkillsTheyRequireOnceRulemartReadsThem(t *testing.T) {
+func TestLibrariesSayWhichSkillsTheyRequireOnceSkillmartReadsThem(t *testing.T) {
 	s, _ := newStore(t)
 	lib := withSkills(goRules(2, current("techs/go/return-errors", added(1))))
 	lib.Skills[1].Level = domain.LevelRequired
@@ -100,7 +100,7 @@ func TestLibrariesSayWhichSkillsTheyRequireOnceRulemartReadsThem(t *testing.T) {
 
 	page, err := s.LibrarySkills(context.Background(), vetted, "example", "rules")
 	if err != nil || page.Library.SkillsKnown {
-		t.Fatalf("a library in another layout says Rulemart reads its skills: %+v, %v", page.Library, err)
+		t.Fatalf("a library in another layout says Skillmart reads its skills: %+v, %v", page.Library, err)
 	}
 
 	lib.Releases[1].Layout = domain.RulesLayout
@@ -115,7 +115,7 @@ func TestLibrariesSayWhichSkillsTheyRequireOnceRulemartReadsThem(t *testing.T) {
 	}
 }
 
-// A library and the cart say whether a library Rulemart vets curates skills from it, matching the curated skill's
+// A library and the cart say whether a library Skillmart vets curates skills from it, matching the curated skill's
 // origin to the library's repository whatever form of its address the curator wrote.
 func TestLibrariesSayWhetherAVettedLibraryCuratesFromThem(t *testing.T) {
 	s, _ := newStore(t)

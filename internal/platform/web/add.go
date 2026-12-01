@@ -18,11 +18,11 @@ import (
 
 	"github.com/a-h/templ"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 const (
@@ -113,7 +113,7 @@ func (s *server) createListing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The listing's own checks come before the one that asks GitHub, so an address that isn't a repository's, or one
-	// Rulemart already has, is told so without a request to GitHub.
+	// Skillmart already has, is told so without a request to GitHub.
 	repo, err := s.Listings.Check(r.Context(), v.account.ID, text)
 	if err == nil {
 		access, ok := s.writeAccess(w, r, *v.account, repo, back)
@@ -172,9 +172,9 @@ const (
 // problem says why the visitor can't add repo, as the add-a-library page says it.
 func (a writeAccess) problem(repo app.Repository) string {
 	if a == gitHubUnreadable {
-		return "Rulemart couldn't read " + repo.FullName() + " from GitHub just now. Try again."
+		return "Skillmart couldn't read " + repo.FullName() + " from GitHub just now. Try again."
 	}
-	return "Only someone with write access to " + repo.FullName() + " on GitHub can add it to Rulemart."
+	return "Only someone with write access to " + repo.FullName() + " on GitHub can add it to Skillmart."
 }
 
 // status is the HTTP status of the page that refuses a request to add a repository the visitor may not.
@@ -204,7 +204,7 @@ func (s *server) writeAccess(w http.ResponseWriter, r *http.Request, account acc
 }
 
 // explainRefusal sets view's problem to why the visitor can't add repo, by err, in the prototype's words, and reports
-// whether the page can go on. It answers the request itself, and returns false, with the page of a library Rulemart
+// whether the page can go on. It answers the request itself, and returns false, with the page of a library Skillmart
 // has already, or with a failure when err isn't a refusal.
 func (s *server) explainRefusal(w http.ResponseWriter, r *http.Request, view *addView, repo app.Repository, err error) bool {
 	var conflict *app.ListingConflict
@@ -215,7 +215,7 @@ func (s *server) explainRefusal(w http.ResponseWriter, r *http.Request, view *ad
 	switch {
 	case err == nil:
 		if private := view.privatePick(repo.FullName()); private {
-			view.problem = repo.FullName() + " is private. Private libraries can't be published on Rulemart."
+			view.problem = repo.FullName() + " is private. Private libraries can't be published on Skillmart."
 			return true
 		}
 	case errors.Is(err, app.ErrInvalidRepository):
@@ -224,21 +224,21 @@ func (s *server) explainRefusal(w http.ResponseWriter, r *http.Request, view *ad
 		view.problem = "You added " + listedName(conflict.Library, name) + " already."
 		view.problemLink, view.problemLinkText = runPageHref(listedName(conflict.Library, name)), "See how it went"
 	case errors.As(err, &conflict) && conflict.Checking && time.Since(conflict.RequestedAt) > checkingLonger:
-		view.problem = "Someone added " + name + ", and Rulemart's check of it is taking longer than usual. Rulemart checks it again within the hour."
+		view.problem = "Someone added " + name + ", and Skillmart's check of it is taking longer than usual. Skillmart checks it again within the hour."
 	case errors.As(err, &conflict) && conflict.Checking:
-		view.problem = "Someone added " + name + " a moment ago, and Rulemart is checking it."
+		view.problem = "Someone added " + name + " a moment ago, and Skillmart is checking it."
 	case errors.As(err, &conflict) && conflict.Library.Owner != "":
-		// As the prototype's form does: the library's page, which says Rulemart has it.
+		// As the prototype's form does: the library's page, which says Skillmart has it.
 		setNotice(w, alreadyListedKey)
 		seeOther(w, r, libraryHref(conflict.Library.Owner, conflict.Library.Name))
 		return false
 	case errors.As(err, &conflict):
-		view.problem = name + " is already on Rulemart."
+		view.problem = name + " is already on Skillmart."
 	case errors.Is(err, app.ErrAccountListingLimit):
-		view.problem = "You have " + strconv.Itoa(domain.MaxAccountListings) + " libraries Rulemart hasn't vetted, as many as an account may add. Remove one, such as one that failed, to add another."
+		view.problem = "You have " + strconv.Itoa(domain.MaxAccountListings) + " libraries Skillmart hasn't vetted, as many as an account may add. Remove one, such as one that failed, to add another."
 		view.problemLink, view.problemLinkText = dashboardHref, "My libraries"
 	case errors.Is(err, app.ErrListingsFull):
-		view.problem = "Rulemart isn't taking new libraries right now. Try again later."
+		view.problem = "Skillmart isn't taking new libraries right now. Try again later."
 	case errors.Is(err, app.ErrListingTooOften), errors.Is(err, app.ErrListingsBusy):
 		view.problem = tooOften(err)
 	default:
@@ -289,26 +289,26 @@ func (v addView) privatePick(fullName string) bool {
 type pickState int
 
 const (
-	// pickAdd is a public repository Rulemart doesn't have, which the visitor can add.
+	// pickAdd is a public repository Skillmart doesn't have, which the visitor can add.
 	pickAdd pickState = iota
-	// pickOnRulemart is one Rulemart has, vetted or listed.
-	pickOnRulemart
-	// pickAdding is one whose listing the visitor made, which Rulemart is checking, or whose check failed.
+	// pickOnSkillmart is one Skillmart has, vetted or listed.
+	pickOnSkillmart
+	// pickAdding is one whose listing the visitor made, which Skillmart is checking, or whose check failed.
 	pickAdding
 	// pickReadOnly is a public repository the visitor may read but not push to, so can't add.
 	pickReadOnly
-	// pickPrivate is a private repository, which Rulemart can't publish.
+	// pickPrivate is a private repository, which Skillmart can't publish.
 	pickPrivate
 )
 
 // The reasons a dimmed row of the picker gives for why its repository can't be added.
 const (
-	privateNote  = "Private libraries can't be published on Rulemart"
+	privateNote  = "Private libraries can't be published on Skillmart"
 	readOnlyNote = "Only someone with write access can add it"
 )
 
 // pickOrder orders the picker's rows by state.
-var pickOrder = map[pickState]int{pickAdd: 0, pickAdding: 1, pickOnRulemart: 2, pickReadOnly: 3, pickPrivate: 4}
+var pickOrder = map[pickState]int{pickAdd: 0, pickAdding: 1, pickOnSkillmart: 2, pickReadOnly: 3, pickPrivate: 4}
 
 // pickView is a repository on the picker.
 type pickView struct {
@@ -319,7 +319,7 @@ type pickView struct {
 	note string
 	// href is the library's page, or the page that follows its listing's check; action is where Add this library posts.
 	href, action string
-	// vetted is false for a library on Rulemart that isn't vetted, whose page link carries nofollow.
+	// vetted is false for a library on Skillmart that isn't vetted, whose page link carries nofollow.
 	vetted bool
 	// failed is true for a listing whose check failed.
 	failed bool
@@ -327,12 +327,12 @@ type pickView struct {
 
 // newPickViews returns the picker's rows: each library snapshot found, by what adding it would do, which for a public one
 // the visitor may only read is nothing, then each library
-// owned holds that snapshot didn't find, such as one too old for the read, as on Rulemart. login is the visitor's, whose
+// owned holds that snapshot didn't find, such as one too old for the read, as on Skillmart. login is the visitor's, whose
 // own libraries name no organization.
 func newPickViews(snapshot accounts.Snapshot, owned []views.OwnedLibrary, listings []views.AccountListing, login string) []pickView {
-	onRulemart := map[string]views.OwnedLibrary{}
+	onSkillmart := map[string]views.OwnedLibrary{}
 	for _, o := range owned {
-		onRulemart[strings.ToLower(o.Library.FullName())] = o
+		onSkillmart[strings.ToLower(o.Library.FullName())] = o
 	}
 	adding := map[string]domain.ListingState{}
 	for _, l := range listings {
@@ -358,13 +358,13 @@ func newPickViews(snapshot accounts.Snapshot, owned []views.OwnedLibrary, listin
 		key := strings.ToLower(lib.FullName())
 		seen[key] = true
 		pick := pickView{fullName: lib.FullName(), detail: detail("Public", lib.Release, lib.Owner), private: lib.Private}
-		o, on := onRulemart[key]
+		o, on := onSkillmart[key]
 		state, isAdding := adding[key]
 		switch {
 		case lib.Private:
 			pick.state, pick.detail, pick.note = pickPrivate, detail("Private", lib.Release, lib.Owner), privateNote
 		case on:
-			pick.state, pick.href, pick.vetted = pickOnRulemart, libraryHref(o.Library.Owner, o.Library.Name), o.Vetted
+			pick.state, pick.href, pick.vetted = pickOnSkillmart, libraryHref(o.Library.Owner, o.Library.Name), o.Vetted
 		case isAdding:
 			pick.state, pick.href, pick.failed = pickAdding, runPageHref(lib.FullName()), state == domain.ListingFailed
 		case !lib.Writable:
@@ -374,12 +374,12 @@ func newPickViews(snapshot accounts.Snapshot, owned []views.OwnedLibrary, listin
 		}
 		picks = append(picks, pick)
 	}
-	// As the prototype orders them: what the visitor can add first, then what Rulemart is adding, has, and can't take.
+	// As the prototype orders them: what the visitor can add first, then what Skillmart is adding, has, and can't take.
 	slices.SortStableFunc(picks, func(a, b pickView) int { return cmp.Compare(pickOrder[a.state], pickOrder[b.state]) })
 	for _, o := range owned {
 		if !seen[strings.ToLower(o.Library.FullName())] {
 			picks = append(picks, pickView{
-				fullName: o.Library.FullName(), detail: detail("Public", 0, o.Library.Owner), state: pickOnRulemart,
+				fullName: o.Library.FullName(), detail: detail("Public", 0, o.Library.Owner), state: pickOnSkillmart,
 				href: libraryHref(o.Library.Owner, o.Library.Name), vetted: o.Vetted,
 			})
 		}
@@ -389,7 +389,7 @@ func newPickViews(snapshot accounts.Snapshot, owned []views.OwnedLibrary, listin
 
 // runPage follows the check of the signed-in visitor's listing of the repository the repo parameter names: a checklist
 // that ticks once the check finds the library, saying what it found, or shows why it failed, with Try again and Remove.
-// While Rulemart is checking, the page follows the check, with poll.js or by reloading itself, until the check takes
+// While Skillmart is checking, the page follows the check, with poll.js or by reloading itself, until the check takes
 // longer than usual, as the listings page says, when the next is up to an hour away.
 func (s *server) runPage(w http.ResponseWriter, r *http.Request) {
 	account, ok := s.signedIn(w, r, returnPath(r.URL.RequestURI()))
@@ -462,7 +462,7 @@ type runView struct {
 	state    domain.ListingState
 	// failure says why the check failed, for a failed listing.
 	failure string
-	// library is the library once Rulemart has it, or nil.
+	// library is the library once Skillmart has it, or nil.
 	library *views.Library
 	// retry and remove are where Try again posts and where Remove leads, for the visitor's listing.
 	retry, remove string
@@ -472,7 +472,7 @@ type runView struct {
 	requested, here string
 }
 
-// done reports whether the library is live on Rulemart.
+// done reports whether the library is live on Skillmart.
 func (v runView) done() bool { return v.library != nil }
 
 // following reports whether the page follows the check every two seconds: while it runs, and isn't taking longer than

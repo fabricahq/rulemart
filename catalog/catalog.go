@@ -1,5 +1,5 @@
 // Package catalog holds the data the catalog ships with each release: the vetted libraries, trailguide's canonical
-// group list, and Rulemart's icons for its groups.
+// group list, and Skillmart's icons for its groups.
 package catalog
 
 import (
@@ -11,7 +11,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 //go:embed vetted.yaml
@@ -53,7 +53,7 @@ func parseVetted(input []byte) ([]domain.LibraryKey, error) {
 		library := domain.LibraryKey{Host: entry.Host, RepositoryID: entry.RepositoryID}
 		switch {
 		case entry.Host != domain.GitHub:
-			return nil, fmt.Errorf("read vetted libraries: libraries[%d]: expected host github, the only code host Rulemart reads", i)
+			return nil, fmt.Errorf("read vetted libraries: libraries[%d]: expected host github, the only code host Skillmart reads", i)
 		case !gitHubRepositoryID.MatchString(entry.RepositoryID):
 			return nil, fmt.Errorf("read vetted libraries: libraries[%d]: expected GitHub's numeric repository ID in repositoryID", i)
 		case entry.Repository == "":

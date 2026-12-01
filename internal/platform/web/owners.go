@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // ownerAliasPrefix starts every owner's other address, /o/{login}, the canonical one for an owner whose login a
@@ -36,7 +36,7 @@ func newOwnerView(page views.OwnerPage, libraries []libraryCard) ownerView {
 
 // owner shows the page of the owner the path names at /{owner}: the owner's login as GitHub spells it, their avatar,
 // and their vetted libraries. An owner with no vetted library has no page, even with a listed one, so listing a
-// repository can't create a page under Rulemart's address, and a login a site page reserves has its page at /o/
+// repository can't create a page under Skillmart's address, and a login a site page reserves has its page at /o/
 // instead. Another spelling of the login redirects to GitHub's.
 func (s *server) owner(w http.ResponseWriter, r *http.Request) {
 	login := r.PathValue("owner")

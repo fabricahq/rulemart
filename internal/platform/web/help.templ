@@ -4,26 +4,26 @@ package web
 
 // faqPage answers the questions visitors ask most, each a disclosure, and leads to feedback for any other.
 templ faqPage(c chrome) {
-	@layout(c, head{title: "FAQ · Rulemart", description: "What Rulemart and trailguide are, how rules, groups, and libraries work, and how to use them in your project.", section: faqHref}) {
+	@layout(c, head{title: "FAQ · Skillmart", description: "What Skillmart and trailguide are, how rules, groups, and libraries work, and how to use them in your project.", section: faqHref}) {
 		<div class="page wrap max-w-[760px]">
 			@label("") {
 				FAQ
 			}
 			<h1 class="title-xl mt-2.5 mb-6">Questions and answers</h1>
-			@faqItem("What is Rulemart?") {
-				<p>Rulemart is a catalog of engineering rules for AI coding agents. Teams publish the practices they've figured out, like how to handle errors or test retries, and you can browse them, see who publishes them, and add the ones you want to your own codebase.</p>
-				<p>Think of it as shopping for best practices instead of writing every rule yourself. To learn more, see <a href={ templ.SafeURL(aboutHref) }>About Rulemart</a>.</p>
+			@faqItem("What is Skillmart?") {
+				<p>Skillmart is a catalog of engineering rules for AI coding agents. Teams publish the practices they've figured out, like how to handle errors or test retries, and you can browse them, see who publishes them, and add the ones you want to your own codebase.</p>
+				<p>Think of it as shopping for best practices instead of writing every rule yourself. To learn more, see <a href={ templ.SafeURL(aboutHref) }>About Skillmart</a>.</p>
 			}
-			@faqItem("Can I use Rulemart with any project?") {
-				<p>Yes, in any language, public or private, as long as it uses <a href={ templ.SafeURL(trailGuideURL) }>trailguide</a>, Fabrica's open-source tool for managing agent rules. Rulemart is where you find rules, and trailguide adds them to your project and keeps them in sync.</p>
+			@faqItem("Can I use Skillmart with any project?") {
+				<p>Yes, in any language, public or private, as long as it uses <a href={ templ.SafeURL(trailGuideURL) }>trailguide</a>, Fabrica's open-source tool for managing agent rules. Skillmart is where you find rules, and trailguide adds them to your project and keeps them in sync.</p>
 				<p>If your project doesn't use trailguide yet, the checkout prompt has your agent set it up.</p>
 			}
 			@faqItem("What is trailguide?") {
-				<p>Rulemart uses <a href={ templ.SafeURL(trailGuideURL) }>trailguide</a> to add the rules you pick to your project and keep them in sync.</p>
+				<p>Skillmart uses <a href={ templ.SafeURL(trailGuideURL) }>trailguide</a> to add the rules you pick to your project and keep them in sync.</p>
 				<p>trailguide is an open-source package manager for engineering rules. Rules are Markdown files that tell agents how to write and review code. A project keeps its rules in a <code>.trailguide/</code> directory committed to version control, so the whole team and every agent work from the same rules.</p>
 				<p>Teams manage this guidance rule by rule, for a single repo or across their organization. They can share one library of rules between repos and still add or exclude rules where a project differs.</p>
 			}
-			@faqItem("How do I use Rulemart?") {
+			@faqItem("How do I use Skillmart?") {
 				<ol>
 					<li><b>Browse</b> rules by technology or practice, or search for what you need.</li>
 					<li><b>Add to cart</b> the rules you want.</li>
@@ -59,20 +59,20 @@ templ faqPage(c chrome) {
 				<p>Libraries publish new versions together in numbered library releases, such as <code>release/4</code>. When you update, trailguide previews every change, with each version's summary, and applies them once you confirm.</p>
 			}
 			@faqItem("Who can publish a library?") {
-				<p>Anyone with write access to a public trailguide library on GitHub can list it, signed in. Rulemart shows a library across the site, in its lists, groups, and search, once it has vetted it; until then, the library's pages show under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a>, with a warning, and the lists show it, tagged Unvetted, only to a visitor who chooses { unvettedOptInLabel }. Every library shows its owner and repository, so you can judge who stands behind it. Private libraries can't be listed.</p>
+				<p>Anyone with write access to a public trailguide library on GitHub can list it, signed in. Skillmart shows a library across the site, in its lists, groups, and search, once it has vetted it; until then, the library's pages show under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a>, with a warning, and the lists show it, tagged Unvetted, only to a visitor who chooses { unvettedOptInLabel }. Every library shows its owner and repository, so you can judge who stands behind it. Private libraries can't be listed.</p>
 			}
-			@faqItem("Do I need a Rulemart account?") {
+			@faqItem("Do I need a Skillmart account?") {
 				<p>No. You can browse, read rules, and check out without one.</p>
 				<p>A free account, using GitHub sign-in, adds:</p>
 				<ul>
-					<li><b>Easier checkout</b>, since Rulemart knows which of your GitHub projects use trailguide</li>
+					<li><b>Easier checkout</b>, since Skillmart knows which of your GitHub projects use trailguide</li>
 					<li><b>Project tracking</b>, so you see when rule updates are available for your projects that use trailguide</li>
 					<li><b>Stars</b> to save rules and help others find good ones</li>
-					<li><b>Library listing</b>, so you can list your own libraries on Rulemart</li>
+					<li><b>Library listing</b>, so you can list your own libraries on Skillmart</li>
 				</ul>
 			}
 			@faqItem("How do I give feedback?") {
-				<p>For Rulemart or trailguide itself, use the <a href={ templ.SafeURL(feedbackHref) }>feedback page</a>. Pick a topic, and it opens an issue on GitHub where we track and reply to it.</p>
+				<p>For Skillmart or trailguide itself, use the <a href={ templ.SafeURL(feedbackHref) }>feedback page</a>. Pick a topic, and it opens an issue on GitHub where we track and reply to it.</p>
 				<p>For a specific rule, open an issue in the library's repository, which the rule's page links. It goes to the people who publish the rule, since they maintain it.</p>
 			}
 			<p class="mt-7 mb-2.5 text-[13px] text-muted">Still have a question? <a href={ templ.SafeURL(feedbackHref) }>Ask us</a>.</p>
@@ -105,13 +105,13 @@ templ faqItemWithID(id, question string) {
 // feedbackPage offers a topic for each kind of feedback, each opening a prefilled issue on GitHub in the repository
 // that owns the topic, and says where feedback about one rule goes.
 templ feedbackPage(c chrome) {
-	@layout(c, head{title: "Feedback · Rulemart", description: "Tell us what to change about Rulemart or trailguide: pick a topic to open an issue on GitHub."}) {
+	@layout(c, head{title: "Feedback · Skillmart", description: "Tell us what to change about Skillmart or trailguide: pick a topic to open an issue on GitHub."}) {
 		<div class="page wrap max-w-[760px]">
 			@label("") {
 				Feedback
 			}
 			<h1 class="title-xl mt-2.5 mb-2.5">Give us feedback</h1>
-			<p class="mb-[26px] text-muted">Rulemart and trailguide are young, and we're changing them based on what you tell us. Pick a topic to open an issue on GitHub, where we track and reply to it.</p>
+			<p class="mb-[26px] text-muted">Skillmart and trailguide are young, and we're changing them based on what you tell us. Pick a topic to open an issue on GitHub, where we track and reply to it.</p>
 			for _, group := range feedbackGroups {
 				@labelHeading("mt-[22px] mb-2 first:mt-0") {
 					{ group.name }
@@ -122,9 +122,9 @@ templ feedbackPage(c chrome) {
 							@feedbackRow(topic.issueURL(), topic.label, topic.example)
 						}
 					}
-					if group.name == "Rulemart" {
+					if group.name == "Skillmart" {
 						@rowItem() {
-							@feedbackRow(reportProblemURL, "Something broken on Rulemart", "A page that's wrong, empty, or won't load.")
+							@feedbackRow(reportProblemURL, "Something broken on Skillmart", "A page that's wrong, empty, or won't load.")
 						}
 					}
 				}

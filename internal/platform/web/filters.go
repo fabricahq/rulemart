@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // ruleListView is what a page that lists rules shows around them: the filter sidebar and the results head with its sort
@@ -49,7 +49,7 @@ type libraryFilterView struct {
 type mineView struct {
 	// offered is true for a signed-in visitor, whom the sidebar offers My libraries.
 	offered bool
-	// gitHub is how Rulemart's read of the visitor's GitHub account went, which the list says while My libraries is on,
+	// gitHub is how Skillmart's read of the visitor's GitHub account went, which the list says while My libraries is on,
 	// or the zero view while it's off.
 	gitHub gitHubView
 }

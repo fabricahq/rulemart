@@ -176,7 +176,7 @@ type GetLibraryRow struct {
 }
 
 // GetLibrary returns the library owner/name that vetted holds or a listing names, with whether vetted holds it, its
-// latest release, how many current rules it holds and in how many groups, when it came to Rulemart: when its
+// latest release, how many current rules it holds and in how many groups, when it came to Skillmart: when its
 // listing was made, with the login of the account that made it, or when it was first ingested, without a listing, and
 // where its releases keep their files: the layout of each release whose layout differs from the release before's,
 // the first included, in layout_releases and layouts, in number order, and whether a library vetted holds curates a

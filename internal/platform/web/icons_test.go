@@ -14,7 +14,7 @@ import (
 )
 
 // Pages show group icons and the favicon with <img> and <link>, which run nothing, but a visitor can open a static
-// SVG's URL, where it is a document on Rulemart's origin. So a static SVG, vendored or Rulemart's own, may hold only
+// SVG's URL, where it is a document on Skillmart's origin. So a static SVG, vendored or Skillmart's own, may hold only
 // drawing: no scripts, event handlers, embedded documents, or references outside itself.
 func TestStaticSVGsHoldOnlyDrawing(t *testing.T) {
 	count := 0

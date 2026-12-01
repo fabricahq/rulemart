@@ -9,7 +9,7 @@
  * address chose. Where the sidebar's disclosure doesn't fold and the stylesheet can't show its content closed, it opens
  * it. */
 (() => {
-  const focusKey = 'rulemart:filters-focus';
+  const focusKey = 'skillmart:filters-focus';
 
   /** Returns params as Go's url.Values.Encode spells them, as the server spells a list's address: URLSearchParams
    * escapes ~ and leaves * as it is, the other way around. */
@@ -19,7 +19,7 @@
    * sorted, so the page a redirect respells is still the one the address leads to. */
   const addressKey = (address) => {
     const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-    const url = new URL(address, 'https://rulemart.invalid');
+    const url = new URL(address, 'https://skillmart.invalid');
     const params = [...url.searchParams].sort(([a, x], [b, y]) => compare(a, b) || compare(x, y));
     return JSON.stringify([url.pathname, params]);
   };

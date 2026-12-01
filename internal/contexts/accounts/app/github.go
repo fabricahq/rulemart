@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -61,12 +61,12 @@ type GitHubApp interface {
 	InstallationRepositories(ctx context.Context, token string, limit int) (repos []domain.GitHubRepository, more bool, err error)
 	// WebhookInstallation returns the ID of the installation a webhook delivery says changed, after checking its
 	// signature. It fails with domain.ErrBadSignature for a delivery GitHub didn't sign, and domain.ErrIgnoredEvent for
-	// one that changes nothing Rulemart keeps.
+	// one that changes nothing Skillmart keeps.
 	WebhookInstallation(ctx context.Context, event string, body []byte, signature string) (int64, error)
 }
 
-// ErrNoApp reports that Rulemart has no GitHub App to read private repositories with.
-var ErrNoApp = errors.New("Rulemart has no GitHub App to read private repositories with")
+// ErrNoApp reports that Skillmart has no GitHub App to read private repositories with.
+var ErrNoApp = errors.New("Skillmart has no GitHub App to read private repositories with")
 
 // ErrNotYourInstallation reports an installation of the GitHub App that is on neither the visitor's own account nor an
 // organization they own, or that GitHub doesn't know.
@@ -74,9 +74,9 @@ var ErrNotYourInstallation = errors.New("the installation isn't on the visitor's
 
 // ErrGitHubRead reports a read of a visitor's GitHub account that failed, such as when GitHub didn't answer: the
 // snapshot returned with it says so, and keeps what an earlier read found.
-var ErrGitHubRead = errors.New("Rulemart couldn't read the visitor's GitHub account")
+var ErrGitHubRead = errors.New("Skillmart couldn't read the visitor's GitHub account")
 
-// ErrGitHubReading reports that another request is reading the visitor's GitHub account and Rulemart has kept no read
+// ErrGitHubReading reports that another request is reading the visitor's GitHub account and Skillmart has kept no read
 // of it yet, so there's nothing to show until that read is kept.
 var ErrGitHubReading = errors.New("another request is reading the visitor's GitHub account, and none is kept yet")
 
@@ -100,7 +100,7 @@ type GitHubAccounts struct {
 	Now func() time.Time
 }
 
-// PrivateRepositories reports whether visitors can let Rulemart read their private repositories: whether there's a
+// PrivateRepositories reports whether visitors can let Skillmart read their private repositories: whether there's a
 // GitHub App to install.
 func (g GitHubAccounts) PrivateRepositories() bool { return g.App != nil }
 
@@ -113,7 +113,7 @@ func (g GitHubAccounts) InstallURL() string {
 }
 
 // Snapshot returns the account's snapshot, reading the visitor's GitHub account with session's token first when
-// Rulemart has none, such as after signing in. It fails with ErrNoGitHubToken when the session keeps no token GitHub
+// Skillmart has none, such as after signing in. It fails with ErrNoGitHubToken when the session keeps no token GitHub
 // takes, with an error wrapping ErrGitHubRead, beside the snapshot that says so, when the read failed, and with
 // ErrGitHubReading when another request is making the account's first read.
 func (g GitHubAccounts) Snapshot(ctx context.Context, account domain.Account, session domain.SessionToken) (domain.Snapshot, error) {
@@ -370,7 +370,7 @@ func (g GitHubAccounts) installationRepositories(ctx context.Context, installati
 	}
 	for i := range repos {
 		repos[i].Installation = installation.ID
-		// An installation's token reads private repositories for Rulemart, which doesn't list them, so it may push to none.
+		// An installation's token reads private repositories for Skillmart, which doesn't list them, so it may push to none.
 		repos[i].Writable = false
 	}
 	return repos, token, more, nil
@@ -379,7 +379,7 @@ func (g GitHubAccounts) installationRepositories(ctx context.Context, installati
 // inspect returns repo as a library when it holds a library manifest and has a library release tag, and as a project
 // when its trailguide directory, .trailguide or, before it's renamed, .code-rules, holds a lockfile that parses with its
 // configuration, as trailguide 0.7 and later write it, or else a provenance file that parses, as earlier versions wrote
-// it, reading them with token. A lockfile, provenance file, or configuration Rulemart can't parse, or a configuration
+// it, reading them with token. A lockfile, provenance file, or configuration Skillmart can't parse, or a configuration
 // too large to read, makes no project or library, rather than failing the read. A lockfile or provenance file too large
 // to read fails it.
 func (g GitHubAccounts) inspect(ctx context.Context, token string, listed domain.GitHubRepository) (*domain.PublishableRepository, *domain.Project, error) {
@@ -494,7 +494,7 @@ func compareRepositories(a, b domain.Repository) int {
 	return cmp.Compare(strings.ToLower(a.FullName()), strings.ToLower(b.FullName()))
 }
 
-// Maintains reports whether the visitor may add repo to Rulemart: whether their GitHub token, which session keeps, may
+// Maintains reports whether the visitor may add repo to Skillmart: whether their GitHub token, which session keeps, may
 // push to it, as GitHub tells now, rather than as the snapshot last read. It fails with ErrNoGitHubToken when the
 // session keeps no token GitHub takes, and with another error when GitHub can't be read.
 func (g GitHubAccounts) Maintains(ctx context.Context, session domain.SessionToken, repo domain.Repository) (bool, error) {
@@ -518,7 +518,7 @@ func (g GitHubAccounts) Installations(ctx context.Context, accountID int64) ([]d
 }
 
 // Install records that the account reads private repositories through installation id, which GitHub returned the
-// visitor to Rulemart with, once GitHub confirms it's on the visitor's own account, or on an organization the visitor
+// visitor to Skillmart with, once GitHub confirms it's on the visitor's own account, or on an organization the visitor
 // owns, as only an owner can install an app on all of an organization's repositories. Then it reads the visitor's GitHub
 // account again at once, with the repositories the installation reads, even within domain.RefreshInterval of the last
 // read, since GitHub returns the visitor here after they change those repositories too. It fails with ErrNoApp without
@@ -604,7 +604,7 @@ func (g GitHubAccounts) Deliver(ctx context.Context, delivery domain.Delivery) e
 	}
 	id, err := g.App.WebhookInstallation(ctx, delivery.Event, delivery.Body, delivery.Signature)
 	// Only once the signature is GitHub's may the answer say more, and GitHub always sends an ID, even with a delivery
-	// Rulemart does nothing for, such as a ping.
+	// Skillmart does nothing for, such as a ping.
 	if err != nil && !errors.Is(err, domain.ErrIgnoredEvent) {
 		return err
 	}

@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/lib/textdiff"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/lib/textdiff"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -26,7 +26,7 @@ const (
 )
 
 // changeKinds are the kinds of change, in the order trailguide's release notes list them, with each section's title
-// and the word its count uses. trailguide records a rename as a new rule and a retired one; Rulemart lists it once,
+// and the word its count uses. trailguide records a rename as a new rule and a retired one; Skillmart lists it once,
 // after the new rules.
 var changeKinds = []struct {
 	change      trailguide.Change
@@ -146,7 +146,7 @@ type changeItem struct {
 	href, title, id string
 	// versionsLabel is text before versions, such as "last version" for a retired rule.
 	versionsLabel string
-	// versions is "1.0.0 → 1.1.0", or one version for a new or retired rule, which compareHref links when Rulemart can
+	// versions is "1.0.0 → 1.1.0", or one version for a new or retired rule, which compareHref links when Skillmart can
 	// compare them.
 	versions, compareHref string
 	// notes are the summaries of each version published between the releases, newest first, labeled with their
@@ -620,7 +620,7 @@ func newRuleComparisonView(r ruleView, comparison views.RuleComparison, mode dif
 	switch {
 	case v.diff.state != views.TextShown:
 		// Without a diff the page can't tell whether the file changed, and the diff's box says why.
-		v.span = "Rulemart can't compare this rule's file between " + releases + "."
+		v.span = "Skillmart can't compare this rule's file between " + releases + "."
 	case v.diff.unchanged:
 		v.span = "0 files changed between " + releases + ", limited to this rule's file."
 	default:

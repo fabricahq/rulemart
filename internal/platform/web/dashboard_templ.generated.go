@@ -13,7 +13,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // The dashboard's pieces: a dashed note; the heading of one of a tab's groups, when it has more than one, in sentence
@@ -185,7 +185,7 @@ func dashboardPage(c chrome, d dashboardView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: "Dashboard · Rulemart", noindex: true, deleteAccount: d.tab == accountTab}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: "Dashboard · Skillmart", noindex: true, deleteAccount: d.tab == accountTab}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -202,7 +202,7 @@ func nameOrLogin(a accountView) string {
 }
 
 // dashboardTabs are the dashboard's tabs, each but Account with the count of its rows: My libraries; Projects, where
-// Rulemart can read visitors' GitHub accounts; Starred rules, where visitors can star; and Account.
+// Skillmart can read visitors' GitHub accounts; Starred rules, where visitors can star; and Account.
 func dashboardTabs(d dashboardView) []tab {
 	tabs := []tab{{name: "My libraries", href: dashboardHref, count: len(d.mine) + len(d.listedByYou), on: d.tab == ""}}
 	if d.gitHub.available {
@@ -215,7 +215,7 @@ func dashboardTabs(d dashboardView) []tab {
 }
 
 // librariesContent is My libraries: the libraries the visitor and their organizations publish, then how to add one,
-// then what Rulemart read of GitHub.
+// then what Skillmart read of GitHub.
 func librariesContent(d dashboardView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -293,7 +293,7 @@ func librariesContent(d dashboardView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "\">No library of yours or your organizations' is on Rulemart yet.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "\">No library of yours or your organizations' is on Skillmart yet.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -496,7 +496,7 @@ func groupHeading(id, name string, count int) templ.Component {
 }
 
 // myLibraryRow is a row of My libraries: the library's name, leading to its page or to the check that adds it, its
-// stars, where Rulemart counts them, New, and its state; then its repository and what its state says of it; and, for a
+// stars, where Skillmart counts them, New, and its state; then its repository and what its state says of it; and, for a
 // listing of the visitor's, Try again when its check failed, and Remove, after what its state says, as small text
 // actions.
 func myLibraryRow(m myLibraryView) templ.Component {
@@ -899,7 +899,7 @@ func libraryStateBadge(state libraryState) templ.Component {
 }
 
 // projectsContent is Projects: the libraries the visitor's projects use, with the updates waiting for each project,
-// then what Rulemart read of GitHub, and where it read the projects' libraries.
+// then what Skillmart read of GitHub, and where it read the projects' libraries.
 func projectsContent(d dashboardView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -949,17 +949,17 @@ func projectsContent(d dashboardView) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if d.gitHub.reading {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "Rulemart is reading your projects.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "Skillmart is reading your projects.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			} else if d.gitHub.readAt == "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "Rulemart hasn't read your projects yet.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "Skillmart hasn't read your projects yet.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "None of your projects imports a library that's on Rulemart.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "None of your projects imports a library that's on Skillmart.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1335,7 +1335,7 @@ func starredContent(d dashboardView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 96, "</span></h2><p class=\"mt-1.5 mb-2.5 text-[13px] text-muted\">These stars count toward no rule Rulemart shows now. Rulemart keeps them, in case their library comes back; unstar them to let them go.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 96, "</span></h2><p class=\"mt-1.5 mb-2.5 text-[13px] text-muted\">These stars count toward no rule Skillmart shows now. Skillmart keeps them, in case their library comes back; unstar them to let them go.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

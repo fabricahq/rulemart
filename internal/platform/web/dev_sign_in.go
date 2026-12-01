@@ -1,6 +1,6 @@
-//go:build rulemartdev
+//go:build skillmartdev
 
-// Sign in as a test user, without GitHub, in a local build. Only a build with the rulemartdev tag compiles this file,
+// Sign in as a test user, without GitHub, in a local build. Only a build with the skillmartdev tag compiles this file,
 // as make web-dev does; release builds never set the tag, so their web function has no such route, and
 // cmd/web's tests check the release build's binary for it.
 
@@ -10,10 +10,10 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github/githubtest"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github/githubtest"
 )
 
-// DevSignIn reports whether this build lets visitors sign in as a test user. Only a rulemartdev build does.
+// DevSignIn reports whether this build lets visitors sign in as a test user. Only a skillmartdev build does.
 const DevSignIn = true
 
 // devSignInPattern is the dev sign-in's route: POST, with the test user's login in the as parameter and where to

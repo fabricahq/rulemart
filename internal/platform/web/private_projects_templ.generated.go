@@ -11,7 +11,7 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 // privatePage is the prototype's page about private projects: the permissions the GitHub App asks for and why, what
-// Rulemart never does, and what's worth knowing, then Continue to GitHub, or once installed, Done and the way to stop.
+// Skillmart never does, and what's worth knowing, then Continue to GitHub, or once installed, Done and the way to stop.
 func privatePage(c chrome, v privateView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -67,7 +67,7 @@ func privatePage(c chrome, v privateView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\">Optional</span><h1 class=\"title-xl mt-3 mb-2\">Include your private projects?</h1><p class=\"mb-[22px] text-muted\">Rulemart already sees your public repos. To also list private projects that use trailguide, install the Rulemart GitHub App on the repos you choose. GitHub will ask you to approve these permissions:</p><div><table class=\"w-full border-collapse text-[13.5px]\"><thead><tr>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\">Optional</span><h1 class=\"title-xl mt-3 mb-2\">Include your private projects?</h1><p class=\"mb-[22px] text-muted\">Skillmart already sees your public repos. To also list private projects that use trailguide, install the Skillmart GitHub App on the repos you choose. GitHub will ask you to approve these permissions:</p><div><table class=\"w-full border-collapse text-[13.5px]\"><thead><tr>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -265,7 +265,7 @@ func privatePage(c chrome, v privateView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "\">Only applies if you install.</td></tr></tbody></table></div><div class=\"mt-5 grid grid-cols-2 gap-4 max-narrow:grid-cols-1\"><div class=\"min-w-0 rounded-card border border-border bg-paper p-4\"><b class=\"font-semibold\">We never</b><ul class=\"mt-2 list-disc pl-[18px] text-[13px] text-muted\"><li>Write to your repos, or open issues or PRs</li><li>Store your code. We keep library names, versions, and group IDs</li><li>Show private projects to anyone else, or count them in public numbers</li></ul></div><div class=\"min-w-0 rounded-card border border-border bg-paper p-4\"><b class=\"font-semibold\">Worth knowing</b><p class=\"mt-2 text-[13px] text-muted\">GitHub can't limit an app to one folder, so “Contents” technically covers each repo you select. Rulemart only reads the files above. Choose <b class=\"font-semibold text-ink\">Only select repositories</b> on GitHub to keep the scope small.</p></div></div><div class=\"mt-[26px] flex flex-wrap items-center gap-2.5\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "\">Only applies if you install.</td></tr></tbody></table></div><div class=\"mt-5 grid grid-cols-2 gap-4 max-narrow:grid-cols-1\"><div class=\"min-w-0 rounded-card border border-border bg-paper p-4\"><b class=\"font-semibold\">We never</b><ul class=\"mt-2 list-disc pl-[18px] text-[13px] text-muted\"><li>Write to your repos, or open issues or PRs</li><li>Store your code. We keep library names, versions, and group IDs</li><li>Show private projects to anyone else, or count them in public numbers</li></ul></div><div class=\"min-w-0 rounded-card border border-border bg-paper p-4\"><b class=\"font-semibold\">Worth knowing</b><p class=\"mt-2 text-[13px] text-muted\">GitHub can't limit an app to one folder, so “Contents” technically covers each repo you select. Skillmart only reads the files above. Choose <b class=\"font-semibold text-ink\">Only select repositories</b> on GitHub to keep the scope small.</p></div></div><div class=\"mt-[26px] flex flex-wrap items-center gap-2.5\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -425,7 +425,7 @@ func privatePage(c chrome, v privateView) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if v.installed {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<p class=\"mt-5 text-[13px] text-muted\">Choose which repos Rulemart reads, or uninstall the app, in its settings on GitHub: ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<p class=\"mt-5 text-[13px] text-muted\">Choose which repos Skillmart reads, or uninstall the app, in its settings on GitHub: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -474,7 +474,7 @@ func privatePage(c chrome, v privateView) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "Removing access here only stops Rulemart reading them.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "Removing access here only stops Skillmart reading them.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -485,7 +485,7 @@ func privatePage(c chrome, v privateView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: "Include private projects · Rulemart", noindex: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: "Include private projects · Skillmart", noindex: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -10,9 +10,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // ErrNotFound reports a library or rule that isn't in the catalog, a library that's neither vetted nor listed, a
@@ -133,9 +133,9 @@ func (p Pages) AssetPage(ctx context.Context, owner, name, rulePath, assetPath s
 }
 
 // AssetImage returns the image at assetPath in the library owner/name, one of the own assets of the rule at rulePath
-// or a shared one when rulePath is empty, as the store's AssetContent matches them, as Rulemart serves it, or
-// ErrNotFound when there's no such library or rule, or it keeps no image there: Rulemart serves no other file, so no
-// library can serve a page from Rulemart's origin.
+// or a shared one when rulePath is empty, as the store's AssetContent matches them, as Skillmart serves it, or
+// ErrNotFound when there's no such library or rule, or it keeps no image there: Skillmart serves no other file, so no
+// library can serve a page from Skillmart's origin.
 func (p Pages) AssetImage(ctx context.Context, owner, name, rulePath, assetPath string) (views.AssetContent, error) {
 	image, err := p.Store.AssetContent(ctx, p.Vetted, owner, name, rulePath, assetPath)
 	if err != nil {

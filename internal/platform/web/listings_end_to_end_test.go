@@ -11,21 +11,21 @@ import (
 	"strings"
 	"testing"
 
-	shipped "github.com/fabricahq/rulemart/catalog"
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github/githubtest"
-	accountspostgres "github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/jobs"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	shipped "github.com/fabricahq/skillmart/catalog"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github/githubtest"
+	accountspostgres "github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/jobs"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // A visitor signs in, lists a library, and the worker checks it, each as its function's role, so a missing grant
@@ -84,7 +84,7 @@ changes: {techs/go/return-errors: {change: new, summaries: [Add the rule.]}}
 		t.Fatalf("listing answered %d and queued %q", listed.StatusCode, queue.bodies)
 	}
 	assertShows(t, body(t, send(t, handler, request{method: http.MethodGet, target: "/me", cookies: cookies})),
-		"My libraries 1", "Checking example/rules · Rulemart is checking it on GitHub.")
+		"My libraries 1", "Checking example/rules · Skillmart is checking it on GitHub.")
 	run := body(t, send(t, handler, request{method: http.MethodGet, target: listed.Header.Get("Location"), cookies: cookies}))
 	assertShows(t, run, "Adding example/rules", "In progress: Looking for the library manifest in example/rules")
 	if !strings.Contains(run, "data-polling") || !strings.Contains(run, `http-equiv="refresh"`) {
@@ -106,7 +106,7 @@ changes: {techs/go/return-errors: {change: new, summaries: [Add the rule.]}}
 	assertShows(t, body(t, send(t, handler, request{method: http.MethodGet, target: "/me", cookies: cookies})),
 		"My libraries 1", "Unvetted example/rules · 1 rule")
 	run = body(t, send(t, handler, request{method: http.MethodGet, target: listed.Header.Get("Location"), cookies: cookies}))
-	assertShows(t, run, "Done: Found rule-library.yaml in example/rules", "example/rules is live on Rulemart.", "View library page")
+	assertShows(t, run, "Done: Found rule-library.yaml in example/rules", "example/rules is live on Skillmart.", "View library page")
 	if strings.Contains(run, "data-polling") {
 		t.Error("the check's page follows a check that's done")
 	}

@@ -7,10 +7,10 @@ import (
 	"net/url"
 	"testing"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accountspostgres "github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accountspostgres "github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // A visitor signs in with GitHub, browses signed in, and signs out, with accounts stored as the web function's role

@@ -1,5 +1,5 @@
 /** @fileoverview The cart, which lives in the visitor's browser, as the prototype's does, so it needs no account and
- * the pages stay the same for everyone. It keeps localStorage's rulemart-cart: cart, the ordered keys of whole groups,
+ * the pages stay the same for everyone. It keeps localStorage's skillmart-cart: cart, the ordered keys of whole groups,
  * group::owner/repo::kind/group, and rules, owner/repo::kind/group/slug, at most 100; fork, the rules the visitor
  * forks; restOfGroups, the libraries whose picked rules' groups they add the rest of; repo, where checkout's texts go;
  * project, the signed-in visitor's project checkout is for, as owner/name, new for one that doesn't use trailguide yet,
@@ -8,11 +8,11 @@
  * holds its rule or an item of its library, so the choices stay as small as the cart, which the server bounds. It
  * paints the header's count and each page's cart controls from the data attributes the page renders, opens the dialogs
  * that add, and toasts what changed. The cart's page, which cart-page.js renders, reads and changes the cart only
- * through window.rulemartCart, and learns of each change, here or in another tab, from the rulemart:cart event. A
+ * through window.skillmartCart, and learns of each change, here or in another tab, from the skillmart:cart event. A
  * library's groups view keeps the groups ticked to add in its address, as sel, and in its links to each group's page.
  * Without JavaScript, or storage, there's no cart: the stylesheet hides every control marked data-needs-script. */
 (() => {
-  const STORE = 'rulemart-cart';
+  const STORE = 'skillmart-cart';
   // How many items a cart holds, and how long a key may be, as the header's cart link says the server bounds them.
   const link = document.querySelector('[data-cart-link]');
   if (!link) return;
@@ -129,11 +129,11 @@
 
   /** Return how many items the cart holds, a rule whose whole group it holds too counting with the group. */
   const itemCount = () => state.cart.filter((key) => !inCart(groupKeyOf(key))).length;
-  const toast = (text) => window.rulemartToast?.(text);
+  const toast = (text) => window.skillmartToast?.(text);
 
   /** Add keys the cart doesn't hold, in order, while it has room, and return how many it added, saying so when the
    * cart is full. Keys it holds already count as added, since the visitor sees them in it. confirmed, when given, is
-   * the library the visitor confirmed adding them from though Rulemart doesn't vet it, which is recorded with them,
+   * the library the visitor confirmed adding them from though Skillmart doesn't vet it, which is recorded with them,
    * since a confirmation lasts only while the cart holds an item of its library. */
   function add(keys, confirmed = '') {
     const adding = distinctKeys(keys.filter((key) => validKey(key) && !inCart(key)));
@@ -167,7 +167,7 @@
     save();
   }
 
-  /** Record that the visitor confirmed adding from library, which Rulemart doesn't vet, and whose items the cart holds. */
+  /** Record that the visitor confirmed adding from library, which Skillmart doesn't vet, and whose items the cart holds. */
   function confirm(library) {
     setLibraryFlag(state.confirmed, library, true);
     save();
@@ -202,7 +202,7 @@
     paintCount();
     paintControls();
     paintGroups();
-    window.dispatchEvent(new CustomEvent('rulemart:cart'));
+    window.dispatchEvent(new CustomEvent('skillmart:cart'));
   }
 
   /** Paint the header's cart link: the count of items, a whole group counting once, with the rules of it the cart
@@ -456,9 +456,9 @@
     if (!inside) dialog.close();
   });
 
-  // The cart's store, which the cart's page, cart-page.js, changes the cart through, and the rulemart:cart event, which
+  // The cart's store, which the cart's page, cart-page.js, changes the cart through, and the skillmart:cart event, which
   // every change sends once the page's controls show it.
-  window.rulemartCart = {
+  window.skillmartCart = {
     /** Return a copy of the cart: cart, fork, restOfGroups, repo, project, and confirmed, as localStorage keeps them. */
     state: () => structuredClone(state),
     inCart,

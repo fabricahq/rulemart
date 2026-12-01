@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
 )
 
 // Store keeps accounts and their sessions. It finds a session by its token's hash, never the token.

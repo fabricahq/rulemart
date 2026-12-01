@@ -23,25 +23,25 @@ func (liveKey) Forget()                                 {}
 // The worker reads public repositories that aren't part of the app's installation, such as a listed library's, with
 // the installation's token, so this checks, against real GitHub, that the token reads a public repository outside the
 // installation, its contents, tags, and releases, at the authenticated rate limit rather than the 60 requests an hour
-// GitHub allows without one. It runs only when RULEMART_GITHUB_APP_ID names the app, and
-// RULEMART_GITHUB_APP_PRIVATE_KEY holds its key, in PEM, or RULEMART_GITHUB_APP_PRIVATE_KEY_FILE names a file holding
-// it. RULEMART_GITHUB_APP_INSTALLATION_ACCOUNT names the account whose installation it uses, fabricahq unless set, and
-// RULEMART_GITHUB_PUBLIC_REPOSITORY the repository it reads, cli/cli unless set, which must be public and outside the
+// GitHub allows without one. It runs only when SKILLMART_GITHUB_APP_ID names the app, and
+// SKILLMART_GITHUB_APP_PRIVATE_KEY holds its key, in PEM, or SKILLMART_GITHUB_APP_PRIVATE_KEY_FILE names a file holding
+// it. SKILLMART_GITHUB_APP_INSTALLATION_ACCOUNT names the account whose installation it uses, fabricahq unless set, and
+// SKILLMART_GITHUB_PUBLIC_REPOSITORY the repository it reads, cli/cli unless set, which must be public and outside the
 // installation. Run it with -v to see GitHub's answers.
 func TestLiveAnInstallationTokenReadsPublicRepositoriesOutsideTheInstallation(t *testing.T) {
-	id, key := os.Getenv("RULEMART_GITHUB_APP_ID"), os.Getenv("RULEMART_GITHUB_APP_PRIVATE_KEY")
-	if file := os.Getenv("RULEMART_GITHUB_APP_PRIVATE_KEY_FILE"); file != "" && key == "" {
+	id, key := os.Getenv("SKILLMART_GITHUB_APP_ID"), os.Getenv("SKILLMART_GITHUB_APP_PRIVATE_KEY")
+	if file := os.Getenv("SKILLMART_GITHUB_APP_PRIVATE_KEY_FILE"); file != "" && key == "" {
 		text, err := os.ReadFile(file)
 		if err != nil {
-			t.Fatalf("read RULEMART_GITHUB_APP_PRIVATE_KEY_FILE: %v", err)
+			t.Fatalf("read SKILLMART_GITHUB_APP_PRIVATE_KEY_FILE: %v", err)
 		}
 		key = string(text)
 	}
 	if id == "" || key == "" {
-		t.Skip("set RULEMART_GITHUB_APP_ID, and RULEMART_GITHUB_APP_PRIVATE_KEY or RULEMART_GITHUB_APP_PRIVATE_KEY_FILE, to check the GitHub App against real GitHub")
+		t.Skip("set SKILLMART_GITHUB_APP_ID, and SKILLMART_GITHUB_APP_PRIVATE_KEY or SKILLMART_GITHUB_APP_PRIVATE_KEY_FILE, to check the GitHub App against real GitHub")
 	}
-	account := cmp.Or(os.Getenv("RULEMART_GITHUB_APP_INSTALLATION_ACCOUNT"), "fabricahq")
-	repository := cmp.Or(os.Getenv("RULEMART_GITHUB_PUBLIC_REPOSITORY"), "cli/cli")
+	account := cmp.Or(os.Getenv("SKILLMART_GITHUB_APP_INSTALLATION_ACCOUNT"), "fabricahq")
+	repository := cmp.Or(os.Getenv("SKILLMART_GITHUB_PUBLIC_REPOSITORY"), "cli/cli")
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	app := New(Config{Issuer: id, PrivateKey: liveKey(key)})
@@ -58,7 +58,7 @@ func TestLiveAnInstallationTokenReadsPublicRepositoriesOutsideTheInstallation(t 
 	t.Logf("minted a token that expires at %s", token.ExpiresAt.Format(time.RFC3339))
 
 	if installed := installationRepositories(ctx, t, token.Value); installed[strings.ToLower(repository)] {
-		t.Fatalf("%s is part of the installation; set RULEMART_GITHUB_PUBLIC_REPOSITORY to a public repository outside it", repository)
+		t.Fatalf("%s is part of the installation; set SKILLMART_GITHUB_PUBLIC_REPOSITORY to a public repository outside it", repository)
 	} else {
 		t.Logf("the installation reads %d repositories, and %s isn't one of them", len(installed), repository)
 	}
@@ -116,7 +116,7 @@ func read(ctx context.Context, t *testing.T, token, path string, v any) {
 	}
 	request.Header.Set("Accept", "application/vnd.github+json")
 	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	request.Header.Set("User-Agent", "Rulemart")
+	request.Header.Set("User-Agent", "Skillmart")
 	request.Header.Set("Authorization", "Bearer "+token)
 	response, err := http.DefaultClient.Do(request)
 	if err != nil {

@@ -1,5 +1,5 @@
 // Package render renders a library's Markdown, a rule's body or a Markdown file among its assets, and its text files,
-// as the HTML Rulemart's pages show, with links where domain.MarkdownSource says, within a byte allowance. Renderer implements
+// as the HTML Skillmart's pages show, with links where domain.MarkdownSource says, within a byte allowance. Renderer implements
 // domain.Renderer, which ingestion's assembly calls; only ingestion links this package, so the web function carries no
 // Markdown parser or highlighter.
 package render
@@ -24,7 +24,7 @@ import (
 	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // Renderer renders a library's files as Markdown, Code, and Links do.
@@ -50,7 +50,7 @@ var (
 	refusedKey   = parser.NewContextKey()
 )
 
-// extensions are the Markdown Rulemart reads beyond CommonMark: GitHub's, as trailguide's documentation renders it.
+// extensions are the Markdown Skillmart reads beyond CommonMark: GitHub's, as trailguide's documentation renders it.
 var extensions = []goldmark.Extender{extension.GFM}
 
 // markdown parses rule bodies, adapted to the rule's page, and linkParser parses them as they're written, to find their
@@ -332,7 +332,7 @@ func spellDestination(url string) []byte {
 	return []byte(destinationEscaper.Replace(url))
 }
 
-// ruleNodeRenderer renders the nodes Rulemart shows differently from goldmark: raw HTML as escaped text, and fenced
+// ruleNodeRenderer renders the nodes Skillmart shows differently from goldmark: raw HTML as escaped text, and fenced
 // code with syntax highlighting.
 type ruleNodeRenderer struct{}
 

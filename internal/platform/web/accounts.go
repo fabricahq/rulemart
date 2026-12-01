@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // Accounts signs visitors in and out. accounts/app.Sessions implements it.
@@ -38,7 +38,7 @@ type Accounts interface {
 // GitHub sends visitors to GitHub to sign in, and learns who they are from the code GitHub sends back.
 // accounts/github.Client implements it.
 type GitHub interface {
-	// AuthorizationURL returns the GitHub page that asks the visitor to authorize Rulemart, and then sends them to
+	// AuthorizationURL returns the GitHub page that asks the visitor to authorize Skillmart, and then sends them to
 	// redirectURI with a code and state.
 	AuthorizationURL(state, challenge, redirectURI string) string
 	// Identify returns the user GitHub's code signs in, and the token that reads their organizations and public
@@ -49,16 +49,16 @@ type GitHub interface {
 const (
 	// sessionCookie holds a signed-in browser's session token. __Host- makes browsers refuse it unless it's Secure,
 	// for the whole site, and set by this host itself, so no other site under fabricahq.com can set or read it.
-	sessionCookie = "__Host-rulemart-session"
+	sessionCookie = "__Host-skillmart-session"
 	// signInCookie holds a sign-in in progress: its OAuth state, its PKCE verifier, and where to return.
-	signInCookie = "__Host-rulemart-sign-in"
+	signInCookie = "__Host-skillmart-sign-in"
 	// noticeCookie names a notice for the next page to show once, such as that the visitor signed out, by a key of
 	// notices. Its value is never shown. CloudFront keys its cache on it, and the page that shows it clears it, which
 	// keeps that one response out of every cache, so pages for everyone stay cached.
-	noticeCookie = "__Host-rulemart-notice"
+	noticeCookie = "__Host-skillmart-notice"
 	// noticeLifetime is how long a notice waits for the page that shows it: the redirect to it.
 	noticeLifetime = time.Minute
-	// signInLifetime is how long a visitor has to authorize Rulemart on GitHub.
+	// signInLifetime is how long a visitor has to authorize Skillmart on GitHub.
 	signInLifetime = 10 * time.Minute
 	// maxReturnLength bounds where a sign-in may return, well within a cookie's 4 KiB.
 	maxReturnLength = 2000
@@ -127,21 +127,21 @@ var notices = map[string]string{
 	// The page names who signed in, as visit fills it in.
 	signedInKey: "You're signed in.",
 	// A library's page names itself, as shownNotice fills it in.
-	alreadyListedKey:           "That library is already on Rulemart",
+	alreadyListedKey:           "That library is already on Skillmart",
 	"signed-out":               "You're signed out.",
 	"refreshed":                "Read from GitHub less than a minute ago",
-	"private-added":            "Rulemart can now see the private repos you selected.",
+	"private-added":            "Skillmart can now see the private repos you selected.",
 	"private-removed":          "Private repo access removed",
-	"private-skipped":          "Okay. Rulemart will only look at your public repos.",
-	"private-requested":        "GitHub asked your organization's owners to approve Rulemart by Fabrica. Once they do, refresh to include its private repos.",
+	"private-skipped":          "Okay. Skillmart will only look at your public repos.",
+	"private-requested":        "GitHub asked your organization's owners to approve Skillmart by Fabrica. Once they do, refresh to include its private repos.",
 	"signed-out-everywhere":    "You're signed out of every browser.",
-	"account-deleted":          "Rulemart deleted your account and signed you out everywhere. Signing in again starts a new account.",
-	"listed":                   "Listed. Rulemart is checking the repository, which usually takes a few seconds.",
+	"account-deleted":          "Skillmart deleted your account and signed you out everywhere. Signing in again starts a new account.",
+	"listed":                   "Listed. Skillmart is checking the repository, which usually takes a few seconds.",
 	"listing-removed":          "Your listing is removed.",
-	"listing-removed-listed":   "Your listing is removed. Its library no longer shows on Rulemart.",
-	"listing-removed-vetted":   "Your listing is removed. Its library stays on Rulemart, which vetted it.",
-	"listing-removed-checking": "Your listing is removed, and Rulemart stopped checking it.",
-	"listing-retried":          "Rulemart is checking the repository again.",
+	"listing-removed-listed":   "Your listing is removed. Its library no longer shows on Skillmart.",
+	"listing-removed-vetted":   "Your listing is removed. Its library stays on Skillmart, which vetted it.",
+	"listing-removed-checking": "Your listing is removed, and Skillmart stopped checking it.",
+	"listing-retried":          "Skillmart is checking the repository again.",
 	"listing-not-failed":       "That listing isn't failing any more, so there's nothing to try again.",
 	"starred":                  "",
 	"unstarred":                "",
@@ -153,7 +153,7 @@ var notices = map[string]string{
 const (
 	// signedInKey is the notice a sign-in leaves for the page it returns to, which names who signed in.
 	signedInKey = "signed-in"
-	// alreadyListedKey is the notice for a library's page that a visitor reached by adding it, which Rulemart has.
+	// alreadyListedKey is the notice for a library's page that a visitor reached by adding it, which Skillmart has.
 	alreadyListedKey = "already-listed"
 )
 
@@ -191,7 +191,7 @@ func (s *server) signInAvailable() bool {
 }
 
 // withVisitor finds who r is from, by its session cookie, before next shows a page. A path that holds text Postgres
-// can't, which names nothing Rulemart has, is missing before next sees it; parameters are each handler's to read.
+// can't, which names nothing Skillmart has, is missing before next sees it; parameters are each handler's to read.
 func (s *server) withVisitor(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		r, ok := s.visit(w, r)
@@ -361,7 +361,7 @@ func (s *server) signInPage(w http.ResponseWriter, r *http.Request) {
 	back := signInReturn(r.URL.Query().Get("return"))
 	switch {
 	case visitorOf(r.Context()).account != nil && r.URL.Query().Get("again") == "1" && s.signInAvailable():
-		// A signed-in visitor whose session keeps no GitHub token Rulemart can use signs in again for one.
+		// A signed-in visitor whose session keeps no GitHub token Skillmart can use signs in again for one.
 		s.renderSignIn(w, r, http.StatusOK, back, signInAgainNotice)
 	case visitorOf(r.Context()).account != nil:
 		seeOther(w, r, back)
@@ -387,7 +387,7 @@ func (s *server) legacySignIn(w http.ResponseWriter, r *http.Request) {
 }
 
 // signInAgainNotice is what the sign-in page says to a signed-in visitor who signs in again for a GitHub token.
-const signInAgainNotice = "Sign in again so Rulemart can read your repositories on GitHub."
+const signInAgainNotice = "Sign in again so Skillmart can read your repositories on GitHub."
 
 // signInAgainHref returns the sign-in page for a signed-in visitor to sign in again, returning to back.
 func signInAgainHref(back string) string {
@@ -432,7 +432,7 @@ func (s *server) renderSignIn(w http.ResponseWriter, r *http.Request, status int
 	s.renderPrivate(w, r, status, signInPage(s.chrome, view))
 }
 
-// startSignIn sends the visitor to GitHub to authorize Rulemart. It keeps the flow's state, its PKCE verifier, and
+// startSignIn sends the visitor to GitHub to authorize Skillmart. It keeps the flow's state, its PKCE verifier, and
 // where to return in a short-lived cookie, which the callback checks, so only this browser can finish this sign-in.
 func (s *server) startSignIn(w http.ResponseWriter, r *http.Request) {
 	if s.GitHub == nil {
@@ -527,7 +527,7 @@ func (s *server) refuseSignIn(w http.ResponseWriter, r *http.Request, reason, ba
 // What the sign-in page says when the last attempt failed.
 const (
 	expiredNotice  = "That sign-in expired, or started in another browser. Sign in again."
-	canceledNotice = "You didn't authorize Rulemart on GitHub, so you're not signed in."
+	canceledNotice = "You didn't authorize Skillmart on GitHub, so you're not signed in."
 	failedNotice   = "GitHub couldn't confirm who you are. Try again in a minute."
 	// incompleteNotice is for a code GitHub refused, such as one used already.
 	incompleteNotice = "That sign-in didn't complete. Sign in again."

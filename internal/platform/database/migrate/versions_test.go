@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // Migrations run while the previous release still serves the site, and it stores content only on each rule's current

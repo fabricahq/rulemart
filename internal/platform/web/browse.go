@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 const (
@@ -117,7 +117,7 @@ func (l libraryRefView) fabrica() bool { return isFabrica(l.owner) }
 func isFabrica(owner string) bool { return strings.EqualFold(owner, domain.FabricaOwner) }
 
 // publisher returns how pages name who publishes a library of owner's: Fabrica for Fabrica's, and otherwise the owner's
-// login, since Rulemart keeps no display name.
+// login, since Skillmart keeps no display name.
 func publisher(owner string) string {
 	if isFabrica(owner) {
 		return "Fabrica"

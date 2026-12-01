@@ -1,4 +1,4 @@
-// Act as the GitHub App "Rulemart by Fabrica", which reads the private repositories visitors install it on: through
+// Act as the GitHub App "Skillmart by Fabrica", which reads the private repositories visitors install it on: through
 // internal/lib/githubapp, it reads an installation's account, and gets an installation's token, which reads the
 // repositories the visitor chose.
 
@@ -11,14 +11,14 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp"
 )
 
 // AppConfig names the GitHub App and holds what it signs and checks with.
 type AppConfig struct {
 	// ID is GitHub's numeric ID for the app, which webhook deliveries name. ClientID is its client ID, which its JWTs
-	// name as their issuer, as GitHub advises. Slug is the app's name in its URLs, such as rulemart-by-fabrica.
+	// name as their issuer, as GitHub advises. Slug is the app's name in its URLs, such as skillmart-by-fabrica.
 	ID       int64
 	ClientID string
 	Slug     string

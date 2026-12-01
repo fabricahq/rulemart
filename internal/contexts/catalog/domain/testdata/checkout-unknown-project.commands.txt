@@ -1,6 +1,6 @@
 [Fetch and review]
-# Rulemart hasn't vetted Stranger-HQ/Rules. Fetch the rules you picked from it, as
-# Rulemart last saw it, into a new directory outside your project:
+# Skillmart hasn't vetted Stranger-HQ/Rules. Fetch the rules you picked from it, as
+# Skillmart last saw it, into a new directory outside your project:
 d="$(mktemp -d)" && git -C "$d" init -q && git -C "$d" fetch -q --depth 1 https://github.com/Stranger-HQ/Rules.git 3333333333333333333333333333333333333333 && git -C "$d" checkout -q FETCH_HEAD && echo "$d"
 
 # Read the rules you picked in the directory it printed, and the _group.yaml of each
@@ -24,7 +24,7 @@ trailguide add rule 'fabricahq/public-rules:techs/go/*' \
   fabricahq/code-rules-test-library:techs/go/close-bodies
 
 # If the project takes Stranger-HQ/Rules already, don't run this or add to that source:
-# Rulemart saw it at 3333333333333333333333333333333333333333, and the source may be at another commit.
+# Skillmart saw it at 3333333333333333333333333333333333333333, and the source may be at another commit.
 trailguide project add source stranger-rules \
   --repository https://github.com/Stranger-HQ/Rules.git \
   --ref 3333333333333333333333333333333333333333 \

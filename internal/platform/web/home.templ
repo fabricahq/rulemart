@@ -2,17 +2,17 @@
 
 package web
 
-// heroLogo is Rulemart's horizontal logo, centered atop the hero as trailguide's home page has its own: the ink logo
+// heroLogo is Skillmart's horizontal logo, centered atop the hero as trailguide's home page has its own: the ink logo
 // in the light theme and the white one in the dark.
 templ heroLogo(c chrome) {
-	<img class="mx-auto h-14 w-auto max-narrow:h-12 dark:hidden" src={ c.logo } alt="Rulemart" width="321" height="96"/>
-	<img class="mx-auto hidden h-14 w-auto max-narrow:h-12 dark:block" src={ c.darkLogo } alt="Rulemart" width="321" height="96"/>
+	<img class="mx-auto h-14 w-auto max-narrow:h-12 dark:hidden" src={ c.logo } alt="Skillmart" width="321" height="96"/>
+	<img class="mx-auto hidden h-14 w-auto max-narrow:h-12 dark:block" src={ c.darkLogo } alt="Skillmart" width="321" height="96"/>
 }
 
 // homePage is the prototype's: the hero with its search, each kind's groups as tiles, the
 // first libraries, and the band that invites a library's owner to list it.
 templ homePage(c chrome, v homeView) {
-	@layout(c, head{title: "Rulemart: agent skills and rules", description: "Browse and install agent skills and rules: proven skills and the engineering rules coding agents follow, from trailguide libraries other teams publish."}) {
+	@layout(c, head{title: "Skillmart: agent skills and rules", description: "Browse and install agent skills and rules: proven skills and the engineering rules coding agents follow, from trailguide libraries other teams publish."}) {
 		<section class="wrap pt-20 pb-12 text-center max-narrow:pt-14 max-narrow:pb-9">
 			@heroLogo(c)
 			<h1 class="mt-[22px] mb-[18px] text-[clamp(2.25rem,4.6vw,3.6rem)] leading-[1.08] font-normal tracking-[-.06em]">
@@ -84,7 +84,7 @@ templ homePage(c chrome, v homeView) {
 							Stock the shelves
 						}
 						<h3 class="text-[1.35rem] tracking-[-.035em]">Have a public trailguide library?</h3>
-						<p class="mt-1.5 text-muted">List it on Rulemart in a minute. Rulemart updates with every library release.</p>
+						<p class="mt-1.5 text-muted">List it on Skillmart in a minute. Skillmart updates with every library release.</p>
 					</div>
 					<a class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary bg-primary px-[18px] py-2 text-[14px] font-medium whitespace-nowrap text-on-primary no-underline transition-opacity hover:opacity-85" href={ templ.SafeURL(v.listHref) }>List your library →</a>
 				</div>

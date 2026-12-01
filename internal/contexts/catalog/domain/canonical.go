@@ -18,7 +18,7 @@ type CanonicalGroup struct {
 	// Description is the list's one line saying which rules belong in the group, which pages show rather than what
 	// any one library says about it.
 	Description string
-	// Icon is zero when Rulemart has no icon for the group.
+	// Icon is zero when Skillmart has no icon for the group.
 	Icon GroupIcon
 }
 
@@ -36,7 +36,7 @@ type GroupIcon struct {
 	LightTile bool
 }
 
-// CanonicalGroups is trailguide's canonical group list, with Rulemart's icons for its groups. Its zero value is an
+// CanonicalGroups is trailguide's canonical group list, with Skillmart's icons for its groups. Its zero value is an
 // empty list, on which no group is canonical.
 type CanonicalGroups struct {
 	byID map[string]CanonicalGroup

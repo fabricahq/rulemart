@@ -1,4 +1,4 @@
-//go:build rulemartdev
+//go:build skillmartdev
 
 // A local build without GitHub sign-in reads a fake GitHub, so its test users have a dashboard: githubtest's DevFake,
 // served in this process, with a GitHub App of its own, and a key for sessions' tokens when none is set.
@@ -9,12 +9,12 @@ import (
 	"net/http/httptest"
 	"os"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github/githubtest"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp/githubapptest"
-	"github.com/fabricahq/rulemart/internal/platform/secret"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github/githubtest"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp/githubapptest"
+	"github.com/fabricahq/skillmart/internal/platform/secret"
 )
 
 // devGitHub serves DevFake, whose app's install page returns to this server's setup URL, and returns what reads it,

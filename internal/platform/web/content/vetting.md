@@ -1,5 +1,5 @@
 ---
-title: Library vetting · Rulemart
+title: Library vetting · Skillmart
 heading: Library vetting
 description: What vetting a trailguide library means, what an unvetted library is, and how to get a library vetted.
 eyebrow: About
@@ -13,16 +13,16 @@ written by someone else and asking your agent to execute it.
 At worst, this guidance could be malicious and lead to destructive actions, exfiltration of data, or injection of known security
 vulnerabilities.
 
-That's why Rulemart manually vets each library submission.
+That's why Skillmart manually vets each library submission.
 
 ## What changes when a library becomes vetted? {#vetting}
 
-Rulemart's lists, groups, and search show only the libraries that [Fabrica](https://fabricahq.com) has vetted, each marked with a check,
+Skillmart's lists, groups, and search show only the libraries that [Fabrica](https://fabricahq.com) has vetted, each marked with a check,
 unless you choose _{{.UnvettedOptInLabel}}_ beside the list. That choice stays in the page's address, and its links keep it, so the default view never changes.
 
 ## What are the limitations of vetting? {#limitations}
 
-Vetting means only that a human at Fabrica has manually inspected a library and judged it worth publishing on Rulemart. Vetting does not
+Vetting means only that a human at Fabrica has manually inspected a library and judged it worth publishing on Skillmart. Vetting does not
 cover ongoing updates, so a malicious user could present a legitimate library, have it vetted, and then publish malicious rules.
 
 If vetting becomes labor-intensive in the future, we can add automatic rule scanning, but we don't currently support that.
@@ -38,11 +38,11 @@ page containing the library says "{{.UnvettedWarningText}}", and search engines 
 
 1. Release the library with trailguide, which tags each release, as
    [trailguide's guide to libraries]({{.TrailGuideLibrariesURL}}) explains.
-2. {{if .CanList}}[List it on Rulemart]({{.ListHref}}){{else}}List it on Rulemart{{end}}, so its pages show, under a
-   warning, and Rulemart keeps them current.
+2. {{if .CanList}}[List it on Skillmart]({{.ListHref}}){{else}}List it on Skillmart{{end}}, so its pages show, under a
+   warning, and Skillmart keeps them current.
 3. [Ask to vet a library]({{.AskToVetURL}}) on GitHub. 
-4. Fabrica approves a library by updating [catalog/vetted.yaml]({{.VettedFileURL}}) in Rulemart's repository, so the file's history shows when each library was
-   vetted, and why. When Fabrica vets the library, the next Rulemart release shows it across the site.
+4. Fabrica approves a library by updating [catalog/vetted.yaml]({{.VettedFileURL}}) in Skillmart's repository, so the file's history shows when each library was
+   vetted, and why. When Fabrica vets the library, the next Skillmart release shows it across the site.
 
 ## Report a problem {#report}
 

@@ -145,7 +145,7 @@ func TestAssembleRefusesASkillItCantInstall(t *testing.T) {
 			f["skills/dist/x'y/SKILL.md"] = skillFile("x'y", "Build.", "")
 		},
 		"no built SKILL.md": func(f files) { delete(f, "skills/dist/verify/SKILL.md") },
-		// trailguide would install it from skills/dist/, though Rulemart records no skill for checkout to review.
+		// trailguide would install it from skills/dist/, though Skillmart records no skill for checkout to review.
 		"a required skill built without its source": func(f files) {
 			f[".trailguide/library.yaml"] = strings.Replace(schemaThreeManifest, "skills:\n", "skills:\n  required:\n    - skills/hidden\n", 1)
 			f["skills/dist/hidden/SKILL.md"] = skillFile("hidden", "Hidden.", "")

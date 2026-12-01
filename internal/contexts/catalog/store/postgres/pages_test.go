@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -286,9 +286,9 @@ func TestLibraryPageListsCurrentRulesAndTheirGroups(t *testing.T) {
 	if !page.Library.LatestTaggedAt.Equal(day(3)) {
 		t.Errorf("latest release tagged at %s, want %s", page.Library.LatestTaggedAt, day(3))
 	}
-	// Without a listing, the library came to Rulemart when it was first ingested, a moment ago.
+	// Without a listing, the library came to Skillmart when it was first ingested, a moment ago.
 	if since := time.Since(page.Library.AddedAt); since < 0 || since > time.Minute {
-		t.Errorf("the library came to Rulemart at %s, want when it was ingested", page.Library.AddedAt)
+		t.Errorf("the library came to Skillmart at %s, want when it was ingested", page.Library.AddedAt)
 	}
 	page.Library.LatestTaggedAt, page.Library.AddedAt = day(3), time.Time{}
 	if !reflect.DeepEqual(page.Library, wantLibrary) {
@@ -457,7 +457,7 @@ func TestRulePageReadsTagsAndAssets(t *testing.T) {
 	}
 }
 
-// A listed library names who listed it, by the login the listing's account signed in with last, and came to Rulemart
+// A listed library names who listed it, by the login the listing's account signed in with last, and came to Skillmart
 // when it was listed, vetted since or not; one vetted without a listing names no one.
 func TestLibraryPageNamesWhoListedTheLibrary(t *testing.T) {
 	db, connString := databasetest.New(t)

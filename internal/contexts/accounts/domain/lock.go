@@ -1,5 +1,5 @@
 // Lockfile: what trailguide 0.7 and later record in a project, .trailguide/lock.json beside its configuration, which
-// replaces the provenance file. Rulemart reads both through trailguide's projectview package, so it reads a project
+// replaces the provenance file. Skillmart reads both through trailguide's projectview package, so it reads a project
 // as trailguide does.
 
 package domain

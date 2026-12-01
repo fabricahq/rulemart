@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/platform/logging"
+	"github.com/fabricahq/skillmart/internal/platform/logging"
 )
 
 // env returns a getenv that reads vars.
@@ -97,7 +97,7 @@ func TestNewNamesTheReleaseOnEveryLine(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			var out bytes.Buffer
 
-			logger, err := logging.New(&out, env(map[string]string{"RULEMART_RELEASE": tc.release}))
+			logger, err := logging.New(&out, env(map[string]string{"SKILLMART_RELEASE": tc.release}))
 			if err != nil {
 				t.Fatal(err)
 			}

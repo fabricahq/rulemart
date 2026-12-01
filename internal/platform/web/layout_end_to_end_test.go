@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
 )
 
 // movedLibrary returns a library whose release/1 keeps its files at the repository's root, in the earlier layout,

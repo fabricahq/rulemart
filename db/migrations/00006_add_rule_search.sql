@@ -8,7 +8,7 @@
 -- rewrites the table, and the release that's still running keeps writing rows without naming it. A tsvector holds at
 -- most 1 MB, and a rule file may hold 1 MiB, so each part is cut to a length whose vector stays well under that
 -- limit, whatever the text: otherwise one large rule would fail its library's ingestion. Search reads the first
--- 100,000 characters of a body, which is more than ten times the longest rule Rulemart knows.
+-- 100,000 characters of a body, which is more than ten times the longest rule Skillmart knows.
 ALTER TABLE rule_versions ADD COLUMN search_document tsvector GENERATED ALWAYS AS (
     setweight(to_tsvector('english', left(coalesce(title, ''), 1000)), 'A') ||
     setweight(to_tsvector('english', left(coalesce(when_to_read, '') || ' ' || coalesce(impact_description, ''), 10000)), 'B') ||
@@ -20,8 +20,8 @@ ALTER TABLE rule_versions ADD COLUMN search_document tsvector GENERATED ALWAYS A
 -- vetted libraries' current rules instead: about 2 ms for production's 133. An index waits until measurement shows
 -- search is slow.
 
--- rulemart_catalog_reader reads the new column through its SELECT on rule_versions, which 00003 grants, and
--- rulemart_catalog_writer never writes it: Postgres does.
+-- skillmart_catalog_reader reads the new column through its SELECT on rule_versions, which 00003 grants, and
+-- skillmart_catalog_writer never writes it: Postgres does.
 
 -- +goose Down
 -- Up-only migration; no rollback defined.

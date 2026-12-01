@@ -10,9 +10,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // ErrCartTooLarge reports a cart of more than domain.MaxCartItems keys, which no page writes.
@@ -34,7 +34,7 @@ type Cart struct {
 	Forks map[string]bool
 	// RestOfGroups and Confirmed name libraries, as owner/name, matched without regard to case: RestOfGroups those
 	// whose rules' groups the visitor adds the rest of, importing them whole, and Confirmed those the visitor confirmed
-	// adding from though Rulemart doesn't vet them.
+	// adding from though Skillmart doesn't vet them.
 	RestOfGroups, Confirmed map[string]bool
 }
 
@@ -198,7 +198,7 @@ func (c Carts) resolveItem(item domain.CartItem, key string, lib *views.CartLibr
 		it.Item.Path, it.Title, it.SkillID, it.SkillVersion, it.UsesSkills = sk.Name, sk.Title, sk.ID, sk.Version, sk.UsesSkills
 	}
 	// The review of an unvetted library reads only its rules, so its skills wait until
-	// Rulemart vets it, confirmed or not.
+	// Skillmart vets it, confirmed or not.
 	if it.State == views.CartItemReady && !lib.Vetted && (!confirmed || item.Kind == domain.CartSkill) {
 		it.State = views.CartItemUnvetted
 	}

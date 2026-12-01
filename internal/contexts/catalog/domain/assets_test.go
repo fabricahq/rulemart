@@ -190,7 +190,7 @@ libraryFiles: [assets/glossary.md]
 }
 
 // A Markdown file among a rule's assets renders from its own place: its links resolve against it, and lead to the
-// rule's other assets' pages. Its images load from Rulemart only when Rulemart keeps them, and a shared Markdown file
+// rule's other assets' pages. Its images load from Skillmart only when Skillmart keeps them, and a shared Markdown file
 // renders once, with no rule's release.
 func TestAssembleRendersMarkdownAssetsWithTheirLinks(t *testing.T) {
 	const dir = "techs/go/assets/return-errors/"

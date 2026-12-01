@@ -1,4 +1,4 @@
-// Package domain holds the catalog's language and rules: the libraries Rulemart lists, the repositories that
+// Package domain holds the catalog's language and rules: the libraries Skillmart lists, the repositories that
 // publish them, and the rules their releases publish. It assembles a library from plain release snapshots: it
 // checks that their records form one history, reads only the files the catalog keeps within a content budget, and
 // has each current rule's Markdown rendered within what's left of it. It reads no network, disk, or database
@@ -7,7 +7,7 @@ package domain
 
 import "errors"
 
-// GitHub is the only code host Rulemart reads libraries from, as the catalog names it. Page URLs name no host,
+// GitHub is the only code host Skillmart reads libraries from, as the catalog names it. Page URLs name no host,
 // so they're GitHub's.
 const GitHub = "github"
 
@@ -40,5 +40,5 @@ type Repository struct {
 func (r Repository) FullName() string { return r.Owner + "/" + r.Name }
 
 // ErrNoPublicRepository reports that a code host has no public repository by the name or ID asked for: none at all,
-// or a private one, which Rulemart can't read.
+// or a private one, which Skillmart can't read.
 var ErrNoPublicRepository = errors.New("no such public repository")

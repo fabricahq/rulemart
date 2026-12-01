@@ -19,7 +19,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // cartKey returns the key the browser's cart keeps the group or rule at path of lib by.
@@ -739,7 +739,7 @@ const dialogCloseStyle = "cursor-pointer rounded-sm px-1.5 py-0.5 text-[22px] le
 const choiceStyle = "mt-2.5 grid w-full cursor-pointer gap-1 rounded-[14px] border border-border bg-paper px-4 py-3.5 text-left transition-colors duration-[120ms] hover:border-ink hover:bg-surface"
 
 // addToCartDialog asks what to add from a rule's page, as the prototype's modal does: just the rule, which stays in
-// sync with its library, or its whole group, which brings the library's later rules of it too. For a library Rulemart
+// sync with its library, or its whole group, which brings the library's later rules of it too. For a library Skillmart
 // doesn't vet, it first warns, as the library's pages do, and asks the visitor to confirm, which the cart records, and
 // says checkout pins its rules to the reviewed commit and doesn't fork them.
 func addToCartDialog(r ruleView) templ.Component {
@@ -1021,7 +1021,7 @@ func addToCartDialog(r ruleView) templ.Component {
 }
 
 // groupUpdates says what a whole group of lib brings later: the rules the library adds to it, or, for a library
-// Rulemart doesn't vet, which checkout pins to the commit reviewed, nothing.
+// Skillmart doesn't vet, which checkout pins to the commit reviewed, nothing.
 func groupUpdates(lib libraryView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -1106,14 +1106,14 @@ func unvettedConfirmation(library string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "</p><p class=\"mt-1 text-[14px] text-ink\">A library's maintainers can list it on Rulemart, and Rulemart hasn't reviewed ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "</p><p class=\"mt-1 text-[14px] text-ink\">A library's maintainers can list it on Skillmart, and Skillmart hasn't reviewed ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var62 string
 		templ_7745c5c3_Var62, templ_7745c5c3_Err = templ.JoinStringErrs(library)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cart.templ`, Line: 211, Col: 127}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cart.templ`, Line: 211, Col: 129}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var62))
 		if templ_7745c5c3_Err != nil {
@@ -1171,7 +1171,7 @@ func unvettedConfirmation(library string) templ.Component {
 	})
 }
 
-// confirmDialog asks a visitor adding groups from a library Rulemart doesn't vet to confirm it first, on its pages
+// confirmDialog asks a visitor adding groups from a library Skillmart doesn't vet to confirm it first, on its pages
 // that add groups.
 func confirmDialog(lib libraryView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -2136,7 +2136,7 @@ func cartPage(c chrome, projects projectsView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: "Cart · Rulemart", description: "The skills and rules you picked on Rulemart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var96), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: "Cart · Skillmart", description: "The skills and rules you picked on Skillmart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var96), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -2399,7 +2399,7 @@ func checkoutStep(n, title, id string) templ.Component {
 
 // projectSection is where the checkout's rules go, as the prototype's: signed out, signing in to pick a project, or
 // entering one; signed in, the visitor's projects as radios, each saying what it uses, with a way to use a project that
-// doesn't use trailguide yet, which opens the repository field; or, when Rulemart found none, that it didn't, and the
+// doesn't use trailguide yet, which opens the repository field; or, when Skillmart found none, that it didn't, and the
 // field. cart.js keeps the choice and the field, and cart-page.js shows them.
 func projectSection(v projectsView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

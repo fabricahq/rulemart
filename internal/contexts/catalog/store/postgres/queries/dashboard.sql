@@ -2,7 +2,7 @@
 -- their projects import, which update counts compare with.
 
 -- ListOwnedLibraries returns the libraries vetted holds or a listing names whose owner is one of owners, in lowercase,
--- each with whether vetted holds it, how many current rules it holds, and when it came to Rulemart: when its listing
+-- each with whether vetted holds it, how many current rules it holds, and when it came to Skillmart: when its listing
 -- was made, or without one, when it was first ingested.
 -- name: ListOwnedLibraries :many
 SELECT l.id, l.owner, l.name, l.owner_avatar_url,

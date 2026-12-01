@@ -1,4 +1,4 @@
-// Command migrate-database applies Rulemart's schema migrations. The release's "Migrate the database" workflow runs
+// Command migrate-database applies Skillmart's schema migrations. The release's "Migrate the database" workflow runs
 // it after a release is approved and before it's published, and operators run it against a local database or a Neon
 // branch. Functions refuse to use a database that lacks their release's migrations.
 //
@@ -8,7 +8,7 @@
 //     migrate-database reads it with the ambient AWS credentials and derives the direct connection string.
 //
 // Migrations need a direct connection: their lock needs a session that Neon's pooler doesn't keep. LOG_LEVEL and
-// RULEMART_RELEASE configure its logs, as internal/platform/logging describes.
+// SKILLMART_RELEASE configure its logs, as internal/platform/logging describes.
 package main
 
 import (
@@ -21,9 +21,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/fabricahq/rulemart/internal/platform/database"
-	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
-	"github.com/fabricahq/rulemart/internal/platform/logging"
+	"github.com/fabricahq/skillmart/internal/platform/database"
+	"github.com/fabricahq/skillmart/internal/platform/database/migrate"
+	"github.com/fabricahq/skillmart/internal/platform/logging"
 )
 
 func main() {

@@ -1,4 +1,4 @@
-// Read trailguide's canonical group list and Rulemart's icons for its groups, which ship with each release.
+// Read trailguide's canonical group list and Skillmart's icons for its groups, which ship with each release.
 
 package catalog
 
@@ -12,7 +12,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 

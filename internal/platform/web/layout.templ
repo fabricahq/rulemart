@@ -1,4 +1,4 @@
-// The frame every page shares: the document head, the header with Rulemart's name, its links, and search, and the
+// The frame every page shares: the document head, the header with Skillmart's name, its links, and search, and the
 // footer.
 
 package web
@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // chrome is what the frame links: the stylesheet, the theme and menu scripts, the icons, the font to preload, and the
@@ -16,7 +16,7 @@ type chrome struct {
 	stylesheet, script, menuScript, icon, font string
 	// touchIcon is the icon a phone's home screen shows.
 	touchIcon string
-	// logo and darkLogo are Rulemart's horizontal logo, drawn in ink for the light theme and in white for the dark.
+	// logo and darkLogo are Skillmart's horizontal logo, drawn in ink for the light theme and in white for the dark.
 	logo, darkLogo string
 	// caretScript puts the caret at the end of a field the page focuses, on a page that asks for it. toastScript shows
 	// toasts, the page's notice and a script's, and cartScript keeps the cart, on every page. filtersScript submits a
@@ -48,7 +48,7 @@ type head struct {
 	// noindex asks search engines not to index the page.
 	noindex bool
 	// unvetted marks a page about a library that isn't vetted, which asks search engines neither to index it nor to
-	// follow its links, and names no canonical address, so listing a repository can't borrow Rulemart's reputation.
+	// follow its links, and names no canonical address, so listing a repository can't borrow Skillmart's reputation.
 	unvetted bool
 	// library is the full name of the library the page is about, or empty for a page about no library.
 	library string
@@ -132,7 +132,7 @@ func shownNotice(h head, v visitor) notice {
 		n.text, n.link = v.notice, noticeLinks[v.noticeKey]
 	}
 	if n.text == v.notice && v.noticeKey == alreadyListedKey && h.library != "" {
-		n.text = h.library + " is already on Rulemart"
+		n.text = h.library + " is already on Skillmart"
 	}
 	switch {
 	case h.noticePrompts:
@@ -261,11 +261,11 @@ templ layout(c chrome, h head) {
 }
 
 // socialCard is what a link to the page shows on social sites and in chat, by Open Graph's tags, which X reads too:
-// its title, description, address, and Rulemart's image. Only a page with an address of its own, which search engines
-// may index, has one, so a link to an unvetted library's page shows none of Rulemart's.
+// its title, description, address, and Skillmart's image. Only a page with an address of its own, which search engines
+// may index, has one, so a link to an unvetted library's page shows none of Skillmart's.
 templ socialCard(c chrome, h head) {
 	<meta property="og:type" content="website"/>
-	<meta property="og:site_name" content="Rulemart"/>
+	<meta property="og:site_name" content="Skillmart"/>
 	<meta property="og:title" content={ h.title }/>
 	if description := summary(h.description); description != "" {
 		<meta property="og:description" content={ description }/>
@@ -274,11 +274,11 @@ templ socialCard(c chrome, h head) {
 	<meta property="og:image" content={ c.socialImage }/>
 	<meta property="og:image:width" content="1200"/>
 	<meta property="og:image:height" content="630"/>
-	<meta property="og:image:alt" content="Rulemart: browse and install agent skills and rules"/>
+	<meta property="og:image:alt" content="Skillmart: browse and install agent skills and rules"/>
 	<meta name="twitter:card" content="summary_large_image"/>
 }
 
-// header is the bar atop every page, laid out as the prototype's: Rulemart's name, a search field, which a phone's
+// header is the bar atop every page, laid out as the prototype's: Skillmart's name, a search field, which a phone's
 // narrow header replaces with a link to the search page, then links to the techs, the practices, the libraries, and
 // the FAQ, which a menu takes the place of below the wide breakpoint, the cart, and the visitor's account menu or a
 // link to sign in.
@@ -286,13 +286,13 @@ templ header(h head) {
 	<header class="sticky top-0 z-30 border-b border-border bg-paper/92 backdrop-blur-[10px]">
 		<div class="wrap flex h-[60px] items-center gap-[22px] max-narrow:gap-3 max-tiny:gap-2">
 			<div class="inline-flex items-baseline gap-2 text-[1.05rem] font-[650] tracking-[-.04em] whitespace-nowrap">
-				// A phone's header, with the cart beside the menu, search, and sign-in, has room for Rulemart's name alone.
+				// A phone's header, with the cart beside the menu, search, and sign-in, has room for Skillmart's name alone.
 				<a class="relative inline-block pl-[21px] text-[.85em] font-normal tracking-[-.02em] text-faint no-underline hover:text-ink max-[27rem]:hidden" href="https://fabricahq.com">
 					@fabricaMark("absolute top-1/2 left-0 size-[15px] -translate-y-1/2")
 					Fabrica
 				</a>
 				<span class="font-normal text-muted max-[27rem]:hidden">/</span>
-				<a class="text-ink no-underline" href="/" aria-label="Rulemart home">Rulemart</a>
+				<a class="text-ink no-underline" href="/" aria-label="Skillmart home">Skillmart</a>
 			</div>
 			<form class="relative max-w-[360px] flex-1 max-narrow:hidden" action={ templ.SafeURL(searchHref) } method="get" role="search">
 				<label class="sr-only" for="header-search">Search skills and rules</label>
@@ -300,7 +300,7 @@ templ header(h head) {
 				<input id="header-search" class="w-full rounded-full border border-border bg-surface py-[7px] pr-[14px] pl-[34px] text-[13.5px] leading-[1.65] text-ink placeholder:text-faint hover:border-border-strong focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_1px_var(--focus)] focus-visible:outline-none" type="search" name="q" value={ h.query } placeholder="Search skills and rules" maxlength={ strconv.Itoa(domain.MaxSearchQueryLength) } autocomplete="off"/>
 			</form>
 			// The nav is the sections menu's frame, so the menu's right edge is the content edge, as the account menu's is.
-			<nav class="relative ml-auto flex items-center gap-5 text-[14px] max-narrow:gap-1 max-tiny:gap-0" aria-label="Rulemart">
+			<nav class="relative ml-auto flex items-center gap-5 text-[14px] max-narrow:gap-1 max-tiny:gap-0" aria-label="Skillmart">
 				for _, l := range headerLinks {
 					@navLink(l.href, l.name, h.section)
 				}
@@ -366,27 +366,27 @@ templ sectionsMenu(current string) {
 }
 
 // footer is the bar at the bottom of every page: Fabrica's link, and the release serving the page, linking a
-// release's tag to its page on GitHub; what Rulemart is, where to give feedback, and Rulemart's privacy notice; and,
-// as icons, Rulemart's source on GitHub and the theme menu. It doesn't repeat the
+// release's tag to its page on GitHub; what Skillmart is, where to give feedback, and Skillmart's privacy notice; and,
+// as icons, Skillmart's source on GitHub and the theme menu. It doesn't repeat the
 // header's sections, which a phone reaches through the header's menu, and the about page leads to trailguide.
 // Its row is 44 pixels tall, for its tap targets, where the prototype's is a line of 13-pixel text, 24.75 tall, so its
 // padding is 10 pixels less above and 9.25 less below, keeping its text where the prototype's is, and its height.
 templ footer(c chrome) {
 	<footer class="border-t border-border pt-3 pb-[30.75px] text-[13px] text-muted">
 		<div class="wrap flex items-center gap-x-6 whitespace-nowrap max-narrow:gap-x-3 max-tiny:gap-x-0">
-			// A phone's footer has room on its one line for Rulemart's name alone, without Fabrica's or the release. A narrow phone's draws its icons'
+			// A phone's footer has room on its one line for Skillmart's name alone, without Fabrica's or the release. A narrow phone's draws its icons'
 			// buttons smaller, ending at the line's end, and spaces its links closer.
 			<span>
 				<a class="text-muted no-underline hover:text-ink hover:underline hover:underline-offset-3 max-narrow:hidden" href="https://fabricahq.com">Fabrica</a>
 				<span class="max-narrow:hidden">/</span>
-				Rulemart
+				Skillmart
 				if c.releaseURL != "" {
 					<a class="ml-1.5 text-[12px] text-faint no-underline max-narrow:hidden hover:text-ink hover:underline hover:underline-offset-3" href={ templ.SafeURL(c.releaseURL) } title="This release on GitHub">{ c.release }</a>
 				} else {
 					<span class="ml-1.5 text-[12px] text-faint max-narrow:hidden">{ c.release }</span>
 				}
 			</span>
-			// The links fill the room between Rulemart's name and the icons.
+			// The links fill the room between Skillmart's name and the icons.
 			<nav class="flex min-w-0 flex-1 items-center justify-end gap-x-[18px] max-narrow:gap-x-3 max-tiny:ml-2 max-tiny:gap-x-2" aria-label="Site">
 				@footerLink(aboutHref, "About")
 				@footerLink(feedbackHref, "Feedback")
@@ -403,7 +403,7 @@ templ footer(c chrome) {
 }
 
 // footerIconStyle is a round icon button at the footer's end, tall and wide enough to tap. Its focus ring is the
-// Fabrica website's, thinner than the rest of Rulemart's.
+// Fabrica website's, thinner than the rest of Skillmart's.
 const footerIconStyle = "flex size-11 max-tiny:size-8 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
 
 // footerLink is one of the footer's links, tall enough to tap.
@@ -425,7 +425,7 @@ var themeChoices = []themeChoice{
 
 // themeMenu is the Fabrica website's color theme menu: a round button showing the current choice's icon, and a
 // menu of the three choices with a check on the current one. Its focus rings are the website's, thinner than the
-// rest of Rulemart's. It opens upward, since it sits at the bottom of the
+// rest of Skillmart's. It opens upward, since it sits at the bottom of the
 // page. theme.js shows it and keeps it in step with the visitor's choice, and menus.js closes it; without JavaScript
 // the page follows the system theme and shows no menu.
 templ themeMenu() {

@@ -57,7 +57,7 @@ type FindCartLibrariesRow struct {
 // FindCartLibraries returns the libraries full_names names, each as owner/name in lowercase, matched without regard to
 // case, that vetted holds or a listing names, with whether vetted holds it, and its latest release with the commit that
 // release's tag pointed to when it was ingested, whether that release is in library schema version 3's layout,
-// the one whose skills Rulemart reads, and whether a library vetted holds curates a skill from it, which a project's
+// the one whose skills Skillmart reads, and whether a library vetted holds curates a skill from it, which a project's
 // own source for it would install from that source's commit instead of the one the curator reviewed.
 func (q *Queries) FindCartLibraries(ctx context.Context, arg FindCartLibrariesParams) ([]FindCartLibrariesRow, error) {
 	rows, err := q.db.Query(ctx, findCartLibraries, arg.Vetted, arg.Host, arg.FullNames)

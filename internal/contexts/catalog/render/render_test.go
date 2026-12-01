@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -193,7 +193,7 @@ func TestRenderRendersGitHubExtensions(t *testing.T) {
 	}
 }
 
-// Some code makes chroma's lexers take minutes, and rule files come from repositories Rulemart doesn't control, so
+// Some code makes chroma's lexers take minutes, and rule files come from repositories Skillmart doesn't control, so
 // highlighting has a time budget per rule. Past it, the rest of the code is shown escaped, without highlighting.
 func TestRenderStopsHighlightingCodeThatTakesTooLong(t *testing.T) {
 	slow := strings.Repeat("a ", 100_000)
@@ -227,7 +227,7 @@ func TestRenderShowsHighlightedCodeWithWindowsLineEndingsOnce(t *testing.T) {
 	}
 }
 
-// withAssets is page with the assets Rulemart shows: an own diagram it keeps, an own example too large to keep, and a
+// withAssets is page with the assets Skillmart shows: an own diagram it keeps, an own example too large to keep, and a
 // shared glossary.
 var withAssets = func() domain.MarkdownSource {
 	p := page
@@ -242,8 +242,8 @@ var withAssets = func() domain.MarkdownSource {
 	return p
 }()
 
-// A link to an asset Rulemart shows leads to its page, keeping a fragment; an image of one it keeps loads from
-// Rulemart, and one it doesn't from GitHub; other relative links still lead to GitHub.
+// A link to an asset Skillmart shows leads to its page, keeping a fragment; an image of one it keeps loads from
+// Skillmart, and one it doesn't from GitHub; other relative links still lead to GitHub.
 func TestRenderPointsLinksToAssetsAtTheirPages(t *testing.T) {
 	for name, tc := range map[string]struct{ markdown, want string }{
 		"an own asset": {
@@ -258,7 +258,7 @@ func TestRenderPointsLinksToAssetsAtTheirPages(t *testing.T) {
 			"[glossary](../../assets/glossary.md?plain=1)",
 			`href="/example/rules/assets/glossary.md"`,
 		},
-		"an image Rulemart keeps": {
+		"an image Skillmart keeps": {
 			"![loop](assets/verify-retry-limits/loop.svg)",
 			`src="/example/rules/practices/testing/verify-retry-limits/assets/loop.svg?raw=1"`,
 		},

@@ -6,32 +6,32 @@ package web
 import (
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // librariesPage lists every vetted library, and the unvetted ones too when unvetted is true, under a lede that says
 // a library's maintainers can list it, leading to listing one when canList is true, and where the unvetted ones are, and
 // the control that includes them.
 templ librariesPage(c chrome, libraries []libraryCard, unvetted, canList bool) {
-	@layout(c, head{title: "Libraries · Rulemart", description: "Every vetted trailguide library: the engineering rules coding agents follow while they write and review your code.", section: librariesHref, noindex: unvetted, filters: true}) {
+	@layout(c, head{title: "Libraries · Skillmart", description: "Every vetted trailguide library: the engineering rules coding agents follow while they write and review your code.", section: librariesHref, noindex: unvetted, filters: true}) {
 		<div class="page wrap">
 			@label("") {
 				Libraries
 			}
 			<h1 class="title-xl mt-2.5 mb-2">
 				if unvetted {
-					Every library on Rulemart
+					Every library on Skillmart
 				} else {
-					Libraries Rulemart has vetted
+					Libraries Skillmart has vetted
 				}
 			</h1>
 			<p class="mb-[22px] max-w-[46rem] text-muted">
 				if canList {
-					A library's maintainers can <a href={ templ.SafeURL(listHref) }>list it on Rulemart</a>.
+					A library's maintainers can <a href={ templ.SafeURL(listHref) }>list it on Skillmart</a>.
 				} else {
-					A library's maintainers can list it on Rulemart.
+					A library's maintainers can list it on Skillmart.
 				}
-				It shows, with a warning, under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a> until Rulemart reviews and vets it. Each library shows its owner and repository, so you can see who stands behind it.
+				It shows, with a warning, under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a> until Skillmart reviews and vets it. Each library shows its owner and repository, so you can see who stands behind it.
 			</p>
 			<div class="mb-4">
 				@unvettedOptIn(librariesHref, unvetted)
@@ -66,7 +66,7 @@ const (
 // libraryPage shows a library's groups, with selection ticked, beside the box that adds them to the cart, or with
 // rulesTab its rules by group, with its retired rules in place when retired is true, beside its facts.
 templ libraryPage(c chrome, lib libraryView, contents libraryContents, current libraryTab, selection groupSelection, retired bool) {
-	@libraryFrame(c, head{title: lib.owner + "/" + lib.name + " · Rulemart", description: lib.summary(), filters: current == rulesTab}, lib, current, libraryAside(lib, current, selection)) {
+	@libraryFrame(c, head{title: lib.owner + "/" + lib.name + " · Skillmart", description: lib.summary(), filters: current == rulesTab}, lib, current, libraryAside(lib, current, selection)) {
 		@rulesViews(lib, current)
 		if current == rulesTab {
 			@allRules(lib, contents, retired)
@@ -106,7 +106,7 @@ templ libraryAside(lib libraryView, current libraryTab, selection groupSelection
 // libraryFrame is every page about a library, as the prototype's library page: its owner's large avatar, with the
 // check mark when it's vetted, its name, description, and a link to GitHub, its tabs with current on, and the tab's
 // content, beside aside, unless it's nil, under the warning when the library isn't vetted. Discussion's tab will
-// follow Library releases, with rulemart#27.
+// follow Library releases, with skillmart#27.
 templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside templ.Component) {
 	@layout(c, libraryHead(h, lib)) {
 		<div class="page wrap">
@@ -208,7 +208,7 @@ templ groupList(kind string, lib libraryView, groups []groupView, selection grou
 // name, its rules, the way back to the library's groups, and the Whole group box that adds the group to the cart.
 // selection is the groups the library's groups view ticks, which its links back carry.
 templ libraryGroupPage(c chrome, lib libraryView, g groupView, selection groupSelection) {
-	@layout(c, libraryHead(head{title: g.label.display() + " · " + lib.fullName() + " · Rulemart", description: lib.fullName() + ": " + plural(len(g.rules), g.label.display()+" rule", g.label.display()+" rules") + " for coding agents, in a trailguide library on Rulemart."}, lib)) {
+	@layout(c, libraryHead(head{title: g.label.display() + " · " + lib.fullName() + " · Skillmart", description: lib.fullName() + ": " + plural(len(g.rules), g.label.display()+" rule", g.label.display()+" rules") + " for coding agents, in a trailguide library on Skillmart."}, lib)) {
 		<div class="page wrap">
 			if !lib.vetted {
 				@unvettedWarning(false)
@@ -307,7 +307,7 @@ const (
 // rulePage shows a rule's current version, or with versionsTab every version, newest first. A retired rule's page
 // shows how it was retired and its versions instead.
 templ rulePage(c chrome, r ruleView, current ruleTab) {
-	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", description: r.summary()}, r, current, ruleAside(r, current)) {
+	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Skillmart", description: r.summary()}, r, current, ruleAside(r, current)) {
 		if r.retired != nil {
 			@retiredRule(r)
 		} else if current == versionsTab {
@@ -354,7 +354,7 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 							<a class="text-faint no-underline underline-offset-3 hover:text-ink hover:underline" href={ templ.SafeURL(t.href) } title="Search this tag">#{ t.text }</a>
 						}
 						if r.star.shown {
-							// The prototype's engage row, Star, then Discuss with rulemart#27, sits at the end of the badges.
+							// The prototype's engage row, Star, then Discuss with skillmart#27, sits at the end of the badges.
 							<span class="inline-flex" data-engage>
 								@starControl(r.star)
 							</span>
@@ -362,7 +362,7 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 					}
 				</div>
 			</div>
-			// Discussion's tab comes between Rule and Versions with rulemart#27.
+			// Discussion's tab comes between Rule and Versions with skillmart#27.
 			if aside != nil {
 				// The tabs head the content beside the aside, not the aside, which starts level with them.
 				<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
@@ -413,7 +413,7 @@ templ ruleCrumbs(r ruleView) {
 	</div>
 }
 
-// libraryCrumb is a library at the start of a page's crumbs: the library icon, its owner's avatar, with the check mark when Rulemart vets
+// libraryCrumb is a library at the start of a page's crumbs: the library icon, its owner's avatar, with the check mark when Skillmart vets
 // it, and its name, leading to href, its page.
 templ libraryCrumb(lib libraryView, href string) {
 	@libraryIcon("size-3.5 shrink-0 text-faint")
@@ -694,7 +694,7 @@ templ majorMark() {
 
 // messagePage is a page that only says what happened, such as for a missing page or a failure.
 templ messagePage(c chrome, title, message string) {
-	@layout(c, head{title: title + " · Rulemart"}) {
+	@layout(c, head{title: title + " · Skillmart"}) {
 		<div class="page wrap">
 			<h1 class="title-xl">{ title }</h1>
 			<p class="mt-2.5 text-muted">{ message } <a href="/">Go home</a>.</p>

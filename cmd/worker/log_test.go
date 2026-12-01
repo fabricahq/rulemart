@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // loggingWorker returns a worker for updater and queue that logs JSON to the returned buffer, as on Lambda.

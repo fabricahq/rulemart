@@ -10,8 +10,8 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // A group's page lists its rules in one ranked list beside the filters: its crumbs, its title with its icon, how many
@@ -55,7 +55,7 @@ func TestGroupPageListsItsRulesBesideTheFilters(t *testing.T) {
 // A group's page with choices in its address asks search engines not to index it, and still names the group's own
 // address; without choices, it's indexed.
 func TestFilteredGroupPagesAreNotIndexedAndKeepTheirCanonicalAddress(t *testing.T) {
-	base, err := web.ParseBaseURL("https://rulemart.example")
+	base, err := web.ParseBaseURL("https://skillmart.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +80,7 @@ func TestFilteredGroupPagesAreNotIndexedAndKeepTheirCanonicalAddress(t *testing.
 		if (content == "noindex") != noindex {
 			t.Errorf("%s: robots %q, want noindex %v", path, content, noindex)
 		}
-		want := "https://rulemart.example" + strings.Split(path, "?")[0]
+		want := "https://skillmart.example" + strings.Split(path, "?")[0]
 		if got := canonicalLinks(t, page); !slices.Equal(got, []string{want}) {
 			t.Errorf("%s names %q, want %s", path, got, want)
 		}
@@ -169,7 +169,7 @@ func TestGroupPageOfAGroupThatIsntCanonicalSaysSo(t *testing.T) {
 	if got := links(t, page, "Other groups"); !slices.Equal(got, []string{"/browse/techs/other"}) {
 		t.Errorf("Other groups links %q", got)
 	}
-	if !strings.Contains(page, "<title>techs/golang rules · Rulemart</title>") {
+	if !strings.Contains(page, "<title>techs/golang rules · Skillmart</title>") {
 		t.Error("the title doesn't name the group's ID")
 	}
 	for _, path := range []string{"/g/techs/zebra", "/g/techs", "/browse/techs/golang"} {

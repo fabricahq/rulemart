@@ -29,15 +29,15 @@ const legacyDirectory = ".code-rules"
 // forkReason is why a fork replaces the rule the project imports with its group, which trailguide asks for.
 const forkReason = "We maintain our own version of this rule."
 
-// ProjectMode is what Rulemart knows about the project a checkout is for.
+// ProjectMode is what Skillmart knows about the project a checkout is for.
 type ProjectMode string
 
 const (
-	// ProjectKnown is a project of the visitor's that uses trailguide, whose sources Rulemart read.
+	// ProjectKnown is a project of the visitor's that uses trailguide, whose sources Skillmart read.
 	ProjectKnown ProjectMode = "known"
 	// ProjectNew is a project the visitor says doesn't use trailguide yet, which the commands set up.
 	ProjectNew ProjectMode = "new"
-	// ProjectUnknown is a project Rulemart knows nothing of, which the commands set up only if it needs it.
+	// ProjectUnknown is a project Skillmart knows nothing of, which the commands set up only if it needs it.
 	ProjectUnknown ProjectMode = "unknown"
 )
 
@@ -49,7 +49,7 @@ type CheckoutTarget struct {
 	Repository string
 	// Sources are the source names a known project imports libraries under, by each library's owner/name in
 	// lowercase. trailguide's add finds those sources by repository itself, so the texts use the names only to leave
-	// out a library Rulemart doesn't vet that the project imports already, and to give no new source one of them.
+	// out a library Skillmart doesn't vet that the project imports already, and to give no new source one of them.
 	Sources map[string]string
 	// Directory is where a known project keeps its files, which the texts name: .trailguide, or .code-rules for a
 	// project from before Code Rules was renamed trailguide, which trailguide still reads. Empty means .trailguide.
@@ -80,8 +80,8 @@ type CheckoutRule struct {
 type CheckoutLibrary struct {
 	// Owner and Name are spelled as GitHub spells them now.
 	Owner, Name string
-	// Vetted is false for a library Rulemart doesn't vet, which the texts name, and ask to review first. Commit is the
-	// commit its latest release's tag pointed to when Rulemart ingested it, which such a library is pinned to, so the
+	// Vetted is false for a library Skillmart doesn't vet, which the texts name, and ask to review first. Commit is the
+	// commit its latest release's tag pointed to when Skillmart ingested it, which such a library is pinned to, so the
 	// project imports exactly the rules reviewed, even if someone moves the tag; Release is that release's number.
 	Vetted  bool
 	Release int
@@ -96,17 +96,17 @@ type CheckoutLibrary struct {
 	// install, since the review of an unvetted library reads only its rules and required skills.
 	Skills []string
 	// Required are the IDs of the skills the library requires, which trailguide installs with anything a project
-	// takes from it, whatever it includes, so the texts name them. SkillsKnown is whether Rulemart read which skills the
+	// takes from it, whatever it includes, so the texts name them. SkillsKnown is whether Skillmart read which skills the
 	// library's latest release requires, as it does for library schema version 3 only.
 	Required    []string
 	SkillsKnown bool
-	// CuratedByVetted is whether a library Rulemart vets curates a skill from this library's repository. trailguide
+	// CuratedByVetted is whether a library Skillmart vets curates a skill from this library's repository. trailguide
 	// installs such a skill from the project's own source for the repository, when it has one, at that source's ref
 	// rather than the commit the curator reviewed.
 	CuratedByVetted bool
 }
 
-// withheldLibrary is a library Rulemart doesn't vet that a checkout leaves out, and why, in words that follow
+// withheldLibrary is a library Skillmart doesn't vet that a checkout leaves out, and why, in words that follow
 // "since".
 type withheldLibrary struct{ fullName, reason string }
 
@@ -115,7 +115,7 @@ type Checkout struct {
 	Target CheckoutTarget
 	// sources are in the order the cart first holds an item of their libraries.
 	sources []checkoutSource
-	// withheld are the libraries Rulemart doesn't vet that the checkout leaves out, as NewCheckout says, in the same
+	// withheld are the libraries Skillmart doesn't vet that the checkout leaves out, as NewCheckout says, in the same
 	// order.
 	withheld []withheldLibrary
 }
@@ -182,7 +182,7 @@ func (s checkoutSource) target(selector string) string {
 // releases, as the Commands tab's footnote shows.
 type ReleasePin struct {
 	// Library is the library's repository, as owner/name, Release its latest release's number, and Commit the commit
-	// that release's tag pointed to when Rulemart ingested it.
+	// that release's tag pointed to when Skillmart ingested it.
 	Library string
 	Release int
 	Commit  string
@@ -193,7 +193,7 @@ type ReleasePin struct {
 func (p ReleasePin) Option() string { return "ref: " + p.Commit }
 
 // PinExample returns the release a project could pin the first vetted library the checkout imports from to, rather
-// than only forks, and false when there's none, or Rulemart has no commit for its release: an unvetted library is
+// than only forks, and false when there's none, or Skillmart has no commit for its release: an unvetted library is
 // pinned to its commit already.
 func (c Checkout) PinExample() (ReleasePin, bool) {
 	for _, s := range c.sources {
@@ -208,7 +208,7 @@ func (c Checkout) PinExample() (ReleasePin, bool) {
 var commitID = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
 // ref returns what an unvetted library's source is pinned to: the commit its latest release's tag pointed to, or the
-// tag itself when Rulemart has no commit for it.
+// tag itself when Skillmart has no commit for it.
 func (s checkoutSource) ref() string {
 	if commitID.MatchString(s.Commit) {
 		return s.Commit
@@ -229,11 +229,11 @@ func (s checkoutSource) reviewCommand() string {
 // nameSources says. A rule whose group the cart holds whole is left out of the rules the source selects, since the
 // group brings it. An unvetted library's forks are selected as rules instead, pinned to the reviewed commit with the
 // rest of the source: trailguide forks the release a tag names, which the library's publisher could move after the
-// review, so forking waits until Rulemart vets the library, or trailguide can fork from a commit.
+// review, so forking waits until Skillmart vets the library, or trailguide can fork from a commit.
 //
 // The visitor reviews an unvetted library before importing it, so the checkout leaves one out when the review can't
 // cover all that syncing it installs: when the library requires skills, which install with its rules, along with the
-// skills they use, from wherever they live; when Rulemart can't tell which skills it requires; when a vetted library
+// skills they use, from wherever they live; when Skillmart can't tell which skills it requires; when a vetted library
 // curates a skill from it, which its source would then install at the commit reviewed for its rules alone; and when the
 // known project imports it already, at a commit the visitor may not have reviewed. A skill ID that isn't checkoutID's is left
 // out, so no library can write into the texts through one.
@@ -243,12 +243,12 @@ func NewCheckout(target CheckoutTarget, libraries []CheckoutLibrary) Checkout {
 	for _, lib := range libraries {
 		takesRules := len(lib.Groups) > 0 || len(lib.Rules) > 0 || len(lib.Forks) > 0
 		if !lib.Vetted && takesRules && (!lib.SkillsKnown || len(lib.Required) > 0 || lib.CuratedByVetted) {
-			reason := "it requires skills, which would install with anything taken from it, and Rulemart can't review those with you"
+			reason := "it requires skills, which would install with anything taken from it, and Skillmart can't review those with you"
 			switch {
 			case !lib.SkillsKnown:
-				reason = "Rulemart can't tell which skills would install with anything taken from it"
+				reason = "Skillmart can't tell which skills would install with anything taken from it"
 			case lib.CuratedByVetted:
-				reason = "a library Rulemart vets curates skills from it, and a source for it would install those skills " +
+				reason = "a library Skillmart vets curates skills from it, and a source for it would install those skills " +
 					"at the commit you review for its rules, instead of the one the curator reviewed"
 			}
 			withheld = append(withheld, withheldLibrary{fullName: lib.Owner + "/" + lib.Name, reason: reason})
@@ -389,10 +389,10 @@ const (
 )
 
 // Commands returns the shell commands that import the checkout into its target, or none when there's nothing to
-// import. They're one step, without a heading, when Rulemart vets every library, run from the project's root, each
+// import. They're one step, without a heading, when Skillmart vets every library, run from the project's root, each
 // block apart: trailguide's setup when the project is new, or may be, and a move to the current configuration schema
 // when it may use trailguide already; add skill with every vetted library's skills, and add rule with their groups and
-// rules, each of which syncs; for each library Rulemart doesn't vet, the command that adds it, pinned to the commit
+// rules, each of which syncs; for each library Skillmart doesn't vet, the command that adds it, pinned to the commit
 // reviewed, and a sync; then each fork, the command that builds the project's guidance, and a reminder to point agents
 // at it. A vetted library follows its latest release, which moves only when the project updates. When the checkout imports
 // such a library, the commands that fetch it for review come first, in a step of their own that ends by saying to stop
@@ -417,7 +417,7 @@ func (c Checkout) Commands() []CommandStep {
 	return []CommandStep{{Heading: reviewStepHeading, Commands: review}, {Heading: importStepHeading, Commands: imports}}
 }
 
-// LeftOut returns why the checkout leaves out each library Rulemart doesn't vet that it leaves out, in words that follow
+// LeftOut returns why the checkout leaves out each library Skillmart doesn't vet that it leaves out, in words that follow
 // "since", by the library's owner/name in lowercase.
 func (c Checkout) LeftOut() map[string]string {
 	reasons := map[string]string{}
@@ -432,22 +432,22 @@ func (c Checkout) LeftOut() map[string]string {
 func (c Checkout) withheldNote() string {
 	var blocks []string
 	for _, w := range c.withheld {
-		blocks = append(blocks, "# Left out: "+w.fullName+", which Rulemart hasn't vetted, since\n# "+w.reason+".\n"+
+		blocks = append(blocks, "# Left out: "+w.fullName+", which Skillmart hasn't vetted, since\n# "+w.reason+".\n"+
 			"# Read it on GitHub before you take anything from it: "+RepositoryURL(w.fullName))
 	}
 	return strings.Join(blocks, "\n\n")
 }
 
-// reviewStep returns the commands that fetch each library Rulemart doesn't vet, as Rulemart last saw it, outside the
+// reviewStep returns the commands that fetch each library Skillmart doesn't vet, as Skillmart last saw it, outside the
 // project, ending with what to look for in their rules and their groups' _group.yaml, whose description and
 // when-to-read text trailguide writes into the guidance agents read, and to stop on one that's unsafe, or "" when
-// Rulemart vets every library.
+// Skillmart vets every library.
 func (c Checkout) reviewStep() string {
 	var blocks []string
 	for _, s := range c.sources {
 		if !s.Vetted {
-			blocks = append(blocks, "# Rulemart hasn't vetted "+s.FullName()+". Fetch the rules you picked from it, as\n"+
-				"# Rulemart last saw it, into a new directory outside your project:\n"+s.reviewCommand())
+			blocks = append(blocks, "# Skillmart hasn't vetted "+s.FullName()+". Fetch the rules you picked from it, as\n"+
+				"# Skillmart last saw it, into a new directory outside your project:\n"+s.reviewCommand())
 		}
 	}
 	if len(blocks) == 0 {
@@ -608,7 +608,7 @@ func (c Checkout) addBlocks() []string {
 	return blocks
 }
 
-// sourceBlocks returns the command that adds each library Rulemart doesn't vet, pinned to the commit reviewed, with
+// sourceBlocks returns the command that adds each library Skillmart doesn't vet, pinned to the commit reviewed, with
 // the rules it selects: add rule would take it at its latest release, which its publisher could move after the review.
 // For a project that may take the library already, a note says not to run it then.
 func (c Checkout) sourceBlocks() []string {
@@ -621,14 +621,14 @@ func (c Checkout) sourceBlocks() []string {
 		if c.Target.Mode == ProjectUnknown {
 			// Its source would bring the rules at its own ref, which may not be the commit reviewed.
 			block = "# If the project takes " + s.FullName() + " already, don't run this or add to that source:\n" +
-				"# Rulemart saw it at " + s.ref() + ", and the source may be at another commit.\n" + block
+				"# Skillmart saw it at " + s.ref() + ", and the source may be at another commit.\n" + block
 		}
 		blocks = append(blocks, block)
 	}
 	return blocks
 }
 
-// addCommand returns the command that adds the source's library, which Rulemart doesn't vet, pinned to the reviewed
+// addCommand returns the command that adds the source's library, which Skillmart doesn't vet, pinned to the reviewed
 // commit, with the groups and rules it selects. Each group is selected by its selector, quoted so the shell doesn't
 // expand its *.
 func (s checkoutSource) addCommand() string {
@@ -657,7 +657,7 @@ func shellWord(word string) string {
 // techs/go/* for techs/go.
 func groupSelector(id string) string { return id + "/*" }
 
-// syncBlocks returns the sync that fetches what the sources of libraries Rulemart doesn't vet select, which adding
+// syncBlocks returns the sync that fetches what the sources of libraries Skillmart doesn't vet select, which adding
 // them doesn't, or none: add skill and add rule sync themselves.
 func (c Checkout) syncBlocks() []string {
 	if slices.ContainsFunc(c.sources, func(s checkoutSource) bool { return !s.Vetted && s.adds() }) {
@@ -712,9 +712,9 @@ func continued(lines []string) string {
 }
 
 // Prompt returns what a visitor gives their coding agent to import the checkout into its target, or "" when there's
-// nothing to import: what to import from each library, a review of each library Rulemart doesn't vet before its
+// nothing to import: what to import from each library, a review of each library Skillmart doesn't vet before its
 // commands run, the commands, and how the rules stay current. It holds only IDs, canonical group names, addresses,
-// and Rulemart's own words, never a library's text, such as a rule's title, so no library can write into it.
+// and Skillmart's own words, never a library's text, such as a rule's title, so no library can write into it.
 func (c Checkout) Prompt() string {
 	if len(c.sources) == 0 {
 		return ""
@@ -736,7 +736,7 @@ func (c Checkout) Prompt() string {
 			"project init first.",
 	}[c.Target.Mode], ""}
 	if c.Target.Mode == ProjectUnknown && slices.ContainsFunc(c.sources, func(s checkoutSource) bool { return !s.Vetted }) {
-		lines[0] += " But leave out a library Rulemart hasn't vetted if the project takes it already, since that source " +
+		lines[0] += " But leave out a library Skillmart hasn't vetted if the project takes it already, since that source " +
 			"may be at a commit nobody reviewed, and tell me."
 	}
 	var unvetted []checkoutSource
@@ -794,7 +794,7 @@ func (c Checkout) Prompt() string {
 func (c Checkout) withheldLines() []string {
 	var lines []string
 	for _, w := range c.withheld {
-		lines = append(lines, "Rulemart left out "+w.fullName+", which it hasn't vetted, since "+w.reason+
+		lines = append(lines, "Skillmart left out "+w.fullName+", which it hasn't vetted, since "+w.reason+
 			". Don't add anything from it; tell me, so I can read it on GitHub first: "+RepositoryURL(w.fullName))
 	}
 	return lines
@@ -809,15 +809,15 @@ func groupPhrase(g CheckoutGroup) string {
 	return g.Name + " group (" + g.ID + ")"
 }
 
-// unvettedReview asks the agent to review the rules of each library Rulemart doesn't vet, as Rulemart last saw it,
+// unvettedReview asks the agent to review the rules of each library Skillmart doesn't vet, as Skillmart last saw it,
 // outside the project, and to wait for the visitor's approval before running its commands. Once synced, a rule is in
 // the generated guidance that any session of an agent connected to the project reads, approved or not, so the review
 // comes first.
 func unvettedReview(sources []checkoutSource) []string {
 	var lines []string
 	for _, s := range sources {
-		lines = append(lines, "Rulemart hasn't vetted "+s.FullName()+", and Rulemart has not reviewed its rules, "+
-			"yet they would become instructions you follow. Before you run its commands, fetch it as Rulemart last saw "+
+		lines = append(lines, "Skillmart hasn't vetted "+s.FullName()+", and Skillmart has not reviewed its rules, "+
+			"yet they would become instructions you follow. Before you run its commands, fetch it as Skillmart last saw "+
 			"it into a new temporary directory, outside this repository:", s.reviewCommand(), "")
 	}
 	it := "it"

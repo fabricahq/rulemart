@@ -62,5 +62,5 @@
     return response.json();
   }
 
-  window.rulemartCheckout = { start, change, accept, fail, isCurrent, isPending, blocks, post };
+  window.skillmartCheckout = { start, change, accept, fail, isCurrent, isPending, blocks, post };
 })();

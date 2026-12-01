@@ -1,4 +1,4 @@
-// Listings: a signed-in account's request that Rulemart show a repository's library, unvetted until vetted.
+// Listings: a signed-in account's request that Skillmart show a repository's library, unvetted until vetted.
 
 package domain
 
@@ -16,7 +16,7 @@ import (
 // area. A vetted listing doesn't count.
 const MaxAccountListings = 5
 
-// MaxUnvettedListings is how many unvetted listings Rulemart holds at once. It bounds the unvetted area, the worker's
+// MaxUnvettedListings is how many unvetted listings Skillmart holds at once. It bounds the unvetted area, the worker's
 // hourly checks, and what someone with many accounts can add.
 const MaxUnvettedListings = 500
 

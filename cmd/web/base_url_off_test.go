@@ -1,4 +1,4 @@
-//go:build !rulemartdev
+//go:build !skillmartdev
 
 package main
 

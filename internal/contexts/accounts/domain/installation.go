@@ -1,4 +1,4 @@
-// Installations of the GitHub App "Rulemart by Fabrica", which reads private repositories where visitors install it.
+// Installations of the GitHub App "Skillmart by Fabrica", which reads private repositories where visitors install it.
 
 package domain
 
@@ -17,19 +17,19 @@ var ErrNoSuchInstallation = errors.New("GitHub has no such installation of the a
 // GitHub didn't send.
 var ErrBadSignature = errors.New("the delivery's signature isn't the webhook secret's")
 
-// ErrIgnoredEvent reports a genuine delivery of the GitHub App's webhook that Rulemart has nothing to do for, such as a
-// new installation, which the visitor's return to Rulemart records, or one for another app.
-var ErrIgnoredEvent = errors.New("Rulemart does nothing for this delivery")
+// ErrIgnoredEvent reports a genuine delivery of the GitHub App's webhook that Skillmart has nothing to do for, such as a
+// new installation, which the visitor's return to Skillmart records, or one for another app.
+var ErrIgnoredEvent = errors.New("Skillmart does nothing for this delivery")
 
-// ErrRepeatedDelivery reports a genuine delivery of the GitHub App's webhook that Rulemart already acted on within
+// ErrRepeatedDelivery reports a genuine delivery of the GitHub App's webhook that Skillmart already acted on within
 // DeliveryMemory, by its ID or its body: GitHub redelivering it, or someone sending a copy of it again.
-var ErrRepeatedDelivery = errors.New("Rulemart already acted on this delivery")
+var ErrRepeatedDelivery = errors.New("Skillmart already acted on this delivery")
 
-// ErrNoDeliveryID reports a genuine delivery of the GitHub App's webhook without an ID Rulemart can record, which GitHub
+// ErrNoDeliveryID reports a genuine delivery of the GitHub App's webhook without an ID Skillmart can record, which GitHub
 // always sends.
-var ErrNoDeliveryID = errors.New("the delivery has no ID Rulemart can record")
+var ErrNoDeliveryID = errors.New("the delivery has no ID Skillmart can record")
 
-// DeliveryMemory is how long Rulemart remembers a delivery of the GitHub App's webhook it acted on, so that the same
+// DeliveryMemory is how long Skillmart remembers a delivery of the GitHub App's webhook it acted on, so that the same
 // delivery sent again changes nothing: longer than the three days GitHub lets a delivery be redelivered.
 const DeliveryMemory = 7 * 24 * time.Hour
 
@@ -45,7 +45,7 @@ type Delivery struct {
 	Signature string
 }
 
-// RecordableID reports whether the delivery's ID is one Rulemart can record: 1 to 100 printable ASCII characters, as
+// RecordableID reports whether the delivery's ID is one Skillmart can record: 1 to 100 printable ASCII characters, as
 // GitHub's GUIDs are.
 func (d Delivery) RecordableID() bool {
 	if len(d.ID) == 0 || len(d.ID) > 100 {
@@ -88,7 +88,7 @@ type InstallationAccount struct {
 	Organization bool
 }
 
-// InstallationState is what GitHub says of an installation of the GitHub App when asked, which Rulemart applies when
+// InstallationState is what GitHub says of an installation of the GitHub App when asked, which Skillmart applies when
 // a delivery of the app's webhook says the installation changed, rather than what the delivery says happened: anyone
 // holding a copy of a delivery can send it again, but GitHub's answer is always current.
 type InstallationState int

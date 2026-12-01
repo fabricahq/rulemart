@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // loggedSite returns the pages' handler, reading from c, and the buffer its JSON log lines go to. Every request's ID
@@ -212,7 +212,7 @@ func TestPagesRecoverFromAPanicWithTheUnavailablePage(t *testing.T) {
 	if resp.Code != http.StatusServiceUnavailable || resp.Header().Get("Cache-Control") != "no-store" {
 		t.Fatalf("answered %d with Cache-Control %q", resp.Code, resp.Header().Get("Cache-Control"))
 	}
-	assertShows(t, resp.Body.String(), "Rulemart can't show this page right now.")
+	assertShows(t, resp.Body.String(), "Skillmart can't show this page right now.")
 	if strings.Contains(resp.Body.String(), "out of range") {
 		t.Fatal("the response exposes the panic")
 	}
@@ -239,7 +239,7 @@ func TestPagesRecoverFromAPanicWithTheUnavailablePage(t *testing.T) {
 // A panic's value can be anything, such as an error that holds a connection string, so only a runtime error's own
 // text is logged, and any other value only by its type.
 func TestPanicLogLeavesOutValuesThatAreNotRuntimeErrors(t *testing.T) {
-	const secret = "postgres://rulemart:hunter2@db.example/rulemart"
+	const secret = "postgres://skillmart:hunter2@db.example/skillmart"
 	for name, value := range map[string]any{
 		"a string": "could not connect to " + secret,
 		"an error": fmt.Errorf("connect %s: refused", secret),

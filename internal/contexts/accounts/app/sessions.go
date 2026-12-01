@@ -7,17 +7,17 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store"
 )
 
 // ErrSignedOut reports a session token that signs no one in: one that never did, or whose session has ended or
 // expired.
 var ErrSignedOut = store.ErrNotFound
 
-// ErrNoGitHubToken reports a session that keeps no GitHub token Rulemart can use: it signed in without one, such as a
-// local build's test user, or its token was sealed under a key Rulemart no longer has. Signing in again gives it one.
-var ErrNoGitHubToken = errors.New("the session keeps no GitHub token Rulemart can open")
+// ErrNoGitHubToken reports a session that keeps no GitHub token Skillmart can use: it signed in without one, such as a
+// local build's test user, or its token was sealed under a key Skillmart no longer has. Signing in again gives it one.
+var ErrNoGitHubToken = errors.New("the session keeps no GitHub token Skillmart can open")
 
 // TokenKeys gives the key that seals sessions' GitHub tokens, such as from an SSM parameter.
 type TokenKeys interface {
@@ -83,7 +83,7 @@ func (s Sessions) seal(ctx context.Context, gitHubToken string, sessionHash []by
 }
 
 // GitHubToken returns the GitHub token token's session keeps, or fails with ErrNoGitHubToken when it keeps none
-// Rulemart can open, or ErrSignedOut when the session has ended.
+// Skillmart can open, or ErrSignedOut when the session has ended.
 func (s Sessions) GitHubToken(ctx context.Context, token domain.SessionToken) (string, error) {
 	sealed, err := s.Store.SessionGitHubToken(ctx, token.Hash())
 	if err != nil {

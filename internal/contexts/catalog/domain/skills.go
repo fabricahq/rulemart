@@ -51,7 +51,7 @@ type Stack struct {
 // from another repository, which projects install from there.
 type Skill struct {
 	// Name is what projects install the skill as: an own skill's folder, or a curated skill's alias, or else the last
-	// part of its ID. It's the skill's address on Rulemart.
+	// part of its ID. It's the skill's address on Skillmart.
 	Name string
 	// ID is the skill's ID in the library: skills/<name> for its own, or source:id for a curated one, such as
 	// pstack:pstack/skills/correct.
@@ -117,7 +117,7 @@ type skillFrontmatter struct {
 }
 
 // readSkills returns the stacks and skills the latest release publishes, which keeps its skills in skills/src/ and
-// skills/dist/ when it's in RulesLayout; a release in another layout publishes none Rulemart shows.
+// skills/dist/ when it's in RulesLayout; a release in another layout publishes none Skillmart shows.
 func (a *assembly) readSkills() ([]Stack, []Skill, error) {
 	latest := a.latest()
 	if a.layout(latest) != RulesLayout {
@@ -168,7 +168,7 @@ func (a *assembly) readSkills() ([]Stack, []Skill, error) {
 		return nil, nil, fmt.Errorf("%s: %v", latest.Tag, err)
 	}
 	// trailguide installs a required skill from skills/dist/ whether or not skills/src/ holds it, and checkout decides
-	// what to review by the skills Rulemart records, so a required skill Rulemart couldn't record fails the release.
+	// what to review by the skills Skillmart records, so a required skill Skillmart couldn't record fails the release.
 	for _, id := range library.Skills.Required {
 		if !slices.ContainsFunc(skills, func(s Skill) bool { return s.ID == id }) {
 			return nil, nil, fmt.Errorf("%s: %s requires the skill %s, which %s/ doesn't hold", latest.Tag, manifestFile, id, skillcatalog.SourceFolder)

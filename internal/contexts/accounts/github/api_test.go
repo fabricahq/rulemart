@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github/githubtest"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp/githubapptest"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github/githubtest"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp/githubapptest"
 )
 
 // GitHub answers 404, or 403, for a repository the token can't see, which a read skips; but a 403 or 429 for a rate
@@ -127,7 +127,7 @@ func TestAnInstallationIsGoneOnlyWhenGitHubAnswers404(t *testing.T) {
 }
 
 func TestInstallURLIsTheAppsInstallPage(t *testing.T) {
-	if got := NewApp(AppConfig{Slug: "rulemart-by-fabrica"}, nil).InstallURL(); got != "https://github.com/apps/rulemart-by-fabrica/installations/new" {
+	if got := NewApp(AppConfig{Slug: "skillmart-by-fabrica"}, nil).InstallURL(); got != "https://github.com/apps/skillmart-by-fabrica/installations/new" {
 		t.Errorf("got %s", got)
 	}
 }

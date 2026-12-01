@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // Stars stars rules for signed-in visitors. catalog/app.Stars implements it.
@@ -185,7 +185,7 @@ func (s *server) changeStar(w http.ResponseWriter, r *http.Request, star bool) {
 	}
 	if errors.Is(err, app.ErrNotFound) {
 		s.renderPrivate(w, r, http.StatusNotFound, messagePage(s.chrome, "Not found",
-			"Rulemart has no rule here that can be starred. It stars only the current rules of vetted libraries."))
+			"Skillmart has no rule here that can be starred. It stars only the current rules of vetted libraries."))
 		return
 	}
 	if err != nil {

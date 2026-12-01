@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // icons is where the web server's static files keep the vendored icons that group-icons.yaml names.

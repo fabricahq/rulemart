@@ -17,9 +17,9 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -623,7 +623,7 @@ func TestAnotherSiteCantStarForAVisitor(t *testing.T) {
 }
 
 // Only a current rule of a vetted library offers a star: a retired rule's page and an unvetted library's rule pages
-// show none, and starring or unstarring one, or a rule Rulemart doesn't have, is missing.
+// show none, and starring or unstarring one, or a rule Skillmart doesn't have, is missing.
 func TestOnlyACurrentRuleOfAVettedLibraryOffersAStar(t *testing.T) {
 	site := newStarSite(t)
 
@@ -651,7 +651,7 @@ func TestOnlyACurrentRuleOfAVettedLibraryOffersAStar(t *testing.T) {
 		if resp.StatusCode != http.StatusNotFound || resp.Header.Get("Cache-Control") != "private, no-store" {
 			t.Errorf("%s: got %d, cached as %q; want a private 404", target, resp.StatusCode, resp.Header.Get("Cache-Control"))
 		}
-		assertShows(t, body(t, resp), "Rulemart has no rule here that can be starred.")
+		assertShows(t, body(t, resp), "Skillmart has no rule here that can be starred.")
 	}
 	if got := site.stars.all(); len(got) != 0 {
 		t.Fatalf("stars %q", got)
@@ -790,7 +790,7 @@ func TestWithoutStarringPagesOnlyCountStars(t *testing.T) {
 	}
 }
 
-// A star that counts toward no rule Rulemart shows, which R3 kept but neither counted nor listed, is listed under No
+// A star that counts toward no rule Skillmart shows, which R3 kept but neither counted nor listed, is listed under No
 // longer counted, saying why, with Unstar, which removes it and returns to Starred rules.
 func TestStarredRulesListStarsThatNoLongerCount(t *testing.T) {
 	site := newStarSite(t)
@@ -804,13 +804,13 @@ func TestStarredRulesListStarsThatNoLongerCount(t *testing.T) {
 
 	assertShows(t, page, "No longer counted · 2",
 		"Retry forever example/rules · practices/testing/retry-forever · Its library retired it without a replacement. Unstar",
-		"techs/go/old gone/rules · techs/go/old · Its library is no longer on Rulemart. Unstar")
+		"techs/go/old gone/rules · techs/go/old · Its library is no longer on Skillmart. Unstar")
 	want := "/stars/remove?" + url.Values{"library": {"example/rules"}, "return": {"/me?tab=stars"}, "rule": {"practices/testing/retry-forever"}}.Encode()
 	if got := formActions(t, page); !slices.Contains(got, want) {
 		t.Errorf("the page's forms post to %q, want %q", got, want)
 	}
 	if got := links(t, page, "techs/go/old"); len(got) != 0 {
-		t.Errorf("a rule of a library no longer on Rulemart links %q", got)
+		t.Errorf("a rule of a library no longer on Skillmart links %q", got)
 	}
 }
 

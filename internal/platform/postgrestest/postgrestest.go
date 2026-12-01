@@ -1,5 +1,5 @@
 // Package postgrestest gives each integration test its own Postgres database, created on the server that
-// RULEMART_TEST_DATABASE_URL names and dropped when the test ends.
+// SKILLMART_TEST_DATABASE_URL names and dropped when the test ends.
 package postgrestest
 
 import (
@@ -20,7 +20,7 @@ import (
 )
 
 // ServerEnv names the variable holding a connection string for a Postgres server where tests may create databases.
-const ServerEnv = "RULEMART_TEST_DATABASE_URL"
+const ServerEnv = "SKILLMART_TEST_DATABASE_URL"
 
 // Server returns the connection string in ServerEnv. Without one, it skips t locally and fails t in CI, where the
 // workflow provides a server.
@@ -39,33 +39,33 @@ func Server(t *testing.T) string {
 
 // CatalogReaderRole is the group role migrations grant catalog reads to. It can't log in; WebRole is its member.
 // Infrastructure creates it in production; tests and local development create it too.
-const CatalogReaderRole = "rulemart_catalog_reader"
+const CatalogReaderRole = "skillmart_catalog_reader"
 
 // AccountsWriterRole is the group role migrations grant what signing in and out, and listing, write: accounts,
 // sessions, and listings. It can't log in; WebRole is its member. Infrastructure creates it in production; tests and
 // local development create it too.
-const AccountsWriterRole = "rulemart_accounts_writer"
+const AccountsWriterRole = "skillmart_accounts_writer"
 
 // WebRole is the login role the web function connects as. It has no grants of its own: it reads the catalog through
 // its membership in CatalogReaderRole, and signs visitors in and out through its membership in AccountsWriterRole.
 // Infrastructure creates it in production; tests and local development create it with webRolePassword, a test value.
-const WebRole = "rulemart_web"
+const WebRole = "skillmart_web"
 
 // webRolePassword is the role's local password, the Makefile's LOCAL_WEB_ROLE_PASSWORD, so tests and make db agree
 // on the role they create.
-const webRolePassword = "rulemart-web-local"
+const webRolePassword = "skillmart-web-local"
 
 // CatalogWriterRole is the group role migrations grant what ingestion writes. It can't log in; WorkerRole is its
 // member. Infrastructure creates it in production; tests and local development create it too.
-const CatalogWriterRole = "rulemart_catalog_writer"
+const CatalogWriterRole = "skillmart_catalog_writer"
 
 // WorkerRole is the login role the worker function and the ingest command connect as. It has no grants of its own,
 // and writes the catalog through its membership in CatalogWriterRole. Infrastructure creates it in production; tests
 // and local development create it with workerRolePassword, a test value.
-const WorkerRole = "rulemart_worker"
+const WorkerRole = "skillmart_worker"
 
 // workerRolePassword is the role's local password, the Makefile's LOCAL_WORKER_ROLE_PASSWORD.
-const workerRolePassword = "rulemart-worker-local"
+const workerRolePassword = "skillmart-worker-local"
 
 // login is a login role infrastructure creates, with its local password and the group roles it's a member of.
 type login struct {
@@ -86,7 +86,7 @@ func New(t *testing.T) string {
 	t.Helper()
 	server := Server(t)
 	createRoles(t, server)
-	name := "rulemart_test_" + RandomHex(t, 8)
+	name := "skillmart_test_" + RandomHex(t, 8)
 	exec(t, server, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize())
 	t.Cleanup(func() { exec(t, server, "DROP DATABASE IF EXISTS "+pgx.Identifier{name}.Sanitize()+" WITH (FORCE)") })
 	return withDatabase(t, server, name)

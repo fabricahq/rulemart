@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // Sign-in with GitHub needs both the OAuth app's client ID and its secret; half of them is a mistake to report at
@@ -20,10 +20,10 @@ func TestNewGitHubNeedsTheClientIDAndSecretTogether(t *testing.T) {
 	}{
 		"neither":                    {nil, false, ""},
 		"an ID and a secret":         {map[string]string{"GITHUB_CLIENT_ID": "id", "GITHUB_CLIENT_SECRET": "secret"}, true, ""},
-		"an ID and a parameter":      {map[string]string{"GITHUB_CLIENT_ID": "id", "GITHUB_CLIENT_SECRET_PARAMETER": "/rulemart/x", "AWS_REGION": "us-west-2"}, true, ""},
+		"an ID and a parameter":      {map[string]string{"GITHUB_CLIENT_ID": "id", "GITHUB_CLIENT_SECRET_PARAMETER": "/skillmart/x", "AWS_REGION": "us-west-2"}, true, ""},
 		"an ID alone":                {map[string]string{"GITHUB_CLIENT_ID": "id"}, false, "set GITHUB_CLIENT_SECRET"},
 		"a secret alone":             {map[string]string{"GITHUB_CLIENT_SECRET": "secret"}, false, "set GITHUB_CLIENT_ID"},
-		"a secret and its parameter": {map[string]string{"GITHUB_CLIENT_ID": "id", "GITHUB_CLIENT_SECRET": "secret", "GITHUB_CLIENT_SECRET_PARAMETER": "/rulemart/x"}, false, "not both"},
+		"a secret and its parameter": {map[string]string{"GITHUB_CLIENT_ID": "id", "GITHUB_CLIENT_SECRET": "secret", "GITHUB_CLIENT_SECRET_PARAMETER": "/skillmart/x"}, false, "not both"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			client, err := newGitHub(context.Background(), func(name string) string { return tc.env[name] })
@@ -42,11 +42,11 @@ func TestStartupOnLambdaRefusesGitHubSignInWithoutABaseURL(t *testing.T) {
 	if web.DevSignIn {
 		t.Skip("a build with the dev sign-in refuses Lambda first")
 	}
-	lines, code := runMain(t, "DATABASE_URL=postgres://localhost/rulemart", "AWS_LAMBDA_RUNTIME_API=127.0.0.1:1",
+	lines, code := runMain(t, "DATABASE_URL=postgres://localhost/skillmart", "AWS_LAMBDA_RUNTIME_API=127.0.0.1:1",
 		"GITHUB_CLIENT_ID=id", "GITHUB_CLIENT_SECRET=secret", "TOKEN_KEY="+base64.StdEncoding.EncodeToString(make([]byte, 32)),
-		"RULEMART_BASE_URL=")
+		"SKILLMART_BASE_URL=")
 
-	if code != 1 || len(lines) != 1 || lines[0]["msg"] != "startup failed" || !strings.Contains(lines[0]["error"].(string), "RULEMART_BASE_URL") {
+	if code != 1 || len(lines) != 1 || lines[0]["msg"] != "startup failed" || !strings.Contains(lines[0]["error"].(string), "SKILLMART_BASE_URL") {
 		t.Fatalf("exited %d, logging %v", code, lines)
 	}
 }
@@ -65,9 +65,9 @@ func TestNewTokenKeysNeedsAValidKeyForGitHubSignIn(t *testing.T) {
 		"no sign-in and no key":    {nil, false, false, ""},
 		"sign-in without a key":    {nil, true, false, "set TOKEN_KEY or TOKEN_KEY_PARAMETER"},
 		"sign-in with a key":       {map[string]string{"TOKEN_KEY": valid}, true, true, ""},
-		"sign-in with a parameter": {map[string]string{"TOKEN_KEY_PARAMETER": "/rulemart/x", "AWS_REGION": "us-west-2"}, true, true, ""},
+		"sign-in with a parameter": {map[string]string{"TOKEN_KEY_PARAMETER": "/skillmart/x", "AWS_REGION": "us-west-2"}, true, true, ""},
 		"a key that's too short":   {map[string]string{"TOKEN_KEY": "c2hvcnQ="}, true, false, "32 random bytes"},
-		"a key and its parameter":  {map[string]string{"TOKEN_KEY": valid, "TOKEN_KEY_PARAMETER": "/rulemart/x"}, true, false, "not both"},
+		"a key and its parameter":  {map[string]string{"TOKEN_KEY": valid, "TOKEN_KEY_PARAMETER": "/skillmart/x"}, true, false, "not both"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			keys, err := newTokenKeys(context.Background(), func(name string) string { return tc.env[name] }, tc.gitHubSignIn)
@@ -85,7 +85,7 @@ func TestNewTokenKeysNeedsAValidKeyForGitHubSignIn(t *testing.T) {
 // half of them is a mistake to report at start.
 func TestNewGitHubReadersNeedsTheAppsVariablesTogether(t *testing.T) {
 	app := map[string]string{
-		"GITHUB_APP_ID": "123", "GITHUB_APP_CLIENT_ID": "Iv1.abc", "GITHUB_APP_SLUG": "rulemart-by-fabrica",
+		"GITHUB_APP_ID": "123", "GITHUB_APP_CLIENT_ID": "Iv1.abc", "GITHUB_APP_SLUG": "skillmart-by-fabrica",
 		"GITHUB_APP_PRIVATE_KEY": "pem", "GITHUB_APP_WEBHOOK_SECRET": "secret",
 	}
 	without := func(name string) map[string]string {
@@ -135,10 +135,10 @@ func TestStartupOnLambdaWarnsWhenTheAppHasNoWebhookAlias(t *testing.T) {
 	}
 	for alias, warns := range map[string]bool{"": true, "webhook": false} {
 		t.Run(alias, func(t *testing.T) {
-			lines, _ := runMain(t, "DATABASE_URL=postgres://localhost/rulemart", "AWS_LAMBDA_RUNTIME_API=127.0.0.1:1",
-				"RULEMART_BASE_URL=https://rulemart.example", "GITHUB_CLIENT_ID=id", "GITHUB_CLIENT_SECRET=secret",
+			lines, _ := runMain(t, "DATABASE_URL=postgres://localhost/skillmart", "AWS_LAMBDA_RUNTIME_API=127.0.0.1:1",
+				"SKILLMART_BASE_URL=https://skillmart.example", "GITHUB_CLIENT_ID=id", "GITHUB_CLIENT_SECRET=secret",
 				"TOKEN_KEY="+base64.StdEncoding.EncodeToString(make([]byte, 32)), "GITHUB_APP_ID=123",
-				"GITHUB_APP_CLIENT_ID=Iv1.abc", "GITHUB_APP_SLUG=rulemart-by-fabrica", "GITHUB_APP_PRIVATE_KEY=pem",
+				"GITHUB_APP_CLIENT_ID=Iv1.abc", "GITHUB_APP_SLUG=skillmart-by-fabrica", "GITHUB_APP_PRIVATE_KEY=pem",
 				"GITHUB_APP_WEBHOOK_SECRET=secret", "GITHUB_APP_WEBHOOK_ALIAS="+alias)
 
 			warned := false

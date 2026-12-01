@@ -1,4 +1,4 @@
-// Package migrate applies Rulemart's schema migrations and reports the schema version a release needs.
+// Package migrate applies Skillmart's schema migrations and reports the schema version a release needs.
 package migrate
 
 import (
@@ -14,7 +14,7 @@ import (
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
 
-	"github.com/fabricahq/rulemart/db"
+	"github.com/fabricahq/skillmart/db"
 )
 
 // Result is what Up did.

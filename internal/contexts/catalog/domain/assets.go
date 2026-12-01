@@ -39,7 +39,7 @@ type AssetKind int
 const (
 	// AssetFile is a file pages only list, and link on GitHub.
 	AssetFile AssetKind = iota
-	// AssetImage is an image, which Rulemart serves when it keeps its bytes.
+	// AssetImage is an image, which Skillmart serves when it keeps its bytes.
 	AssetImage
 	// AssetMarkdown is Markdown, which pages show rendered.
 	AssetMarkdown
@@ -280,7 +280,7 @@ func (a *assembly) sharedTargets(layout Layout, from, body string) ([]string, er
 	return targets, nil
 }
 
-// addresses returns where Rulemart shows each of paths, assets of the rule at rulePath, or nil for none, naming the
+// addresses returns where Skillmart shows each of paths, assets of the rule at rulePath, or nil for none, naming the
 // library as LibraryPlaceholder.
 func (a *assembly) addresses(rulePath string, paths []string) map[string]AssetAddress {
 	if len(paths) == 0 {

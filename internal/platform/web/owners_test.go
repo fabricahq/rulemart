@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // An owner's page shows their login as GitHub spells it, their avatar, and their vetted libraries, at /{owner}, named
@@ -15,7 +15,7 @@ import (
 func TestOwnerPageShowsTheOwnersVettedLibraries(t *testing.T) {
 	c := newBrowsingCatalog()
 	c.libraries = append(c.libraries, views.LibraryCard{Owner: "example", Name: "web-rules", Description: "Rules for the web.", Rules: 4})
-	handler := newSiteAt(t, c, "https://rulemart.example")
+	handler := newSiteAt(t, c, "https://skillmart.example")
 
 	resp := get(t, handler, "/example")
 
@@ -24,8 +24,8 @@ func TestOwnerPageShowsTheOwnersVettedLibraries(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page, "example github.com/example Libraries 2",
-		"rules Vetted by Rulemart Example rules for tests. example/rules · 2 rules", "web-rules Rules for the web. example/web-rules · 4 rules")
-	if !strings.Contains(page, "<title>example · Rulemart</title>") {
+		"rules Vetted by Skillmart Example rules for tests. example/rules · 2 rules", "web-rules Rules for the web. example/web-rules · 4 rules")
+	if !strings.Contains(page, "<title>example · Skillmart</title>") {
 		t.Error("the title doesn't name the owner")
 	}
 	if !strings.Contains(page, `src="`+exampleRef.OwnerAvatarURL+`"`) {
@@ -37,13 +37,13 @@ func TestOwnerPageShowsTheOwnersVettedLibraries(t *testing.T) {
 	if got := links(t, page, "Rules for the web."); !slices.Equal(got, []string{"/example/web-rules"}) {
 		t.Errorf("the library links %q", got)
 	}
-	if got := canonicalLinks(t, page); !slices.Equal(got, []string{"https://rulemart.example/example"}) {
+	if got := canonicalLinks(t, page); !slices.Equal(got, []string{"https://skillmart.example/example"}) {
 		t.Errorf("names %q as canonical", got)
 	}
 }
 
 // An owner has a page only with a vetted library: a listed, unvetted library gives its owner none, so listing a
-// repository can't create a page under Rulemart's address.
+// repository can't create a page under Skillmart's address.
 func TestOwnerPageIsMissingWithoutAVettedLibrary(t *testing.T) {
 	handler := newSite(t, unvettedCatalog())
 
@@ -63,7 +63,7 @@ func TestOwnerPageIsMissingWithoutAVettedLibrary(t *testing.T) {
 func TestOwnerPagesRedirectOtherAddressesToTheirOwn(t *testing.T) {
 	c := newBrowsingCatalog()
 	c.libraries = append(c.libraries, views.LibraryCard{Owner: "faq", Name: "rules", Description: "A library owned by faq.", Rules: 1})
-	handler := newSiteAt(t, c, "https://rulemart.example")
+	handler := newSiteAt(t, c, "https://skillmart.example")
 
 	for path, location := range map[string]string{
 		"/Example":        "/example",
@@ -87,13 +87,13 @@ func TestOwnerPagesRedirectOtherAddressesToTheirOwn(t *testing.T) {
 		t.Fatalf("/o/faq: got %d", reserved.Code)
 	}
 	assertShows(t, reserved.Body.String(), "faq github.com/faq Libraries 1", "rules A library owned by faq. faq/rules · 1 rule")
-	if got := canonicalLinks(t, reserved.Body.String()); !slices.Equal(got, []string{"https://rulemart.example/o/faq"}) {
+	if got := canonicalLinks(t, reserved.Body.String()); !slices.Equal(got, []string{"https://skillmart.example/o/faq"}) {
 		t.Errorf("/o/faq names %q as canonical", got)
 	}
 	if got := links(t, reserved.Body.String(), "A library owned by faq."); !slices.Equal(got, []string{"/faq/rules"}) {
 		t.Errorf("the library links %q", got)
 	}
-	if page := get(t, handler, "/faq").Body.String(); !strings.Contains(page, "<title>FAQ · Rulemart</title>") {
+	if page := get(t, handler, "/faq").Body.String(); !strings.Contains(page, "<title>FAQ · Skillmart</title>") {
 		t.Error("/faq isn't the FAQ")
 	}
 }

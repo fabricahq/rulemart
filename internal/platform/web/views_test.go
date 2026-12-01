@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/lib/textdiff"
+	"github.com/fabricahq/skillmart/internal/lib/textdiff"
 )
 
 func TestEveryImpactLevelHasAnExplanation(t *testing.T) {

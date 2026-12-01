@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 const (
@@ -72,7 +72,7 @@ func (s skillView) isCurated() bool { return s.upstream != nil }
 func (s skillView) summary() string {
 	text := s.description
 	if text == "" {
-		text = s.title + ", a skill in " + s.library.fullName() + " on Rulemart."
+		text = s.title + ", a skill in " + s.library.fullName() + " on Skillmart."
 	}
 	if len(text) > maxSummary {
 		text = strings.TrimSpace(text[:maxSummary-1]) + "…"
@@ -92,7 +92,7 @@ type originView struct {
 	commit bool
 }
 
-// skillLink is another skill a skill page names: one it uses, or one that uses it. href is its page on Rulemart, and
+// skillLink is another skill a skill page names: one it uses, or one that uses it. href is its page on Skillmart, and
 // curated marks one the library curates from another repository.
 type skillLink struct {
 	title, name, href string
@@ -288,7 +288,7 @@ type skillStackGroup struct {
 type skillCardView struct {
 	title, name, href, description, level string
 	forkedFrom, curatedFrom, library      string
-	// unvetted marks a skill of a library Rulemart hasn't vetted, whose link search engines aren't asked to follow.
+	// unvetted marks a skill of a library Skillmart hasn't vetted, whose link search engines aren't asked to follow.
 	unvetted bool
 }
 
@@ -473,7 +473,7 @@ type featuredSkill struct {
 	title, description, href, library, stack string
 	// owner and avatar are the library's owner and the owner's avatar, which the card's footer shows.
 	owner, avatar string
-	// unvetted marks a skill of a library Rulemart hasn't vetted, which search shows when the visitor asks.
+	// unvetted marks a skill of a library Skillmart hasn't vetted, which search shows when the visitor asks.
 	unvetted bool
 }
 
@@ -486,7 +486,7 @@ type featuredStack struct {
 	// owner and avatar are the library's owner and the owner's avatar, which the card's footer shows.
 	owner, avatar string
 	skills        []string
-	// unvetted marks a stack of a library Rulemart hasn't vetted, which search shows when the visitor asks.
+	// unvetted marks a stack of a library Skillmart hasn't vetted, which search shows when the visitor asks.
 	unvetted bool
 }
 

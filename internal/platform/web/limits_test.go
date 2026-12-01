@@ -3,8 +3,8 @@ package web_test
 import (
 	"testing"
 
-	accountsdomain "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	accountsdomain "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // The dashboard's read of a configuration takes as much as ingestion reads of a library's manifest, so the picker

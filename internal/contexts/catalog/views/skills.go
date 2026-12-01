@@ -5,7 +5,7 @@ package views
 import (
 	"slices"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // LibrarySkills is a library with the stacks and skills its latest release publishes, each in name order, and the

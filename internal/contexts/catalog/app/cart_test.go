@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -82,7 +82,7 @@ func commandsOf(checkout views.Checkout) string {
 }
 
 // Checkout resolves every key, in the cart's order by library, to its state: a current rule or a group with current
-// rules is ready, a retired rule retired, what the library doesn't have missing, an item of a library Rulemart has
+// rules is ready, a retired rule retired, what the library doesn't have missing, an item of a library Skillmart has
 // no page for gone, and an unvetted library's items unvetted until the visitor confirms them. A key that names
 // nothing is unknown, and a repeated key counts once.
 func TestCheckoutResolvesEachItemsState(t *testing.T) {
@@ -143,7 +143,7 @@ func TestCheckoutResolvesEachItemsState(t *testing.T) {
 }
 
 // An unvetted library the visitor confirmed, in any case, is imported, named for review, and pinned to the commit
-// Rulemart saw.
+// Skillmart saw.
 func TestCheckoutImportsAConfirmedUnvettedLibraryForReview(t *testing.T) {
 	carts, _ := newCarts(t)
 	cart := app.Cart{Keys: []string{"stranger/rules::techs/go/use-go"}, Confirmed: map[string]bool{"Stranger/Rules": true}}
@@ -156,7 +156,7 @@ func TestCheckoutImportsAConfirmedUnvettedLibraryForReview(t *testing.T) {
 	if got := states(checkout); !slices.Equal(got, []string{"stranger/rules::techs/go/use-go ready"}) || !checkout.Libraries[0].Confirmed {
 		t.Errorf("got %q, confirmed %t, want the rule ready and its library confirmed", got, checkout.Libraries[0].Confirmed)
 	}
-	if !strings.Contains(commandsOf(checkout), "--ref "+strings.Repeat("b", 40)) || !strings.Contains(checkout.Prompt, "Rulemart hasn't vetted stranger/rules") {
+	if !strings.Contains(commandsOf(checkout), "--ref "+strings.Repeat("b", 40)) || !strings.Contains(checkout.Prompt, "Skillmart hasn't vetted stranger/rules") {
 		t.Errorf("the texts neither pin nor name the unvetted library:\n%s", checkout.Prompt)
 	}
 	if checkout.PinExample != nil {
@@ -358,7 +358,7 @@ func TestCheckoutRefusesACartOfMoreThanTheMostItems(t *testing.T) {
 }
 
 // A cart's skills resolve by name, without regard to case, and install by their IDs; a skill the library doesn't have
-// is missing, and an unvetted library's skill waits until Rulemart vets it, even once the visitor confirms the library.
+// is missing, and an unvetted library's skill waits until Skillmart vets it, even once the visitor confirms the library.
 func TestCheckoutResolvesSkills(t *testing.T) {
 	carts, s := newCarts(t)
 	s.libraries[0].Skills = []views.CartSkill{{Name: "build", ID: "skills/build", Title: "Build", Version: "2.0.1"}}

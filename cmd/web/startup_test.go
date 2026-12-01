@@ -11,7 +11,7 @@ import (
 )
 
 // runMainEnv makes the test binary run main instead of the tests, so a test can watch the command start.
-const runMainEnv = "RULEMART_TEST_RUN_MAIN"
+const runMainEnv = "SKILLMART_TEST_RUN_MAIN"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(runMainEnv) != "" {
@@ -52,17 +52,17 @@ func runMain(t *testing.T, env ...string) ([]map[string]any, int) {
 func TestStartupFailureIsLoggedAndStopsTheCommand(t *testing.T) {
 	for name, env := range map[string][]string{
 		"no database":      {"DATABASE_URL=", "DATABASE_URL_PARAMETER="},
-		"an unknown level": {"DATABASE_URL=postgres://localhost/rulemart", "LOG_LEVEL=verbose"},
+		"an unknown level": {"DATABASE_URL=postgres://localhost/skillmart", "LOG_LEVEL=verbose"},
 		"a base URL with a path": {
-			"DATABASE_URL=postgres://localhost/rulemart", "RULEMART_BASE_URL=https://rulemart.example/catalog",
+			"DATABASE_URL=postgres://localhost/skillmart", "SKILLMART_BASE_URL=https://skillmart.example/catalog",
 		},
 		"an analytics token that isn't one": {
-			"DATABASE_URL=postgres://localhost/rulemart", `CLOUDFLARE_WEB_ANALYTICS_TOKEN={"token": "x"}`,
+			"DATABASE_URL=postgres://localhost/skillmart", `CLOUDFLARE_WEB_ANALYTICS_TOKEN={"token": "x"}`,
 		},
-		"a webhook alias Lambda can't name": {"DATABASE_URL=postgres://localhost/rulemart", "GITHUB_APP_WEBHOOK_ALIAS=$LATEST"},
+		"a webhook alias Lambda can't name": {"DATABASE_URL=postgres://localhost/skillmart", "GITHUB_APP_WEBHOOK_ALIAS=$LATEST"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			lines, code := runMain(t, append(env, "RULEMART_RELEASE=v9.9.9")...)
+			lines, code := runMain(t, append(env, "SKILLMART_RELEASE=v9.9.9")...)
 
 			if code != 1 {
 				t.Fatalf("exited %d, want 1", code)
@@ -77,7 +77,7 @@ func TestStartupFailureIsLoggedAndStopsTheCommand(t *testing.T) {
 
 // Started, the command says so with the schema version it needs, and never logs the connection string it was given.
 func TestStartupLogsReadyWithoutTheConnectionString(t *testing.T) {
-	lines, _ := runMain(t, "DATABASE_URL=postgres://rulemart:hunter2@db.example/rulemart", "DATABASE_URL_PARAMETER=")
+	lines, _ := runMain(t, "DATABASE_URL=postgres://skillmart:hunter2@db.example/skillmart", "DATABASE_URL_PARAMETER=")
 
 	if len(lines) == 0 || lines[0]["msg"] != "ready" || lines[0]["schema"] == nil || lines[0]["init_ms"] == nil {
 		t.Fatalf("logged %v, want ready first", lines)

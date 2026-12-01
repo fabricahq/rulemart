@@ -16,9 +16,9 @@
 // exits, failing when a job failed.
 //
 // Set DATABASE_URL to a connection string, or DATABASE_URL_PARAMETER to the SSM parameter holding one, as on Lambda.
-// LOG_LEVEL and RULEMART_RELEASE configure its logs, as internal/platform/logging describes.
+// LOG_LEVEL and SKILLMART_RELEASE configure its logs, as internal/platform/logging describes.
 //
-// GitHub lookups authenticate as the GitHub App "Rulemart by Fabrica" when GITHUB_APP_ID names it and
+// GitHub lookups authenticate as the GitHub App "Skillmart by Fabrica" when GITHUB_APP_ID names it and
 // GITHUB_APP_PRIVATE_KEY holds its private key, in PEM, or GITHUB_APP_PRIVATE_KEY_PARAMETER names the SSM parameter
 // holding it: they carry tokens of the app's installation on the account GITHUB_APP_INSTALLATION_ACCOUNT names,
 // fabricahq unless set, which the worker mints hourly from the key. Once set, these replace the personal token, and the
@@ -43,19 +43,19 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
 
-	"github.com/fabricahq/rulemart/catalog"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/jobs"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/github"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp"
-	"github.com/fabricahq/rulemart/internal/platform/database"
-	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
-	"github.com/fabricahq/rulemart/internal/platform/logging"
-	"github.com/fabricahq/rulemart/internal/platform/queue"
+	"github.com/fabricahq/skillmart/catalog"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/jobs"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/github"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp"
+	"github.com/fabricahq/skillmart/internal/platform/database"
+	"github.com/fabricahq/skillmart/internal/platform/database/migrate"
+	"github.com/fabricahq/skillmart/internal/platform/logging"
+	"github.com/fabricahq/skillmart/internal/platform/queue"
 )
 
 func main() {

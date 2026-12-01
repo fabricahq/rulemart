@@ -95,7 +95,7 @@ CREATE TABLE rule_versions (
     -- One summary per change note, in note order.
     summaries          text[] NOT NULL CHECK (cardinality(summaries) > 0),
     -- The rule as this version published it. Only the current version of a current rule has content, and then it
-    -- has all of it: the metadata, the original Markdown document, and the HTML Rulemart shows.
+    -- has all of it: the metadata, the original Markdown document, and the HTML Skillmart shows.
     title              text,
     impact             text,
     impact_description text,

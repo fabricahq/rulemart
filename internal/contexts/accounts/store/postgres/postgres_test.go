@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -289,7 +289,7 @@ func TestSessionGitHubTokenReturnsTheSealedTokenWhileTheSessionLasts(t *testing.
 	}
 }
 
-// Each sign-in discards what Rulemart read of the account's GitHub account, so the next page reads it again with the
+// Each sign-in discards what Skillmart read of the account's GitHub account, so the next page reads it again with the
 // new session's token.
 func TestSignInDiscardsTheAccountsGitHubSnapshot(t *testing.T) {
 	ctx := context.Background()
@@ -351,7 +351,7 @@ func TestSnapshotReadsBackAsSaved(t *testing.T) {
 	}
 }
 
-// A snapshot saved before projects recorded the directory they keep their files in, when Rulemart found projects only
+// A snapshot saved before projects recorded the directory they keep their files in, when Skillmart found projects only
 // in .code-rules/, reads each project as keeping them there.
 func TestASnapshotSavedBeforeProjectsRecordedTheirDirectoryReadsThemAsInCodeRules(t *testing.T) {
 	ctx := context.Background()

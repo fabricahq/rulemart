@@ -31,10 +31,10 @@ func metas(t *testing.T, body string) map[string]string {
 }
 
 // A link to a page search engines may index shows its title, description, and address on social sites and in chat,
-// with Rulemart's image, which the site serves.
+// with Skillmart's image, which the site serves.
 func TestIndexablePagesDescribeThemselvesToSocialSites(t *testing.T) {
 	c := unvettedCatalog()
-	handler := newSiteAt(t, c, "https://rulemart.example")
+	handler := newSiteAt(t, c, "https://skillmart.example")
 
 	for _, path := range []string{"/", "/libraries", "/browse/techs", "/faq", library, library + "?tab=rules", errorsRule} {
 		page := get(t, handler, path).Body.String()
@@ -44,10 +44,10 @@ func TestIndexablePagesDescribeThemselvesToSocialSites(t *testing.T) {
 			t.Errorf("%s: og:url %q, canonical %q", path, meta["og:url"], canonical)
 		}
 		if meta["og:title"] == "" || meta["og:description"] == "" || meta["og:description"] != meta["description"] ||
-			meta["og:site_name"] != "Rulemart" || meta["twitter:card"] != "summary_large_image" {
+			meta["og:site_name"] != "Skillmart" || meta["twitter:card"] != "summary_large_image" {
 			t.Errorf("%s: %v", path, meta)
 		}
-		image, ok := strings.CutPrefix(meta["og:image"], "https://rulemart.example/")
+		image, ok := strings.CutPrefix(meta["og:image"], "https://skillmart.example/")
 		if !ok {
 			t.Errorf("%s: og:image %q isn't on the public origin", path, meta["og:image"])
 			continue
@@ -59,9 +59,9 @@ func TestIndexablePagesDescribeThemselvesToSocialSites(t *testing.T) {
 }
 
 // A page with no address of its own, an unvetted library's, a search, a comparison, or a missing page, shows no
-// card, so sharing one borrows nothing of Rulemart's; and without a public origin no page has one.
+// card, so sharing one borrows nothing of Skillmart's; and without a public origin no page has one.
 func TestPagesWithoutAnAddressOfTheirOwnShowNoSocialCard(t *testing.T) {
-	handler := newSiteAt(t, unvettedCatalog(), "https://rulemart.example")
+	handler := newSiteAt(t, unvettedCatalog(), "https://skillmart.example")
 	for _, path := range []string{
 		unvettedLibrary, unvettedLibrary + "/techs/go/return-errors", "/unvetted", "/search?q=errors",
 		library + "?tab=releases&from=1&to=3", "/example/missing",
@@ -87,7 +87,7 @@ func TestPageDescriptionsFallBackAndStayShort(t *testing.T) {
 	c.rules["example/rules/techs/go/return-errors"] = rule
 	handler := newSite(t, c)
 
-	if got := metas(t, get(t, handler, library).Body.String())["description"]; got != "example/rules: 2 rules for coding agents, in a trailguide library on Rulemart." {
+	if got := metas(t, get(t, handler, library).Body.String())["description"]; got != "example/rules: 2 rules for coding agents, in a trailguide library on Skillmart." {
 		t.Errorf("the library's description is %q", got)
 	}
 	got := metas(t, get(t, handler, errorsRule).Body.String())["description"]
@@ -136,7 +136,7 @@ func TestALongWordIsCutToADescriptionsLength(t *testing.T) {
 // The root icon is the same for every visitor, so a signed-in request for it stays cacheable, as static files do.
 func TestTheRootIconStaysCacheableForSignedInVisitors(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/favicon.ico", nil)
-	req.AddCookie(&http.Cookie{Name: "__Host-rulemart-session", Value: "anything"})
+	req.AddCookie(&http.Cookie{Name: "__Host-skillmart-session", Value: "anything"})
 	resp := httptest.NewRecorder()
 
 	newSite(t, newCatalog()).ServeHTTP(resp, req)
