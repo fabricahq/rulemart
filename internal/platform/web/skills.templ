@@ -339,17 +339,18 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					</div>
 				</div>
 			</div>
-			if v.isCurated() {
-				<div class="mt-[26px]"></div>
-			} else {
-				@tabs([]tab{
-					{name: "Overview", href: v.href, count: -1, on: current == skillReadmeTab},
-					{name: "SKILL.md", href: v.href + "?tab=skill", count: -1, on: current == skillFileTab},
-					{name: "Versions", href: v.href + "?tab=versions", count: len(v.history), on: current == skillVersionsTab},
-				})
-			}
+			// The tabs head the content beside the side panel, not the panel, which starts level with them.
 			<div class="grid grid-cols-[minmax(0,1fr)_320px] gap-9 max-wide:grid-cols-1">
 				<div class="min-w-0">
+					if v.isCurated() {
+						<div class="mt-[26px]"></div>
+					} else {
+						@tabs([]tab{
+							{name: "Overview", href: v.href, count: -1, on: current == skillReadmeTab},
+							{name: "SKILL.md", href: v.href + "?tab=skill", count: -1, on: current == skillFileTab},
+							{name: "Versions", href: v.href + "?tab=versions", count: len(v.history), on: current == skillVersionsTab},
+						})
+					}
 					switch {
 						case v.isCurated():
 							@curatedSkillContent(v)
@@ -361,7 +362,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 							@skillOverview(v)
 					}
 				</div>
-				<aside class="grid content-start gap-[18px]">
+				<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
 					@skillInstallPanel(v)
 					if v.fork != nil {
 						@forkPanel(v)
