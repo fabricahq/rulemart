@@ -50,6 +50,8 @@ type libraryView struct {
 	// skillsKnown and requiredSkills are the library's, as views.Library has them, which install-now texts follow.
 	skillsKnown    bool
 	requiredSkills []string
+	// curatedByVetted is views.Library's CuratedByVetted.
+	curatedByVetted bool
 }
 
 // fullName returns the library's repository as owner/name.
@@ -166,7 +168,7 @@ func newLibraryView(lib views.Library) libraryView {
 		latestTag: domain.ReleaseTag(lib.LatestRelease), updated: date(lib.LatestTaggedAt),
 		license: lib.LicenseExpression, licenseFile: lib.LicenseFile,
 		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, skills: lib.Skills, stacks: lib.Stacks, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
-		layouts: lib.Layouts, skillsKnown: lib.SkillsKnown, requiredSkills: lib.RequiredSkills,
+		layouts: lib.Layouts, skillsKnown: lib.SkillsKnown, requiredSkills: lib.RequiredSkills, curatedByVetted: lib.CuratedByVetted,
 	}
 	v.latestHref = releaseHref(v, lib.LatestRelease)
 	if lib.Vetted {

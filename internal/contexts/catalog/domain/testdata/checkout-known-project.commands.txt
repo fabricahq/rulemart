@@ -3,8 +3,7 @@
 # Move the project to trailguide's current configuration, if it isn't already
 trailguide project migrate
 
-trailguide add rule \
-  'fabricahq/public-rules:practices/testing/*' \
+trailguide add rule 'fabricahq/public-rules:practices/testing/*' \
   fabricahq/public-rules:techs/go/return-errors
 
 trailguide project fork rule https://github.com/fabricahq/public-rules.git:practices/testing/keep-tests-independent@1.0.0 \

@@ -122,7 +122,7 @@ func TestCheckoutResolvesEachItemsState(t *testing.T) {
 	if lib := checkout.Libraries[2]; !lib.Gone || lib.Library.FullName() != "gone/rules" {
 		t.Errorf("got %+v, want gone/rules gone", lib)
 	}
-	if pin := checkout.PinExample; pin == nil || *pin != (domain.ReleasePin{Library: "acme/rules", Release: 3}) {
+	if pin := checkout.PinExample; pin == nil || *pin != (domain.ReleasePin{Library: "acme/rules", Release: 3, Commit: strings.Repeat("a", 40)}) {
 		t.Errorf("got the pin example %+v, want acme/rules at its latest release", pin)
 	}
 	group := checkout.Libraries[0].Items[1]

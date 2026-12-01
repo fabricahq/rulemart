@@ -629,6 +629,7 @@ func library(ctx context.Context, q *catalogdb.Queries, vetted []domain.LibraryK
 		LatestRelease: int(row.LatestRelease), LatestTaggedAt: row.LatestTaggedAt.Time, Layouts: layouts,
 		Groups: int(row.GroupCount), Rules: int(row.RuleCount), Skills: int(row.SkillCount), Stacks: int(row.StackCount), AddedBy: row.AddedBy,
 		AddedAt: row.AddedAt.Time, SkillsKnown: row.SkillsKnown, RequiredSkills: row.RequiredSkills,
+		CuratedByVetted: row.CuratedByVetted,
 	}, row.ID, nil
 }
 

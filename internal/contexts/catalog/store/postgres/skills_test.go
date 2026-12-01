@@ -114,3 +114,32 @@ func TestLibrariesSayWhichSkillsTheyRequireOnceRulemartReadsThem(t *testing.T) {
 		t.Errorf("CartLibraries = %+v, %v; want the library's skills read", libs, err)
 	}
 }
+
+// A library and the cart say whether a library Rulemart vets curates skills from it, matching the curated skill's
+// origin to the library's repository whatever form of its address the curator wrote.
+func TestLibrariesSayWhetherAVettedLibraryCuratesFromThem(t *testing.T) {
+	s, _ := newStore(t)
+	replace(t, s, withSkills(goRules(1, current("techs/go/return-errors", added(1)))))
+	acme := goRules(1, current("techs/go/return-errors", added(1)))
+	acme.Repository.ID, acme.Repository.Owner, acme.Repository.Name = "8", "Acme", "skills"
+	replace(t, s, acme)
+
+	acmeKey := domain.LibraryKey{Host: domain.GitHub, RepositoryID: "8"}
+	for _, tc := range []struct {
+		vetted []domain.LibraryKey
+		want   bool
+	}{{append([]domain.LibraryKey{acmeKey}, vetted...), true}, {[]domain.LibraryKey{acmeKey}, false}} {
+		libs, err := s.CartLibraries(context.Background(), tc.vetted, []domain.CartItem{{Owner: "Acme", Name: "skills", Kind: domain.CartRule, Path: "techs/go/return-errors"}})
+		if err != nil || len(libs) != 1 || libs[0].CuratedByVetted != tc.want {
+			t.Errorf("with vetted %v, CartLibraries = %+v, %v, want CuratedByVetted %v", tc.vetted, libs, err, tc.want)
+		}
+		page, err := s.LibrarySkills(context.Background(), tc.vetted, "Acme", "skills")
+		if err != nil || page.Library.CuratedByVetted != tc.want {
+			t.Errorf("with vetted %v, the library = %+v, %v, want CuratedByVetted %v", tc.vetted, page.Library, err, tc.want)
+		}
+	}
+	libs, err := s.CartLibraries(context.Background(), append([]domain.LibraryKey{acmeKey}, vetted...), []domain.CartItem{{Owner: "example", Name: "rules", Kind: domain.CartSkill, Path: "build"}})
+	if err != nil || len(libs) != 1 || libs[0].CuratedByVetted {
+		t.Errorf("CartLibraries = %+v, %v, want example/rules not curated from", libs, err)
+	}
+}

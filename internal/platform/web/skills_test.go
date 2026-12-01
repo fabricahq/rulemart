@@ -116,6 +116,9 @@ func TestAStacksPageInstallsItsSkills(t *testing.T) {
 			t.Errorf("the stack's page lacks %q", want)
 		}
 	}
+	if strings.Contains(page, "trailguide add skill \\\n") || strings.Contains(page, ">trailguide add skill \\<") {
+		t.Errorf("the stack's install line should name its first skill on the line that adds it:\n%s", page)
+	}
 }
 
 // The home page's Skills section features stacks, each leading to its page with its skills named, then the skills in no

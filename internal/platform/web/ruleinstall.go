@@ -15,7 +15,7 @@ func ruleInstall(r ruleView) (prompt, commands string) {
 	checkout := domain.NewCheckout(domain.CheckoutTarget{Mode: domain.ProjectUnknown}, []domain.CheckoutLibrary{{
 		Owner: r.library.owner, Name: r.library.name, Vetted: r.library.vetted,
 		Rules:    []domain.CheckoutRule{{ID: r.id, Group: group, Version: r.version}},
-		Required: r.library.requiredSkills, SkillsKnown: r.library.skillsKnown,
+		Required: r.library.requiredSkills, SkillsKnown: r.library.skillsKnown, CuratedByVetted: r.library.curatedByVetted,
 	}})
 	return checkout.Prompt(), checkoutCommands(checkout)
 }
@@ -26,7 +26,7 @@ func ruleInstall(r ruleView) (prompt, commands string) {
 func skillsInstall(lib libraryView, ids []string) (prompt, commands string) {
 	checkout := domain.NewCheckout(domain.CheckoutTarget{Mode: domain.ProjectUnknown}, []domain.CheckoutLibrary{{
 		Owner: lib.owner, Name: lib.name, Vetted: lib.vetted, Skills: ids,
-		Required: lib.requiredSkills, SkillsKnown: lib.skillsKnown,
+		Required: lib.requiredSkills, SkillsKnown: lib.skillsKnown, CuratedByVetted: lib.curatedByVetted,
 	}})
 	return checkout.Prompt(), checkoutCommands(checkout)
 }

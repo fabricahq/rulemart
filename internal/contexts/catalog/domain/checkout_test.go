@@ -133,6 +133,9 @@ func TestCheckoutCommandsReviewAnUnvettedLibraryInAStepBeforeTheImport(t *testin
 	if !strings.HasSuffix(review, "stop: don't run the next step.") || strings.Contains(review, "trailguide") {
 		t.Errorf("the review should only fetch, and end by saying to stop on an unsafe rule:\n%s", review)
 	}
+	if !strings.Contains(review, "the _group.yaml of each\n# of their groups") {
+		t.Errorf("the review should read each picked rule's group metadata too, since agents read it:\n%s", review)
+	}
 	if strings.Contains(imports, "mktemp") || !strings.Contains(imports, "add source stranger") || !strings.Contains(imports, "add rule 'fabricahq/public-rules:") {
 		t.Errorf("the import should add every library and fetch nothing for review:\n%s", imports)
 	}
@@ -290,15 +293,18 @@ func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 }
 
 // The Commands tab's footnote names the latest release of the first vetted library a project would follow, one it
-// imports groups or rules from; an unvetted library is pinned already, and a library only forked from isn't followed.
+// imports groups or rules from, and holds it at that release's commit, since trailguide's update moves a release ref;
+// an unvetted library is pinned already, and a library only forked from isn't followed.
 func TestCheckoutPinExampleIsTheFirstVettedLibraryItImportsFrom(t *testing.T) {
 	forked := CheckoutLibrary{Owner: "fabricahq", Name: "forked", Vetted: true, Release: 2, Forks: []CheckoutRule{checkoutRule(goGroup, "a")}}
 	unvetted := CheckoutLibrary{Owner: "stranger", Name: "rules", Release: 3, SkillsKnown: true, Rules: []CheckoutRule{checkoutRule(goGroup, "b")}}
-	followed := CheckoutLibrary{Owner: "fabricahq", Name: "public-rules", Vetted: true, Release: 6, Groups: []CheckoutGroup{testingGroup}}
+	followed := CheckoutLibrary{Owner: "fabricahq", Name: "public-rules", Vetted: true, Release: 6, Commit: strings.Repeat("6", 40),
+		Groups: []CheckoutGroup{testingGroup}}
 
 	pin, ok := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{forked, unvetted, followed}).PinExample()
 
-	if !ok || pin != (ReleasePin{Library: "fabricahq/public-rules", Release: 6}) || pin.Option() != "ref: release/6" {
+	want := ReleasePin{Library: "fabricahq/public-rules", Release: 6, Commit: strings.Repeat("6", 40)}
+	if !ok || pin != want || pin.Option() != "ref: "+strings.Repeat("6", 40) {
 		t.Errorf("got %+v, %t, option %q, want fabricahq/public-rules at release 6", pin, ok, pin.Option())
 	}
 	if pin, ok := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{forked, unvetted}).PinExample(); ok {
@@ -382,22 +388,23 @@ func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
 		return CheckoutLibrary{Owner: "stranger", Name: name, Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true,
 			Rules: []CheckoutRule{checkoutRule(goGroup, "use-go")}}
 	}
-	requires, unread, imported := unvetted("requires"), unvetted("unread"), unvetted("imported")
+	requires, unread, imported, curated := unvetted("requires"), unvetted("unread"), unvetted("imported"), unvetted("curated")
 	requires.Required = []string{"skills/setup"}
 	unread.SkillsKnown = false
+	curated.CuratedByVetted = true
 	target := CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{"stranger/imported": "stranger"}}
 
-	checkout := NewCheckout(target, []CheckoutLibrary{vetted, requires, unread, imported})
+	checkout := NewCheckout(target, []CheckoutLibrary{vetted, requires, unread, imported, curated})
 
 	prompt, commands := checkout.Prompt(), stepsText(checkout.Commands())
-	for _, name := range []string{"requires", "unread", "imported"} {
+	for _, name := range []string{"requires", "unread", "imported", "curated"} {
 		for text, want := range map[string]string{prompt: "Rulemart left out stranger/" + name, commands: "# Left out: stranger/" + name} {
 			if !strings.Contains(text, want) || !strings.Contains(text, "https://github.com/stranger/"+name) {
 				t.Errorf("a text doesn't say it left out stranger/%s, with where to read it:\n%s", name, text)
 			}
 		}
 	}
-	for _, leak := range []string{"skills/setup", "stranger/requires.git", "stranger/unread.git", "--ref", "mktemp", "sources.stranger"} {
+	for _, leak := range []string{"skills/setup", "stranger/requires.git", "stranger/unread.git", "stranger/curated.git", "--ref", "mktemp", "sources.stranger"} {
 		if strings.Contains(prompt+commands, leak) {
 			t.Errorf("the texts import a library they leave out (%q):\n%s\n\n%s", leak, prompt, commands)
 		}
@@ -405,8 +412,9 @@ func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
 	if !strings.Contains(commands, "add rule 'fabricahq/public-library:") {
 		t.Errorf("the commands leave out the vetted library too:\n%s", commands)
 	}
-	if left := checkout.LeftOut(); len(left) != 3 || !strings.HasPrefix(left["stranger/imported"], "acme/api imports it already") {
-		t.Errorf("LeftOut = %q, want the three libraries with why", left)
+	if left := checkout.LeftOut(); len(left) != 4 || !strings.HasPrefix(left["stranger/imported"], "acme/api imports it already") ||
+		!strings.HasPrefix(left["stranger/curated"], "a library Rulemart vets curates skills from it") {
+		t.Errorf("LeftOut = %q, want the four libraries with why", left)
 	}
 	if only := NewCheckout(target, []CheckoutLibrary{unread}); only.Prompt() != "" || only.Commands() != nil || len(only.LeftOut()) != 1 {
 		t.Errorf("a checkout that leaves out every library has texts:\n%s", only.Prompt())

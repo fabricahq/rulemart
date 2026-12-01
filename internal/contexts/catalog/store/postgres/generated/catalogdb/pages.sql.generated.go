@@ -106,7 +106,15 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
        (SELECT count(*) FROM stacks st WHERE st.library_id = l.id) AS stack_count,
        (latest.layout = 'rules')::boolean AS skills_known,
        (SELECT coalesce(array_agg(sk.skill_id ORDER BY sk.skill_id), '{}')::text[] FROM skills sk
-        WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills
+        WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills,
+       EXISTS (
+           SELECT 1 FROM skills s JOIN libraries curator ON curator.id = s.library_id
+           WHERE s.curated
+             AND curator.host || ':' || curator.host_repository_id = ANY ($1::text[])
+             AND lower(regexp_replace(s.origin_repository,
+                 '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)|(\.git)?/*$', '', 'g'))
+                 = lower(l.owner || '/' || l.name)
+       )::boolean AS curated_by_vetted
 FROM libraries l
 LEFT JOIN LATERAL (
     SELECT a.github_login, s.created_at
@@ -164,13 +172,15 @@ type GetLibraryRow struct {
 	StackCount        int64
 	SkillsKnown       bool
 	RequiredSkills    []string
+	CuratedByVetted   bool
 }
 
 // GetLibrary returns the library owner/name that vetted holds or a listing names, with whether vetted holds it, its
 // latest release, how many current rules it holds and in how many groups, when it came to Rulemart: when its
 // listing was made, with the login of the account that made it, or when it was first ingested, without a listing, and
 // where its releases keep their files: the layout of each release whose layout differs from the release before's,
-// the first included, in layout_releases and layouts, in number order.
+// the first included, in layout_releases and layouts, in number order, and whether a library vetted holds curates a
+// skill from it.
 func (q *Queries) GetLibrary(ctx context.Context, arg GetLibraryParams) (GetLibraryRow, error) {
 	row := q.db.QueryRow(ctx, getLibrary,
 		arg.Vetted,
@@ -200,6 +210,7 @@ func (q *Queries) GetLibrary(ctx context.Context, arg GetLibraryParams) (GetLibr
 		&i.StackCount,
 		&i.SkillsKnown,
 		&i.RequiredSkills,
+		&i.CuratedByVetted,
 	)
 	return i, err
 }

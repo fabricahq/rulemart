@@ -12,8 +12,7 @@ curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
 trailguide project init
 
 # Add your skills
-trailguide add skill \
-  fabricahq/public-library:skills/build \
+trailguide add skill fabricahq/public-library:skills/build \
   fabricahq/public-library:skills/verify
 
 The skills move to newer versions only when someone runs trailguide project update and confirms.

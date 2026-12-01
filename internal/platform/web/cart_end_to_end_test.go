@@ -70,7 +70,7 @@ changes:
 	if group.Title != "Go" || len(group.Rules) != 2 || group.RuleCount != 2 || group.Href != "/example/rules/techs/go" {
 		t.Errorf("got the group %+v, want Go with its two rules", group)
 	}
-	commands := "trailguide add rule \\\n  'example/rules:techs/go/*' \\\n  example/rules:practices/testing/verify-retries\n\n" +
+	commands := "trailguide add rule 'example/rules:techs/go/*' \\\n  example/rules:practices/testing/verify-retries\n\n" +
 		"# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/RULES.md " +
 		"if the project keeps its files in .code-rules/"
 	if got := oneStep(t, answer); !strings.HasSuffix(got, commands) {
