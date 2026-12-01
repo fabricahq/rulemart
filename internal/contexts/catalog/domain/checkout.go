@@ -14,7 +14,7 @@ import (
 // minTrailGuideVersion is the oldest trailguide whose commands and files checkout writes and names: add skill and add
 // rule, which find the source a project has for a library by its repository, or add one, project fork rule, project
 // migrate to configuration schema version 3, and RULES.md beside config.yaml.
-const minTrailGuideVersion = "0.11.0"
+const minTrailGuideVersion = "0.11.1"
 
 // trailGuideInstall is the command trailguide's documentation gives to install it.
 const trailGuideInstall = "curl -fsSL https://trailguide.fabricahq.com/install.sh | sh"

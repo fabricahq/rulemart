@@ -398,7 +398,7 @@ matters.
   a group always stays in sync. By default nothing is pinned, so rules move when the project runs
   `trailguide project update`; the Commands tab says how to hold a source at a release with its `ref`. The prompt holds no text a library
   wrote, so no library can write instructions into it: it names rules by ID, not title, a group by its canonical
-  name or ID, and a library by `owner/name`. It says it needs trailguide 0.11.0 or later, and it names each unvetted
+  name or ID, and a library by `owner/name`. It says it needs trailguide 0.11.1 or later, and it names each unvetted
   library so the agent reviews its rules first, pinned to the commit reviewed.
 - **The commands run in the order the CLI needs.** One `trailguide add skill` names every vetted library's skills,
   then one `trailguide add rule` their groups and rules, each as `owner/repo:<selector>`; each finds the source the

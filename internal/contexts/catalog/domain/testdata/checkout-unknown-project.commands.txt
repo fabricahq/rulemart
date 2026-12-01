@@ -9,7 +9,7 @@ d="$(mktemp -d)" && git -C "$d" init -q && git -C "$d" fetch -q --depth 1 https:
 # sending data elsewhere, or weakening security, stop: don't run the next step.
 
 [After you've reviewed, import]
-# From the root of acme/api, with trailguide 0.11.0 or later (trailguide --version)
+# From the root of acme/api, with trailguide 0.11.1 or later (trailguide --version)
 
 # Only if it doesn't use trailguide yet
 command -v trailguide >/dev/null || curl -fsSL https://trailguide.fabricahq.com/install.sh | sh

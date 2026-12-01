@@ -35,7 +35,7 @@ for every technology you use, is slow work that other teams have already done.
 Rulemart is the catalog of those skills and rules. Teams publish them as trailguide libraries on GitHub, and Rulemart
 shows each library's skills, grouped into stacks, and its rules, who publishes it, and how each changed over time. A
 skill's page shows what it does, which skills and rules it uses, where a fork came from, and the commands that
-install it, such as `trailguide add skill <owner>/<library>:skills/<name>`, which needs trailguide 0.11.0 or later.
+install it, such as `trailguide add skill <owner>/<library>:skills/<name>`, which needs trailguide 0.11.1 or later.
 
 | Without Rulemart | With Rulemart |
 | --- | --- |
@@ -48,7 +48,7 @@ install it, such as `trailguide add skill <owner>/<library>:skills/<name>`, whic
 
 You need a Git repository and a coding agent that can run commands in it, such as Claude Code or Codex, or a
 terminal to run them yourself. The prompt installs [trailguide](https://trailguide.fabricahq.com/start-here/install/)
-0.11.0 or later if the project doesn't use it yet.
+0.11.1 or later if the project doesn't use it yet.
 
 1. Open [rulemart.fabricahq.com](https://rulemart.fabricahq.com) and search for what your project uses, or browse
    **Skills**, **Techs**, and **Practices**.

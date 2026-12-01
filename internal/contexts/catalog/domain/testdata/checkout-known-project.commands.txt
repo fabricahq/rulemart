@@ -1,4 +1,4 @@
-# From the root of acme/api, with trailguide 0.11.0 or later (trailguide --version)
+# From the root of acme/api, with trailguide 0.11.1 or later (trailguide --version)
 
 # Move the project to trailguide's current configuration, if it isn't already
 trailguide project migrate
