@@ -108,7 +108,7 @@ test('should keep a confirmation given on the cart\'s page for a library the car
  * the boxes, the links, the address the script leaves in the history, the box's parts by selector, such as its phone
  * bar, and the page's body, shows the box's own button on screen when a test calls showButton, and tells the page
  * another tab changed the cart in storage when a test calls changedElsewhere. */
-function loadGroupsTab(storage, groups) {
+function loadGroupsTab(storage, groups, search) {
   const parts = {};
   const panel = {
     dataset: { cartLibrary: 'example/rules', cartVetted: 'true' },
@@ -141,7 +141,7 @@ function loadGroupsTab(storage, groups) {
   const window = {
     addEventListener: (type, listener) => (listeners[type] ??= []).push(listener),
     dispatchEvent: () => {},
-    location: { pathname: '/example/rules', hash: '' },
+    location: { pathname: '/example/rules', search: search ?? '', hash: '' },
   };
   const observers = [];
   class IntersectionObserver {
@@ -197,6 +197,12 @@ test('should leave a group out of the address and the group links once another t
   ]);
 });
 
+test('should keep the address\'s other parameters, such as the tab, when it changes the selection', () => {
+  const { page } = loadGroupsTab(fakeStorage(), [{ id: 'techs/go', checked: true }], '?tab=groups&sel=old');
+
+  assert.equal(page.address, '/example/rules?tab=groups&sel=techs/go');
+});
+
 test('should take the selection out of the address when nothing is ticked', () => {
   const { links, page } = loadGroupsTab(fakeStorage(), [{ id: 'techs/go', checked: false }]);
 
@@ -225,4 +231,42 @@ test('should hide the phone bar and pad nothing when no group is ticked', () => 
 
   assert.equal(parts['[data-cart-groups-bar]'].hidden, true);
   assert.equal(body.style.paddingBottom, '');
+});
+
+/** Click a stack's Add to cart button, which adds skills, on a page whose cart holds at most maxItems items and starts
+ * with held, and return the toasts the page showed and the cart storage keeps. */
+function clickAddSkills(maxItems, held, skills) {
+  const storage = fakeStorage({ [STORE]: JSON.stringify({ cart: held }) });
+  const link = { dataset: { cartMaxItems: String(maxItems), cartMaxKeyLength: '400' } };
+  const clicks = [];
+  const document = {
+    querySelector: (selector) => (selector === '[data-cart-link]' ? link : null),
+    querySelectorAll: () => [],
+    addEventListener: (type, listener) => type === 'click' && clicks.push(listener),
+  };
+  const toasts = [];
+  const window = { addEventListener: () => {}, dispatchEvent: () => {}, rulemartToast: (text) => toasts.push(text) };
+  vm.runInNewContext(readFileSync(new URL('./static/cart.js', import.meta.url), 'utf8'),
+    { window, document, localStorage: storage, CustomEvent, structuredClone });
+  const control = { dataset: { cartSkills: skills.join(' ') }, querySelector: () => null };
+  const button = {
+    closest: (selector) => (selector === '[data-cart-control]' ? control : button),
+    matches: (selector) => selector === '[data-cart-add-skills]',
+  };
+  clicks.forEach((listener) => listener({ target: button }));
+  return { toasts, cart: stored(storage).cart };
+}
+
+test('should say it added a stack\'s skills when the cart has room for exactly all of them', () => {
+  const { toasts, cart } = clickAddSkills(3, ['skill::acme/rules::held'], ['skill::acme/rules::one', 'skill::acme/rules::two']);
+
+  assert.equal(cart.length, 3);
+  assert.deepEqual(toasts, ['Added 2 skills to cart']);
+});
+
+test('should say only that the cart is full when it has room for all but one of a stack\'s skills', () => {
+  const { toasts, cart } = clickAddSkills(2, ['skill::acme/rules::held'], ['skill::acme/rules::one', 'skill::acme/rules::two']);
+
+  assert.deepEqual(cart, ['skill::acme/rules::held', 'skill::acme/rules::one']);
+  assert.deepEqual(toasts, ['Your cart holds 2 items, as many as it can. Remove some, or add a whole group.']);
 });

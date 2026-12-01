@@ -206,6 +206,8 @@ type Rule struct {
 	// HTML is the current version's body; empty when the rule is retired. Markdown is the newest version's whole
 	// file, frontmatter and all, or empty when the catalog doesn't have it.
 	HTML, Markdown string
+	// ImpactDescription is the newest version's impactDescription, what following the rule prevents, or empty.
+	ImpactDescription string
 	// Tags are the topics the version's frontmatter lists, in its order; empty when it lists none, or the catalog
 	// doesn't have them yet.
 	Tags    []string

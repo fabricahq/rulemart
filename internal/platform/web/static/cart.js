@@ -310,9 +310,17 @@
    * page, as sel, so the ticks outlive a visit to a group's page and back. Group IDs need no escaping in a query. */
   function keepSelection(panel) {
     const ids = picksOf(panel).filter((box) => box.checked).map((box) => box.dataset.cartGroupId);
-    const query = ids.length ? `?sel=${ids.join(',')}` : '';
-    history.replaceState(history.state, '', `${window.location.pathname}${query}${window.location.hash}`);
-    for (const link of document.querySelectorAll('[data-sel-link]')) link.href = link.dataset.selLink + query;
+    // Only sel changes: an address keeps its other parameters, such as the tab, as they're written.
+    const withSelection = (address) => {
+      const [rest, hash] = address.split('#', 2);
+      const [path, search = ''] = rest.split('?', 2);
+      const params = search.split('&').filter((param) => param && !param.startsWith('sel='));
+      if (ids.length) params.push(`sel=${ids.join(',')}`);
+      return path + (params.length ? `?${params.join('&')}` : '') + (hash === undefined ? '' : `#${hash}`);
+    };
+    const { pathname, search = '', hash = '' } = window.location;
+    history.replaceState(history.state, '', withSelection(pathname + search + hash));
+    for (const link of document.querySelectorAll('[data-sel-link]')) link.href = withSelection(link.dataset.selLink);
   }
 
   /** Return the Add to cart box that adds the group box picks. */
@@ -389,10 +397,10 @@
       });
     } else if (target.matches('[data-cart-add-skills]')) {
       const keys = control.dataset.cartSkills.split(' ').filter(Boolean);
-      if (add(keys)) {
-        toast(keys.length > 1 ? `Added ${count(keys.length, 'skill', 'skills')} to cart` : 'Added to cart');
-        focusCheckout(control);
-      }
+      const added = add(keys);
+      // When the cart filled up, add has said so already, and that toast stays.
+      if (added === keys.length) toast(added > 1 ? `Added ${count(added, 'skill', 'skills')} to cart` : 'Added to cart');
+      if (added) focusCheckout(control);
     } else if (target.matches('[data-switch-tab]')) {
       // A switch between views of one thing, such as an install box's prompt and commands.
       const box = target.closest('[data-switch]');
@@ -420,7 +428,7 @@
         picked.filter((box) => !box.disabled).forEach((box) => (box.checked = false));
         paintGroups();
         keepSelection(panel);
-        if (added) toast(`Added ${count(added, 'group', 'groups')} to cart`);
+        if (added && added === picked.length) toast(`Added ${count(added, 'group', 'groups')} to cart`);
       });
     } else if (target.matches('[data-cart-groups-all], [data-cart-groups-clear]')) {
       const on = target.matches('[data-cart-groups-all]');

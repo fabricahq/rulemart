@@ -505,6 +505,10 @@ templ whenToApply(r ruleView) {
 		} else {
 			{ r.whenToRead }
 		}
+		if r.impactDescription != "" {
+			<b class="mt-2.5 mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">Why it matters</b>
+			<p>{ r.impactDescription }</p>
+		}
 	</div>
 }
 

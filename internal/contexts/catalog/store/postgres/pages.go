@@ -315,7 +315,7 @@ func libraryRulePage(ctx context.Context, q *catalogdb.Queries, lib views.Librar
 	}
 	page := views.RulePage{Library: lib, Rule: views.Rule{
 		Path: r.Path, Group: r.GroupPath, Title: r.Title.String, Impact: r.Impact.String,
-		WhenToRead: r.WhenToRead.String, WhenToReadHTML: r.WhenToReadHtml, HTML: r.Html.String, Markdown: r.Markdown, Tags: r.Tags,
+		WhenToRead: r.WhenToRead.String, WhenToReadHTML: r.WhenToReadHtml, HTML: r.Html.String, Markdown: r.Markdown, ImpactDescription: r.ImpactDescription, Tags: r.Tags,
 		Version: version(r.Major, r.Minor, r.Patch),
 		Release: int(r.Release), PublishedAt: r.PublishedAt.Time,
 	}, Links: links}

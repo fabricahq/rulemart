@@ -200,11 +200,12 @@ func (q *Queries) GetLibrary(ctx context.Context, arg GetLibraryParams) (GetLibr
 const getRule = `-- name: GetRule :one
 SELECT r.id, r.path, g.path AS group_path, v.title, v.impact, v.when_to_read, v.when_to_read_html, v.html, v.major,
        v.minor, v.patch, v.release, v.published_at, coalesce(v.tags, '{}')::text[] AS tags, retired.number AS retired_in,
-       retired.tagged_at AS retired_at, r.retirement_summaries, coalesce(v.markdown, '')::text AS markdown
+       retired.tagged_at AS retired_at, r.retirement_summaries, coalesce(v.markdown, '')::text AS markdown,
+       coalesce(v.impact_description, '')::text AS impact_description
 FROM rules r
 JOIN library_groups g ON g.id = r.group_id
 JOIN LATERAL (
-    SELECT v.title, v.impact, v.when_to_read, v.markdown,
+    SELECT v.title, v.impact, v.when_to_read, v.markdown, v.impact_description,
            coalesce(CASE WHEN v.rendered_when_to_read = v.when_to_read THEN v.when_to_read_html END, '')::text
                AS when_to_read_html,
            coalesce(v.html, v.retired_html) AS html, v.major, v.minor, v.patch, p.number AS release,
@@ -242,6 +243,7 @@ type GetRuleRow struct {
 	RetiredAt           pgtype.Timestamptz
 	RetirementSummaries []string
 	Markdown            string
+	ImpactDescription   string
 }
 
 // GetRule returns the rule at path, current or retired, matched without regard to case, preferring the rule spelled
@@ -270,6 +272,7 @@ func (q *Queries) GetRule(ctx context.Context, arg GetRuleParams) (GetRuleRow, e
 		&i.RetiredAt,
 		&i.RetirementSummaries,
 		&i.Markdown,
+		&i.ImpactDescription,
 	)
 	return i, err
 }

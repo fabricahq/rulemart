@@ -337,6 +337,7 @@ func TestRulePageReadsTheCurrentVersionAndEveryVersionNewestFirst(t *testing.T) 
 	r.Markdown = ""
 	want := views.Rule{
 		Path: "techs/go/return-errors", Group: "techs/go", Title: "Return errors", Impact: "HIGH",
+		ImpactDescription: "Prevents mistakes.",
 		WhenToRead: "When changing Return errors.", WhenToReadHTML: "<p>When changing <code>Return errors</code>.</p>\n",
 		HTML: "<p>Return errors.</p>\n", Tags: []string{}, Version: v(2, 0, 0), Release: 3, PublishedAt: day(3),
 	}
