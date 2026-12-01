@@ -434,7 +434,7 @@ func TestLibraryPageShowsGroupsAndLatestRelease(t *testing.T) {
 	}
 	assertShows(t, resp.Body.String(),
 		"rules Vetted by Rulemart Example rules for tests. View on GitHub",
-		"Groups , 2", "All rules , 2", "Library releases , 3",
+		"Rules , 2", "Releases , 3", "By group All rules",
 		// Technologies' names say what they are, so only practices show what belongs in them.
 		"Technologies · 1 Go techs/go 1 rule ›",
 		"Practices · 1 Testing practices/testing What to test and how. 1 rule ›",
@@ -1056,12 +1056,12 @@ func accessibleName(n *html.Node) string {
 	return strings.Join(strings.Fields(text.String()), " ")
 }
 
-// A tab's name says its count apart from its label, as "Groups, 2", rather than running them together.
+// A tab's name says its count apart from its label, as "Rules, 2", rather than running them together.
 func TestTabsNameTheirCountsApart(t *testing.T) {
 	handler := newSite(t, historyCatalog())
 
 	got := accessibleNames(t, get(t, handler, library).Body.String(), library)
-	for _, want := range []string{"Groups, 2", "All rules, 2", "Library releases, 3"} {
+	for _, want := range []string{"Rules, 2", "Releases, 3"} {
 		if !slices.Contains(got, want) {
 			t.Errorf("the library's links are named %q, want %q among them", got, want)
 		}

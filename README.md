@@ -6,7 +6,7 @@
   </picture>
 </h1>
 
-<h3 align="center">Agent coding best practices, off the shelf.</h3>
+<h3 align="center">Browse and install agent skills and rules.</h3>
 
 <p align="center">
   Find the skills and engineering rules other teams wrote for their coding agents, see who publishes them, and add

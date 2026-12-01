@@ -571,8 +571,9 @@ func withQuery(target string, r *http.Request) string {
 	return target
 }
 
-// library shows a library's tab that the tab parameter names: its groups by default, with the ones the sel parameter
-// ticks, its rules, with its retired rules in place when the retired parameter is 1, or its releases, starting at the
+// library shows a library's tab that the tab parameter names: its stacks or skills by default, when it publishes them,
+// and otherwise its groups, with the ones the sel parameter ticks; its rules' groups, or with tab=rules every rule under its group,
+// with its retired rules in place when the retired parameter is 1; or its releases, starting at the
 // release the until parameter names, if any. With releases to compare in the from and to parameters, the releases tab
 // compares them.
 func (s *server) library(w http.ResponseWriter, r *http.Request) {
@@ -583,8 +584,8 @@ func (s *server) library(w http.ResponseWriter, r *http.Request) {
 		s.releaseComparison(w, r, owner, name)
 	case tab == releasesTab:
 		s.releases(w, r, owner, name)
-	case tab == skillsTab || (tab == "" && !query.Has(selectionParam)):
-		if s.librarySkills(w, r, owner, name, tab == skillsTab) {
+	case tab == stacksTab || tab == skillsTab || (tab == "" && !query.Has(selectionParam)):
+		if s.librarySkills(w, r, owner, name, tab) {
 			return
 		}
 		fallthrough

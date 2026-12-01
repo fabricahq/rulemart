@@ -41,7 +41,7 @@ type libraryView struct {
 	latestTag, latestHref, updated string
 	// groups counts the groups that hold current rules, rules the current rules, releases the releases, and skills
 	// the skills the latest release publishes.
-	groups, rules, releases, skills int
+	groups, rules, releases, skills, stacks int
 	// addedBy is the login of the account whose listing named the library, or empty for a library Rulemart vetted
 	// without one, and addedOn when the library came to Rulemart.
 	addedBy, addedOn string
@@ -52,10 +52,25 @@ type libraryView struct {
 // fullName returns the library's repository as owner/name.
 func (l libraryView) fullName() string { return l.owner + "/" + l.name }
 
-// groupsHref is the library's Groups tab: its page, unless it publishes skills, whose tab its page shows first.
+// groupsHref is the library's Rules tab, which lists its rules by group: its page, unless it publishes skills, which
+// its page shows first.
 func (l libraryView) groupsHref() string {
 	if l.skills > 0 {
 		return l.href + "?tab=" + string(groupsTab)
+	}
+	return l.href
+}
+
+// allRulesHref is the library's Rules tab listing every rule under its group, rather than the groups.
+func (l libraryView) allRulesHref() string { return l.href + "?tab=" + string(rulesTab) }
+
+// stacksHref is the library's Stacks tab, its page when it has stacks, and skillsTabHref its Skills tab, its page when
+// it has skills but no stacks.
+func (l libraryView) stacksHref() string { return l.href }
+
+func (l libraryView) skillsTabHref() string {
+	if l.stacks > 0 {
+		return l.href + "?tab=" + string(skillsTab)
 	}
 	return l.href
 }
@@ -69,16 +84,19 @@ func groupsBackHref(l libraryView, selection groupSelection) string {
 	return l.href + selection.query()
 }
 
-// libraryTabs are the tabs of a library's pages, with current on: Skills first when it publishes any.
+// libraryTabs are the tabs of a library's pages, with current on: Stacks and Skills when it publishes them, then Rules,
+// whose groups and every-rule views share one tab, and Releases.
 func libraryTabs(l libraryView, current libraryTab) []tab {
 	var tabs []tab
+	if l.stacks > 0 {
+		tabs = append(tabs, tab{name: "Stacks", href: l.stacksHref(), count: l.stacks, on: current == stacksTab})
+	}
 	if l.skills > 0 {
-		tabs = append(tabs, tab{name: "Skills", href: l.href, count: l.skills, on: current == skillsTab})
+		tabs = append(tabs, tab{name: "Skills", href: l.skillsTabHref(), count: l.skills, on: current == skillsTab})
 	}
 	return append(tabs,
-		tab{name: "Groups", href: l.groupsHref(), count: l.groups, on: current == groupsTab},
-		tab{name: "All rules", href: l.href + "?tab=rules", count: l.rules, on: current == rulesTab},
-		tab{name: "Library releases", href: releasesHref(l), count: l.releases, on: current == releasesTab},
+		tab{name: "Rules", href: l.groupsHref(), count: l.rules, on: current == groupsTab || current == rulesTab},
+		tab{name: "Releases", href: releasesHref(l), count: l.releases, on: current == releasesTab},
 	)
 }
 
@@ -144,7 +162,7 @@ func newLibraryView(lib views.Library) libraryView {
 		avatar: lib.OwnerAvatarURL, githubURL: domain.RepositoryURL(lib.FullName()),
 		latestTag: domain.ReleaseTag(lib.LatestRelease), updated: date(lib.LatestTaggedAt),
 		license: lib.LicenseExpression, licenseFile: lib.LicenseFile,
-		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, skills: lib.Skills, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
+		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, skills: lib.Skills, stacks: lib.Stacks, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
 		layouts: lib.Layouts,
 	}
 	v.latestHref = releaseHref(v, lib.LatestRelease)

@@ -102,7 +102,8 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
        (l.host || ':' || l.host_repository_id = ANY ($1::text[]))::boolean AS vetted,
        coalesce(listing.github_login, '')::text AS added_by, coalesce(listing.created_at, l.created_at)::timestamptz AS added_at,
        moves.layout_releases, moves.layouts,
-       (SELECT count(*) FROM skills sk WHERE sk.library_id = l.id) AS skill_count
+       (SELECT count(*) FROM skills sk WHERE sk.library_id = l.id) AS skill_count,
+       (SELECT count(*) FROM stacks st WHERE st.library_id = l.id) AS stack_count
 FROM libraries l
 LEFT JOIN LATERAL (
     SELECT a.github_login, s.created_at
@@ -157,6 +158,7 @@ type GetLibraryRow struct {
 	LayoutReleases    []int32
 	Layouts           []string
 	SkillCount        int64
+	StackCount        int64
 }
 
 // GetLibrary returns the library owner/name that vetted holds or a listing names, with whether vetted holds it, its
@@ -190,6 +192,7 @@ func (q *Queries) GetLibrary(ctx context.Context, arg GetLibraryParams) (GetLibr
 		&i.LayoutReleases,
 		&i.Layouts,
 		&i.SkillCount,
+		&i.StackCount,
 	)
 	return i, err
 }

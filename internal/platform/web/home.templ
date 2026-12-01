@@ -12,15 +12,15 @@ templ heroLogo(c chrome) {
 // homePage is the prototype's: the hero with its search and the popular groups, each kind's groups as tiles, the
 // first libraries, and the band that invites a library's owner to list it.
 templ homePage(c chrome, v homeView) {
-	@layout(c, head{title: "Rulemart: trailguide libraries", description: "Find and adopt trailguide libraries: the engineering rules coding agents follow while they write and review your code."}) {
+	@layout(c, head{title: "Rulemart: agent skills and rules", description: "Browse and install agent skills and rules: proven skills and the engineering rules coding agents follow, from trailguide libraries other teams publish."}) {
 		<section class="wrap pt-20 pb-12 text-center max-narrow:pt-14 max-narrow:pb-9">
 			@heroLogo(c)
 			<h1 class="mt-[22px] mb-[18px] text-[clamp(2.25rem,4.6vw,3.6rem)] leading-[1.08] font-normal tracking-[-.06em]">
-				Agent coding best practices,{ " " }
+				Browse and install{ " " }
 				<br class="max-narrow:hidden"/>
-				off the shelf
+				agent skills and rules
 			</h1>
-			<p class="mx-auto max-w-[50rem] text-[18px] text-balance text-muted">No need to reinvent the wheel. Pick proven skills and rules from other teams and add them straight to your codebase.</p>
+			<p class="mx-auto max-w-[50rem] text-[18px] text-balance text-muted">Discover useful skills and rules, then add them directly to your project, one by one or as a complete skill stack.</p>
 			@bigSearch("home-search")
 			if len(v.popular) > 0 {
 				<div class="mt-[14px] flex flex-wrap items-center justify-center gap-2 text-[13px] text-faint">
@@ -33,10 +33,35 @@ templ homePage(c chrome, v homeView) {
 				</div>
 			}
 		</section>
-		if len(v.skills) > 0 {
+		if len(v.stacks) > 0 || len(v.skills) > 0 {
 			<section class="border-t border-border-subtle py-11">
 				<div class="wrap">
-					@bandHeading("Skills", skillsHref, "Browse all skills →", "")
+					if len(v.stacks) > 0 {
+						@bandHeading("Stacks", skillsHref, "Browse all skills →", "")
+						<p class="-mt-2 mb-[18px] max-w-[44rem] text-[14px] text-muted">Skills that work together, installed together. Each stack covers one kind of work from start to finish.</p>
+						<div class="grid grid-cols-3 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
+							for _, st := range v.stacks {
+								<a class="flex min-w-0 flex-col gap-1.5 rounded-card border border-border bg-paper px-5 py-[18px] text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(st.href) }>
+									<span class="text-[17px] font-semibold">{ st.title }</span>
+									if st.summary != "" {
+										<span class="line-clamp-3 text-[13px] text-muted">{ st.summary }</span>
+									}
+									<span class="mt-1.5 flex flex-wrap gap-1.5">
+										for _, name := range st.skills {
+											<span class="rounded-full border border-border px-2.5 py-0.5 text-[12px] text-muted">{ name }</span>
+										}
+									</span>
+									<span class="mt-auto pt-2 text-[12px] text-faint">{ st.library } · { plural(len(st.skills), "skill", "skills") }</span>
+								</a>
+							}
+						</div>
+					}
+					if len(v.skills) > 0 {
+						if len(v.stacks) > 0 {
+							<h3 class="mt-[34px] mb-3 text-[1.1rem] font-medium tracking-[-.03em]">Standalone skills</h3>
+						} else {
+							@bandHeading("Skills", skillsHref, "Browse all skills →", "")
+						}
 					<div class="grid grid-cols-4 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
 						for _, sk := range v.skills {
 							<a class="flex min-w-0 flex-col gap-1 rounded-card border border-border bg-paper px-[18px] py-4 text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(sk.href) }>
@@ -51,15 +76,18 @@ templ homePage(c chrome, v homeView) {
 							</a>
 						}
 					</div>
+					}
 				</div>
 			</section>
 		}
 		if !v.empty() {
 			<section class="border-t border-border-subtle py-11">
 				<div class="wrap">
-					@bandHeading("Technologies", techsKind.href(), "Browse all →", "")
+					<h2 class="text-[1.6rem] font-medium tracking-[-.045em] max-narrow:text-[1.35rem]">Rules</h2>
+					<p class="mt-1 mb-6 max-w-[44rem] text-[14px] text-muted">One engineering practice each, versioned on its own, so you adopt exactly what fits. Find them by technology or practice.</p>
+					@subBandHeading("Technologies", techsKind.href(), "Browse all →", "")
 					@groupTiles(v.techs)
-					@bandHeading("Practices", practicesKind.href(), "Browse all →", "mt-[34px]")
+					@subBandHeading("Practices", practicesKind.href(), "Browse all →", "mt-[30px]")
 					@groupTiles(v.practices)
 				</div>
 			</section>
@@ -102,6 +130,15 @@ templ bandHeading(name, href, linkText, class string) {
 	<div class={ "mb-[18px] flex items-baseline justify-between gap-4 max-narrow:flex-wrap", class }>
 		<h2 class="text-[1.6rem] font-medium tracking-[-.045em] max-narrow:text-[1.35rem]">{ name }</h2>
 		<a class="whitespace-nowrap" href={ templ.SafeURL(href) }>{ linkText }</a>
+	</div>
+}
+
+// subBandHeading heads a part of a home page band, such as the Rules band's technologies: its name, and a link to all
+// of what it shows.
+templ subBandHeading(name, href, linkText, class string) {
+	<div class={ "mb-3 flex items-baseline justify-between gap-4 max-narrow:flex-wrap", class }>
+		<h3 class="text-[1.1rem] font-medium tracking-[-.03em]">{ name }</h3>
+		<a class="whitespace-nowrap text-[14px]" href={ templ.SafeURL(href) }>{ linkText }</a>
 	</div>
 }
 

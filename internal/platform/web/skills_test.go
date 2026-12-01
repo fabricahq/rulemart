@@ -30,7 +30,7 @@ func skillsCatalog() catalog {
 			Ref: "0123456789abcdef0123456789abcdef01234567"},
 	}
 	lib := exampleRules
-	lib.Skills = 3
+	lib.Skills, lib.Stacks = 3, 1
 	page := c.pages["example/rules"]
 	page.Library = lib
 	c.pages["example/rules"] = page
@@ -43,21 +43,25 @@ func skillsCatalog() catalog {
 	return c
 }
 
-// A library with skills opens on them: its stack, then its standalone skills, then the ones it curates, with Groups
-// one tab over.
-func TestALibraryWithSkillsOpensOnThem(t *testing.T) {
-	page := get(t, newSite(t, skillsCatalog()), library).Body.String()
+// A library with stacks opens on its Stacks tab, each stack leading to its page; its Skills tab lists the skills by
+// stack, then its standalone skills, then the ones it curates; and its Rules tab lists its groups, or every rule.
+func TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs(t *testing.T) {
+	handler := newSite(t, skillsCatalog())
 
-	for _, want := range []string{"Verification", "/example/rules/stacks/verification", "/example/rules/skills/build",
-		"acme-correct", "Fork of upstream", "?tab=groups"} {
-		if !strings.Contains(page, want) {
-			t.Errorf("the library's page lacks %q", want)
+	stacks := get(t, handler, library).Body.String()
+	assertShows(t, stacks, "Stacks , 1 Skills , 3 Rules , 2 Releases , 3", "Verification 1 skill Prove the work on the real app. Verify")
+	if !strings.Contains(stacks, `href="/example/rules/stacks/verification"`) || strings.Contains(stacks, "acme-correct") {
+		t.Errorf("the Stacks tab should lead to the stack and list no single skills")
+	}
+	skills := get(t, handler, library+"?tab=skills").Body.String()
+	for _, want := range []string{"/example/rules/stacks/verification", "/example/rules/skills/verify", "/example/rules/skills/build",
+		"acme-correct", "Fork of upstream", "Standalone skills"} {
+		if !strings.Contains(skills, want) {
+			t.Errorf("the Skills tab lacks %q", want)
 		}
 	}
-	if groups := get(t, newSite(t, skillsCatalog()), library+"?tab=groups").Body.String(); !strings.Contains(groups, "techs/go") &&
-		!strings.Contains(groups, "Go rules.") {
-		t.Errorf("the Groups tab lacks the library's groups")
-	}
+	assertShows(t, get(t, handler, library+"?tab=groups").Body.String(), "By group All rules", "Go techs/go 1 rule")
+	assertShows(t, get(t, handler, library+"?tab=rules").Body.String(), "Return errors with context")
 }
 
 // A skill's page shows its README, the command that installs it, the cart's key, what it uses, and the rules it
@@ -110,5 +114,28 @@ func TestAStacksPageInstallsItsSkills(t *testing.T) {
 		if !strings.Contains(page, want) {
 			t.Errorf("the stack's page lacks %q", want)
 		}
+	}
+}
+
+// The home page features stacks, each leading to its page with its skills named, then the skills in no stack, and
+// puts technologies and practices under Rules.
+func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
+	c := skillsCatalog()
+	lib := views.LibraryRef{Owner: "example", Name: "rules"}
+	page := c.skills["example/rules"]
+	for _, s := range page.Skills {
+		card := views.SkillCard{Library: lib, Vetted: true, Skill: s}
+		if s.Stack == "verification" {
+			card.StackTitle, card.StackSummary = "Verification", "Prove the work on the real app."
+		}
+		c.allSkills = append(c.allSkills, card)
+	}
+
+	home := get(t, newSite(t, c), "/").Body.String()
+
+	assertShows(t, home, "Stacks Browse all skills →", "Verification Prove the work on the real app. Verify rules · 1 skill",
+		"Standalone skills Build")
+	if !strings.Contains(home, `href="/example/rules/stacks/verification"`) || strings.Contains(home, "acme-correct") {
+		t.Errorf("the home page should lead to the stack and leave out curated skills")
 	}
 }

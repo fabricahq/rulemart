@@ -217,20 +217,20 @@ matters.
 ### Library pages
 
 - **A library's page is titled by its repository's name**, beside its owner's avatar with the vetted check mark, since
-  Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Skills (N), for a library with
-  skills, Groups (N), All rules (N), and Library releases (N). The About panel lists Owner, Repository, License, Latest library release, Updated, On
+  Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Stacks (N) and Skills (N), for a
+  library that publishes them, Rules (N), and Releases (N). The About panel lists Owner, Repository, License, Latest library release, Updated, On
   Rulemart since, Added by, and Report this library. Owner leads to the owner's page, or, for an unvetted library,
   which has none, to the owner on GitHub; "Latest library release" leads to the Library releases tab.
 - **"Published by" names Fabrica for a library of Fabrica's, and otherwise the owner's login**, on a rule's About
   panel and every row's library mark alike, since Rulemart keeps no display name. "Added by" stays the lister's
   `@login`, or "Fabrica" for a library vetted without a listing.
-- **The Groups tab selects whole groups to add to the cart.** Its ticked groups live in `?sel=`, so they survive a
+- **The Rules tab's groups view selects whole groups to add to the cart.** Its ticked groups live in `?sel=`, so they survive a
   visit to a group's page and back, and adding the groups clears them. Its controls need JavaScript, as every cart
   control does, since the cart lives in the browser. A group the cart holds shows ticked and disabled, so Select all
   groups, the count, and the button cover only what the box would add. On a phone, a bar at the viewport's bottom
   adds the ticked groups. A group's row leads only to the group's page in that library, and only practices show a
   blurb.
-- **All rules lists a section per group**, and shows retired rules in place, grayed, when asked, each reading
+- **The Rules tab's All rules view lists a section per group**, and shows retired rules in place, grayed, when asked, each reading
   "Retired in release/N, replaced by <title> <ID>", or "renamed to <ID>".
 - **A library's group page exists at `/{owner}/{repo}/{kind}/{group}`**, with crumbs, the group's rules, a Whole group
   panel that adds the group to the cart, and, for a canonical group, "See <Group> rules from every library". It flags
@@ -238,9 +238,14 @@ matters.
 
 ### Skills and stacks
 
-- **Skills come first.** The header leads with Skills, the home page shows a Skills band before Technologies, and a
-  library with skills opens on its Skills tab, with Groups one tab over at `?tab=groups`. A library without skills
-  opens on Groups, as before. Only a library in schema 3 has skills on Rulemart.
+- **Stacks and skills come first.** The hero reads "Browse and install agent skills and rules". The header leads
+  with Skills, and the home page features stacks, then standalone skills, before a Rules band that holds
+  Technologies and Practices. A library opens on its Stacks tab, which lists only its stacks, each leading to its
+  page; or on its Skills tab when it has skills but no stacks; or, without skills, on its rules' groups. Only a
+  library in schema 3 has skills on Rulemart.
+- **The Rules tab has two views**: by group, `?tab=groups`, where groups are picked for the cart, and every rule
+  under its group, `?tab=rules`, which keeps the retired-rules control. A library without skills shows its groups at
+  its page's own address.
 - **A library's Skills tab lists its stacks, then its standalone skills, then the skills it curates from other
   repositories.** A stack is a folder of skills in `skills/src/stacks/<stack>/`, whose `README.md` is its page at
   `/{owner}/{repo}/stacks/{stack}`. A skill's page is `/{owner}/{repo}/skills/{name}`, where the name is the one

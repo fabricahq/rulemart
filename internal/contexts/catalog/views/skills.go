@@ -73,11 +73,11 @@ func (l LibrarySkills) UsedBy(id string) []domain.Skill {
 }
 
 // SkillCard is a skill in a list of skills across libraries: the skill, without its README or SKILL.md, its library,
-// and the title of its stack, empty when it has none.
+// and the title and summary of its stack, empty when it has none.
 type SkillCard struct {
-	Library    LibraryRef
-	Vetted     bool
-	StackTitle string
+	Library                  LibraryRef
+	Vetted                   bool
+	StackTitle, StackSummary string
 	Skill      domain.Skill
 }
 

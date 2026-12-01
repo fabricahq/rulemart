@@ -55,21 +55,42 @@ templ librariesPage(c chrome, libraries []libraryCard, unvetted, canList bool) {
 type libraryTab string
 
 const (
+	// groupsTab and rulesTab are the two views of the Rules tab: its groups, ?tab=groups, and every rule under its
+	// group, ?tab=rules.
 	groupsTab   libraryTab = "groups"
 	rulesTab    libraryTab = "rules"
 	releasesTab libraryTab = "releases"
 )
 
+
 // libraryPage shows a library's groups, with selection ticked, beside the box that adds them to the cart, or with
 // rulesTab its rules by group, with its retired rules in place when retired is true, beside its facts.
 templ libraryPage(c chrome, lib libraryView, contents libraryContents, current libraryTab, selection groupSelection, retired bool) {
 	@libraryFrame(c, head{title: lib.owner + "/" + lib.name + " · Rulemart", description: lib.summary(), filters: current == rulesTab}, lib, current, libraryAside(lib, current, selection)) {
+		@rulesViews(lib, current)
 		if current == rulesTab {
 			@allRules(lib, contents, retired)
 		} else {
 			@groupList("Technologies", lib, ofKind(contents.current(), techsKind), selection)
 			@groupList("Practices", lib, ofKind(contents.current(), practicesKind), selection)
 		}
+	}
+}
+
+// rulesViews switches the Rules tab between the library's groups, which select whole groups for the cart, and every
+// rule under its group.
+templ rulesViews(lib libraryView, current libraryTab) {
+	<div class="mb-5 inline-flex gap-0.5 rounded-full border border-border p-0.5 text-[13px]" role="group" aria-label="Show rules">
+		@rulesViewLink(lib.groupsHref(), "By group", current != rulesTab)
+		@rulesViewLink(lib.allRulesHref(), "All rules", current == rulesTab)
+	</div>
+}
+
+templ rulesViewLink(href, name string, on bool) {
+	if on {
+		<a class="rounded-full bg-surface-header px-3 py-1 font-medium text-ink no-underline" href={ templ.SafeURL(href) } aria-current="page">{ name }</a>
+	} else {
+		<a class="rounded-full px-3 py-1 text-muted no-underline hover:text-ink" href={ templ.SafeURL(href) }>{ name }</a>
 	}
 }
 

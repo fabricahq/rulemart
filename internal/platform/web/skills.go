@@ -17,7 +17,9 @@ import (
 const (
 	// skillsHref lists the skills across libraries.
 	skillsHref = "/skills"
-	// skillsTab is a library's Skills tab, its page's first tab when it publishes skills.
+	// stacksTab is a library's Stacks tab, its page's first tab when it publishes stacks, and skillsTab its Skills tab,
+	// its page's first when it publishes skills but no stacks.
+	stacksTab libraryTab = "stacks"
 	skillsTab libraryTab = "skills"
 	// skillPattern and stackPattern are the routes of a skill's and a stack's page. A group's ID starts with techs or
 	// practices, so neither takes a library group's or a rule's page.
@@ -349,16 +351,23 @@ func (s *server) skills(w http.ResponseWriter, r *http.Request) {
 
 // librarySkills shows a library's Skills tab, and reports false when it publishes no skills, so its page shows its
 // groups instead.
-func (s *server) librarySkills(w http.ResponseWriter, r *http.Request, owner, name string, asked bool) bool {
+func (s *server) librarySkills(w http.ResponseWriter, r *http.Request, owner, name string, tab libraryTab) bool {
 	page, err := s.catalog.LibrarySkills(r.Context(), owner, name)
 	if !s.found(w, r, page.Library, "", err) {
 		return true
 	}
-	if len(page.Skills) == 0 && !asked {
-		return false
+	if tab == "" {
+		switch {
+		case len(page.Stacks) > 0:
+			tab = stacksTab
+		case len(page.Skills) > 0:
+			tab = skillsTab
+		default:
+			return false
+		}
 	}
 	view := newLibraryView(page.Library)
-	s.render(w, r, http.StatusOK, librarySkillsPage(s.pageChrome(view.href), newLibrarySkillsView(view, page)))
+	s.render(w, r, http.StatusOK, librarySkillsPage(s.pageChrome(view.href), newLibrarySkillsView(view, page), tab))
 	return true
 }
 
@@ -454,6 +463,44 @@ const maxFeaturedSkills = 8
 // featuredSkill is a skill the home page features: its title, description, library, stack, and page.
 type featuredSkill struct {
 	title, description, href, library, stack string
+}
+
+// maxFeaturedStacks is how many stacks the home page features.
+const maxFeaturedStacks = 6
+
+// featuredStack is a stack as the home page features it: its title, summary, library, page, and its skills' titles.
+type featuredStack struct {
+	title, summary, href, library string
+	skills                        []string
+}
+
+// featuredStacks returns the stacks of cards' skills, in the cards' order, at most maxFeaturedStacks, and the own skills
+// in no stack, which the home page lists after them.
+func featuredStacks(cards []views.SkillCard) ([]featuredStack, []featuredSkill) {
+	var stacks []featuredStack
+	at := map[string]int{}
+	var standalone []views.SkillCard
+	for _, c := range cards {
+		if c.Skill.IsCurated() {
+			continue
+		}
+		if c.Skill.Stack == "" {
+			standalone = append(standalone, c)
+			continue
+		}
+		lib := libraryHref(c.Library.Owner, c.Library.Name)
+		key := lib + "/" + c.Skill.Stack
+		i, ok := at[key]
+		if !ok {
+			i, at[key] = len(stacks), len(stacks)
+			stacks = append(stacks, featuredStack{
+				title: cmp.Or(c.StackTitle, c.Skill.Stack), summary: c.StackSummary, library: c.Library.Name,
+				href: stackHref(lib, c.Skill.Stack),
+			})
+		}
+		stacks[i].skills = append(stacks[i].skills, c.Skill.Title)
+	}
+	return stacks[:min(len(stacks), maxFeaturedStacks)], featuredSkills(standalone)
 }
 
 // featuredSkills returns the skills the home page features, from cards: the libraries' own skills, the ones they

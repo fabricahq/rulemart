@@ -60,7 +60,7 @@ type Library struct {
 	Layouts domain.ReleaseLayouts
 	// Groups counts the groups that hold current rules, Rules the current rules, and Skills the skills, own and
 	// curated, its latest release publishes.
-	Groups, Rules, Skills int
+	Groups, Rules, Skills, Stacks int
 	// AddedBy is the login of the account whose listing named the library, as it last signed in, or empty for a
 	// library vetted without one. AddedAt is when that listing was made, or without one, when the library was first
 	// ingested.

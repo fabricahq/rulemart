@@ -174,7 +174,7 @@ func (s *Store) AllSkills(ctx context.Context, vetted []domain.LibraryKey, unvet
 			}
 			cards = append(cards, views.SkillCard{
 				Library: libraryRef(row.Owner, row.LibraryName, row.OwnerAvatarUrl), Vetted: row.Vetted,
-				StackTitle: row.StackTitle, Skill: skill,
+				StackTitle: row.StackTitle, StackSummary: row.StackSummary, Skill: skill,
 			})
 		}
 		return nil

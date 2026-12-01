@@ -93,7 +93,7 @@ func TestHomeTilesStayWholeWhenPopularGroupsAreNamed(t *testing.T) {
 
 	page := get(t, newSite(t, c), "/").Body.String()
 
-	assertShows(t, page, "Popular Go Rust Testing Comments", "Technologies Browse all → Go 20 rules · 1 library Rust 19 rules · 1 library TypeScript 18 rules · 1 library React 17 rules · 1 library")
+	assertShows(t, page, "Popular Go Rust Testing Comments", "Rules One engineering practice each, versioned on its own, so you adopt exactly what fits. Find them by technology or practice. Technologies Browse all → Go 20 rules · 1 library Rust 19 rules · 1 library TypeScript 18 rules · 1 library React 17 rules · 1 library")
 }
 
 // The home page shows the first four libraries, in the catalog's order, and leads to them all.
@@ -105,7 +105,7 @@ func TestHomeShowsTheFirstFourLibraries(t *testing.T) {
 
 	page := get(t, newSite(t, c), "/").Body.String()
 
-	if got := headings(t, page, "h3"); !slices.Equal(got, []string{"rules", "second", "third", "fourth", "Have a public trailguide library?"}) {
+	if got := headings(t, page, "h3"); !slices.Equal(got, []string{"Technologies", "Practices", "rules", "second", "third", "fourth", "Have a public trailguide library?"}) {
 		t.Errorf("the home page's headings are %q", got)
 	}
 	if got := links(t, page, "All libraries"); !slices.Equal(got, []string{"/libraries"}) {
