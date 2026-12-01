@@ -1,11 +1,11 @@
-# From the root of your project
+# From the root of your project, with trailguide 0.10.0 or later (trailguide --version)
 
 # Set up trailguide
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
 trailguide project init
 
-# Add your rules
-trailguide project add source fabrica \
+# Add your engineering rules
+trailguide project add source fabrica-public-rules \
   --repository https://github.com/fabricahq/public-rules.git \
   --rules 'techs/golang/*' \
   --rules 'practices/testing/*'
@@ -13,12 +13,12 @@ trailguide project add source fabrica \
 trailguide project sync
 
 trailguide project add rule practices/testing/cover-boundary-cases \
-  --from fabrica@1.0.0 \
+  --from fabrica-public-rules@1.0.0 \
   --reason 'We maintain our own version of this rule.'
 
 trailguide project add rule techs/go/return-errors \
-  --from fabrica@1.0.0
+  --from fabrica-public-rules@1.0.0
 
 trailguide project build
 
-# Then make sure AGENTS.md tells agents to read .trailguide/_managed/generated/RULES.md
+# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md

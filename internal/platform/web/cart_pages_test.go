@@ -164,7 +164,7 @@ func TestARetiredRuleOffersNothingToAdd(t *testing.T) {
 	}
 }
 
-// A library's Groups tab picks groups for the Add to cart box beside them, each by its key, naming the library whose
+// A library's groups view picks groups for the Add to cart box beside them, each by its key, naming the library whose
 // box takes it, and leads to each group's page; the other tabs have no box.
 func TestALibrarysGroupsOfferThemToTheCart(t *testing.T) {
 	handler := newSite(t, newCatalog())
@@ -229,7 +229,7 @@ func TestALibrarysGroupHasAPageThatAddsIt(t *testing.T) {
 }
 
 // A practice's page in a library says what belongs in it, and its links back to the library's groups carry the groups
-// the Groups tab ticked; a group that isn't canonical is flagged, and isn't offered across libraries from here.
+// the groups view ticked; a group that isn't canonical is flagged, and isn't offered across libraries from here.
 func TestALibrarysGroupPageLeadsBackWithTheTickedGroups(t *testing.T) {
 	practice := get(t, newSite(t, newCatalog()), library+"/practices/testing?sel=techs/go").Body.String()
 	golang := get(t, newSite(t, newMixedCatalog()), mixed+"/techs/golang").Body.String()
@@ -318,7 +318,7 @@ func TestTheCartsPageIsAShellForTheScript(t *testing.T) {
 	page := strings.Join(strings.Fields(signedOut), " ")
 	for _, want := range []string{
 		"Your cart is empty", "Checkout", "What you&#39;re adding", "Where it goes", "Finish checkout",
-		"Pick from your projects", "Sign in to choose a project and see when its rules have updates.", "Enter your project",
+		"Pick from your projects", "Sign in to choose a project and see when anything you added has updates.", "Enter your project",
 		"GitHub repository <span class=\"text-faint\">(optional, so the prompt names it)</span>", "Copy prompt for agent",
 	} {
 		if !strings.Contains(page, want) {
@@ -326,7 +326,7 @@ func TestTheCartsPageIsAShellForTheScript(t *testing.T) {
 		}
 	}
 	signedInText := strings.Join(strings.Fields(signedIn), " ")
-	if strings.Contains(signedInText, "Pick from your projects") || !strings.Contains(signedInText, "We didn't find any of your projects using trailguide: repositories with <code>.trailguide/generated/provenance.json</code>. Enter the project below, and the prompt names it.</p><b class=\"mb-2.5 block text-[13px] font-semibold\">Enter your project</b>") {
+	if strings.Contains(signedInText, "Pick from your projects") || !strings.Contains(signedInText, "We didn't find any of your projects using trailguide: repositories with <code>.trailguide/lock.json</code>. Enter the project below, and the prompt names it.</p><b class=\"mb-2.5 block text-[13px] font-semibold\">Enter your project</b>") {
 		t.Error("signed in, the page offers to sign in, or doesn't say it found no projects, what counts as one, and to enter it")
 	}
 }

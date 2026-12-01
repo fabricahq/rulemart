@@ -68,6 +68,9 @@ func Assemble(repo Repository, releases []ReleaseSnapshot, limits ContentLimits,
 		return Library{}, fmt.Errorf("%s: %v", a.latest().Tag, err)
 	}
 	lib.Assets = a.libraryAssets()
+	if lib.Stacks, lib.Skills, err = a.readSkills(); err != nil {
+		return Library{}, err
+	}
 	return lib, nil
 }
 
@@ -184,14 +187,14 @@ func (a *assembly) readLicense() (expression, file string, err error) {
 }
 
 // parseLicense returns the license that text, the manifest of a release in layout, declares, or nil when it declares
-// none: rule-library.yaml's license in RootLayout, and otherwise the license in the library section of the
+// none: rule-library.yaml's license in RootLayout, library.yaml's in RulesLayout, and otherwise the license in the library section of the
 // configuration, which must have one.
 func (a *assembly) parseLicense(layout Layout, text []byte) (*trailguide.LicenseDeclaration, error) {
 	if layout == RootLayout {
 		return parseLegacyLicense(text, a.repo.FullName()+"/"+trailguide.LegacyManifest)
 	}
 	manifestFile := layout.ManifestFile()
-	library, err := trailguide.ParseLibraryManifest(text, a.repo.FullName()+"/"+manifestFile)
+	library, err := layout.ParseManifest(text, a.repo.FullName()+"/"+manifestFile)
 	var schema *trailguide.UnsupportedLibrarySchemaError
 	if errors.As(err, &schema) {
 		return nil, unsupportedSchema(manifestFile, schema)

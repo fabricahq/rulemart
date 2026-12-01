@@ -281,7 +281,7 @@ func TestLibraryPageListsCurrentRulesAndTheirGroups(t *testing.T) {
 		Vetted: true, Owner: "example", Name: "rules", Description: "Example rules.", OwnerAvatarURL: exampleRules.Repository.OwnerAvatarURL,
 		LicenseExpression: "MIT", LicenseFile: "LICENSE", LatestRelease: 3, LatestTaggedAt: day(3), Groups: 2, Rules: 2,
 		// Every release keeps its files at the repository's root, as the first does.
-		Layouts: domain.ReleaseLayouts{1: domain.RootLayout},
+		Layouts: domain.ReleaseLayouts{1: domain.RootLayout}, RequiredSkills: []string{},
 	}
 	if !page.Library.LatestTaggedAt.Equal(day(3)) {
 		t.Errorf("latest release tagged at %s, want %s", page.Library.LatestTaggedAt, day(3))
@@ -331,9 +331,14 @@ func TestRulePageReadsTheCurrentVersionAndEveryVersionNewestFirst(t *testing.T) 
 	}
 	r := page.Rule
 	r.PublishedAt = day(3)
+	if !strings.HasPrefix(r.Markdown, "---") {
+		t.Errorf("the rule's file is %q, want it whole, frontmatter first", r.Markdown)
+	}
+	r.Markdown = ""
 	want := views.Rule{
 		Path: "techs/go/return-errors", Group: "techs/go", Title: "Return errors", Impact: "HIGH",
-		WhenToRead: "When changing Return errors.", WhenToReadHTML: "<p>When changing <code>Return errors</code>.</p>\n",
+		ImpactDescription: "Prevents mistakes.",
+		WhenToRead:        "When changing Return errors.", WhenToReadHTML: "<p>When changing <code>Return errors</code>.</p>\n",
 		HTML: "<p>Return errors.</p>\n", Tags: []string{}, Version: v(2, 0, 0), Release: 3, PublishedAt: day(3),
 	}
 	if !reflect.DeepEqual(r, want) || !page.Rule.PublishedAt.Equal(day(3)) {

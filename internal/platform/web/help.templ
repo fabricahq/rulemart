@@ -40,6 +40,15 @@ templ faqPage(c chrome) {
 				<p>For example, "Add operation and identifier context to errors at boundaries" is in the Go group because it's written for Go's errors, while "Keep tests independent" is in the Testing group because it applies in any language.</p>
 				<p>A <b>library</b> is a GitHub repo that publishes groups of rules.</p>
 			}
+			@faqItemWithID(skillLevelsFAQ, "What do Required, Recommended, and Available mean?") {
+				<p>A library sets a level for each skill it offers. When your project adds a library's skills and rules, the level decides which of its skills install:</p>
+				<ul>
+					<li><b>Required</b> skills install in every project that adds the library.</li>
+					<li><b>Recommended</b> skills install when your project takes the library's recommended skills.</li>
+					<li><b>Available</b> skills install only when you add them yourself, one at a time or from your cart.</li>
+				</ul>
+				<p>A skill that others use installs with them, whatever its level.</p>
+			}
 			@faqItem("Should I stay in sync with a rule or fork it?") {
 				<p>When you check out, you choose this for each rule in your cart.</p>
 				<p><b>Stay in sync</b> to let trailguide keep the rule current. When the library publishes a new version, <code>trailguide project update</code>, run by hand or in a scheduled CI job, previews the change with the author's summary and applies it once you confirm. To hold one rule back, pin it to its current version with a reason while the rest keep updating.</p>
@@ -74,7 +83,15 @@ templ faqPage(c chrome) {
 // faqItem is one question of the FAQ, a disclosure that opens its answer. Its + or − marker is hidden from screen
 // readers, which name the disclosure by its question alone and announce whether it's open themselves.
 templ faqItem(question string) {
-	<details class="group border-t border-border py-1 last-of-type:border-b">
+	@faqItemWithID("", question) {
+		{ children... }
+	}
+}
+
+// faqItemWithID is a question of the FAQ that other pages link to by id; menus.js opens it when the page's address
+// names it.
+templ faqItemWithID(id, question string) {
+	<details id={ id } class="group scroll-mt-20 border-t border-border py-1 last-of-type:border-b">
 		<summary class="flex cursor-pointer list-none justify-between gap-4 py-[14px] text-[17px] font-medium tracking-[-.02em] [&::-webkit-details-marker]:hidden">
 			{ question }
 			<span class="font-normal text-faint after:content-['+'] group-open:after:content-['−']" aria-hidden="true"></span>

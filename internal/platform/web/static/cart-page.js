@@ -47,8 +47,26 @@
     return svg;
   }
 
-  // A rule's document icon, the prototype's, and the warning triangle unvetted libraries show.
-  const docIcon = () => icon('size-[18px]', 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z', 'M14 3v5h5M9 13h6M9 17h4');
+  /** Return one of Rulemart's isometric solids, as parts.templ draws them: its shaded faces, then its outline. */
+  function solid(cls, faces, outline) {
+    const svg = icon(cls, outline);
+    svg.setAttribute('stroke-width', '1.5');
+    svg.setAttribute('stroke-linecap', 'round');
+    for (const [d, opacity] of faces) {
+      const path = document.createElementNS(SVG, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'currentColor');
+      path.setAttribute('fill-opacity', opacity);
+      path.setAttribute('stroke', 'none');
+      svg.prepend(path);
+    }
+    return svg;
+  }
+
+  // Rulemart's icons for a skill, a thick isometric slab, and a rule, a thin one, as parts.templ draws them, and the
+  // warning triangle unvetted libraries show.
+  const skillIcon = () => solid('size-[18px]', [['M3 9.25 12 14.44 12 19.94 3 14.75Z', '.28'], ['M12 14.44 21 9.25 21 14.75 12 19.94Z', '.55'], ['M12 4.05 21 9.25 12 14.44 3 9.25Z', '.06']], 'M3 9.25 L12 4.05 L21 9.25 L21 14.75 L12 19.94 L3 14.75 Z M3 9.25 L12 14.44 L21 9.25 M12 14.44 L12 19.94');
+  const ruleIcon = () => solid('size-[18px]', [['M3 10.70 12 15.89 12 18.49 3 13.30Z', '.28'], ['M12 15.89 21 10.70 21 13.30 12 18.49Z', '.55'], ['M12 5.50 21 10.70 12 15.89 3 10.70Z', '.06']], 'M3 10.70 L12 5.50 L21 10.70 L21 13.30 L12 18.49 L3 13.30 Z M3 10.70 L12 15.89 L21 10.70 M12 15.89 L12 18.49');
   const warningIcon = () => icon('mt-[3px] size-[18px] shrink-0 text-warn-ink', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z', 'M12 9v4M12 17h.01');
 
   /** Return a library owner's avatar, as the avatar part draws a small one: the image, or the owner's initial. */
@@ -97,9 +115,10 @@
   function leftOutNote(item) {
     switch (item.state) {
       case 'retired': return `Retired in ${item.retiredIn}, so checkout leaves it out.`;
-      case 'missing': return item.kind === 'rule' ? 'This library no longer has this rule, so checkout leaves it out.' : 'This library no longer has rules in this group, so checkout leaves it out.';
+      case 'missing': return item.kind === 'skill' ? 'This library no longer has this skill, so checkout leaves it out.' : item.kind === 'rule' ? 'This library no longer has this rule, so checkout leaves it out.' : 'This library no longer has rules in this group, so checkout leaves it out.';
       case 'gone': return 'This library is no longer on Rulemart, so checkout leaves it out.';
-      case 'unvetted': return 'Left out until you confirm its library above.';
+      case 'unvetted': return item.kind === 'skill' ? 'Skills from a library Rulemart hasn’t vetted can’t be installed yet.' : 'Left out until you confirm its library above.';
+      case 'leftOut': return 'Checkout leaves it out, as its library says above.';
       default: return '';
     }
   }
@@ -167,9 +186,23 @@
         option('sync', 'Stay in sync'), option('fork', 'Fork'));
     }
     return h('li', 'grid grid-cols-[36px_minmax(0,1fr)_auto_28px] items-center gap-[14px] px-4 py-3 max-narrow:grid-cols-[36px_minmax(0,1fr)_28px] max-narrow:[&>:nth-child(3)]:col-start-2 max-narrow:[&>:nth-child(3)]:row-start-2 max-narrow:[&>:nth-child(3)]:justify-self-start max-narrow:[&>:nth-child(4)]:col-start-3 max-narrow:[&>:nth-child(4)]:row-start-1', {},
-      h('span', 'grid size-9 place-items-center rounded-[9px] border border-border-subtle bg-paper text-muted', {}, docIcon()),
+      h('span', 'grid size-9 place-items-center rounded-[9px] border border-border-subtle bg-paper text-muted', {}, ruleIcon()),
       h('div', 'min-w-0', {}, title, h('div', 'mt-[3px] flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-faint', {}, ...meta)),
       mode, removeButton(item));
+  }
+
+  /** Return a skill's row: its icon, title, trailguide ID and version, that it installs with the skills it uses when it uses any, and
+   * Remove. */
+  function skillRow(item) {
+    const note = leftOutNote(item);
+    const title = item.href ? h('a', 'block leading-[1.35] font-semibold text-ink no-underline hover:underline', { href: item.href }, item.title)
+      : h('span', 'block leading-[1.35] font-semibold', {}, item.title);
+    const meta = note ? [note] : [h('span', 'mono', {}, (item.skillId || item.id).split('/').pop()), ...(item.version ? [' · ', item.version] : [])];
+    return h('li', 'grid grid-cols-[36px_minmax(0,1fr)_auto_28px] items-center gap-[14px] px-4 py-3 max-narrow:grid-cols-[36px_minmax(0,1fr)_28px] max-narrow:[&>:nth-child(3)]:col-start-2 max-narrow:[&>:nth-child(3)]:row-start-2 max-narrow:[&>:nth-child(3)]:justify-self-start max-narrow:[&>:nth-child(4)]:col-start-3 max-narrow:[&>:nth-child(4)]:row-start-1', {},
+      h('span', 'grid size-9 place-items-center rounded-[9px] border border-border-subtle bg-paper text-muted', {}, skillIcon()),
+      h('div', 'min-w-0', {}, title, h('div', 'mt-[3px] flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-faint', {}, ...meta)),
+      h('span', 'text-[13px] whitespace-nowrap text-faint', {}, item.state === 'ready' && item.usesSkills ? 'Installs with the skills it uses' : ''),
+      removeButton(item));
   }
 
   /** Return the list of the first rules a whole group brings, as many as the checkout lists, and how many others it
@@ -216,7 +249,14 @@
       !lib.vetted && !lib.gone ? h('span', 'inline-flex items-center rounded-full border border-warn-border bg-warn-surface px-2 text-[11.5px] leading-[18px] font-medium text-warn-ink', {}, 'Unvetted') : null)];
     if (lib.gone) {
       parts.push(h('p', 'mb-2.5 text-[13px] text-muted', {}, 'This library is no longer on Rulemart, so checkout leaves its rules out. Remove them, or find another library.'));
-    } else if (items.some((item) => item.state === 'unvetted')) {
+    } else if (lib.leftOut) {
+      // A confirmed unvetted library whose review can't cover all that syncing it would install.
+      parts.push(h('div', 'mb-2.5 flex gap-3 rounded-card border border-warn-border bg-warn-surface px-4 py-3.5', { role: 'note' }, warningIcon(),
+        h('div', 'min-w-0', {},
+          h('p', 'text-[14px] leading-[1.5] font-semibold text-warn-ink', {}, 'Checkout leaves this library out.'),
+          h('p', 'mt-1 text-[13px] text-ink', {}, `Rulemart hasn’t vetted it, and ${lib.leftOut}. Read it on GitHub before you take anything from it.`),
+          h('a', 'mt-1.5 inline-block text-[13px]', { href: `https://github.com/${lib.fullName}` }, 'Read it on GitHub'))));
+    } else if (items.some((item) => item.state === 'unvetted' && item.kind !== 'skill')) {
       parts.push(h('div', 'mb-2.5 flex gap-3 rounded-card border border-warn-border bg-warn-surface px-4 py-3.5', { role: 'note' }, warningIcon(),
         h('div', 'min-w-0', {},
           h('p', 'text-[14px] leading-[1.5] font-semibold text-warn-ink', {}, 'This library has not been vetted. Be sure to review these rules carefully.'),
@@ -226,7 +266,7 @@
           }, 'Include its rules'))));
     }
     parts.push(h('ul', 'divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper', {},
-      ...items.map((item) => (item.kind === 'group' ? groupRow(item) : ruleRow(item)))));
+      ...items.map((item) => (item.kind === 'group' ? groupRow(item) : item.kind === 'skill' ? skillRow(item) : ruleRow(item)))));
     const rest = lib.restOfGroups;
     if (rest) {
       parts.push(h('label', 'mt-2.5 flex cursor-pointer items-center gap-2 text-[13px] text-muted', {},
@@ -306,9 +346,9 @@
       // A rule its whole group brings counts with the group.
       const rules = items.filter((item) => item.kind === 'rule' && !item.inGroup).length;
       const groups = items.filter((item) => item.kind === 'group').length;
-      $('[data-cart-summary]').textContent = answer
-        ? `${rules ? count(rules, 'rule', 'rules') : ''}${rules && groups ? ' and ' : ''}${groups ? count(groups, 'whole group', 'whole groups') : ''} from ${count(libraries.length, 'library', 'libraries')}`
-        : '';
+      const skills = items.filter((item) => item.kind === 'skill').length;
+      const parts = [skills ? count(skills, 'skill', 'skills') : '', rules ? count(rules, 'rule', 'rules') : '', groups ? count(groups, 'whole group', 'whole groups') : ''].filter(Boolean);
+      $('[data-cart-summary]').textContent = answer ? `${listed(parts)} from ${count(libraries.length, 'library', 'libraries')}` : '';
       const focused = document.activeElement?.dataset?.focus;
       if (answer) {
         list.replaceChildren(...libraries.map(({ lib, items: held }) => libraryBlock(lib, held)));
@@ -404,16 +444,25 @@
       }
     }
 
-    /** Say how rules move to newer versions, but not those of unvetted libraries, which are pinned to the commit
-     * reviewed, and on the Commands tab, how to pin a library to a release, as the checkout's answer suggests. */
+    /** On the Commands tab, say how what the cart adds moves to newer versions, but not what unvetted libraries
+     * add, which is pinned to the commit reviewed, and how to pin a library to a release, as the checkout's answer
+     * suggests. The prompt says when things move itself, so on its tab, only the pinned libraries are named. */
     function showFootnote(prompt) {
       const code = (text) => h('code', '', {}, text);
       const { cart } = store.state();
       const { answer } = checkout;
+      const ready = (answer?.libraries || []).flatMap((lib) => lib.items).filter((item) => item.state === 'ready' && cart.includes(item.key));
+      const skills = ready.some((item) => item.kind === 'skill');
+      const rules = ready.some((item) => item.kind !== 'skill');
+      const noun = skills && rules ? 'Skills and rules' : skills ? 'Skills' : 'Rules';
       const pinned = (answer?.libraries || [])
         .filter((lib) => !lib.vetted && lib.items.some((item) => item.state === 'ready' && cart.includes(item.key)))
         .map((lib) => lib.fullName);
-      const parts = ['Rules move to newer versions only when your project runs ', code('trailguide project update'),
+      if (prompt) {
+        $('[data-cart-footnote]').replaceChildren(pinned.length ? `${noun} from ${listed(pinned)} stay at the commit you review.` : '');
+        return;
+      }
+      const parts = [`${noun} move to newer versions only when your project runs `, code('trailguide project update'),
         pinned.length ? `, except those from ${listed(pinned)}, which stay at the commit you review.` : '.'];
       const pin = answer?.pin;
       if (!prompt && pin) {

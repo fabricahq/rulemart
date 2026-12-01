@@ -50,7 +50,7 @@ func newCarts(t *testing.T) (app.Carts, *cartStore) {
 			},
 		},
 		{
-			Library: views.LibraryRef{Owner: "stranger", Name: "rules"}, LatestRelease: 1, LatestCommit: strings.Repeat("b", 40),
+			Library: views.LibraryRef{Owner: "stranger", Name: "rules"}, LatestRelease: 1, LatestCommit: strings.Repeat("b", 40), SkillsKnown: true,
 			Rules: []views.CartRule{cartRule("techs/go/use-go"), retiredRust},
 		},
 	}}
@@ -207,7 +207,7 @@ func TestCheckoutForksAndOffersTheRestOfTheGroup(t *testing.T) {
 	if len(lib.RestOfGroups) != 1 || lib.RestOfGroups[0].Path != "techs/go" || lib.RestOfGroupsRules != 0 || lib.RestOfGroupsAdded {
 		t.Errorf("got the offer %+v, %d more, added %t, want the Go group with none more", lib.RestOfGroups, lib.RestOfGroupsRules, lib.RestOfGroupsAdded)
 	}
-	if !lib.Items[1].Fork || !strings.Contains(commandsOf(checkout), "add rule techs/go/close-bodies \\\n  --from acme@1.2.0") {
+	if !lib.Items[1].Fork || !strings.Contains(commandsOf(checkout), "add rule techs/go/close-bodies \\\n  --from acme-rules@1.2.0") {
 		t.Errorf("the fork isn't copied at its version:\n%s", commandsOf(checkout))
 	}
 
@@ -354,5 +354,35 @@ func TestCheckoutRefusesACartOfMoreThanTheMostItems(t *testing.T) {
 
 	if !errors.Is(err, app.ErrCartTooLarge) || s.reads != 1 {
 		t.Errorf("got %v after %d reads, want app.ErrCartTooLarge without reading", err, s.reads)
+	}
+}
+
+// A cart's skills resolve by name, without regard to case, and install by their IDs; a skill the library doesn't have
+// is missing, and an unvetted library's skill waits until Rulemart vets it, even once the visitor confirms the library.
+func TestCheckoutResolvesSkills(t *testing.T) {
+	carts, s := newCarts(t)
+	s.libraries[0].Skills = []views.CartSkill{{Name: "build", ID: "skills/build", Title: "Build", Version: "2.0.1"}}
+	s.libraries[1].Skills = []views.CartSkill{{Name: "sneaky", ID: "skills/sneaky", Title: "Sneaky"}}
+	cart := app.Cart{
+		Keys:      []string{"skill::acme/rules::Build", "skill::acme/rules::gone", "skill::stranger/rules::sneaky"},
+		Confirmed: map[string]bool{"stranger/rules": true},
+	}
+
+	checkout, err := carts.Checkout(context.Background(), cart, domain.CheckoutTarget{Mode: domain.ProjectNew})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"skill::acme/rules::Build ready", "skill::acme/rules::gone missing", "skill::stranger/rules::sneaky unvetted"}
+	if got := states(checkout); !slices.Equal(got, want) {
+		t.Fatalf("states = %v, want %v", got, want)
+	}
+	build := checkout.Libraries[0].Items[0]
+	if build.Item.Path != "build" || build.SkillID != "skills/build" || build.Title != "Build" || build.SkillVersion != "2.0.1" {
+		t.Errorf("build = %+v", build)
+	}
+	commands := commandsOf(checkout)
+	if !strings.Contains(commands, "--repository https://github.com/acme/rules.git \\\n  --skills skills/build") || strings.Contains(commands, "sneaky") {
+		t.Errorf("commands install the wrong skills:\n%s", commands)
 	}
 }

@@ -75,7 +75,7 @@ func TestRulePageLinksAndListsItsAssets(t *testing.T) {
 
 	page := get(t, handler, behaviorRule).Body.String()
 
-	if !strings.Contains(page, `<img src="`+loopPage+`?raw=1" alt="The loop">`) {
+	if !strings.Contains(page, `<img src="`+loopPage+`?raw=1" alt="The loop"/>`) {
 		t.Errorf("the rule's image doesn't load from Rulemart:\n%s", page)
 	}
 	for text, want := range map[string]string{

@@ -14,11 +14,16 @@ package main
 
 import (
 	"context"
+	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
@@ -31,11 +36,14 @@ import (
 	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
 	"github.com/fabricahq/rulemart/internal/platform/logging"
 	"github.com/fabricahq/rulemart/internal/platform/secret"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: ingest https://github.com/<owner>/<repository>")
+	flags := flag.NewFlagSet("ingest", flag.ContinueOnError)
+	from := flags.String("from", "", "fetch the release tags from this Git URL or local repository instead, to preview a library's releases before they're pushed")
+	if flags.Parse(os.Args[1:]) != nil || flags.NArg() != 1 {
+		fmt.Fprintln(os.Stderr, "usage: ingest [-from <git URL or directory>] https://github.com/<owner>/<repository>")
 		os.Exit(2)
 	}
 	logger, err := logging.New(os.Stdout, os.Getenv)
@@ -49,7 +57,7 @@ func main() {
 	defer stop()
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
-	result, err := run(ctx, os.Args[1])
+	result, err := run(ctx, flags.Arg(0), *from)
 	if err != nil {
 		logger.Error("ingest failed", "error", err.Error())
 		os.Exit(1)
@@ -60,9 +68,15 @@ func main() {
 }
 
 // run ingests the library at repositoryURL and returns what it did. It checks the URL and looks the repository up
-// on GitHub before it reads the database settings, so a mistyped URL is reported as one.
-func run(ctx context.Context, repositoryURL string) (app.Result, error) {
-	token, err := secret.FromEnv(ctx, os.Getenv, "GITHUB_TOKEN")
+// on GitHub before it reads the database settings, so a mistyped URL is reported as one. When from isn't empty, it
+// fetches the release tags from there instead of GitHub, keeping the repository GitHub describes, so a library's
+// maintainer can see its pages before pushing a release; the catalog then records from as where the library is
+// fetched, so use it only on a local database.
+func run(ctx context.Context, repositoryURL, from string) (app.Result, error) {
+	if err := checkFrom(from, os.Getenv); err != nil {
+		return app.Result{}, err
+	}
+	token, err := gitHubToken(ctx, os.Getenv)
 	if err != nil {
 		return app.Result{}, err
 	}
@@ -76,6 +90,9 @@ func run(ctx context.Context, repositoryURL string) (app.Result, error) {
 	if err != nil {
 		return app.Result{}, err
 	}
+	if from != "" {
+		repo.CloneURL = from
+	}
 	source, err := database.SourceFromEnv(ctx, os.Getenv)
 	if err != nil {
 		return app.Result{}, err
@@ -88,4 +105,51 @@ func run(ctx context.Context, repositoryURL string) (app.Result, error) {
 	defer db.Close()
 	ingester.Store = postgres.New(db)
 	return ingester.IngestRepository(ctx, repo)
+}
+
+// gitHubToken returns the token GITHUB_TOKEN or GITHUB_TOKEN_PARAMETER holds, or nil when neither is set, so lookups go
+// without one. A nil *secret.Secret in the interface would be a token that panics, so none stays a nil interface.
+func gitHubToken(ctx context.Context, getenv func(string) string) (github.Token, error) {
+	token, err := secret.FromEnv(ctx, getenv, "GITHUB_TOKEN")
+	if err != nil || token == nil {
+		return nil, err
+	}
+	return token, nil
+}
+
+// checkFrom fails unless from, where -from fetches the release tags, is empty or fit to preview: the catalog then records
+// it as where the worker fetches the library, so it may only go to a database on this machine, which DATABASE_URL
+// names, and it may hold no credentials, which the catalog and the logs would keep.
+func checkFrom(from string, getenv func(string) string) error {
+	if from == "" {
+		return nil
+	}
+	if u, err := url.Parse(from); err != nil || u.User != nil || u.RawQuery != "" {
+		return errors.New("-from isn't a URL or path without credentials or a query, which the catalog would store; use a credential helper or a local clone")
+	}
+	local := errors.New("-from records where the worker fetches the library, so it only ingests into a database on this machine: set DATABASE_URL to one at 127.0.0.1, localhost, or a Unix socket")
+	if getenv("DATABASE_URL_PARAMETER") != "" {
+		return local
+	}
+	// pgx reads hosts from the URL's query, such as host=, and from fallbacks, as well as its authority, so every host
+	// it would try must be this machine.
+	config, err := pgconn.ParseConfig(getenv("DATABASE_URL"))
+	if err != nil || !loopback(config.Host) {
+		return local
+	}
+	for _, fallback := range config.Fallbacks {
+		if !loopback(fallback.Host) {
+			return local
+		}
+	}
+	return nil
+}
+
+// loopback reports whether host names this machine: localhost, a loopback address, or a Unix socket's directory.
+func loopback(host string) bool {
+	if host == "localhost" || strings.HasPrefix(host, "/") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

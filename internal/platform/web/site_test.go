@@ -41,9 +41,13 @@ type catalog struct {
 	unvetted []views.LibraryCard
 	// pages and releases are keyed by lowercase owner/name, and rules by lowercase owner/name, then /<rule path>. A
 	// page of releases after the first adds " release=<n>" to its key, once for each release it holds.
-	pages    map[string]views.LibraryPage
-	releases map[string]views.ReleasesPage
-	rules    map[string]views.RulePage
+	pages map[string]views.LibraryPage
+	// skills are keyed by lowercase owner/name, and allSkills are what AllSkills answers. A library pages holds without
+	// skills has none.
+	skills    map[string]views.LibrarySkills
+	allSkills []views.SkillCard
+	releases  map[string]views.ReleasesPage
+	rules     map[string]views.RulePage
 	// releaseComparisons are keyed by lowercase owner/name, then " <from>...<to>", and ruleComparisons by the rule's
 	// key, then " <from>...<to>", the older first.
 	releaseComparisons map[string]views.ReleaseComparison
@@ -195,6 +199,22 @@ func (c catalog) LibraryPage(_ context.Context, owner, name string) (views.Libra
 		return page, fmt.Errorf("load library %s/%s: %w", owner, name, app.ErrNotFound)
 	}
 	return page, c.err
+}
+
+func (c catalog) LibrarySkills(_ context.Context, owner, name string) (views.LibrarySkills, error) {
+	key := strings.ToLower(owner + "/" + name)
+	if page, ok := c.skills[key]; ok || c.err != nil {
+		return page, c.err
+	}
+	page, ok := c.pages[key]
+	if !ok {
+		return views.LibrarySkills{}, fmt.Errorf("load skills %s/%s: %w", owner, name, app.ErrNotFound)
+	}
+	return views.LibrarySkills{Library: page.Library}, nil
+}
+
+func (c catalog) AllSkills(context.Context, bool) ([]views.SkillCard, error) {
+	return c.allSkills, c.err
 }
 
 // RulePage matches the rule's ID without regard to case, as the store does.
@@ -416,7 +436,7 @@ func TestLibraryPageShowsGroupsAndLatestRelease(t *testing.T) {
 	}
 	assertShows(t, resp.Body.String(),
 		"rules Vetted by Rulemart Example rules for tests. View on GitHub",
-		"Groups , 2", "All rules , 2", "Library releases , 3",
+		"Rules 2", "Releases 3", "By group All rules",
 		// Technologies' names say what they are, so only practices show what belongs in them.
 		"Technologies · 1 Go techs/go 1 rule ›",
 		"Practices · 1 Testing practices/testing What to test and how. 1 rule ›",
@@ -424,7 +444,7 @@ func TestLibraryPageShowsGroupsAndLatestRelease(t *testing.T) {
 			"On Rulemart since 1 Sep 2026 Added by Fabrica Rules harmful, misleading, or not what they claim? Report this library",
 	)
 	if !strings.Contains(resp.Body.String(), `href="/example/rules?tab=releases#release-3"`) {
-		t.Fatal("the latest release doesn't link to it on the Library releases tab")
+		t.Fatal("the latest release doesn't link to it on the Releases tab")
 	}
 	// A narrow phone wraps a group's ID after its slash, rather than inside a word.
 	if !strings.Contains(resp.Body.String(), `<span class="id-part">practices/</span><wbr><span class="id-part">testing</span>`) {
@@ -453,9 +473,9 @@ func TestRulePageShowsTheCurrentVersion(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"rules › Go techs/go", "Return errors with context", "HIGH 2.0.0", "Rule Versions , 2",
+		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Full rule Versions 2",
 		"When to apply When changing return errors with context.", "Wrap every returned error.",
-		"Updated 3 Sep 2026", "File return-errors.md",
+		"Updated 3 Sep 2026", "Source return-errors.md",
 	)
 	if !strings.Contains(page, `href="https://github.com/example/rules/blob/release/3/techs/go/return-errors.md"`) {
 		t.Fatal("the file doesn't link to the release that published the current version")
@@ -1018,9 +1038,12 @@ func accessibleNames(t *testing.T, body, prefix string) []string {
 	return names
 }
 
-// accessibleName returns the name a screen reader gives the link or button n: its text nodes joined as they are,
-// outside anything hidden from screen readers, with whitespace collapsed.
+// accessibleName returns the name a screen reader gives the link or button n: its aria-label, or its text nodes joined
+// as they are, outside anything hidden from screen readers, with whitespace collapsed.
 func accessibleName(n *html.Node) string {
+	if label := attribute(n, "aria-label"); label != "" {
+		return label
+	}
 	var text strings.Builder
 	var walk func(*html.Node)
 	walk = func(n *html.Node) {
@@ -1038,12 +1061,12 @@ func accessibleName(n *html.Node) string {
 	return strings.Join(strings.Fields(text.String()), " ")
 }
 
-// A tab's name says its count apart from its label, as "Groups, 2", rather than running them together.
+// A tab's name says its count apart from its label, as "Rules, 2", rather than running them together.
 func TestTabsNameTheirCountsApart(t *testing.T) {
 	handler := newSite(t, historyCatalog())
 
 	got := accessibleNames(t, get(t, handler, library).Body.String(), library)
-	for _, want := range []string{"Groups, 2", "All rules, 2", "Library releases, 3"} {
+	for _, want := range []string{"Rules, 2", "Releases, 3"} {
 		if !slices.Contains(got, want) {
 			t.Errorf("the library's links are named %q, want %q among them", got, want)
 		}
@@ -1112,12 +1135,12 @@ func TestRulePageShowsTagsAndItsPanels(t *testing.T) {
 	without := get(t, handler, retryRule).Body.String()
 
 	assertShows(t, withAssets,
-		"Return errors with context HIGH 2.0.0 #errors #error wrapping",
-		"About rules Published by example Updated 3 Sep 2026 Questions or suggestions? Ask on GitHub "+
-			"Assets 2 files loop.svg 2.4 KB This file comes with the rule when you add it. "+
+		"Return errors with context techs/go/return-errors HIGH #errors #error wrapping",
+		"Assets 2 files loop.svg 2.4 KB This file comes with the rule when you add it. "+
 			"Shared across the library glossary.md 1.6 KB "+
 			"Not part of this rule's version. Projects get the copy from the newest library release. "+
-			"Owner example Repository rules License MIT File return-errors.md",
+			"Owner example Library rules License MIT Version 2.0.0 Group Go Updated 3 Sep 2026 Source return-errors.md "+
+			"Questions or suggestions? Ask on GitHub",
 	)
 	for text, want := range map[string]string{
 		"#errors":         "/search?q=errors",
@@ -1145,19 +1168,6 @@ func TestAssetsPanelSpeaksOfOneFileAsOne(t *testing.T) {
 	assertShows(t, get(t, newSite(t, c), errorsRule).Body.String(), "Assets 1 file notes.txt 12 B This file comes with the rule when you add it.")
 }
 
-// A rule's About panel and a row's library mark name the publisher one way: Fabrica for a library of Fabrica's, and
-// the owner's login for any other.
-func TestPagesNameAFabricaLibrarysPublisherFabrica(t *testing.T) {
-	c := newCatalog()
-	page := c.rules["example/rules/techs/go/return-errors"]
-	page.Library.Owner = "fabricahq"
-	c.rules["fabricahq/rules/techs/go/return-errors"] = page
-	handler := newSite(t, c)
-
-	assertShows(t, get(t, handler, "/fabricahq/rules/techs/go/return-errors").Body.String(), "Published by Fabrica Updated")
-	assertShows(t, get(t, handler, errorsRule).Body.String(), "Published by example Updated")
-}
-
 // Discuss and the Discussion tab come with rulemart#27, so a rule's page shows neither yet, and its engage row goes
 // when it has nothing to show, such as in a library Rulemart doesn't vet, where no one can star a rule, rather than
 // leave a gap under the rule's title.
@@ -1169,8 +1179,8 @@ func TestRulePageShowsNoDiscussionYetNorAnEmptyEngageRow(t *testing.T) {
 
 	body := get(t, newSite(t, c), errorsRule).Body.String()
 
-	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Rule Versions , 2") {
-		t.Errorf("the page shows Discuss, or tabs other than Rule and Versions:\n%s", text)
+	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Overview Full rule Versions 2") {
+		t.Errorf("the page shows Discuss, or tabs other than Overview, Full rule, and Versions:\n%s", text)
 	}
 	if engage := find(parsePage(t, body), withAttribute("data-engage")); engage != nil {
 		t.Errorf("the page shows an engage row with nothing in it: %q", nodeText(engage))

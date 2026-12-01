@@ -16,7 +16,7 @@ import (
 
 var _ store.Carts = (*Store)(nil)
 
-// CartLibraries returns the libraries items name, with the rules of the groups they name, from one snapshot, as
+// CartLibraries returns the libraries items name, with the rules of the groups they name and their skills, from one snapshot, as
 // store.Carts describes.
 func (s *Store) CartLibraries(ctx context.Context, vetted []domain.LibraryKey, items []domain.CartItem) ([]views.CartLibrary, error) {
 	var libraries []views.CartLibrary
@@ -34,7 +34,7 @@ func (s *Store) CartLibraries(ctx context.Context, vetted []domain.LibraryKey, i
 		for i, row := range found {
 			libraries[i] = views.CartLibrary{
 				Library: views.LibraryRef{Owner: row.Owner, Name: row.Name, OwnerAvatarURL: row.OwnerAvatarUrl},
-				Vetted:  row.Vetted, LatestRelease: int(row.LatestRelease), LatestCommit: row.LatestCommit,
+				Vetted:  row.Vetted, LatestRelease: int(row.LatestRelease), LatestCommit: row.LatestCommit, SkillsKnown: row.SkillsKnown,
 			}
 			ids[i], byID[row.ID] = row.ID, &libraries[i]
 			groups = append(groups, cartGroups(row.ID, row.Owner+"/"+row.Name, items)...)
@@ -49,6 +49,17 @@ func (s *Store) CartLibraries(ctx context.Context, vetted []domain.LibraryKey, i
 			lib.Rules = append(lib.Rules, views.CartRule{
 				Path: row.Path, Group: row.GroupPath, Title: cartTitle(row.Title), Version: version(row.Major, row.Minor, row.Patch),
 				RetiredIn: int(row.RetiredIn),
+			})
+		}
+		skills, err := q.ListCartSkills(ctx, catalogdb.ListCartSkillsParams{LibraryIds: ids, TitleRunes: views.MaxCartTitleRunes + 1})
+		if err != nil {
+			return fmt.Errorf("list skills: %v", err)
+		}
+		for _, row := range skills {
+			lib := byID[row.LibraryID]
+			lib.Skills = append(lib.Skills, views.CartSkill{
+				Name: row.Name, ID: row.SkillID, Title: cartTitle(row.Title), Version: row.Version, Curated: row.Curated,
+				UsesSkills: row.UsesSkills, Required: row.Required,
 			})
 		}
 		return nil
@@ -83,7 +94,7 @@ func cartFullNames(items []domain.CartItem) []string {
 func cartGroups(id int64, fullName string, items []domain.CartItem) []string {
 	var groups []string
 	for _, item := range items {
-		if strings.EqualFold(item.FullName(), fullName) {
+		if item.Kind != domain.CartSkill && strings.EqualFold(item.FullName(), fullName) {
 			groups = append(groups, strconv.FormatInt(id, 10)+"/"+strings.ToLower(item.Group()))
 		}
 	}

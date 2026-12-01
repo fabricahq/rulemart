@@ -64,7 +64,7 @@ doesn't vet it, so locally its pages answer 404 until you list it or vet it. Lis
 by ingesting it with `make ingest URL=https://github.com/fabricahq/code-rules-test-library` and adding it to
 `vetted.yaml` in a change you don't commit, every page has two libraries to show: `/browse/techs` and a group such as
 `/g/techs/go` across both, and `/search?q=retry`. It has six releases to
-compare: its Library releases tab, `/fabricahq/code-rules-test-library?tab=releases`, compares two of them, and a
+compare: its Releases tab, `/fabricahq/code-rules-test-library?tab=releases`, compares two of them, and a
 rule's Versions tab compares two of its versions. Its `practices/testing/verify-retries` rule is retired, and its
 `techs/go/use-contexts` rule has assets of its own and shared ones, such as
 `/fabricahq/code-rules-test-library/techs/go/use-contexts/assets/example.go`. Run `make ingest` again to bring a
@@ -117,6 +117,16 @@ Set `GITHUB_TOKEN` if GitHub's rate limit for anonymous requests gets in the way
 `/rulemart/prod/worker-database-url`, instead of `DATABASE_URL`, as the worker does. Ingestion parses libraries with
 trailguide's `github.com/fabricahq/trailguide/trailguide` package at the version `go.mod` pins, so it reads only
 libraries released with a trailguide version that writes a format that version reads.
+
+To try a library that isn't on GitHub yet, such as one you just released into a local repository, pass `FROM`, a Git
+URL or a directory: `make ingest URL=https://github.com/fabricahq/public-library FROM=/path/to/library`. Rulemart still
+looks the repository up on GitHub by `URL`, which names it, then fetches the release tags from `FROM` instead. The
+catalog records `FROM` as where the worker fetches the library, so `FROM` works only with a database on this machine,
+and refuses a URL with credentials.
+A library in schema 3 keeps its manifest in `.trailguide/library.yaml`, its rules in `rules/` at the repository root,
+and its skills in `skills/`. Ingestion reads each skill's `SKILL.md` from `skills/dist/`, its page from the
+`README.md` beside it in `skills/src/`, its versions from the release records, and its forks and curated skills from
+`library.yaml`.
 
 `make worker` runs what the deployed worker does every hour, once: for each library `catalog/vetted.yaml`
 lists, and each listing to check, it lists the release tags without fetching them, and ingests the library when they

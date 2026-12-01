@@ -13,10 +13,10 @@ const findCartLibraries = `-- name: FindCartLibraries :many
 
 SELECT l.id, l.owner, l.name, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY ($1::text[]))::boolean AS vetted,
-       latest.number AS latest_release, latest.commit_id AS latest_commit
+       latest.number AS latest_release, latest.commit_id AS latest_commit, (latest.layout = 'rules')::boolean AS skills_known
 FROM libraries l
 JOIN LATERAL (
-    SELECT number, commit_id FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
+    SELECT number, commit_id, layout FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
 ) latest ON true
 WHERE l.host = $2
   AND lower(l.owner || '/' || l.name) = ANY ($3::text[])
@@ -40,13 +40,15 @@ type FindCartLibrariesRow struct {
 	Vetted         bool
 	LatestRelease  int32
 	LatestCommit   string
+	SkillsKnown    bool
 }
 
 // The cart: checkout resolves what a browser's cart names against the catalog, as the web function does, and writes
 // nothing. A library is vetted when vetted, the release's vetted keys as host:repository ID, holds its key.
 // FindCartLibraries returns the libraries full_names names, each as owner/name in lowercase, matched without regard to
 // case, that vetted holds or a listing names, with whether vetted holds it, and its latest release with the commit that
-// release's tag pointed to when it was ingested.
+// release's tag pointed to when it was ingested, and whether that release is in library schema version 3's layout,
+// the one whose skills Rulemart reads.
 func (q *Queries) FindCartLibraries(ctx context.Context, arg FindCartLibrariesParams) ([]FindCartLibrariesRow, error) {
 	rows, err := q.db.Query(ctx, findCartLibraries, arg.Vetted, arg.Host, arg.FullNames)
 	if err != nil {
@@ -64,6 +66,7 @@ func (q *Queries) FindCartLibraries(ctx context.Context, arg FindCartLibrariesPa
 			&i.Vetted,
 			&i.LatestRelease,
 			&i.LatestCommit,
+			&i.SkillsKnown,
 		); err != nil {
 			return nil, err
 		}
@@ -130,6 +133,61 @@ func (q *Queries) ListCartRules(ctx context.Context, arg ListCartRulesParams) ([
 			&i.Minor,
 			&i.Patch,
 			&i.RetiredIn,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCartSkills = `-- name: ListCartSkills :many
+SELECT s.library_id, s.name, s.skill_id, left(s.title, $1::integer) AS title, s.version, s.curated,
+       cardinality(s.uses) > 0 AS uses_skills, s.level = 'required' AS required
+FROM skills s
+WHERE s.library_id = ANY ($2::bigint[])
+ORDER BY s.library_id, s.name
+`
+
+type ListCartSkillsParams struct {
+	TitleRunes int32
+	LibraryIds []int64
+}
+
+type ListCartSkillsRow struct {
+	LibraryID  int64
+	Name       string
+	SkillID    string
+	Title      string
+	Version    string
+	Curated    bool
+	UsesSkills bool
+	Required   bool
+}
+
+// ListCartSkills returns the skills of the libraries library_ids, with at most title_runes characters of each title,
+// since a library may write one of any length, whether each uses other skills, and whether the library requires it, in order of library, then name.
+func (q *Queries) ListCartSkills(ctx context.Context, arg ListCartSkillsParams) ([]ListCartSkillsRow, error) {
+	rows, err := q.db.Query(ctx, listCartSkills, arg.TitleRunes, arg.LibraryIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListCartSkillsRow
+	for rows.Next() {
+		var i ListCartSkillsRow
+		if err := rows.Scan(
+			&i.LibraryID,
+			&i.Name,
+			&i.SkillID,
+			&i.Title,
+			&i.Version,
+			&i.Curated,
+			&i.UsesSkills,
+			&i.Required,
 		); err != nil {
 			return nil, err
 		}

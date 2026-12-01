@@ -29,8 +29,7 @@ func libraryCards(n int) []libraryCard {
 	return cards
 }
 
-// The hero names the two technologies and the two practices with the most rules, technologies first, and the tiles
-// list each kind's canonical groups by rule count, and groups with as many by name.
+// The tiles list each kind's canonical groups by rule count, and groups with as many by name.
 func TestHomeViewRanksGroupsByRuleCount(t *testing.T) {
 	index := groupIndexView{
 		techs: []groupSummaryView{
@@ -44,36 +43,11 @@ func TestHomeViewRanksGroupsByRuleCount(t *testing.T) {
 
 	v := newHomeView(nil, index, listHref)
 
-	if want := []string{"techs/typescript", "techs/go", "practices/comments", "practices/error-handling"}; !slices.Equal(tileIDs(v.popular), want) {
-		t.Errorf("popular = %q, want %q", tileIDs(v.popular), want)
-	}
 	if want := []string{"techs/typescript", "techs/go", "techs/python", "techs/rust"}; !slices.Equal(tileIDs(v.techs), want) {
 		t.Errorf("techs = %q, want %q", tileIDs(v.techs), want)
 	}
 	if want := []string{"practices/comments", "practices/error-handling", "practices/testing"}; !slices.Equal(tileIDs(v.practices), want) {
 		t.Errorf("practices = %q, want %q", tileIDs(v.practices), want)
-	}
-}
-
-// The hero names as many groups of a kind as it has, up to two.
-func TestHomeViewNamesAtMostTwoPopularGroupsOfEachKind(t *testing.T) {
-	for groups, want := range map[int][]string{
-		0: {},
-		1: {"techs/1", "practices/1"},
-		2: {"techs/1", "techs/2", "practices/1", "practices/2"},
-		5: {"techs/1", "techs/2", "practices/1", "practices/2"},
-	} {
-		var index groupIndexView
-		for i := range groups {
-			index.techs = append(index.techs, canonicalTile(fmt.Sprintf("techs/%d", i+1), 10-i))
-			index.practices = append(index.practices, canonicalTile(fmt.Sprintf("practices/%d", i+1), 10-i))
-		}
-
-		v := newHomeView(nil, index, listHref)
-
-		if !slices.Equal(tileIDs(v.popular), want) {
-			t.Errorf("with %d groups of each kind, popular = %q, want %q", groups, tileIDs(v.popular), want)
-		}
 	}
 }
 
@@ -102,7 +76,6 @@ func TestHomeViewListsShareNoArrayWithTheirInputs(t *testing.T) {
 
 	v := newHomeView(cards, index, listHref)
 	_ = append(v.libraries, libraryCard{name: "appended"})
-	_ = append(v.popular, canonicalTile("techs/appended", 0))
 
 	if !slices.Equal(tileIDs(v.techs), tileIDs(index.techs)) {
 		t.Errorf("the technology tiles are %q, want every technology, %q", tileIDs(v.techs), tileIDs(index.techs))

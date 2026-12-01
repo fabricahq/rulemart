@@ -1,9 +1,10 @@
 -- ListLibraries returns the libraries vetted holds, and with include_unvetted, the ones a listing names too, each
--- with whether vetted holds it and how many current rules it holds.
+-- with whether vetted holds it and how many current rules and skills it holds.
 -- name: ListLibraries :many
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY (@vetted::text[]))::boolean AS vetted,
-       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count
+       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count,
+       (SELECT count(*) FROM skills k WHERE k.library_id = l.id) AS skill_count
 FROM libraries l
 WHERE l.host || ':' || l.host_repository_id = ANY (@vetted::text[])
    OR (@include_unvetted::boolean
@@ -14,7 +15,8 @@ ORDER BY lower(l.owner), lower(l.name);
 -- ListLibraries returns them.
 -- name: ListOwnerLibraries :many
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url,
-       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count
+       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count,
+       (SELECT count(*) FROM skills k WHERE k.library_id = l.id) AS skill_count
 FROM libraries l
 WHERE l.host || ':' || l.host_repository_id = ANY (@vetted::text[]) AND lower(l.owner) = lower(@login)
 ORDER BY lower(l.owner), lower(l.name);
@@ -23,7 +25,8 @@ ORDER BY lower(l.owner), lower(l.name);
 -- vetted ones.
 -- name: ListUnvettedLibraries :many
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url,
-       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count
+       (SELECT count(*) FROM rules r WHERE r.library_id = l.id AND r.retired_in_release_id IS NULL) AS rule_count,
+       (SELECT count(*) FROM skills k WHERE k.library_id = l.id) AS skill_count
 FROM libraries l
 WHERE NOT l.host || ':' || l.host_repository_id = ANY (@vetted::text[])
   AND EXISTS (SELECT 1 FROM listings s WHERE s.host = l.host AND s.host_repository_id = l.host_repository_id)
@@ -39,7 +42,12 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
        latest.number AS latest_release, latest.tagged_at AS latest_tagged_at, current.rule_count, current.group_count,
        (l.host || ':' || l.host_repository_id = ANY (@vetted::text[]))::boolean AS vetted,
        coalesce(listing.github_login, '')::text AS added_by, coalesce(listing.created_at, l.created_at)::timestamptz AS added_at,
-       moves.layout_releases, moves.layouts
+       moves.layout_releases, moves.layouts,
+       (SELECT count(*) FROM skills sk WHERE sk.library_id = l.id) AS skill_count,
+       (SELECT count(*) FROM stacks st WHERE st.library_id = l.id) AS stack_count,
+       (latest.layout = 'rules')::boolean AS skills_known,
+       (SELECT coalesce(array_agg(sk.skill_id ORDER BY sk.skill_id), '{}')::text[] FROM skills sk
+        WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills
 FROM libraries l
 LEFT JOIN LATERAL (
     SELECT a.github_login, s.created_at
@@ -47,7 +55,7 @@ LEFT JOIN LATERAL (
     WHERE s.host = l.host AND s.host_repository_id = l.host_repository_id
 ) listing ON true
 JOIN LATERAL (
-    SELECT number, tagged_at FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
+    SELECT number, tagged_at, layout FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
 ) latest ON true
 JOIN LATERAL (
     SELECT count(*) AS rule_count, count(DISTINCT group_id) AS group_count
@@ -89,16 +97,17 @@ ORDER BY g.path, lower(v.title), r.path;
 
 -- GetRule returns the rule at path, current or retired, matched without regard to case, preferring the rule spelled
 -- exactly so, with its newest version: the current version while it's current, and the last once retired, and a
--- retired rule's retirement. Its html is the newest version's body. when_to_read_html is empty unless it was rendered
+-- retired rule's retirement. Its html is the newest version's body, and markdown its whole file. when_to_read_html is empty unless it was rendered
 -- from the reading guidance the version holds now, since a release that didn't render it may have changed it since.
 -- name: GetRule :one
 SELECT r.id, r.path, g.path AS group_path, v.title, v.impact, v.when_to_read, v.when_to_read_html, v.html, v.major,
        v.minor, v.patch, v.release, v.published_at, coalesce(v.tags, '{}')::text[] AS tags, retired.number AS retired_in,
-       retired.tagged_at AS retired_at, r.retirement_summaries
+       retired.tagged_at AS retired_at, r.retirement_summaries, coalesce(v.markdown, '')::text AS markdown,
+       coalesce(v.impact_description, '')::text AS impact_description
 FROM rules r
 JOIN library_groups g ON g.id = r.group_id
 JOIN LATERAL (
-    SELECT v.title, v.impact, v.when_to_read,
+    SELECT v.title, v.impact, v.when_to_read, v.markdown, v.impact_description,
            coalesce(CASE WHEN v.rendered_when_to_read = v.when_to_read THEN v.when_to_read_html END, '')::text
                AS when_to_read_html,
            coalesce(v.html, v.retired_html) AS html, v.major, v.minor, v.patch, p.number AS release,

@@ -63,9 +63,9 @@ func TestHomeHeroOpensWithRulemartsLogo(t *testing.T) {
 func TestHomeLeadsWithSearchAndBrowsesCanonicalGroups(t *testing.T) {
 	page := get(t, newSite(t, newBrowsingCatalog()), "/").Body.String()
 
-	assertShows(t, page, "Popular Go Testing", "Technologies Browse all → Go 3 rules · 2 libraries", "Practices Browse all → Testing 1 rule · 1 library")
-	if got := links(t, page, "Go"); !slices.Equal(got, []string{"/g/techs/go", "/g/techs/go"}) {
-		t.Errorf("Go's chip and tile link %q", got)
+	assertShows(t, page, "Browse and install", "Technologies Browse all → Go 3 rules · 2 libraries", "Practices Browse all → Testing 1 rule · 1 library")
+	if got := links(t, page, "Go"); !slices.Equal(got, []string{"/g/techs/go"}) {
+		t.Errorf("Go's tile links %q", got)
 	}
 	if got := links(t, page, "Browse all"); !slices.Equal(got, []string{"/browse/techs", "/browse/practices"}) {
 		t.Errorf("the bands lead to %q", got)
@@ -93,7 +93,7 @@ func TestHomeTilesStayWholeWhenPopularGroupsAreNamed(t *testing.T) {
 
 	page := get(t, newSite(t, c), "/").Body.String()
 
-	assertShows(t, page, "Popular Go Rust Testing Comments", "Technologies Browse all → Go 20 rules · 1 library Rust 19 rules · 1 library TypeScript 18 rules · 1 library React 17 rules · 1 library")
+	assertShows(t, page, "Rules Each rule is one best practice. Technologies Browse all → Go 20 rules · 1 library Rust 19 rules · 1 library TypeScript 18 rules · 1 library React 17 rules · 1 library")
 }
 
 // The home page shows the first four libraries, in the catalog's order, and leads to them all.
@@ -105,7 +105,7 @@ func TestHomeShowsTheFirstFourLibraries(t *testing.T) {
 
 	page := get(t, newSite(t, c), "/").Body.String()
 
-	if got := headings(t, page, "h3"); !slices.Equal(got, []string{"rules", "second", "third", "fourth", "Have a public trailguide library?"}) {
+	if got := headings(t, page, "h3"); !slices.Equal(got, []string{"Technologies", "Practices", "rules", "second", "third", "fourth", "Have a public trailguide library?"}) {
 		t.Errorf("the home page's headings are %q", got)
 	}
 	if got := links(t, page, "All libraries"); !slices.Equal(got, []string{"/libraries"}) {

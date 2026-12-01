@@ -177,7 +177,7 @@ func privatePage(c chrome, v privateView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\">To read <span class=\"mono [overflow-wrap:anywhere]\">.trailguide/generated/provenance.json</span> (or <span class=\"mono [overflow-wrap:anywhere]\">.code-rules/generated/provenance.json</span> in a project from before Code Rules was renamed trailguide), and the library manifest, <span class=\"mono [overflow-wrap:anywhere]\">.trailguide/config.yaml</span> or <span class=\"mono\">rule-library.yaml</span>, so we can see which of your private projects use trailguide, which libraries they import, and which repos are libraries.</td>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\">To read <span class=\"mono [overflow-wrap:anywhere]\">.trailguide/lock.json</span> (or <span class=\"mono [overflow-wrap:anywhere]\">.trailguide/generated/provenance.json</span> in a project on trailguide 0.6 or earlier, or <span class=\"mono [overflow-wrap:anywhere]\">.code-rules/generated/provenance.json</span> in a project from before Code Rules was renamed trailguide), and the library manifest, <span class=\"mono [overflow-wrap:anywhere]\">.trailguide/library.yaml</span>, <span class=\"mono [overflow-wrap:anywhere]\">.trailguide/config.yaml</span>, or <span class=\"mono\">rule-library.yaml</span>, so we can see which of your private projects use trailguide, which libraries they import, and which repos are libraries.</td>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

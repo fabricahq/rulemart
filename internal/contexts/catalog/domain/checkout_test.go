@@ -78,7 +78,7 @@ func TestCheckoutForAProjectRulemartDoesNotKnow(t *testing.T) {
 			Rules: []CheckoutRule{checkoutRule(goGroup, "close-bodies")},
 		},
 		{
-			Owner: "Stranger-HQ", Name: "Rules", Release: 3, Commit: strings.Repeat("3", 40),
+			Owner: "Stranger-HQ", Name: "Rules", Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true,
 			Rules: []CheckoutRule{checkoutRule(goGroup, "use-go")},
 		},
 	})
@@ -91,7 +91,7 @@ func TestCheckoutForAProjectRulemartDoesNotKnow(t *testing.T) {
 // reviewed commit, and the texts never copy it.
 func TestCheckoutSyncsAnUnvettedLibrarysForkFromTheReviewedCommit(t *testing.T) {
 	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{{
-		Owner: "stranger", Name: "rules", Release: 3, Commit: strings.Repeat("3", 40),
+		Owner: "stranger", Name: "rules", Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true,
 		Groups: []CheckoutGroup{testingGroup},
 		Forks:  []CheckoutRule{checkoutRule(goGroup, "use-go"), checkoutRule(testingGroup, "name-tests")},
 	}})
@@ -101,7 +101,7 @@ func TestCheckoutSyncsAnUnvettedLibrarysForkFromTheReviewedCommit(t *testing.T) 
 	if strings.Contains(commands, "add rule") || strings.Contains(prompt, "forked") {
 		t.Errorf("the texts fork an unvetted library's rule:\n%s\n\n%s", commands, prompt)
 	}
-	want := "trailguide project add source stranger \\\n  --repository https://github.com/stranger/rules.git \\\n" +
+	want := "trailguide project add source stranger-rules \\\n  --repository https://github.com/stranger/rules.git \\\n" +
 		"  --ref " + strings.Repeat("3", 40) + " \\\n  --rules 'practices/testing/*' \\\n  --rules techs/go/use-go\n\ntrailguide project sync"
 	if !strings.Contains(commands, want) {
 		t.Errorf("got\n%s\nwant the rule synced from the reviewed commit, and the one its group brings left out:\n%s", commands, want)
@@ -114,7 +114,7 @@ func TestCheckoutSyncsAnUnvettedLibrarysForkFromTheReviewedCommit(t *testing.T) 
 func TestCheckoutCommandsReviewAnUnvettedLibraryInAStepBeforeTheImport(t *testing.T) {
 	vetted := CheckoutLibrary{Owner: "fabricahq", Name: "public-rules", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup}}
 	unvetted := func(owner string) CheckoutLibrary {
-		return CheckoutLibrary{Owner: owner, Name: "rules", Release: 3, Commit: strings.Repeat("3", 40), Rules: []CheckoutRule{checkoutRule(goGroup, "use-go")}}
+		return CheckoutLibrary{Owner: owner, Name: "rules", Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true, Rules: []CheckoutRule{checkoutRule(goGroup, "use-go")}}
 	}
 
 	steps := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{vetted, unvetted("stranger"), unvetted("other")}).Commands()
@@ -190,7 +190,7 @@ func TestCheckoutForAKnownProjectNamesTheDirectoryItKeepsItsFilesIn(t *testing.T
 
 	for name, text := range map[string]string{"commands": stepsText(checkout.Commands()), "prompt": checkout.Prompt()} {
 		if !strings.Contains(text, "# In .code-rules/config.yaml, add to sources.team.rules.include:") ||
-			!strings.Contains(text, "tells agents to read .code-rules/generated/RULES.md") || strings.Contains(text, ".trailguide") {
+			!strings.Contains(text, "tells agents to read .code-rules/RULES.md") || strings.Contains(text, ".trailguide") {
 			t.Errorf("the %s name another directory than .code-rules:\n%s", name, text)
 		}
 	}
@@ -207,7 +207,7 @@ func TestCheckoutOfForksAloneBuildsWithoutSyncing(t *testing.T) {
 	got := stepsText(checkout.Commands())
 
 	want := "trailguide project add rule techs/go/return-errors \\\n  --from https://github.com/fabricahq/public-rules.git@1.0.0\n\ntrailguide project build\n\n" +
-		"# Then make sure AGENTS.md tells agents to read .trailguide/_managed/generated/RULES.md, or .code-rules/generated/RULES.md " +
+		"# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/RULES.md " +
 		"if the project keeps its files in .code-rules/"
 	if !strings.HasSuffix(got, want) || strings.Contains(got, "project sync") {
 		t.Errorf("got\n%s\nwant it to end with\n%s\nand never sync", got, want)
@@ -252,9 +252,9 @@ func TestCheckoutWithNothingToImportWritesNothing(t *testing.T) {
 	}
 }
 
-// Each library gets an alias trailguide accepts, its owner's name without a trailing hq, distinct from every other
-// source and from the known project's own: libraries of one owner add their repository's name, and a name trailguide
-// can't take starts with library-.
+// Each library gets an alias trailguide accepts, its owner's name without a trailing hq and its repository's name,
+// whatever else the cart holds, distinct from every other source and from the known project's own; a name trailguide
+// can't take starts with library-, and a name taken gets a number.
 func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 	library := func(owner, name string) CheckoutLibrary {
 		return CheckoutLibrary{Owner: owner, Name: name, Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup}}
@@ -275,9 +275,9 @@ func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 		names = append(names, source.FullName()+" "+source.Alias)
 	}
 	want := []string{
-		"fabricahq/public-rules fabrica-public-rules", "FabricaHQ/Code.Rules fabrica-code-rules", "Acme-Corp/rules acme-corp",
-		"2fa/rules library-2fa", "local/rules library-local", "hq/.trailguide library", "taken/rules taken-rules",
-		"x/y taken", "solo/a solo",
+		"fabricahq/public-rules fabrica-public-rules", "FabricaHQ/Code.Rules fabrica-code-rules", "Acme-Corp/rules acme-corp-rules",
+		"2fa/rules library-2fa-rules", "local/rules local-rules", "hq/.trailguide trailguide", "taken/rules taken-rules",
+		"x/y taken", "solo/a solo-a",
 	}
 	if !slices.Equal(names, want) {
 		t.Errorf("got sources\n%q\nwant\n%q", names, want)
@@ -288,7 +288,7 @@ func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 // imports groups or rules from; an unvetted library is pinned already, and a library only forked from isn't followed.
 func TestCheckoutPinExampleIsTheFirstVettedLibraryItImportsFrom(t *testing.T) {
 	forked := CheckoutLibrary{Owner: "fabricahq", Name: "forked", Vetted: true, Release: 2, Forks: []CheckoutRule{checkoutRule(goGroup, "a")}}
-	unvetted := CheckoutLibrary{Owner: "stranger", Name: "rules", Release: 3, Rules: []CheckoutRule{checkoutRule(goGroup, "b")}}
+	unvetted := CheckoutLibrary{Owner: "stranger", Name: "rules", Release: 3, SkillsKnown: true, Rules: []CheckoutRule{checkoutRule(goGroup, "b")}}
 	followed := CheckoutLibrary{Owner: "fabricahq", Name: "public-rules", Vetted: true, Release: 6, Groups: []CheckoutGroup{testingGroup}}
 
 	pin, ok := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{forked, unvetted, followed}).PinExample()
@@ -318,8 +318,171 @@ func TestCheckoutNeverWritesASourceNameTrailGuideWouldNotTake(t *testing.T) {
 				t.Errorf("%q: the texts hold it:\n%s", name, text)
 			}
 		}
-		if !strings.Contains(commands, "trailguide project add source fabrica \\\n") || strings.Contains(commands, "already imports") {
-			t.Errorf("%q: got commands\n%s\nwant the library added as fabrica", name, commands)
+		if !strings.Contains(commands, "trailguide project add source fabrica-public-rules \\\n") || strings.Contains(commands, "already imports") {
+			t.Errorf("%q: got commands\n%s\nwant the library added as fabrica-public-rules", name, commands)
 		}
+	}
+}
+
+// A new project's cart of skills alone installs each with trailguide add skill, and asks for a trailguide that has it.
+func TestCheckoutInstallsSkillsAlone(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectNew, Repository: "acme/api"}, []CheckoutLibrary{
+		{Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 15, Skills: []string{"skills/build", "skills/verify"}},
+	})
+
+	assertCheckout(t, "skills-only", checkout)
+}
+
+// Skills install before rules, and an unvetted library's skills are left out, since trailguide add skill can't pin a
+// reviewed commit.
+func TestCheckoutInstallsSkillsBeforeRulesAndOnlyFromVettedLibraries(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{
+		{
+			Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 15,
+			Groups: []CheckoutGroup{goGroup}, Skills: []string{"skills/build"},
+		},
+		{Owner: "stranger", Name: "skills", Release: 2, Commit: strings.Repeat("2", 40), SkillsKnown: true, Skills: []string{"skills/sneaky"}},
+	})
+
+	assertCheckout(t, "skills-and-rules", checkout)
+	if strings.Contains(checkout.Prompt(), "sneaky") {
+		t.Errorf("the prompt installs an unvetted library's skill:\n%s", checkout.Prompt())
+	}
+}
+
+// A library's required skills install with anything a project takes from it, so the prompt names them; a known
+// project that imports the library has them already.
+func TestCheckoutNamesTheSkillsALibraryRequires(t *testing.T) {
+	library := CheckoutLibrary{Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Skills: []string{"skills/build"},
+		Required: []string{"skills/build", "skills/ship"}}
+
+	prompt := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{library}).Prompt()
+
+	if !strings.Contains(prompt, "- The skills the library requires, which install with anything taken from it: skills/ship\n") {
+		t.Errorf("the prompt doesn't name the required skill:\n%s", prompt)
+	}
+	known := NewCheckout(CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{"fabricahq/public-library": "fabrica"}}, []CheckoutLibrary{library})
+	if strings.Contains(known.Prompt(), "requires") {
+		t.Errorf("a known project's source names its required skills again:\n%s", known.Prompt())
+	}
+}
+
+// A checkout leaves out an unvetted library whose review can't cover all that syncing it installs: one that requires
+// skills, which install with its rules along with the skills they use, from wherever they live; one whose skills
+// Rulemart can't read, as in a library schema before version 3; and one the known project imports already, at a
+// commit the visitor may not have reviewed. Each text says so, and where to read it, and imports the rest.
+func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
+	vetted := CheckoutLibrary{Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup}}
+	unvetted := func(name string) CheckoutLibrary {
+		return CheckoutLibrary{Owner: "stranger", Name: name, Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true,
+			Rules: []CheckoutRule{checkoutRule(goGroup, "use-go")}}
+	}
+	requires, unread, imported := unvetted("requires"), unvetted("unread"), unvetted("imported")
+	requires.Required = []string{"skills/setup"}
+	unread.SkillsKnown = false
+	target := CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{"stranger/imported": "stranger"}}
+
+	checkout := NewCheckout(target, []CheckoutLibrary{vetted, requires, unread, imported})
+
+	prompt, commands := checkout.Prompt(), stepsText(checkout.Commands())
+	for _, name := range []string{"requires", "unread", "imported"} {
+		for text, want := range map[string]string{prompt: "Rulemart left out stranger/" + name, commands: "# Left out: stranger/" + name} {
+			if !strings.Contains(text, want) || !strings.Contains(text, "https://github.com/stranger/"+name) {
+				t.Errorf("a text doesn't say it left out stranger/%s, with where to read it:\n%s", name, text)
+			}
+		}
+	}
+	for _, leak := range []string{"skills/setup", "stranger/requires.git", "stranger/unread.git", "--ref", "mktemp", "sources.stranger"} {
+		if strings.Contains(prompt+commands, leak) {
+			t.Errorf("the texts import a library they leave out (%q):\n%s\n\n%s", leak, prompt, commands)
+		}
+	}
+	if !strings.Contains(commands, "add source fabrica") {
+		t.Errorf("the commands leave out the vetted library too:\n%s", commands)
+	}
+	if left := checkout.LeftOut(); len(left) != 3 || !strings.HasPrefix(left["stranger/imported"], "acme/api imports it already") {
+		t.Errorf("LeftOut = %q, want the three libraries with why", left)
+	}
+	if only := NewCheckout(target, []CheckoutLibrary{unread}); only.Prompt() != "" || only.Commands() != nil || len(only.LeftOut()) != 1 {
+		t.Errorf("a checkout that leaves out every library has texts:\n%s", only.Prompt())
+	}
+}
+
+// A project Rulemart doesn't know may take an unvetted library already, at a commit nobody reviewed, so the texts say
+// to leave it out then, rather than add its rules to that source.
+func TestCheckoutTellsAnUnknownProjectNotToAddToAnUnvettedSourceItHas(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{{
+		Owner: "stranger", Name: "rules", Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true,
+		Rules: []CheckoutRule{checkoutRule(goGroup, "use-go")},
+	}})
+
+	if commands := stepsText(checkout.Commands()); !strings.Contains(commands, "# If the project takes stranger/rules already, don't run this or add to that source:") {
+		t.Errorf("the commands don't say to leave the library out:\n%s", commands)
+	}
+	if prompt := checkout.Prompt(); !strings.Contains(prompt, "leave out a library Rulemart hasn't vetted if the project takes it already") {
+		t.Errorf("the prompt doesn't say to leave the library out:\n%s", prompt)
+	}
+}
+
+// No skill ID that a shell, YAML, or the prompt would misread reaches the texts: a library's own skill IDs are checked
+// at ingest, but a curated one names another repository's skill, so checkout leaves out any ID it couldn't name as it
+// is, and still quotes each word it writes.
+func TestCheckoutLeavesOutSkillIDsItCantNameSafely(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{"fabricahq/public-library": "fabrica"}}, []CheckoutLibrary{{
+		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1,
+		Skills:   []string{"skills/x';rm -rf ~;'", "pstack:skills/a b", "pstack:skills/#c", "pstack:skills/d: e", "pstack:skills/correct", "src:.claude/skills/review", "src:../skills/up"},
+		Required: []string{"upstream:skills/x y"},
+	}})
+
+	text := checkout.Prompt() + stepsText(checkout.Commands())
+	for _, bad := range []string{"rm -rf", "a b", "#c", "d: e", "x y", "../"} {
+		if strings.Contains(text, bad) {
+			t.Errorf("the texts name the skill ID with %q:\n%s", bad, text)
+		}
+	}
+	for _, good := range []string{"#   - pstack:skills/correct", "#   - src:.claude/skills/review"} {
+		if !strings.Contains(text, good) {
+			t.Errorf("the texts leave out a curated skill they can name, %s:\n%s", good, text)
+		}
+	}
+	fresh := NewCheckout(CheckoutTarget{Mode: ProjectNew}, []CheckoutLibrary{{
+		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup},
+		Required: []string{"skills/setup", "upstream:skills/x y"},
+	}})
+	if prompt := fresh.Prompt(); !strings.Contains(prompt, "install with anything taken from it: skills/setup\n") || strings.Contains(prompt, "x y") {
+		t.Errorf("a new source's required skills aren't filtered:\n%s", prompt)
+	}
+	if got := shellWord("a'b c"); got != `'a'"'"'b c'` {
+		t.Errorf("shellWord quotes a'b c as %s", got)
+	}
+}
+
+// A checkout of one skill names it in the singular throughout.
+func TestCheckoutOfOneSkillSpeaksOfIt(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectNew}, []CheckoutLibrary{{
+		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Skills: []string{"skills/build"},
+	}})
+	prompt := checkout.Prompt()
+	for _, want := range []string{"then add this skill.", "# Add your skill\n", "The skill moves to newer versions"} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("the prompt lacks %q:\n%s", want, prompt)
+		}
+	}
+	for _, plural := range []string{"these skills", "your skills", "skills move"} {
+		if strings.Contains(prompt, plural) {
+			t.Errorf("the prompt says %q:\n%s", plural, prompt)
+		}
+	}
+}
+
+// For a project that may take the library already, a checkout of one skill says to add it to the source's
+// skills.include alone.
+func TestCheckoutOfOneSkillForAnUnknownProjectNamesOnlyTheSkillsList(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{{
+		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Skills: []string{"skills/build"},
+	}})
+
+	if commands := stepsText(checkout.Commands()); !strings.Contains(commands, "add this to that source's\n# skills.include in config.yaml instead:") {
+		t.Errorf("the commands don't speak of the one skill:\n%s", commands)
 	}
 }

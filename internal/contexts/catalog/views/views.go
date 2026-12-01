@@ -25,8 +25,8 @@ type LibraryCard struct {
 	Owner, Name, Description string
 	// OwnerAvatarURL is empty when the host reported none.
 	OwnerAvatarURL string
-	// Rules counts the library's current rules.
-	Rules int
+	// Rules counts the library's current rules, and Skills the skills its latest release publishes.
+	Rules, Skills int
 	// Vetted is false for a library that's only listed, which a list includes only when the visitor asks for unvetted
 	// libraries.
 	Vetted bool
@@ -58,13 +58,18 @@ type Library struct {
 	LatestTaggedAt time.Time
 	// Layouts says where each release keeps the library's files, which its files' addresses on GitHub follow.
 	Layouts domain.ReleaseLayouts
-	// Groups counts the groups that hold current rules, and Rules the current rules.
-	Groups, Rules int
+	// Groups counts the groups that hold current rules, Rules the current rules, and Skills the skills, own and
+	// curated, its latest release publishes.
+	Groups, Rules, Skills, Stacks int
 	// AddedBy is the login of the account whose listing named the library, as it last signed in, or empty for a
 	// library vetted without one. AddedAt is when that listing was made, or without one, when the library was first
 	// ingested.
 	AddedBy string
 	AddedAt time.Time
+	// SkillsKnown is whether Rulemart reads the skills of the library's latest release, which it does in library
+	// schema version 3, and RequiredSkills the IDs of the skills it requires, which install with anything taken from it.
+	SkillsKnown    bool
+	RequiredSkills []string
 }
 
 // FullName returns the library's repository as owner/name.
@@ -202,8 +207,11 @@ type Rule struct {
 	// WhenToReadHTML is WhenToRead rendered as Markdown, or empty when the catalog holds no HTML rendered from it, or
 	// the rule is retired, so the page shows WhenToRead as text.
 	WhenToReadHTML string
-	// HTML is the current version's body; empty when the rule is retired.
-	HTML string
+	// HTML is the current version's body; empty when the rule is retired. Markdown is the newest version's whole
+	// file, frontmatter and all, or empty when the catalog doesn't have it.
+	HTML, Markdown string
+	// ImpactDescription is the newest version's impactDescription, what following the rule prevents, or empty.
+	ImpactDescription string
 	// Tags are the topics the version's frontmatter lists, in its order; empty when it lists none, or the catalog
 	// doesn't have them yet.
 	Tags    []string
@@ -593,9 +601,28 @@ type CartLibrary struct {
 	// Rulemart ingested it.
 	LatestRelease int
 	LatestCommit  string
+	// SkillsKnown is whether Rulemart reads the skills of the latest release, which it does in library schema version 3.
+	SkillsKnown bool
 	// Rules are the rules, current and retired, of the groups the cart names of the library, a rule's or a whole
 	// group's, in group path, then title and ID order.
 	Rules []CartRule
+	// Skills are the library's skills, in name order.
+	Skills []CartSkill
+}
+
+// CartSkill is a skill of a library a cart names.
+type CartSkill struct {
+	// Name is the skill's name, which its cart key and page address, and ID its trailguide ID, which installs it.
+	Name, ID string
+	// Title is cut to MaxCartTitleRunes characters, as CartRule's is.
+	Title string
+	// Version is the skill's newest version, or empty for a skill the library curates from another repository.
+	Version string
+	Curated bool
+	// UsesSkills is true for a skill that uses other skills, which install with it.
+	UsesSkills bool
+	// Required is true for a skill the library requires, which every project that takes anything from it installs.
+	Required bool
 }
 
 // MaxCartTitleRunes bounds a rule's title as a cart shows it. A library may write a title of any length, up to its whole
@@ -638,8 +665,11 @@ type ResolvedLibrary struct {
 	// Vetted is false for a library the release doesn't vet, and Confirmed true when the visitor confirmed adding its
 	// items anyway, without which checkout leaves them out.
 	Vetted, Confirmed bool
-	LatestRelease     int
-	Items             []ResolvedItem
+	// LeftOut is why checkout leaves out the library's ready items though the visitor confirmed it, in words that
+	// follow "since", as domain.Checkout's LeftOut says, or empty.
+	LeftOut       string
+	LatestRelease int
+	Items         []ResolvedItem
 	// RestOfGroups are the groups of the library's rules that stay in sync, other than groups the cart holds whole,
 	// whose other rules the visitor can add too. RestOfGroupsAdded is the visitor's choice to add them, and
 	// RestOfGroupsRules counts their current rules the cart doesn't hold, 0 once they're added.
@@ -676,6 +706,11 @@ type ResolvedItem struct {
 	Fork, InGroup bool
 	// Rules are a whole group's current rules, which it brings.
 	Rules []CartRule
+	// SkillID is a skill's trailguide ID, which installs it, and SkillVersion its newest version; they're empty for a
+	// group or a rule.
+	SkillID, SkillVersion string
+	// UsesSkills is true for a skill that uses other skills, which install with it.
+	UsesSkills bool
 }
 
 // CartItemState says whether checkout imports a cart's item, or why it leaves it out.

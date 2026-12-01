@@ -37,19 +37,71 @@ type libraryView struct {
 	// license is the declared SPDX expression, and licenseFile the declared license file, which licenseURL links;
 	// each is empty when the library declares none.
 	license, licenseFile, licenseURL string
-	// latestHref leads to the latest release on the Library releases tab.
+	// latestHref leads to the latest release on the Releases tab.
 	latestTag, latestHref, updated string
-	// groups counts the groups that hold current rules, rules the current rules, and releases the releases.
-	groups, rules, releases int
+	// groups counts the groups that hold current rules, rules the current rules, releases the releases, and skills
+	// the skills the latest release publishes.
+	groups, rules, releases, skills, stacks int
 	// addedBy is the login of the account whose listing named the library, or empty for a library Rulemart vetted
 	// without one, and addedOn when the library came to Rulemart.
 	addedBy, addedOn string
 	// layouts says where each release keeps the library's files, which links to them on GitHub follow.
 	layouts domain.ReleaseLayouts
+	// skillsKnown and requiredSkills are the library's, as views.Library has them, which install-now texts follow.
+	skillsKnown    bool
+	requiredSkills []string
 }
 
 // fullName returns the library's repository as owner/name.
 func (l libraryView) fullName() string { return l.owner + "/" + l.name }
+
+// groupsHref is the library's Rules tab, which lists its rules by group: its page, unless it publishes skills, which
+// its page shows first.
+func (l libraryView) groupsHref() string {
+	if l.skills > 0 {
+		return l.href + "?tab=" + string(groupsTab)
+	}
+	return l.href
+}
+
+// allRulesHref is the library's Rules tab listing every rule under its group, rather than the groups.
+func (l libraryView) allRulesHref() string { return l.href + "?tab=" + string(rulesTab) }
+
+// stacksHref is the library's Stacks tab, its page when it has stacks, and skillsTabHref its Skills tab, its page when
+// it has skills but no stacks.
+func (l libraryView) stacksHref() string { return l.href }
+
+func (l libraryView) skillsTabHref() string {
+	if l.stacks > 0 {
+		return l.href + "?tab=" + string(skillsTab)
+	}
+	return l.href
+}
+
+// groupsBackHref leads back to the library's groups view with selection ticked: a selection opens the groups view, so
+// without one the link names the tab.
+func groupsBackHref(l libraryView, selection groupSelection) string {
+	if len(selection) == 0 {
+		return l.groupsHref()
+	}
+	return l.href + selection.query()
+}
+
+// libraryTabs are the tabs of a library's pages, with current on: Stacks and Skills when it publishes them, then Rules,
+// whose groups and every-rule views share one tab, and Releases.
+func libraryTabs(l libraryView, current libraryTab) []tab {
+	var tabs []tab
+	if l.stacks > 0 {
+		tabs = append(tabs, tab{name: "Stacks", href: l.stacksHref(), count: l.stacks, on: current == stacksTab})
+	}
+	if l.skills > 0 {
+		tabs = append(tabs, tab{name: "Skills", href: l.skillsTabHref(), count: l.skills, on: current == skillsTab})
+	}
+	return append(tabs,
+		tab{name: "Rules", href: l.groupsHref(), count: l.rules, on: current == groupsTab || current == rulesTab},
+		tab{name: "Releases", href: releasesHref(l), count: l.releases, on: current == releasesTab},
+	)
+}
 
 // fileAtVersionURL returns the library file at library path file on GitHub at library release n, where that release
 // keeps it.
@@ -113,8 +165,8 @@ func newLibraryView(lib views.Library) libraryView {
 		avatar: lib.OwnerAvatarURL, githubURL: domain.RepositoryURL(lib.FullName()),
 		latestTag: domain.ReleaseTag(lib.LatestRelease), updated: date(lib.LatestTaggedAt),
 		license: lib.LicenseExpression, licenseFile: lib.LicenseFile,
-		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
-		layouts: lib.Layouts,
+		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, skills: lib.Skills, stacks: lib.Stacks, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
+		layouts: lib.Layouts, skillsKnown: lib.SkillsKnown, requiredSkills: lib.RequiredSkills,
 	}
 	v.latestHref = releaseHref(v, lib.LatestRelease)
 	if lib.Vetted {
@@ -131,7 +183,7 @@ func newLibraryView(lib views.Library) libraryView {
 // libraryCard is a library's row in a list of libraries.
 type libraryCard struct {
 	href, owner, name, description, avatar string
-	rules                                  int
+	rules, skills                          int
 	// vetted marks a library the release vets, which shows the check mark; any other is only listed, and its link
 	// carries nofollow.
 	vetted bool
@@ -146,7 +198,7 @@ func newLibraryCards(libraries []views.LibraryCard, tagUnvetted bool) []libraryC
 	for i, lib := range libraries {
 		cards[i] = libraryCard{
 			href: libraryHref(lib.Owner, lib.Name), owner: lib.Owner, name: lib.Name, description: lib.Description,
-			avatar: lib.OwnerAvatarURL, rules: lib.Rules, vetted: lib.Vetted, tagged: tagUnvetted && !lib.Vetted,
+			avatar: lib.OwnerAvatarURL, rules: lib.Rules, skills: lib.Skills, vetted: lib.Vetted, tagged: tagUnvetted && !lib.Vetted,
 		}
 	}
 	return cards
@@ -373,11 +425,11 @@ func retiredSeparator(r ruleRowView) string {
 	return ", "
 }
 
-// selectionParam carries the groups ticked on a library's Groups tab, by ID, joined by commas, so the ticks outlive a
+// selectionParam carries the groups ticked on a library's groups view, by ID, joined by commas, so the ticks outlive a
 // visit to a group's page and back.
 const selectionParam = "sel"
 
-// groupSelection is the groups ticked on a library's Groups tab, by ID, in the tab's order.
+// groupSelection is the groups ticked on a library's groups view, by ID, in the tab's order.
 type groupSelection []string
 
 // newGroupSelection reads the groups query ticks, among groups, by their IDs, matched without regard to case, in the
@@ -411,7 +463,7 @@ func (s groupSelection) query() string {
 	return "?" + selectionParam + "=" + strings.Join(s, ",")
 }
 
-// current returns the groups that hold current rules, technologies first, which the Groups tab lists.
+// current returns the groups that hold current rules, technologies first, which the groups view lists.
 func (c libraryContents) current() []groupView {
 	var groups []groupView
 	for _, g := range c.all() {
@@ -454,6 +506,10 @@ type ruleView struct {
 	library                 libraryView
 	href, id, title, impact string
 	version, html           string
+	// markdown is the rule's whole file, which its Full rule tab shows as source.
+	markdown string
+	// impactDescription says what following the rule prevents, which the Overview shows; empty when it says nothing.
+	impactDescription string
 	// whenToRead is the reading guidance as text, and whenToReadHTML as rendered Markdown, or empty when the catalog
 	// holds no HTML for it, so the page shows the text.
 	whenToRead, whenToReadHTML string
@@ -518,7 +574,7 @@ type replacedRule struct {
 // versionView is one row of a rule's Versions tab.
 type versionView struct {
 	version, tag, date, notesURL string
-	// releaseHref leads to the release on the library's Library releases tab, and compareHref compares the version
+	// releaseHref leads to the release on the library's Releases tab, and compareHref compares the version
 	// with the one before it, previous; both compare fields are empty for the first version.
 	releaseHref, previous, compareHref string
 	latest, major                      bool
@@ -564,6 +620,7 @@ func newRuleView(lib libraryView, page views.RulePage) ruleView {
 	v.groupRules = max(page.GroupRuleCount(), 1)
 	v.tags, v.assets = newTagViews(r.Tags), newAssetViews(v, page.Assets)
 	v.html, v.whenToReadHTML = pageHTML(r.HTML, lib, r.Path), pageHTML(r.WhenToReadHTML, lib, r.Path)
+	v.markdown, v.impactDescription = r.Markdown, r.ImpactDescription
 	if retirement := r.Retirement; retirement != nil {
 		v.retired = &retiredView{
 			tag: domain.ReleaseTag(retirement.Release), href: releaseHref(lib, retirement.Release),

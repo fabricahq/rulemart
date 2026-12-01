@@ -105,7 +105,7 @@ func assertLinks(t *testing.T, body string, want ...string) {
 	}
 }
 
-// The Library releases tab shows each release as its release notes do, newest first, linking each change to the
+// The Releases tab shows each release as its release notes do, newest first, linking each change to the
 // rule's versions and its comparison, and each release to its GitHub Release page.
 func TestReleasesTabListsWhatEachReleaseChanged(t *testing.T) {
 	resp := get(t, newSite(t, historyCatalog()), library+"?tab=releases")
@@ -115,7 +115,7 @@ func TestReleasesTabListsWhatEachReleaseChanged(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Groups , 2 All rules , 2 Library releases , 3",
+		"Rules 2 Releases 3",
 		"release/3 Latest Major 3 Sep 2026 Compare with release/2 GitHub Release page Library release 3 changes 3 rules: 1 new, 1 major, and 1 retired. "+
 			"New rules Close bodies techs/go/close-bodies 1.0.0 Add the rule. "+
 			"Major changes Code that complied with the previous rule version could fail the new one, so review these before updating. "+
@@ -209,7 +209,7 @@ func TestReleasesAnswerNotFoundWithinTheLibrary(t *testing.T) {
 			if resp.Code != http.StatusNotFound {
 				t.Fatalf("got %d", resp.Code)
 			}
-			assertShows(t, resp.Body.String(), "rules Vetted by Rulemart Example rules for tests.", "Library releases , 3", "Compare",
+			assertShows(t, resp.Body.String(), "rules Vetted by Rulemart Example rules for tests.", "Releases 3", "Compare",
 				"Not found This library has no such release to show or compare. See all of this library's releases")
 			if !strings.Contains(resp.Body.String(), `<meta name="robots" content="noindex">`) {
 				t.Error("the page is indexed")
@@ -402,7 +402,7 @@ func TestRuleComparisonShowsWhatChangedAndTheText(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Rule Versions , 2 ← All versions Compare",
+		"Overview Full rule Versions 2 ← All versions Compare",
 		"What changed 1 version Includes a major change. Work that complied with 1.0.0 could fail 2.0.0, so review the changes before updating. "+
 			"2.0.0 Major release/3 3 Sep 2026 Require context on every error. Add an example. 1 file changed between release/1 and release/3, limited to this rule's file. "+
 			"techs/go/return-errors.md 1.0.0 → 2.0.0 +4 −2 View at 2.0.0",
@@ -522,7 +522,7 @@ func TestRetiredRulePageShowsItsRetirementAndVersions(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Check retry backoff Retired Last version 1.1.0 Retired in release/3 · 3 Sep 2026 Merge it. "+
+		"Check retry backoff practices/testing/check-retry-backoff Retired Last version 1.1.0 Retired in release/3 · 3 Sep 2026 Merge it. "+
 			"Replaced by Verify retries practices/testing/verify-retries , itself replaced by Verify retry limits practices/testing/verify-retry-limits .",
 		// It shows its last version's text, and links that file at the release that published it.
 		"Text of version 1.1.0 View on GitHub Rule Wait longer after each attempt. Why",
@@ -532,7 +532,7 @@ func TestRetiredRulePageShowsItsRetirementAndVersions(t *testing.T) {
 		t.Error("a retired rule's page marks a latest version or shows tabs")
 	}
 	// The text's headings sit under the section's heading, a level below it.
-	for _, want := range []string{`<h3 id="rule">Rule</h3>`, `<h4 id="why">Why</h4>`, `aria-label="check-retry-backoff.md at 1.1.0 on GitHub"`} {
+	for _, want := range []string{`<h3 id="rule">Rule</h3>`, `<h4 id="why">Why</h4>`, `aria-label="View on GitHub: check-retry-backoff.md at 1.1.0"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page doesn't have %s", want)
 		}

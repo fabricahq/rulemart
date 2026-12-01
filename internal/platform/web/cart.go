@@ -106,9 +106,11 @@ type checkoutLibraryJSON struct {
 	Href     string `json:"href"`
 	Avatar   string `json:"avatar"`
 	Gone     bool   `json:"gone"`
-	// Vetted is false for a library Rulemart doesn't vet, whose items checkout leaves out until Confirmed.
+	// Vetted is false for a library Rulemart doesn't vet, whose items checkout leaves out until Confirmed, and LeftOut
+	// why it leaves them out even then, or empty.
 	Vetted    bool               `json:"vetted"`
 	Confirmed bool               `json:"confirmed"`
+	LeftOut   string             `json:"leftOut,omitempty"`
 	Items     []checkoutItemJSON `json:"items"`
 	// RestOfGroups offers to add the rest of the groups of the library's rules that stay in sync, or is nil.
 	RestOfGroups *restOfGroupsJSON `json:"restOfGroups"`
@@ -116,10 +118,10 @@ type checkoutLibraryJSON struct {
 
 // checkoutItemJSON is one item of a cart.
 type checkoutItemJSON struct {
-	// Key is as the cart sent it; Kind is rule or group.
+	// Key is as the cart sent it; Kind is rule, group, or skill.
 	Key  string `json:"key"`
 	Kind string `json:"kind"`
-	// State is ready, retired, missing, gone, or unvetted, as views.CartItemState says.
+	// State is ready, retired, missing, gone, or unvetted, as views.CartItemState says, or leftOut, as leftOutState says.
 	State string `json:"state"`
 	// ID is the rule's or group's ID; Title a rule's title, or its ID when the catalog doesn't have its title, or a
 	// group's name, or its ID when it isn't canonical; Href the item's page, empty when it has none.
@@ -133,6 +135,10 @@ type checkoutItemJSON struct {
 	Fork      bool   `json:"fork,omitempty"`
 	InGroup   bool   `json:"inGroup,omitempty"`
 	RetiredIn string `json:"retiredIn,omitempty"`
+	// SkillID is a skill's trailguide ID, which installs it.
+	SkillID string `json:"skillId,omitempty"`
+	// UsesSkills is true for a skill that installs with the skills it uses.
+	UsesSkills bool `json:"usesSkills,omitempty"`
 	// Rules are the first previewRules of the current rules a whole group brings, and RuleCount how many it brings.
 	Rules     []ruleLinkJSON `json:"rules,omitempty"`
 	RuleCount int            `json:"ruleCount,omitempty"`
@@ -357,14 +363,18 @@ func newCheckoutResponse(checkout views.Checkout, target domain.CheckoutTarget, 
 	for _, lib := range checkout.Libraries {
 		l := checkoutLibraryJSON{
 			Owner: lib.Library.Owner, Name: lib.Library.Name, FullName: lib.Library.FullName(), Gone: lib.Gone,
-			Vetted: lib.Vetted, Confirmed: lib.Confirmed,
+			Vetted: lib.Vetted, Confirmed: lib.Confirmed, LeftOut: lib.LeftOut,
 		}
 		href := libraryHref(lib.Library.Owner, lib.Library.Name)
 		if !lib.Gone {
 			l.Href, l.Avatar = href, lib.Library.OwnerAvatarURL
 		}
 		for _, it := range lib.Items {
-			l.Items = append(l.Items, newCheckoutItemJSON(it, href, lib.Gone, iconURL))
+			item := newCheckoutItemJSON(it, href, lib.Gone, iconURL)
+			if lib.LeftOut != "" && it.State == views.CartItemReady {
+				item.State = leftOutState
+			}
+			l.Items = append(l.Items, item)
 		}
 		if lib.RestOfGroupsRules > 0 || (lib.RestOfGroupsAdded && len(lib.RestOfGroups) > 0) {
 			rest := &restOfGroupsJSON{Rules: lib.RestOfGroupsRules, Added: lib.RestOfGroupsAdded}
@@ -377,6 +387,9 @@ func newCheckoutResponse(checkout views.Checkout, target domain.CheckoutTarget, 
 	}
 	return resp
 }
+
+// leftOutState is the state of a ready item of a library checkout leaves out, which its library's LeftOut explains.
+const leftOutState = "leftOut"
 
 // newCheckoutItemJSON describes it, an item of the library whose page is libraryHref, which is gone or not.
 func newCheckoutItemJSON(it views.ResolvedItem, libraryHref string, gone bool, iconURL func(string) string) checkoutItemJSON {
@@ -408,6 +421,11 @@ func newCheckoutItemJSON(it views.ResolvedItem, libraryHref string, gone bool, i
 		}
 		if it.RetiredIn > 0 {
 			item.RetiredIn = domain.ReleaseTag(it.RetiredIn)
+		}
+	case domain.CartSkill:
+		item.Title, item.Version, item.SkillID, item.UsesSkills = titleOrID(it.Title, it.Item.Path), it.SkillVersion, it.SkillID, it.UsesSkills
+		if it.State != views.CartItemMissing && !gone {
+			item.Href = skillHref(libraryHref, it.Item.Path)
 		}
 	}
 	return item

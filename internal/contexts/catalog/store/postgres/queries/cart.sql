@@ -3,14 +3,15 @@
 
 -- FindCartLibraries returns the libraries full_names names, each as owner/name in lowercase, matched without regard to
 -- case, that vetted holds or a listing names, with whether vetted holds it, and its latest release with the commit that
--- release's tag pointed to when it was ingested.
+-- release's tag pointed to when it was ingested, and whether that release is in library schema version 3's layout,
+-- the one whose skills Rulemart reads.
 -- name: FindCartLibraries :many
 SELECT l.id, l.owner, l.name, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY (@vetted::text[]))::boolean AS vetted,
-       latest.number AS latest_release, latest.commit_id AS latest_commit
+       latest.number AS latest_release, latest.commit_id AS latest_commit, (latest.layout = 'rules')::boolean AS skills_known
 FROM libraries l
 JOIN LATERAL (
-    SELECT number, commit_id FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
+    SELECT number, commit_id, layout FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
 ) latest ON true
 WHERE l.host = @host
   AND lower(l.owner || '/' || l.name) = ANY (@full_names::text[])
@@ -37,3 +38,12 @@ JOIN LATERAL (
 LEFT JOIN library_releases retired ON retired.id = r.retired_in_release_id
 WHERE g.library_id = ANY (@library_ids::bigint[]) AND g.library_id::text || '/' || lower(g.path) = ANY (@groups::text[])
 ORDER BY r.library_id, g.path, lower(v.title), r.path;
+
+-- ListCartSkills returns the skills of the libraries library_ids, with at most title_runes characters of each title,
+-- since a library may write one of any length, whether each uses other skills, and whether the library requires it, in order of library, then name.
+-- name: ListCartSkills :many
+SELECT s.library_id, s.name, s.skill_id, left(s.title, @title_runes::integer) AS title, s.version, s.curated,
+       cardinality(s.uses) > 0 AS uses_skills, s.level = 'required' AS required
+FROM skills s
+WHERE s.library_id = ANY (@library_ids::bigint[])
+ORDER BY s.library_id, s.name;

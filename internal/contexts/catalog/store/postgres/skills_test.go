@@ -1,0 +1,116 @@
+package postgres_test
+
+import (
+	"context"
+	"slices"
+	"testing"
+
+	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+)
+
+// withSkills returns lib with a stack of one forked skill, a standalone skill that uses a curated one, and the curated
+// skill.
+func withSkills(lib domain.Library) domain.Library {
+	upstream := domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", ID: "skills/verify", Ref: "abc", Reason: "Any harness."}
+	lib.Stacks = []domain.Stack{{Name: "verification", Title: "Verification", Summary: "Prove it.", HTML: "<p>Prove it.</p>"}}
+	lib.Skills = []domain.Skill{
+		{Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended, Title: "acme-correct",
+			Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", ID: "skills/correct", Ref: "abc"}},
+		{Name: "build", ID: "skills/build", Level: domain.LevelRecommended, Title: "Build", Description: "Build it.", Type: "playbook",
+			Version: "2.0.1", Uses: []string{"upstream:skills/correct"}, Rules: []string{"techs/go/return-errors"},
+			History: []domain.SkillVersion{{Version: "2.0.1", Release: 1, Change: "new", Summaries: []string{"Add the skill."}}}},
+		{Name: "verify", ID: "skills/verify", Stack: "verification", Level: domain.LevelAvailable, Title: "Verify", Version: "1.0.0", Fork: &upstream},
+	}
+	return lib
+}
+
+// A library's stacks and skills read back as they were written, and a skill a later ingestion drops is gone.
+func TestLibrarySkillsReadBackWhatReplaceLibraryWrote(t *testing.T) {
+	s, _ := newStore(t)
+	lib := withSkills(goRules(1, current("techs/go/return-errors", added(1))))
+	replace(t, s, lib)
+
+	page, err := s.LibrarySkills(context.Background(), vetted, "example", "rules")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if page.Library.Skills != 3 || len(page.Stacks) != 1 || page.Stacks[0].Title != "Verification" {
+		t.Fatalf("page = %+v", page)
+	}
+	var names []string
+	for _, sk := range page.Skills {
+		names = append(names, sk.Name)
+	}
+	if !slices.Equal(names, []string{"acme-correct", "build", "verify"}) {
+		t.Fatalf("skills = %v", names)
+	}
+	correct, build, verify := page.Skills[0], page.Skills[1], page.Skills[2]
+	if !correct.IsCurated() || correct.Upstream.ID != "skills/correct" {
+		t.Errorf("acme-correct = %+v", correct)
+	}
+	if !slices.Equal(build.Uses, lib.Skills[1].Uses) || !slices.Equal(build.Rules, lib.Skills[1].Rules) || len(build.History) != 1 ||
+		build.History[0].Summaries[0] != "Add the skill." {
+		t.Errorf("build = %+v", build)
+	}
+	if verify.Fork == nil || verify.Fork.Reason != "Any harness." || verify.Stack != "verification" {
+		t.Errorf("verify = %+v", verify)
+	}
+	if page.RuleTitles["techs/go/return-errors"] == "" {
+		t.Errorf("rule titles = %v, want the title of the rule build applies", page.RuleTitles)
+	}
+
+	all, err := s.AllSkills(context.Background(), vetted, false)
+	if err != nil || len(all) != 3 || all[2].StackTitle != "Verification" {
+		t.Fatalf("AllSkills = %+v, %v", all, err)
+	}
+
+	lib.Skills, lib.Stacks = lib.Skills[1:2], nil
+	replace(t, s, lib)
+	page, err = s.LibrarySkills(context.Background(), vetted, "example", "rules")
+	if err != nil || len(page.Skills) != 1 || len(page.Stacks) != 0 {
+		t.Fatalf("after dropping skills: %+v, %v", page, err)
+	}
+}
+
+// Checkout reads the skills of the libraries a cart names.
+func TestCartLibrariesHoldTheLibrarysSkills(t *testing.T) {
+	s, _ := newStore(t)
+	replace(t, s, withSkills(goRules(1, current("techs/go/return-errors", added(1)))))
+
+	libs, err := s.CartLibraries(context.Background(), vetted, []domain.CartItem{{Owner: "example", Name: "rules", Kind: domain.CartSkill, Path: "build"}})
+	if err != nil || len(libs) != 1 {
+		t.Fatalf("CartLibraries = %+v, %v", libs, err)
+	}
+	var ids []string
+	for _, sk := range libs[0].Skills {
+		ids = append(ids, sk.ID)
+	}
+	if !slices.Equal(ids, []string{"upstream:skills/correct", "skills/build", "skills/verify"}) || libs[0].Skills[1].Version != "2.0.1" {
+		t.Errorf("skills = %+v", libs[0].Skills)
+	}
+}
+
+// A library's page and the cart say whether Rulemart reads the skills of its latest release, which it does in library
+// schema version 3's layout, and which skills it requires, which install with anything taken from it.
+func TestLibrariesSayWhichSkillsTheyRequireOnceRulemartReadsThem(t *testing.T) {
+	s, _ := newStore(t)
+	lib := withSkills(goRules(2, current("techs/go/return-errors", added(1))))
+	lib.Skills[1].Level = domain.LevelRequired
+	replace(t, s, lib)
+
+	page, err := s.LibrarySkills(context.Background(), vetted, "example", "rules")
+	if err != nil || page.Library.SkillsKnown {
+		t.Fatalf("a library in another layout says Rulemart reads its skills: %+v, %v", page.Library, err)
+	}
+
+	lib.Releases[1].Layout = domain.RulesLayout
+	replace(t, s, lib)
+	page, err = s.LibrarySkills(context.Background(), vetted, "example", "rules")
+	if err != nil || !page.Library.SkillsKnown || !slices.Equal(page.Library.RequiredSkills, []string{"skills/build"}) {
+		t.Errorf("library = %+v, %v; want its skills read, requiring skills/build", page.Library, err)
+	}
+	libs, err := s.CartLibraries(context.Background(), vetted, []domain.CartItem{{Owner: "example", Name: "rules", Kind: domain.CartSkill, Path: "build"}})
+	if err != nil || len(libs) != 1 || !libs[0].SkillsKnown {
+		t.Errorf("CartLibraries = %+v, %v; want the library's skills read", libs, err)
+	}
+}

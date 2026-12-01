@@ -1,4 +1,4 @@
-Add these engineering rules to acme/api with the trailguide CLI (0.4.0 or later).
+Add these engineering rules to acme/api with the trailguide CLI (0.10.0 or later).
 
 From fabricahq/public-rules:
 - The whole Testing group (practices/testing), including rules the library adds to it later
@@ -9,7 +9,7 @@ From fabricahq/code-rules-test-library:
 - The rule techs/go/close-bodies, forked from version 1.0.0 as a local rule I can edit
 
 Run:
-# From the root of acme/api
+# From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
 
 # If .trailguide/config.yaml has schemaVersion: 1,
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
@@ -30,4 +30,4 @@ trailguide project add rule techs/go/close-bodies \
 
 trailguide project build
 
-Then make sure AGENTS.md tells agents to read .trailguide/_managed/generated/RULES.md. The rules move to newer versions only when someone runs trailguide project update and confirms.
+Then make sure AGENTS.md tells agents to read .trailguide/RULES.md. The rules move to newer versions only when someone runs trailguide project update and confirms.

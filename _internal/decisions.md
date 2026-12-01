@@ -78,7 +78,7 @@ matters.
   default view never changes and unvetted rows in an opted-in list carry an Unvetted tag. The dashboard and the cart
   show whatever the visitor chose, tagged. `/unvetted`, linked from the libraries page, lists only unvetted libraries
   under the warning. A vetted library shows a check mark, "Vetted by Rulemart". Every unvetted page shows "This
-  library has not been vetted. Be sure to review these rules carefully." Rules are instructions that coding agents
+  library has not been vetted. Be sure to review its skills and rules carefully." Rules are instructions that coding agents
   follow, so an unvetted rule is untrusted input for an agent. The warning is a band under the library's name, in
   the one amber the palette has, which means caution and nothing else.
 - **A page finds a library that's vetted or listed, and nothing else.** Home, the libraries page, browse, group pages,
@@ -156,8 +156,9 @@ matters.
   beside rules. The libraries page is titled "Libraries Rulemart has vetted", and "Every library on Rulemart" while
   it includes unvetted ones.
 - **Pages live at the addresses a visitor would guess**: `/browse/techs`, `/browse/practices`, `/browse/{kind}/other`,
-  `/g/{kind}/{name}`, `/{owner}`, `/{owner}/{repo}`, `/{owner}/{repo}/{kind}/{group}`, a rule at
-  `/{owner}/{repo}/{kind}/{group}/{rule}`, `/cart`, `/signin`, `/me`, `/me/add`, `/me/private`, `/faq`, and `/feedback`.
+  `/g/{kind}/{name}`, `/skills`, `/{owner}`, `/{owner}/{repo}`, `/{owner}/{repo}/stacks/{stack}`,
+  `/{owner}/{repo}/skills/{name}`, `/{owner}/{repo}/{kind}/{group}`, a rule at `/{owner}/{repo}/{kind}/{group}/{rule}`,
+  `/cart`, `/signin`, `/me`, `/me/add`, `/me/private`, `/faq`, and `/feedback`.
   Older addresses, such as `/groups`, `/sign-in`, `/list`, and `/account/...`, redirect permanently, keeping the
   query, and `/browse` redirects to `/browse/techs`.
 - **No page has a trailing slash or a second spelling.** A path with a trailing slash redirects to the path without
@@ -165,7 +166,7 @@ matters.
   where an owner named like one has a library page. A path starting with two slashes never redirects off the site,
   and a path with a NUL byte or bytes that aren't UTF-8 is missing before any read.
 - **The site's one-segment pages are reserved from owners, and an owner whose login is one is at `/o/{login}`.**
-  `browse`, `g`, `o`, `groups`, `libraries`, `search`, `unvetted`, `about`, `privacy`, `faq`, `feedback`, `cart`, and
+  `browse`, `g`, `o`, `groups`, `libraries`, `search`, `skills`, `unvetted`, `about`, `privacy`, `faq`, `feedback`, `cart`, and
   the account pages, such as `me`, `signin`, `signout`, `account`, `stars`, and `list`, are reserved; GitHub has users
   named `g`, `faq`, `browse`, `list`, `o`, and `me`. `/o/{login}` is canonical for those, and every other owner's
   `/o/{login}` redirects to `/{login}`. A library's page has two segments, a library group's four, and a rule's at
@@ -176,8 +177,8 @@ matters.
   listed, unvetted library, so listing a repository can't create a page under Rulemart's address. It shows the login,
   the avatar the catalog stores, and the owner's vetted libraries; the display name, kind, verified domain, and bio
   wait for a change that stores them.
-- **The home page leads with a search field and the groups people look for.** "Popular" names the two technologies
-  and two practices with the most rules, since Rulemart has no traffic data yet. Technology and practice tiles sort
+- **The home page leads with a search field, then skills, then the groups people look for**, as "Stacks and skills
+  come first" below describes. Technology and practice tiles sort
   by rule count, then name, and say "N rules · M libraries"; below 384 pixels they stand in one column. The libraries
   band shows the first four vetted libraries in owner and name order, and "List your library" leads to `/me/add`, or
   to sign-in with a return to it.
@@ -217,29 +218,65 @@ matters.
 ### Library pages
 
 - **A library's page is titled by its repository's name**, beside its owner's avatar with the vetted check mark, since
-  Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Groups (N), All rules (N),
-  and Library releases (N). The About panel lists Owner, Repository, License, Latest library release, Updated, On
-  Rulemart since, Added by, and Report this library. Owner leads to the owner's page, or, for an unvetted library,
-  which has none, to the owner on GitHub; "Latest library release" leads to the Library releases tab.
-- **"Published by" names Fabrica for a library of Fabrica's, and otherwise the owner's login**, on a rule's About
-  panel and every row's library mark alike, since Rulemart keeps no display name. "Added by" stays the lister's
+  Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Stacks (N) and Skills (N), for a
+  library that publishes them, Rules (N), and Releases (N). The facts beside its tabs list Owner, Repository, License,
+  Latest library release, Updated, On Rulemart since, Added by, and Report this library. Owner leads to the owner's
+  page, or, for an unvetted library, which has none, to the owner on GitHub; "Latest library release" leads to the
+  Releases tab.
+- **"Published by" names Fabrica for a library of Fabrica's, and otherwise the owner's login**, on a rule's
+  facts and every row's library mark alike, since Rulemart keeps no display name. "Added by" stays the lister's
   `@login`, or "Fabrica" for a library vetted without a listing.
-- **The Groups tab selects whole groups to add to the cart.** Its ticked groups live in `?sel=`, so they survive a
+- **The Rules tab's groups view selects whole groups to add to the cart.** Its ticked groups live in `?sel=`, so they survive a
   visit to a group's page and back, and adding the groups clears them. Its controls need JavaScript, as every cart
   control does, since the cart lives in the browser. A group the cart holds shows ticked and disabled, so Select all
   groups, the count, and the button cover only what the box would add. On a phone, a bar at the viewport's bottom
   adds the ticked groups. A group's row leads only to the group's page in that library, and only practices show a
   blurb.
-- **All rules lists a section per group**, and shows retired rules in place, grayed, when asked, each reading
+- **The Rules tab's All rules view lists a section per group**, and shows retired rules in place, grayed, when asked, each reading
   "Retired in release/N, replaced by <title> <ID>", or "renamed to <ID>".
 - **A library's group page exists at `/{owner}/{repo}/{kind}/{group}`**, with crumbs, the group's rules, a Whole group
   panel that adds the group to the cart, and, for a canonical group, "See <Group> rules from every library". It flags
   a group that isn't canonical beside its ID.
 
+### Skills and stacks
+
+- **Stacks and skills come first.** The hero reads "Browse and install agent skills and rules". The header leads
+  with Skills, and the home page features stacks, then standalone skills, before a Rules band that holds
+  Technologies and Practices. A library opens on its Stacks tab, which lists only its stacks, each leading to its
+  page; or on its Skills tab when it has skills but no stacks; or, without skills, on its rules' groups. Only a
+  library in schema 3 has skills on Rulemart.
+- **The Rules tab has two views**: by group, `?tab=groups`, where groups are picked for the cart, and every rule
+  under its group, `?tab=rules`, which keeps the retired-rules control. A library without skills shows its groups at
+  its page's own address.
+- **A library's Skills tab lists its stacks, then its standalone skills, then the skills it curates from other
+  repositories.** A stack is a folder of skills in `skills/src/stacks/<stack>/`, whose `README.md` is its page at
+  `/{owner}/{repo}/stacks/{stack}`. A skill's page is `/{owner}/{repo}/skills/{name}`, where the name is the one
+  trailguide installs it under: its folder's name, or the alias the library gives a curated skill. `/skills` lists
+  every vetted library's skills.
+- **A skill's page shows its `README.md`, falling back to `SKILL.md`, with tabs for `SKILL.md` and its versions.**
+  The aside has Add to cart and the prompt and commands that install it now, and its level and version; the page
+  links to the skills it uses, the skills of the library that use it, and the rules it applies, each to its page on
+  Rulemart.
+- **An unvetted library's skill and stack pages offer no install.** Checkout leaves their skills out, so the install
+  box says Rulemart hasn't reviewed the library's skills and links to their source on GitHub instead. Search tags
+  their cards Unvetted and doesn't ask search engines to follow them, as it does unvetted rules.
+- **A fork says where it came from and why**, linking to the upstream skill on GitHub at the commit it's based on.
+- **A curated skill isn't rendered.** Rulemart shows its name, level, where it comes from, and the library skills
+  that use it, and links to its source on GitHub at the commit the library pins, rather than ingesting another
+  repository. A curated skill taken at a branch or tag says that it moves when the project updates, rather than that
+  the library reviewed a commit. Curated skills nothing recommends, which install only because a skill uses them, read
+  "Installs with others" and come last.
+- **Installing is the checkout of that skill alone**: `trailguide project add source <alias> --repository <url>
+  --skills <skill ID>`, then `trailguide project sync`, which installs the skill and the skills it uses. A stack's page
+  installs all its skills at once, and adds them all to the cart. trailguide 0.11.0 plans `trailguide add skill
+  owner/repo:<skill ID>`, one command that does the same; switch to it once it ships.
+
 ### Rule pages
 
 - **A rule's page** has crumbs that lead its group to the group across libraries, the title, the impact badge, the
-  version, and `#tag` links to search; the engage row; Rule and Versions tabs; and About, Assets, and facts panels.
+  version, and `#tag` links to search; the engage row; Overview, Full rule, and Versions tabs; and Install, Assets,
+  and facts panels. The Overview shows when to apply the rule, why it matters (its impact description), and its intro
+  and outline; Full rule shows its whole text rendered or as Markdown.
   The impact label leads to trailguide's explanation of the levels, named by what its level means, so touch and
   keyboard visitors reach it too. A rule's reading guidance can hold inline Markdown, so ingestion renders it with the
   body's renderer, and pages that show text, such as results and descriptions, show its text without the syntax.
@@ -297,7 +334,7 @@ matters.
   that retired a rule added its replacement under the retired rule's last title, Rulemart shows one change, under
   Renamed rules, comparing the old text with the new. A chain of replacements is followed to the rule current now,
   stopping at a rule already named and after 20, and naming only its first two and last when it's longer than three.
-- **Comparisons are the Library releases and Versions tabs with `from` and `to` parameters**, chosen with a GET form
+- **Comparisons are the Releases and Versions tabs with `from` and `to` parameters**, chosen with a GET form
   that compares as soon as a choice is made with a script, and carry `noindex` without a canonical address, as
   search does, since every pair would be a page of its own. The older release comes first whichever way round they're
   given; one the library or rule doesn't have is a 404 inside the library's or rule's own page. A release comparison
@@ -362,11 +399,11 @@ matters.
   a group always stays in sync. By default nothing is pinned, so rules move when the project runs
   `trailguide project update`; the Commands tab says how to pin with `ref`. The prompt holds no text a library
   wrote, so no library can write instructions into it: it names rules by ID, not title, a group by its canonical
-  name or ID, and a library by `owner/name`. It says it needs trailguide 0.4.0 or later, and it names each unvetted
+  name or ID, and a library by `owner/name`. It says it needs trailguide 0.10.0 or later, and it names each unvetted
   library so the agent reviews its rules first, pinned to the commit reviewed.
 - **The commands run in the order the CLI needs.** The commands add the libraries, sync, fork, then run
   `trailguide project build`, since `add rule --from` refuses until its source is synced, and end with a reminder
-  that AGENTS.md tells agents to read `.trailguide/_managed/generated/RULES.md`. A library's alias is its owner lowercased
+  that AGENTS.md tells agents to read `.trailguide/RULES.md`. A library's alias is its owner lowercased
   without a trailing `hq`, made unique by adding the repository's name, and a known project's own source names win.
   A group is selected whole by its selector, such as `--rules 'techs/go/*'`, quoted so the shell doesn't expand it.
   A known project gets no `add source` for a library it imports already, since trailguide adds a source once; a note
@@ -380,6 +417,16 @@ matters.
   block never imports rules nobody read. Its items say "Pinned to the reviewed commit", and its rules can't be forked
   yet, since `add rule --from` finds the release in the repository's tags, which a publisher could move after the
   review. A cart of vetted libraries keeps one block.
+- **A cart holds skills too**, keyed `skill::owner/repo::<name>`. Checkout installs them with the library's rules,
+  as `--skills <skill ID>` options of its `add source` command, before its `--rules`, or in `skills.include` for a
+  known project's source. An unvetted library's skills are left out even once confirmed, since the review reads only
+  its rules.
+- **Checkout leaves out an unvetted library whose review can't cover all that syncing it installs** (Josh's call
+  pending; this is the fail-closed default): one that requires skills, which sync installs with its rules along with
+  the skills they use, from wherever they live; one in a library schema before version 3, whose skills Rulemart doesn't
+  read; and one the known project imports already, at a commit the visitor may not have reviewed. Both texts say which
+  library they left out, why, and where to read it. For a project Rulemart doesn't know, the commands say not to add
+  an unvetted library's rules to a source the project has already.
 - **The checkout request is the site's one request with a body, so it sends the body's SHA-256 in
   `x-amz-content-sha256`.** CloudFront's origin access control signs a request's body only when the viewer sends
   that header, and the function URL refuses an unsigned body with 403; every other write is a POST with an empty

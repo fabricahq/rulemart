@@ -1,0 +1,20 @@
+# From the root of your project, with trailguide 0.10.0 or later (trailguide --version)
+
+# Only if it doesn't use trailguide yet
+command -v trailguide >/dev/null || curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
+[ -f .trailguide/config.yaml ] || [ -f .code-rules/config.yaml ] || trailguide project init
+
+# If the project uses trailguide already and its config.yaml has schemaVersion: 1,
+# rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
+
+# Add your skills and engineering rules
+# If the project takes fabricahq/public-library already, add these to that source's
+# skills.include and rules.include in config.yaml instead:
+trailguide project add source fabrica-public-library \
+  --repository https://github.com/fabricahq/public-library.git \
+  --skills skills/build \
+  --rules 'techs/go/*'
+
+trailguide project sync
+
+# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/RULES.md if the project keeps its files in .code-rules/

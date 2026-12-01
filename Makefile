@@ -1,6 +1,6 @@
 # Local build and checks. dist builds the release assets Release Planner publishes: one ZIP per Lambda function, plus
 # SHA256SUMS and manifest.json. check needs the Postgres from db; CI provides its own.
-.PHONY: dist check check-js generate check-generated db db-stop migrate ingest worker web web-dev web-watch clean
+.PHONY: dist check check-js check-verifier generate check-generated db db-stop migrate ingest worker web web-dev web-watch clean
 
 # Local Postgres for integration tests and development, matching Neon's major version. make db also creates the
 # rulemart database and the roles infrastructure creates in production: the NOLOGIN group roles that migrations grant
@@ -74,11 +74,17 @@ dist: $(LAMBDA_BUILD)
 # changes with it too. Release builds never set it.
 DEV_TAG := rulemartdev
 
-check: check-js
+check: check-js check-verifier
 	go vet ./...
 	go vet -tags $(DEV_TAG) ./...
 	go test -race ./...
 	go test -race -tags $(DEV_TAG) ./internal/platform/web/... ./cmd/web/...
+
+# Vets and tests control-rulemart, the verify-rulemart skill's tool, a Go module of its own that ./... doesn't reach, so
+# the tool doesn't break unnoticed as the site changes.
+VERIFIER := .claude/skills/verify-rulemart/control-rulemart
+check-verifier:
+	cd $(VERIFIER) && go vet ./... && go test ./...
 
 # Runs the tests of the site's scripts, *.test.mjs beside the web package, with Node's own test runner, so they need no
 # packages. Node is optional locally, so without it this says the tests didn't run; CI's runners have it.
@@ -146,10 +152,16 @@ migrate:
 	$(LOCAL_DATABASE_ENV) go run ./cmd/migrate-database
 
 # Ingests the library at URL, such as https://github.com/fabricahq/public-rules, into the local rulemart
-# database as rulemart_worker, or into the one DATABASE_URL or DATABASE_URL_PARAMETER names.
+# database as rulemart_worker, or into the one DATABASE_URL or DATABASE_URL_PARAMETER names. FROM, a Git URL or local
+# repository, fetches the release tags from there instead, to preview releases that aren't on GitHub yet, and works only
+# with a database on this machine, since the catalog records FROM as where the worker fetches the library.
+# URL and FROM reach the shell as environment variables, so no quote in them breaks the command, and the recipe isn't
+# echoed, so nothing in FROM reaches the terminal.
+ingest: export INGEST_URL := $(value URL)
+ingest: export INGEST_FROM := $(value FROM)
 ingest:
-	@test -n "$(URL)" || { echo "usage: make ingest URL=https://github.com/<owner>/<repository>"; exit 2; }
-	$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest '$(URL)'
+	@test -n "$$INGEST_URL" || { echo "usage: make ingest URL=https://github.com/<owner>/<repository>"; exit 2; }
+	@$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest $${INGEST_FROM:+-from "$$INGEST_FROM"} "$$INGEST_URL"
 
 # Runs the worker's scheduled poll once: it checks every library catalog/vetted.yaml lists, and ingests the ones
 # whose release tags changed, through a queue in memory instead of SQS. It writes to the local rulemart database as

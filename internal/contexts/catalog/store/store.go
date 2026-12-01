@@ -145,6 +145,12 @@ var ErrListingsBusy = errors.New("Rulemart took as many listings this hour as it
 // library a listing names, and say whether it's vetted. Every current rule a read returns carries its stars, counted as
 // Stars describes, from the same state.
 type Reader interface {
+	// LibrarySkills returns the library owner/name, vetted or listed, matched as LibraryPage matches it, with the
+	// stacks and skills its latest release publishes and the titles of its current rules, or ErrNotFound.
+	LibrarySkills(ctx context.Context, vetted []domain.LibraryKey, owner, name string) (views.LibrarySkills, error)
+	// AllSkills returns the skills of the vetted libraries, and with unvetted, of the libraries listings name too,
+	// ordered by library and name.
+	AllSkills(ctx context.Context, vetted []domain.LibraryKey, unvetted bool) ([]views.SkillCard, error)
 	// Libraries returns the vetted libraries, and with unvetted, the libraries listings name too, ordered by owner and
 	// name without regard to case, each saying whether it's vetted.
 	Libraries(ctx context.Context, vetted []domain.LibraryKey, unvetted bool) ([]views.LibraryCard, error)

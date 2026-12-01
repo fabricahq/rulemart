@@ -30,7 +30,9 @@ function load({ scrollLeft = 0, tabLeft, tabRight, scrollWidth = 400 }) {
     querySelector: () => null,
     querySelectorAll: (selector) => (selector === '[data-tabs] [aria-current="page"]' ? [current] : []),
   };
-  vm.runInNewContext(script, { document, getComputedStyle: () => ({ paddingLeft: '6px', paddingRight: '6px' }) });
+  const window = { addEventListener: () => {} };
+  const location = { hash: '' };
+  vm.runInNewContext(script, { document, window, location, getComputedStyle: () => ({ paddingLeft: '6px', paddingRight: '6px' }) });
   listeners.forEach((fn) => fn());
   return bar.scrollLeft;
 }

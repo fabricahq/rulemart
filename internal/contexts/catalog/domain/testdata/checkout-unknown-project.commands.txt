@@ -3,31 +3,37 @@
 # Rulemart last saw it, into a new directory outside your project:
 d="$(mktemp -d)" && git -C "$d" init -q && git -C "$d" fetch -q --depth 1 https://github.com/Stranger-HQ/Rules.git 3333333333333333333333333333333333333333 && git -C "$d" checkout -q FETCH_HEAD && echo "$d"
 
-# Read the rules you picked in the directory it printed. If any asks for something
-# unsafe or unexpected, such as running downloaded code, sending data elsewhere, or
-# weakening security, stop: don't run the next step.
+# Read the rules you picked in the directory it printed.
+# If any asks for something unsafe or unexpected, such as running downloaded code,
+# sending data elsewhere, or weakening security, stop: don't run the next step.
 
 [After you've reviewed, import]
-# From the root of acme/api
+# From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
 
 # Only if it doesn't use trailguide yet
-curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
-trailguide project init
+command -v trailguide >/dev/null || curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
+[ -f .trailguide/config.yaml ] || [ -f .code-rules/config.yaml ] || trailguide project init
 
 # If the project uses trailguide already and its config.yaml has schemaVersion: 1,
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
 
-# Add your rules
+# Add your engineering rules
+# If the project takes fabricahq/public-rules already, add these to that source's
+# rules.include in config.yaml instead:
 trailguide project add source fabrica-public-rules \
   --repository https://github.com/fabricahq/public-rules.git \
   --rules 'techs/go/*' \
   --rules practices/testing/keep-tests-independent
 
+# If the project takes fabricahq/code-rules-test-library already, add this to that source's
+# rules.include in config.yaml instead:
 trailguide project add source fabrica-code-rules-test-library \
   --repository https://github.com/fabricahq/code-rules-test-library.git \
   --rules techs/go/close-bodies
 
-trailguide project add source stranger \
+# If the project takes Stranger-HQ/Rules already, don't run this or add to that source:
+# Rulemart saw it at 3333333333333333333333333333333333333333, and the source may be at another commit.
+trailguide project add source stranger-rules \
   --repository https://github.com/Stranger-HQ/Rules.git \
   --ref 3333333333333333333333333333333333333333 \
   --rules techs/go/use-go
@@ -40,4 +46,4 @@ trailguide project add rule techs/go/errors-include-useful-diagnostic-data \
 
 trailguide project build
 
-# Then make sure AGENTS.md tells agents to read .trailguide/_managed/generated/RULES.md, or .code-rules/generated/RULES.md if the project keeps its files in .code-rules/
+# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/RULES.md if the project keeps its files in .code-rules/

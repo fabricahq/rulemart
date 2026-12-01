@@ -3,8 +3,28 @@
  * button. Also focuses the header's search field when / is pressed while nothing else has focus, and gives the
  * control a page focused after a click, marked data-autofocused, the keyboard's focus ring once the visitor presses a
  * key or focus leaves it. On a phone, where a page's tab bar, marked data-tabs, scrolls sideways, it scrolls the
- * current tab into view as the page loads. */
+ * current tab into view as the page loads, and opens the disclosure, such as an FAQ question, that the address names. */
 (() => {
+  const openNamed = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (target && target.tagName === 'DETAILS') target.open = true;
+  };
+  document.addEventListener('DOMContentLoaded', openNamed);
+  // A rule's table of contents marks the last section whose heading has scrolled past the top of the view.
+  document.addEventListener('DOMContentLoaded', () => {
+    const links = [...document.querySelectorAll('[data-outline] a[href^="#"]')];
+    const headings = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+    if (!headings.length) return;
+    const mark = () => {
+      let current = 0;
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top < 120) current = i; });
+      links.forEach((a, i) => a.toggleAttribute('data-current', i === current));
+    };
+    mark();
+    document.addEventListener('scroll', mark, { passive: true });
+  });
+  window.addEventListener('hashchange', openNamed);
   // Once the page's scripts have run, since one of them, filters.js, may focus a control too.
   document.addEventListener('DOMContentLoaded', () => {
     const autofocused = document.querySelector('[data-autofocused]');

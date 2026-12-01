@@ -140,6 +140,7 @@ func (w *writer) write(lib domain.Library) {
 		w.writeVersions(r)
 	}
 	w.writeAssets(lib)
+	w.writeSkills(lib)
 	w.exec("delete stale rules", func() (int64, error) {
 		return w.q.DeleteRulesExcept(w.ctx, catalogdb.DeleteRulesExceptParams{LibraryID: w.library, Paths: rulePaths})
 	})

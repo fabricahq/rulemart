@@ -27,7 +27,7 @@ import (
 const (
 	// unvettedLibrary is the library unvettedCatalog lists without vetting it.
 	unvettedLibrary = "/stranger/rules"
-	unvettedWarning = "This library has not been vetted. Be sure to review these rules carefully."
+	unvettedWarning = "This library has not been vetted. Be sure to review its skills and rules carefully."
 )
 
 // strangerRules is exampleRules, listed as stranger/rules and not vetted.
@@ -192,7 +192,7 @@ func TestUnvettedLibrariesAreReachedFromTheLibrariesPage(t *testing.T) {
 		t.Fatalf("got %d", resp.Code)
 	}
 	page := resp.Body.String()
-	assertShows(t, page, "These libraries have not been vetted. Be sure to review their rules carefully.", "rules Stranger's rules. stranger/rules · 2 rules ›")
+	assertShows(t, page, "These libraries have not been vetted. Be sure to review their skills and rules carefully.", "rules Stranger's rules. stranger/rules · 2 rules ›")
 	if got := rels(t, page, unvettedLibrary); !slices.Equal(got, []string{"nofollow"}) {
 		t.Errorf("the unvetted page links the library with rel %q, want nofollow", got)
 	}
@@ -601,7 +601,7 @@ func TestMyLibrariesShowsEachListingsState(t *testing.T) {
 		t.Fatalf("got %d, cached as %q", resp.StatusCode, resp.Header.Get("Cache-Control"))
 	}
 	page := body(t, resp)
-	assertShows(t, page, "My libraries , 4", "Listed by you · 4",
+	assertShows(t, page, "My libraries 4", "Listed by you · 4",
 		"new Checking someone/new · Rulemart is checking it on GitHub. You asked 1 minute ago.",
 		"broken Failed someone/broken · The repository has no release/<number> tags · Try again · Remove",
 		"rules Unvetted stranger/rules · Listed 2 Sep 2026 · Remove",

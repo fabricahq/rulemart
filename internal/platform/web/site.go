@@ -134,6 +134,11 @@ func isLoopback(host string) bool {
 // too on a library's own pages and in lists that include unvetted libraries.
 type Catalog interface {
 	HomePage(ctx context.Context) (views.HomePage, error)
+	// LibrarySkills returns the library owner/name, vetted or listed, with the stacks and skills its latest release
+	// publishes, or fails with app.ErrNotFound.
+	LibrarySkills(ctx context.Context, owner, name string) (views.LibrarySkills, error)
+	// AllSkills returns the skills of the vetted libraries, and with unvetted, of the listed ones too.
+	AllSkills(ctx context.Context, unvetted bool) ([]views.SkillCard, error)
 	// Libraries and GroupIndex find the libraries listings name too when unvetted is true.
 	Libraries(ctx context.Context, unvetted bool) ([]views.LibraryCard, error)
 	// UnvettedLibraries returns the libraries listings name that aren't vetted.
@@ -294,6 +299,7 @@ func (s *server) handler() http.Handler {
 	// rule's at least five, so only a browse page takes a library's address, browse/techs or browse/practices, and
 	// every other path reaches the library and rule pages.
 	handle("GET /libraries", s.libraries)
+	handle("GET "+skillsHref, s.skills)
 	handle("GET "+strings.TrimSuffix(browsePrefix, "/"), s.redirectToTechs)
 	handle("GET "+legacyGroupsHref, s.redirectToTechs)
 	for _, kind := range groupKinds {
@@ -360,6 +366,8 @@ func (s *server) handler() http.Handler {
 	handle("GET "+ownerAliasPrefix+"{login}", s.ownerAlias)
 	handle(ownerPattern, s.owner)
 	handle(libraryPattern, s.library)
+	handle(skillPattern, s.skill)
+	handle(stackPattern, s.stack)
 	handle(libraryGroupPattern, s.orAsset(s.libraryGroup))
 	handle(rulePattern, s.orAsset(s.rule))
 	handle(notFoundPattern, s.notFound)
@@ -381,6 +389,7 @@ const (
 // catchAllPatterns are the routes of the paths the site's own pages don't take.
 var catchAllPatterns = map[string]bool{
 	ownerPattern: true, libraryPattern: true, libraryGroupPattern: true, rulePattern: true, notFoundPattern: true,
+	skillPattern: true, stackPattern: true,
 }
 
 // withStaticFiles answers a request staticPattern takes with the static files, and every other request with next, the
@@ -414,6 +423,7 @@ func (s *server) withStaticFiles(next http.Handler) http.Handler {
 // library's page, such as browse/rules, g/techs, groups/techs, or libraries/rules.
 var siteSections = []string{
 	"browse", "g", "o", "groups", "libraries", "search", "unvetted", "about", "privacy", "faq", "feedback", "cart",
+	"skills",
 }
 
 // signInSections are the first segments of the routes that exist only when sign-in is available: the account pages,
@@ -561,8 +571,9 @@ func withQuery(target string, r *http.Request) string {
 	return target
 }
 
-// library shows a library's tab that the tab parameter names: its groups by default, with the ones the sel parameter
-// ticks, its rules, with its retired rules in place when the retired parameter is 1, or its releases, starting at the
+// library shows a library's tab that the tab parameter names: its stacks or skills by default, when it publishes them,
+// and otherwise its groups, with the ones the sel parameter ticks; its rules' groups, or with tab=rules every rule under its group,
+// with its retired rules in place when the retired parameter is 1; or its releases, starting at the
 // release the until parameter names, if any. With releases to compare in the from and to parameters, the releases tab
 // compares them.
 func (s *server) library(w http.ResponseWriter, r *http.Request) {
@@ -573,6 +584,11 @@ func (s *server) library(w http.ResponseWriter, r *http.Request) {
 		s.releaseComparison(w, r, owner, name)
 	case tab == releasesTab:
 		s.releases(w, r, owner, name)
+	case tab == stacksTab || tab == skillsTab || (tab == "" && !query.Has(selectionParam)):
+		if s.librarySkills(w, r, owner, name, tab) {
+			return
+		}
+		fallthrough
 	default:
 		page, err := s.catalog.LibraryPage(r.Context(), owner, name)
 		if !s.found(w, r, page.Library, "", err) {
@@ -695,7 +711,7 @@ func (s *server) rule(w http.ResponseWriter, r *http.Request) {
 	if !s.found(w, r, page.Library, page.Rule.Path, err) {
 		return
 	}
-	if tab != versionsTab {
+	if tab != versionsTab && tab != fileTab {
 		tab = contentTab
 	}
 	view, err := s.ruleView(r, page)

@@ -55,15 +55,19 @@ templ librariesPage(c chrome, libraries []libraryCard, unvetted, canList bool) {
 type libraryTab string
 
 const (
+	// groupsTab and rulesTab are the two views of the Rules tab: its groups, ?tab=groups, and every rule under its
+	// group, ?tab=rules.
 	groupsTab   libraryTab = "groups"
 	rulesTab    libraryTab = "rules"
 	releasesTab libraryTab = "releases"
 )
 
+
 // libraryPage shows a library's groups, with selection ticked, beside the box that adds them to the cart, or with
 // rulesTab its rules by group, with its retired rules in place when retired is true, beside its facts.
 templ libraryPage(c chrome, lib libraryView, contents libraryContents, current libraryTab, selection groupSelection, retired bool) {
 	@libraryFrame(c, head{title: lib.owner + "/" + lib.name + " · Rulemart", description: lib.summary(), filters: current == rulesTab}, lib, current, libraryAside(lib, current, selection)) {
+		@rulesViews(lib, current)
 		if current == rulesTab {
 			@allRules(lib, contents, retired)
 		} else {
@@ -73,7 +77,24 @@ templ libraryPage(c chrome, lib libraryView, contents libraryContents, current l
 	}
 }
 
-// libraryAside is what a library's page shows beside its tab: on the Groups tab, the box that adds the ticked groups,
+// rulesViews switches the Rules tab between the library's groups, which select whole groups for the cart, and every
+// rule under its group.
+templ rulesViews(lib libraryView, current libraryTab) {
+	<div class="mb-5 inline-flex gap-0.5 rounded-full border border-border p-0.5 text-[13px]" role="group" aria-label="Show rules">
+		@rulesViewLink(lib.groupsHref(), "By group", current != rulesTab)
+		@rulesViewLink(lib.allRulesHref(), "All rules", current == rulesTab)
+	</div>
+}
+
+templ rulesViewLink(href, name string, on bool) {
+	if on {
+		<a class="rounded-full bg-surface-header px-3 py-1 font-medium text-ink no-underline" href={ templ.SafeURL(href) } aria-current="page">{ name }</a>
+	} else {
+		<a class="rounded-full px-3 py-1 text-muted no-underline hover:text-ink" href={ templ.SafeURL(href) }>{ name }</a>
+	}
+}
+
+// libraryAside is what a library's page shows beside its tab: on the groups view, the box that adds the ticked groups,
 // selection, to the cart, then the library's facts.
 templ libraryAside(lib libraryView, current libraryTab, selection groupSelection) {
 	if current == groupsTab {
@@ -112,28 +133,26 @@ templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside 
 					}
 				</div>
 			</div>
-			@tabs([]tab{
-				{name: "Groups", href: lib.href, count: lib.groups, on: current == groupsTab},
-				{name: "All rules", href: lib.href + "?tab=rules", count: lib.rules, on: current == rulesTab},
-				{name: "Library releases", href: releasesHref(lib), count: lib.releases, on: current == releasesTab},
-			})
 			if aside != nil {
+				// The tabs head the content beside the aside, not the aside, which starts level with them.
 				<div class="grid grid-cols-[minmax(0,1fr)_300px] gap-9 max-wide:grid-cols-1">
 					<div class="min-w-0">
+						@tabs(libraryTabs(lib, current))
 						{ children... }
 					</div>
-					<aside class="grid content-start gap-[18px]">
+					<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
 						@aside
 					</aside>
 				</div>
 			} else {
+				@tabs(libraryTabs(lib, current))
 				{ children... }
 			}
 		</div>
 	}
 }
 
-// groupList lists one kind of group, as the prototype's Groups tab: each row a label that ticks the group, with
+// groupList lists one kind of group, as the groups view: each row a label that ticks the group, with
 // selection's ticked, for the Add to cart box of its library, which shades the row and marks its edge while ticked,
 // showing the group's icon, name, and ID, or its ID flagged as not canonical, a practice's blurb, the In cart badge
 // once the cart holds it, and its rules, leading to its page in the library with the selection.
@@ -187,7 +206,7 @@ templ groupList(kind string, lib libraryView, groups []groupView, selection grou
 
 // libraryGroupPage shows one group of a library, as the prototype's library group page: where it is, its icon and
 // name, its rules, the way back to the library's groups, and the Whole group box that adds the group to the cart.
-// selection is the groups the library's Groups tab ticks, which its links back carry.
+// selection is the groups the library's groups view ticks, which its links back carry.
 templ libraryGroupPage(c chrome, lib libraryView, g groupView, selection groupSelection) {
 	@layout(c, libraryHead(head{title: g.label.display() + " · " + lib.fullName() + " · Rulemart", description: lib.fullName() + ": " + plural(len(g.rules), g.label.display()+" rule", g.label.display()+" rules") + " for coding agents, in a trailguide library on Rulemart."}, lib)) {
 		<div class="page wrap">
@@ -219,7 +238,7 @@ templ libraryGroupPage(c chrome, lib libraryView, g groupView, selection groupSe
 							@ruleRow(r)
 						}
 					}
-					<a class="mt-6 inline-block text-[13px] text-muted hover:text-ink" href={ templ.SafeURL(lib.href + selection.query()) }>← Back to all groups in { lib.fullName() }</a>
+					<a class="mt-6 inline-block text-[13px] text-muted hover:text-ink" href={ templ.SafeURL(groupsBackHref(lib, selection)) }>← Back to all groups in { lib.fullName() }</a>
 				</div>
 				<aside class="grid content-start">
 					<div class="rounded-panel border border-border bg-paper p-[18px] wide:sticky wide:top-[84px]">
@@ -281,17 +300,20 @@ type ruleTab string
 
 const (
 	contentTab  ruleTab = "rule"
+	fileTab     ruleTab = "file"
 	versionsTab ruleTab = "versions"
 )
 
 // rulePage shows a rule's current version, or with versionsTab every version, newest first. A retired rule's page
 // shows how it was retired and its versions instead.
 templ rulePage(c chrome, r ruleView, current ruleTab) {
-	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", description: r.summary()}, r, current) {
+	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", description: r.summary()}, r, current, ruleAside(r, current)) {
 		if r.retired != nil {
 			@retiredRule(r)
 		} else if current == versionsTab {
 			@versions(r)
+		} else if current == fileTab {
+			@ruleFile(r)
 		} else {
 			@ruleContent(r)
 		}
@@ -301,7 +323,7 @@ templ rulePage(c chrome, r ruleView, current ruleTab) {
 // ruleFrame is every page about a rule: where it is in its library, its title, its star control while it's a current
 // rule of a vetted library, its tabs with current on while it's current, and the tab's content, under the warning when
 // the library isn't vetted.
-templ ruleFrame(c chrome, h head, r ruleView, current ruleTab) {
+templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Component) {
 	@layout(c, ruleHead(h, r)) {
 		<div class="page wrap">
 			if !r.library.vetted {
@@ -314,44 +336,62 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab) {
 					@notCanonical(flagSM)
 				}
 			}
-			<div class="flex flex-wrap items-start justify-between gap-6">
-				<div class="min-w-0">
-					<h1 class="title-xl max-w-[44rem]">{ r.title }</h1>
-					<div class="mt-2.5 flex flex-wrap items-center gap-x-[14px] gap-y-1.5 text-[13px] text-muted">
-						if r.retired != nil {
-							<span class="rounded-full border border-border-strong px-2.5 text-[12px] font-medium text-ink">Retired</span>
-							<span>Last version <span class="mono">{ r.version }</span></span>
-						} else {
-							@impactLink(r.impact)
-							<span class="mono" title="Latest version">{ r.version }</span>
-							for _, t := range r.tags {
-								<a class="text-faint no-underline underline-offset-3 hover:text-ink hover:underline" href={ templ.SafeURL(t.href) } title="Search this tag">#{ t.text }</a>
-							}
+			<div class="min-w-0 max-w-[48rem]">
+				<h1 class="title-xl flex items-start gap-3">
+					<span class="mt-1 shrink-0 text-ink">
+						@ruleIcon("size-9")
+					</span>
+					{ r.title }
+				</h1>
+				<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
+					<span class="mono text-faint">{ r.id }</span>
+					if r.retired != nil {
+						<span class="rounded-full border border-border-strong px-2.5 text-[12px] font-medium text-ink">Retired</span>
+						<span>Last version <span class="mono">{ r.version }</span></span>
+					} else {
+						@impactLink(r.impact)
+						for _, t := range r.tags {
+							<a class="text-faint no-underline underline-offset-3 hover:text-ink hover:underline" href={ templ.SafeURL(t.href) } title="Search this tag">#{ t.text }</a>
 						}
-					</div>
-					if r.retired == nil && r.star.shown {
-						// The prototype's engage row: Star, then Discuss, which comes with rulemart#27. Without a Star control, as
-						// in an unvetted library, it holds nothing yet, so it goes rather than leave a gap.
-						<div class="mt-[14px] flex min-h-8 flex-wrap items-center gap-2" data-engage>
-							@starControl(r.star)
-						</div>
+						if r.star.shown {
+							// The prototype's engage row, Star, then Discuss with rulemart#27, sits at the end of the badges.
+							<span class="inline-flex" data-engage>
+								@starControl(r.star)
+							</span>
+						}
 					}
 				</div>
-				if r.retired == nil {
-					@ruleCartControl(r)
-				}
 			</div>
 			// Discussion's tab comes between Rule and Versions with rulemart#27.
-			if r.retired == nil {
-				@tabs([]tab{
-					{name: "Rule", href: r.href, count: -1, on: current == contentTab},
-					{name: "Versions", href: r.href + "?tab=versions", count: len(r.versions), on: current == versionsTab},
-				})
+			if aside != nil {
+				// The tabs head the content beside the aside, not the aside, which starts level with them.
+				<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
+					<div class="min-w-0">
+						@ruleTabs(r, current)
+						{ children... }
+					</div>
+					<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
+						@aside
+					</aside>
+				</div>
 			} else {
-				<div class="mt-[26px]"></div>
+				@ruleTabs(r, current)
+				{ children... }
 			}
-			{ children... }
 		</div>
+	}
+}
+
+// ruleTabs are a current rule's tabs, with current on, or for a retired rule, the space they'd take.
+templ ruleTabs(r ruleView, current ruleTab) {
+	if r.retired == nil {
+		@tabs([]tab{
+			{name: "Overview", href: r.href, count: -1, on: current == contentTab},
+			{name: "Full rule", href: r.href + "?tab=file", count: -1, on: current == fileTab},
+			{name: "Versions", href: r.href + "?tab=versions", count: len(r.versions), on: current == versionsTab},
+		})
+	} else {
+		<div class="mt-[26px]"></div>
 	}
 }
 
@@ -373,9 +413,10 @@ templ ruleCrumbs(r ruleView) {
 	</div>
 }
 
-// libraryCrumb is a library at the start of a page's crumbs: its owner's avatar, with the check mark when Rulemart vets
+// libraryCrumb is a library at the start of a page's crumbs: the library icon, its owner's avatar, with the check mark when Rulemart vets
 // it, and its name, leading to href, its page.
 templ libraryCrumb(lib libraryView, href string) {
+	@libraryIcon("size-3.5 shrink-0 text-faint")
 	@libraryAvatar(lib.avatar, lib.owner, avatarSM, lib.vetted)
 	<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(href) }>{ lib.name }</a>
 }
@@ -401,7 +442,7 @@ templ retiredRule(r ruleView) {
 				@labelHeading("") {
 					<span id="last-text">Text of version <span class="mono tracking-normal normal-case">{ r.version }</span></span>
 				}
-				@githubLink(r.fileURL, "View on GitHub", r.fileName+" at "+r.version+" on GitHub")
+				@githubLink(r.fileURL, "View on GitHub", "View on GitHub: "+r.fileName+" at "+r.version)
 			</div>
 			<div class="prose mb-9 max-w-[52rem]">
 				@templ.Raw(r.html)
@@ -429,57 +470,148 @@ templ replacesNotes(r ruleView) {
 }
 
 // ruleContent is a current rule's Rule tab, as the prototype's: what it replaced, when to apply it and its text, and
-// beside them, the About panel, its assets, when it has any, and its facts.
+// beside them, its assets, when it has any, and its facts.
 templ ruleContent(r ruleView) {
+	{{ lead, intro, _, outline := ruleOutline(r.html) }}
 	@replacesNotes(r)
-	<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
-		<div class="prose min-w-0">
-			<div class="when-to-apply mb-5 border-l-2 border-border-strong py-0.5 pl-[14px] text-[14px] text-muted">
-				<b class="mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">When to apply</b>
-				if r.whenToReadHTML != "" {
-					@templ.Raw(r.whenToReadHTML)
-				} else {
-					{ r.whenToRead }
-				}
+	<div class="prose min-w-0">
+		if lead != "" {
+			<div class="rule-lead">
+				@templ.Raw(lead)
 			</div>
-			@templ.Raw(r.html)
-		</div>
-		<aside class="grid content-start gap-[18px]">
-			@ruleAbout(r)
-			if len(r.assets) > 0 {
-				@assetsPanel(r.assets)
-			}
-			<dl class="grid grid-cols-[minmax(0,1fr)] gap-[7px] text-[13px]">
-				@libraryOwnership(r.library)
-				@kv("File") {
-					// A long name keeps one line, cut from its start, so its end, which tells rules apart, shows, and the
-					// whole path shows on hover.
-					<span class="block truncate [direction:rtl]"><a class="font-mono text-[.86em]" href={ templ.SafeURL(r.fileURL) } title={ r.id + ".md" }><bdi>{ r.fileName }</bdi></a></span>
+		}
+		@whenToApply(r)
+		@templ.Raw(intro)
+		if len(outline) > 0 {
+			<h2 id="rule-sections">In the full rule</h2>
+			<ul>
+				for _, e := range outline {
+					if !e.nested && e.id != "overview" {
+						<li><a href={ templ.SafeURL(r.href + "?tab=file#" + e.id) }>{ e.text }</a></li>
+					}
 				}
-			</dl>
-		</aside>
+			</ul>
+		} else if lead == "" && intro == "" {
+			@templ.Raw(r.html)
+		}
 	</div>
 }
 
-// ruleAbout is a rule's About panel, as the prototype's: who publishes it, how fresh it is, and where to ask about it,
-// which leads to its library's issues on GitHub until Discuss comes with rulemart#27.
-templ ruleAbout(r ruleView) {
-	@sidePanel("About", "about", nil) {
-		<div class="grid gap-[14px] px-[18px] py-4">
-			<a class="group flex items-center gap-2.5 text-ink no-underline" href={ templ.SafeURL(r.library.href) }>
-				@libraryAvatar(r.library.avatar, r.library.owner, avatarMD, r.library.vetted)
-				<span class="grid min-w-0 gap-px">
-					<span class="text-[14px] font-medium underline-offset-3 group-hover:underline [overflow-wrap:anywhere]">{ r.library.name }</span>
-					<span class="text-[12px] text-faint">Published by { publisher(r.library.owner) }</span>
-				</span>
-			</a>
-			<div class="flex justify-between gap-3 border-t border-border pt-3 text-[13px]">
-				<span class="text-muted">Updated</span>
-				<span>{ r.updated }</span>
+// whenToApply is a rule's reading guidance, in a callout.
+templ whenToApply(r ruleView) {
+	<div class="when-to-apply mb-5 border-l-2 border-border-strong py-0.5 pl-[14px] text-[14px] text-muted">
+		<b class="mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">When to apply</b>
+		if r.whenToReadHTML != "" {
+			@templ.Raw(r.whenToReadHTML)
+		} else {
+			{ r.whenToRead }
+		}
+		if r.impactDescription != "" {
+			<b class="mt-2.5 mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">Why it matters</b>
+			<p>{ r.impactDescription }</p>
+		}
+	</div>
+}
+
+// ruleFile is a rule's Full rule tab: its whole text rendered, with an Overview heading over its intro so the table of
+// contents can lead to it, or with a switch that cart.js wires, its file as the library publishes it, with a Copy.
+templ ruleFile(r ruleView) {
+	{{ lead, _, rest, _ := ruleOutline(r.html) }}
+	@replacesNotes(r)
+	<div data-switch>
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+			if r.markdown != "" {
+				<div class="inline-flex gap-0.5 rounded-full border border-border p-0.5 text-[12.5px]" role="group" aria-label="Show" data-needs-script>
+					<button class={ segmentStyle } type="button" aria-pressed="true" data-switch-tab="rendered">Rendered</button>
+					<button class={ segmentStyle } type="button" aria-pressed="false" data-switch-tab="source">Source</button>
+				</div>
+			}
+			<span class="ml-auto">
+				@githubLink(r.fileURL, r.fileName, r.fileName+" on GitHub")
+			</span>
+		</div>
+		<div class="prose min-w-0" data-switch-pane="rendered">
+			if lead != "" {
+				<div class="rule-lead">
+					@templ.Raw(lead)
+				</div>
+			}
+			@whenToApply(r)
+			@templ.Raw(rest)
+		</div>
+		if r.markdown != "" {
+			<div data-switch-pane="source" hidden>
+				@commandBox("rule-file", r.markdown)
 			</div>
-			<div class="border-t border-border pt-3">
-				<p class="text-[13px] text-muted">Questions or suggestions? <a class="whitespace-nowrap" href={ templ.SafeURL(r.library.githubURL + "/issues") }>Ask on GitHub</a></p>
-			</div>
+		}
+	</div>
+}
+
+// ruleAside is beside a current rule's Rule tab: its install box, its assets, when it has any, and its facts. Other
+// tabs, and a retired rule's page, have none.
+func ruleAside(r ruleView, current ruleTab) templ.Component {
+	if r.retired != nil || current == versionsTab {
+		return nil
+	}
+	return ruleAsideContent(r, current == fileTab)
+}
+
+templ ruleAsideContent(r ruleView, withOutline bool) {
+	@ruleInstallPanel(r)
+	if len(r.assets) > 0 {
+		@assetsPanel(r.assets)
+	}
+	<dl class="grid grid-cols-[minmax(0,1fr)] gap-[7px] px-0.5 text-[13px]">
+		@libraryOwnership(r.library, false)
+		@kv("Version") {
+			<span class="mono">{ r.version }</span>
+		}
+		@kv("Group") {
+			<a href={ templ.SafeURL(libraryGroupHref(r.library.href, r.group.id)) }>{ r.group.display() }</a>
+		}
+		@kv("Updated") {
+			{ r.updated }
+		}
+		@kv("Source") {
+			// A long name keeps one line, cut from its start, so its end, which tells rules apart, shows, and the
+			// whole path shows on hover.
+			<span class="block truncate [direction:rtl]"><a class="font-mono text-[.86em]" href={ templ.SafeURL(r.fileURL) } title={ r.id + ".md" }><bdi>{ r.fileName }</bdi></a></span>
+		}
+	</dl>
+	<p class="px-0.5 text-[12.5px] text-faint">Questions or suggestions? <a class="whitespace-nowrap text-muted" href={ templ.SafeURL(r.library.githubURL + "/issues") }>Ask on GitHub</a></p>
+	if withOutline {
+		{{ _, _, _, outline := ruleOutline(r.html) }}
+		if len(outline) > 0 {
+			@ruleOutlineNav(outline)
+		}
+	}
+}
+
+// ruleOutlineNav is a rule's table of contents, beside it while it scrolls; menus.js marks the section in view. Where
+// the side column stacks under the rule, it's left out.
+templ ruleOutlineNav(outline []outlineEntry) {
+	<nav class="sticky top-20 border-t border-border-subtle pt-4 text-[13px] max-wide:hidden" aria-labelledby="rule-outline" data-outline>
+		<h2 id="rule-outline" class="mb-2 text-[11px] font-semibold tracking-[.1em] text-faint uppercase">On this page</h2>
+		<ul class="grid gap-1">
+			for _, e := range outline {
+				<li class={ templ.KV("pl-3", e.nested) }>
+					<a class={ "block border-l-2 border-transparent py-0.5 pl-2.5 text-muted no-underline hover:text-ink data-[current]:border-ink data-[current]:text-ink", templ.KV("text-[12.5px] text-faint", e.nested) } href={ templ.SafeURL("#" + e.id) }>{ e.text }</a>
+				</li>
+			}
+		</ul>
+	</nav>
+}
+
+// ruleInstallPanel is the box that installs a rule: Add to cart, which offers its group too, and for a vetted library,
+// a prompt for a coding agent and the commands that add the rule now.
+templ ruleInstallPanel(r ruleView) {
+	@sidePanel("Install", "install", nil) {
+		<div class="grid grid-cols-[minmax(0,1fr)] gap-3 px-[18px] py-4" data-switch>
+			@ruleCartControl(r)
+			if r.library.vetted {
+				{{ prompt, commands := ruleInstall(r) }}
+				@installNow("rule", prompt, commands)
+			}
 		</div>
 	}
 }
@@ -544,7 +676,7 @@ templ versionList(r ruleView) {
 	}
 }
 
-// releaseTagLink leads to a library release, named by its tag, on the Library releases tab.
+// releaseTagLink leads to a library release, named by its tag, on the Releases tab.
 templ releaseTagLink(href, tag string) {
 	<a class={ releaseTagClass } href={ templ.SafeURL(href) }>{ tag }</a>
 }

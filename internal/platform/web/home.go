@@ -1,28 +1,24 @@
-// The home page, and how it shapes what it reads into what it shows: the popular groups, each kind's tiles, the first
-// libraries, and where List your library leads.
+// The home page, and how it shapes what it reads into what it shows: its stacks and skills, each kind's tiles, the
+// first libraries, and where List your library leads.
 
 package web
 
 import (
 	"net/http"
-	"slices"
 )
 
 // homeLibraries is how many libraries the home page shows before leading to them all.
 const homeLibraries = 4
 
-// popularPerKind is how many groups of each kind the hero names as popular.
-const popularPerKind = 2
-
 // homeView is what the home page shows.
 type homeView struct {
-	// popular are the groups the hero names: the technologies and practices with the most rules, since Rulemart has no
-	// traffic data yet.
-	popular []groupSummaryView
 	// techs and practices are each kind's canonical groups, as tiles, by rule count.
 	techs, practices []groupSummaryView
 	// libraries are the first vetted libraries, in owner and name order.
 	libraries []libraryCard
+	// skills are the skills the home page features: libraries' own skills, recommended and required ones first.
+	stacks []featuredStack
+	skills []featuredSkill
 	// listHref is where List your library leads: the page that lists a library, signing in first when the visitor
 	// isn't, or how to get a library vetted when listing isn't available.
 	listHref string
@@ -31,7 +27,6 @@ type homeView struct {
 func newHomeView(libraries []libraryCard, index groupIndexView, listHref string) homeView {
 	techs, practices := byRuleCount(canonicalOnly(index.techs)), byRuleCount(canonicalOnly(index.practices))
 	return homeView{
-		popular:   slices.Concat(firstOf(techs, popularPerKind), firstOf(practices, popularPerKind)),
 		techs:     techs,
 		practices: practices,
 		libraries: firstOf(libraries, homeLibraries),
@@ -55,8 +50,14 @@ func (s *server) home(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
+	skills, err := s.catalog.AllSkills(r.Context(), false)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
 	cards := newLibraryCards(page.Libraries, false)
 	view := newHomeView(cards, newGroupIndexView(page.Groups, false, s.assets.iconURL), s.listYourLibraryHref(r))
+	view.stacks, view.skills = featuredStacks(skills)
 	s.render(w, r, http.StatusOK, homePage(s.pageChrome("/"), view))
 }
 

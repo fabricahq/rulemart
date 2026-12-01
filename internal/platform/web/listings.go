@@ -40,7 +40,7 @@ const (
 	unvettedOptInLabel = "Include unvetted libraries"
 	// unvettedWarningText heads every page of an unvetted library and the dialog that confirms adding its rules, and
 	// the about page quotes it.
-	unvettedWarningText = "This library has not been vetted. Be sure to review these rules carefully."
+	unvettedWarningText = "This library has not been vetted. Be sure to review its skills and rules carefully."
 	// listingsHref was the signed-in visitor's listings, which My libraries holds now, and redirects there.
 	// removeListingHref and retryListingHref act on the listing their listing parameter names, with POST; GET of
 	// removeListingHref asks first.

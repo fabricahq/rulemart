@@ -28,25 +28,38 @@ const (
 	TrailGuideLayout Layout = trailguide.Directory
 	// CodeRulesLayout is TrailGuideLayout in the directory's name from before Code Rules was renamed trailguide.
 	CodeRulesLayout Layout = trailguide.LegacyDirectory
+	// RulesLayout is library schema version 3's: groups live in rules/ and shared assets in rules/assets/ at the
+	// repository root, beside skills/, while the manifest, .trailguide/library.yaml, and change notes stay in
+	// .trailguide/.
+	RulesLayout Layout = "rules"
 )
+
+// rulesLibrary places files as a library of library schema version 3 does, for RulesLayout.
+var rulesLibrary = &trailguide.Library{SchemaVersion: 3}
 
 // ParseLayout returns the layout whose directory is text, as the catalog stores it.
 func ParseLayout(text string) (Layout, error) {
 	switch layout := Layout(text); layout {
-	case RootLayout, TrailGuideLayout, CodeRulesLayout:
+	case RootLayout, TrailGuideLayout, CodeRulesLayout, RulesLayout:
 		return layout, nil
 	}
 	return "", fmt.Errorf("unknown library layout %q", text)
 }
 
 // DetectLayout returns the layout of the release whose commit holds files, as trailguide reads it: RootLayout when the
-// root holds rule-library.yaml, or else the trailguide directory the commit has, .trailguide, or before the rename,
-// .code-rules. A commit that has neither is read in RootLayout, the layout every library had before.
+// root holds rule-library.yaml, RulesLayout when it holds .trailguide/library.yaml, which makes a repository a library
+// of library schema version 3 or later, or else the trailguide directory the commit has, .trailguide, or before the rename, .code-rules. A commit that has
+// neither is read in RootLayout, the layout every library had before.
 func DetectLayout(files Files) (Layout, error) {
 	if _, err := files.Open(trailguide.LegacyManifest); err == nil {
 		return RootLayout, nil
 	} else if !errors.Is(err, ErrFileMissing) {
 		return "", fmt.Errorf("%s: %v", trailguide.LegacyManifest, err)
+	}
+	if _, err := files.Open(trailguide.Directory + "/" + trailguide.LibraryFile); err == nil {
+		return RulesLayout, nil
+	} else if !errors.Is(err, ErrFileMissing) {
+		return "", fmt.Errorf("%s/%s: %v", trailguide.Directory, trailguide.LibraryFile, err)
 	}
 	for _, layout := range []Layout{TrailGuideLayout, CodeRulesLayout} {
 		// One file shows the directory is there; trailguide reads a commit's .code-rules/ only while it has no .trailguide/.
@@ -61,19 +74,42 @@ func DetectLayout(files Files) (Layout, error) {
 	return RootLayout, nil
 }
 
-// ManifestFile returns the repository path of the manifest, the file whose license the library declares.
+// ManifestFile returns the repository path of the manifest, the file whose license the library declares:
+// rule-library.yaml in RootLayout, .trailguide/library.yaml in RulesLayout, and otherwise the configuration in the
+// trailguide directory, whose library section is the manifest.
 func (l Layout) ManifestFile() string {
-	if l == RootLayout {
+	return l.RepositoryPath(l.manifest())
+}
+
+// manifest returns the library path of the layout's manifest.
+func (l Layout) manifest() string {
+	switch l {
+	case RootLayout:
 		return trailguide.LegacyManifest
+	case RulesLayout:
+		return trailguide.LibraryFile
 	}
-	return l.RepositoryPath(trailguide.Manifest)
+	return trailguide.Manifest
+}
+
+// ParseManifest returns the library that text, the manifest of a release in layout l other than RootLayout, declares,
+// with location naming it in errors: library.yaml in RulesLayout, and otherwise the library section of the
+// configuration, which is nil when there's none.
+func (l Layout) ParseManifest(text []byte, location string) (*trailguide.Library, error) {
+	if l == RulesLayout {
+		return trailguide.ParseLibraryFile(text, location)
+	}
+	return trailguide.ParseLibraryManifest(text, location)
 }
 
 // RepositoryPath returns where the library file, or directory, at library path file lives in the repository, such as
 // .trailguide/rules/techs/go/return-errors.md for techs/go/return-errors.md in TrailGuideLayout.
 func (l Layout) RepositoryPath(file string) string {
-	if l == RootLayout {
+	switch l {
+	case RootLayout:
 		return file
+	case RulesLayout:
+		return rulesLibrary.RepositoryPath(file)
 	}
 	repository := trailguide.RepositoryPath(file)
 	if inside, found := strings.CutPrefix(repository, trailguide.Directory+"/"); found {
@@ -88,6 +124,8 @@ func (l Layout) LibraryPath(file string) (string, bool) {
 	switch l {
 	case RootLayout:
 		return file, true
+	case RulesLayout:
+		return rulesLibrary.LibraryPath(file)
 	case CodeRulesLayout:
 		if inside, found := strings.CutPrefix(file, string(l)+"/"); found {
 			file = trailguide.Directory + "/" + inside
@@ -101,12 +139,12 @@ func (l Layout) LibraryPath(file string) (string, bool) {
 // ResolveLink returns the repository file that destination, a link or image in the library file at library path
 // from, names, and the query and fragment to keep after it. A relative destination resolves against the directory of
 // from's repository path, and one that starts with / against the directory that holds the library: the repository's
-// root in RootLayout, and the trailguide directory otherwise, as trailguide resolves it. target is empty for the root,
+// root in RootLayout and RulesLayout, and the trailguide directory otherwise, as trailguide resolves it. target is empty for the root,
 // including for destinations that climb above it. ok is false for a destination that isn't a path in the repository:
 // one with a scheme or host, or only a query or fragment.
 func (l Layout) ResolveLink(from, destination string) (target, suffix string, ok bool) {
 	target, suffix, rooted, ok := resolveLink(l.RepositoryPath(from), destination)
-	if ok && rooted && l != RootLayout {
+	if ok && rooted && l != RootLayout && l != RulesLayout {
 		target = path.Join(string(l), target)
 	}
 	return target, suffix, ok

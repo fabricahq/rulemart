@@ -30,7 +30,7 @@ func TestFAQAnswersEachQuestionAndLeadsToFeedback(t *testing.T) {
 		"Anyone with write access to a public trailguide library on GitHub can list it, signed in.")
 	questions := []string{
 		"What is Rulemart?", "Can I use Rulemart with any project?", "What is trailguide?", "How do I use Rulemart?",
-		"What are rules, groups, and libraries?", "Should I stay in sync with a rule or fork it?", "How are rules versioned?",
+		"What are rules, groups, and libraries?", "What do Required, Recommended, and Available mean?", "Should I stay in sync with a rule or fork it?", "How are rules versioned?",
 		"Who can publish a library?", "Do I need a Rulemart account?", "How do I give feedback?",
 	}
 	if got := summaries(t, page); !slices.Equal(got, questions) {
@@ -54,7 +54,7 @@ func TestFAQAnswersEachQuestionAndLeadsToFeedback(t *testing.T) {
 		"Ask us":              "/feedback",
 		"feedback page":       "/feedback",
 		"unvetted libraries":  "/unvetted",
-		"trailguide":         "https://trailguide.fabricahq.com",
+		"trailguide":          "https://trailguide.fabricahq.com",
 		"semantic versioning": "https://trailguide.fabricahq.com/reference/rule-versions/#choose-a-version-change",
 	} {
 		if got := links(t, page, text); !slices.Contains(got, want) {

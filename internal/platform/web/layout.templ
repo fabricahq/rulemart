@@ -274,7 +274,7 @@ templ socialCard(c chrome, h head) {
 	<meta property="og:image" content={ c.socialImage }/>
 	<meta property="og:image:width" content="1200"/>
 	<meta property="og:image:height" content="630"/>
-	<meta property="og:image:alt" content="Rulemart: agent coding best practices, off the shelf"/>
+	<meta property="og:image:alt" content="Rulemart: browse and install agent skills and rules"/>
 	<meta name="twitter:card" content="summary_large_image"/>
 }
 
@@ -295,9 +295,9 @@ templ header(h head) {
 				<a class="text-ink no-underline" href="/" aria-label="Rulemart home">Rulemart</a>
 			</div>
 			<form class="relative max-w-[360px] flex-1 max-narrow:hidden" action={ templ.SafeURL(searchHref) } method="get" role="search">
-				<label class="sr-only" for="header-search">Search rules</label>
+				<label class="sr-only" for="header-search">Search skills and rules</label>
 				@searchIcon("pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-faint")
-				<input id="header-search" class="w-full rounded-full border border-border bg-surface py-[7px] pr-[14px] pl-[34px] text-[13.5px] leading-[1.65] text-ink placeholder:text-faint hover:border-border-strong focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_1px_var(--focus)] focus-visible:outline-none" type="search" name="q" value={ h.query } placeholder="Search rules" maxlength={ strconv.Itoa(domain.MaxSearchQueryLength) } autocomplete="off"/>
+				<input id="header-search" class="w-full rounded-full border border-border bg-surface py-[7px] pr-[14px] pl-[34px] text-[13.5px] leading-[1.65] text-ink placeholder:text-faint hover:border-border-strong focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_1px_var(--focus)] focus-visible:outline-none" type="search" name="q" value={ h.query } placeholder="Search skills and rules" maxlength={ strconv.Itoa(domain.MaxSearchQueryLength) } autocomplete="off"/>
 			</form>
 			// The nav is the sections menu's frame, so the menu's right edge is the content edge, as the account menu's is.
 			<nav class="relative ml-auto flex items-center gap-5 text-[14px] max-narrow:gap-1 max-tiny:gap-0" aria-label="Rulemart">
@@ -306,7 +306,7 @@ templ header(h head) {
 				}
 				@sectionsMenu(h.section)
 				if !h.searchPage {
-					<a class="grid size-11 place-items-center rounded-full text-muted no-underline hover:bg-surface hover:text-ink narrow:hidden" href={ templ.SafeURL(searchHref) } aria-label="Search rules" title="Search rules">
+					<a class="grid size-11 place-items-center rounded-full text-muted no-underline hover:bg-surface hover:text-ink narrow:hidden" href={ templ.SafeURL(searchHref) } aria-label="Search skills and rules" title="Search skills and rules">
 						@searchIcon("size-5")
 					</a>
 				}
@@ -322,6 +322,7 @@ type headerLink struct{ href, name string }
 
 // headerLinks are the header's links to the parts of the site, in order.
 var headerLinks = []headerLink{
+	{skillsHref, "Skills"},
 	{techsKind.href(), "Techs"},
 	{practicesKind.href(), "Practices"},
 	{librariesHref, "Libraries"},

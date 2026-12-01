@@ -101,6 +101,40 @@ func (q *Queries) DeleteRulesExcept(ctx context.Context, arg DeleteRulesExceptPa
 	return result.RowsAffected(), nil
 }
 
+const deleteSkillsExcept = `-- name: DeleteSkillsExcept :execrows
+DELETE FROM skills WHERE library_id = $1 AND NOT (name = ANY ($2::text[]))
+`
+
+type DeleteSkillsExceptParams struct {
+	LibraryID int64
+	Names     []string
+}
+
+func (q *Queries) DeleteSkillsExcept(ctx context.Context, arg DeleteSkillsExceptParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteSkillsExcept, arg.LibraryID, arg.Names)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const deleteStacksExcept = `-- name: DeleteStacksExcept :execrows
+DELETE FROM stacks WHERE library_id = $1 AND NOT (name = ANY ($2::text[]))
+`
+
+type DeleteStacksExceptParams struct {
+	LibraryID int64
+	Names     []string
+}
+
+func (q *Queries) DeleteStacksExcept(ctx context.Context, arg DeleteStacksExceptParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteStacksExcept, arg.LibraryID, arg.Names)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const deleteVersion = `-- name: DeleteVersion :execrows
 DELETE FROM rule_versions WHERE id = $1
 `
@@ -583,6 +617,118 @@ func (q *Queries) UpsertRule(ctx context.Context, arg UpsertRuleParams) (int64, 
 		arg.RetiredInReleaseID,
 		arg.ReplacedBy,
 		arg.RetirementSummaries,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const upsertSkill = `-- name: UpsertSkill :execrows
+INSERT INTO skills (library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown,
+                    markdown_html, source_path, built_path, curated, origin_source, origin_repository, origin_id, origin_ref,
+                    origin_reason, uses, rules, history)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+        $12, $13, $14, $15, $16, $17, $18, $19,
+        $20, $21, $22, $23)
+ON CONFLICT (library_id, name) DO UPDATE SET
+    skill_id = excluded.skill_id, stack = excluded.stack, level = excluded.level, title = excluded.title,
+    description = excluded.description, skill_type = excluded.skill_type, version = excluded.version,
+    html = excluded.html, markdown = excluded.markdown, markdown_html = excluded.markdown_html,
+    source_path = excluded.source_path,
+    built_path = excluded.built_path, curated = excluded.curated, origin_source = excluded.origin_source,
+    origin_repository = excluded.origin_repository, origin_id = excluded.origin_id, origin_ref = excluded.origin_ref,
+    origin_reason = excluded.origin_reason, uses = excluded.uses, rules = excluded.rules, history = excluded.history
+WHERE (skills.skill_id, skills.stack, skills.level, skills.title, skills.description, skills.skill_type,
+       skills.version, skills.html, skills.markdown, skills.markdown_html, skills.source_path, skills.built_path, skills.curated,
+       skills.origin_source, skills.origin_repository, skills.origin_id, skills.origin_ref, skills.origin_reason,
+       skills.uses, skills.rules, skills.history)
+    IS DISTINCT FROM (excluded.skill_id, excluded.stack, excluded.level, excluded.title, excluded.description,
+       excluded.skill_type, excluded.version, excluded.html, excluded.markdown, excluded.markdown_html, excluded.source_path,
+       excluded.built_path, excluded.curated, excluded.origin_source, excluded.origin_repository, excluded.origin_id,
+       excluded.origin_ref, excluded.origin_reason, excluded.uses, excluded.rules, excluded.history)
+`
+
+type UpsertSkillParams struct {
+	LibraryID        int64
+	Name             string
+	SkillID          string
+	Stack            string
+	Level            string
+	Title            string
+	Description      string
+	SkillType        string
+	Version          string
+	Html             string
+	Markdown         string
+	MarkdownHtml     string
+	SourcePath       string
+	BuiltPath        string
+	Curated          bool
+	OriginSource     string
+	OriginRepository string
+	OriginID         string
+	OriginRef        string
+	OriginReason     string
+	Uses             []string
+	Rules            []string
+	History          []byte
+}
+
+func (q *Queries) UpsertSkill(ctx context.Context, arg UpsertSkillParams) (int64, error) {
+	result, err := q.db.Exec(ctx, upsertSkill,
+		arg.LibraryID,
+		arg.Name,
+		arg.SkillID,
+		arg.Stack,
+		arg.Level,
+		arg.Title,
+		arg.Description,
+		arg.SkillType,
+		arg.Version,
+		arg.Html,
+		arg.Markdown,
+		arg.MarkdownHtml,
+		arg.SourcePath,
+		arg.BuiltPath,
+		arg.Curated,
+		arg.OriginSource,
+		arg.OriginRepository,
+		arg.OriginID,
+		arg.OriginRef,
+		arg.OriginReason,
+		arg.Uses,
+		arg.Rules,
+		arg.History,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const upsertStack = `-- name: UpsertStack :execrows
+INSERT INTO stacks (library_id, name, title, summary, html)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (library_id, name) DO UPDATE SET title = excluded.title, summary = excluded.summary, html = excluded.html
+WHERE (stacks.title, stacks.summary, stacks.html) IS DISTINCT FROM (excluded.title, excluded.summary, excluded.html)
+`
+
+type UpsertStackParams struct {
+	LibraryID int64
+	Name      string
+	Title     string
+	Summary   string
+	Html      string
+}
+
+func (q *Queries) UpsertStack(ctx context.Context, arg UpsertStackParams) (int64, error) {
+	result, err := q.db.Exec(ctx, upsertStack,
+		arg.LibraryID,
+		arg.Name,
+		arg.Title,
+		arg.Summary,
+		arg.Html,
 	)
 	if err != nil {
 		return 0, err

@@ -26,7 +26,7 @@ func TestSearchPageGroupsItsRulesUnderTheirGroups(t *testing.T) {
 	words := get(t, handler, "/search?q=errors+handling").Body.String()
 
 	assertShows(t, page,
-		"Search Rules matching “errors”",
+		"Search Results for “errors”",
 		"Libraries example/ rules 1 other/ go-rules 1 Kind Technologies Practices Impact",
 		"2 rules in 2 libraries Best match Most starred Newest",
 		"Go techs/go 3 Return errors with context HIGH example/rules",
@@ -70,7 +70,7 @@ func TestSearchPageListsEveryRuleAndSaysWhenNoneMatch(t *testing.T) {
 	if !strings.Contains(all, "<title>All rules · Search · Rulemart</title>") {
 		t.Error("the title doesn't say it lists every rule")
 	}
-	assertShows(t, none, "Rules matching “nothing”", "No rules match. Try a broader word, or tell us what you were looking for .")
+	assertShows(t, none, "Results for “nothing”", "No rules match. Try a broader word, or tell us what you were looking for .")
 	if strings.Contains(visibleText(t, none), "0 rules") {
 		t.Error("the empty search counts no rules beside saying none match")
 	}
@@ -163,5 +163,26 @@ func TestSearchMarksTheQuerysWordsInResultTitles(t *testing.T) {
 	}
 	if strings.Contains(all, "<mark>") {
 		t.Error("every rule's list marks words without a query")
+	}
+}
+
+// Search's Show filter leaves out what it doesn't name: here rules, so only the matching skills and stacks show, and
+// the rule filters stay under their own heading.
+func TestSearchShowsOnlyTheKindsItsShowFilterNames(t *testing.T) {
+	page := get(t, newSite(t, newBrowsingCatalog()), "/search?q=errors&show=stacks%2Cskills").Body.String()
+
+	assertShows(t, page, "Show Stacks Skills Rules Rules Libraries")
+	if strings.Contains(visibleText(t, page), "Return errors with context") {
+		t.Error("the search shows rules its Show filter leaves out")
+	}
+}
+
+// Search's Show filter, naming only skills and stacks, asks for a word when there's no query, rather than say nothing
+// matches.
+func TestSearchForSkillsWithoutAQueryAsksForAWord(t *testing.T) {
+	text := visibleText(t, get(t, newSite(t, newBrowsingCatalog()), "/search?show=stacks%2Cskills").Body.String())
+
+	if !strings.Contains(text, "Type a word to search skills and stacks") || strings.Contains(text, "No skills or stacks match") {
+		t.Errorf("the search doesn't ask for a word:\n%s", text)
 	}
 }

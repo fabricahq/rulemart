@@ -48,6 +48,18 @@ templ filterForm(v ruleListView) {
 		for _, p := range v.formParams() {
 			<input type="hidden" name={ p.name } value={ p.value }/>
 		}
+		// Search shows stacks and skills too, so it chooses which, and heads the rest, which filter rules, Rules.
+		if v.page.OffersKind() {
+			@filterGroup("Show", "") {
+				for _, kind := range domain.ShowKinds {
+					<label class={ filterLabel, templ.KV("font-medium text-ink", len(v.choices.Filters.Show) > 0 && v.choices.Filters.Shows(kind)) }>
+						<input class={ filterInput } type="checkbox" name={ domain.ShowParam } value={ kind } checked?={ v.choices.Filters.Shows(kind) }/>
+						{ showName(kind) }
+					</label>
+				}
+			}
+			<p class="mb-3 border-t border-border-subtle pt-4 text-[13px] font-semibold text-ink max-wide:col-span-full">Rules</p>
+		}
 		// My libraries comes first, for a signed-in visitor. Each library shows its owner's avatar and its repository's
 		// name, its owner said on hover and to screen readers. Each row is in stronger type while it's ticked.
 		if len(v.libraryFilters) > 0 || v.choices.Filters.Mine {
@@ -92,7 +104,11 @@ templ filterForm(v ruleListView) {
 				@optInCheckbox(domain.RetiredParam, "Show retired rules", v.choices.Retired)
 			}
 		}
-		// Its one long label takes the whole width where the sidebar has two columns.
+		// Its one long label takes the whole width where the sidebar has two columns. On search, it applies to skills too, so
+		// it stands apart from the rule filters.
+		if v.page.OffersKind() {
+			<div class="mb-4 border-t border-border-subtle max-wide:col-span-full"></div>
+		}
 		@filterGroup("Unvetted", "max-wide:col-span-full") {
 			@optInCheckbox(domain.UnvettedParam, unvettedOptInLabel, v.choices.Unvetted)
 			<p class="mt-0.5 pl-[28px] text-[12px] leading-[1.45] text-faint">

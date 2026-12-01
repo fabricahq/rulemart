@@ -6,11 +6,11 @@
   </picture>
 </h1>
 
-<h3 align="center">Agent coding best practices, off the shelf.</h3>
+<h3 align="center">Browse and install agent skills and rules.</h3>
 
 <p align="center">
-  Find the engineering rules other teams wrote for their coding agents, see who publishes them, and add them to your
-  project with one prompt, so your agent follows proven practices from the first line it writes.
+  Find the skills and engineering rules other teams wrote for their coding agents, see who publishes them, and add
+  them to your project with one prompt, so your agent follows proven practices from the first line it writes.
 </p>
 
 <p align="center">
@@ -32,28 +32,31 @@ wrong things, and repeat mistakes you have already corrected in review. [trailgu
 fixes that by giving your agent your team's rules before it writes code. But writing a good set of rules from scratch,
 for every technology you use, is slow work that other teams have already done.
 
-Rulemart is the catalog of those rules. Teams publish their rules as trailguide libraries on GitHub, and Rulemart
-shows each library's rules, who publishes it, and how each rule changed over time.
+Rulemart is the catalog of those skills and rules. Teams publish them as trailguide libraries on GitHub, and Rulemart
+shows each library's skills, grouped into stacks, and its rules, who publishes it, and how each changed over time. A
+skill's page shows what it does, which skills and rules it uses, where a fork came from, and the commands that
+install it, `trailguide project add source <name> --repository <url> --skills skills/<name>` and
+`trailguide project sync`, which need trailguide 0.10.0 or later.
 
 | Without Rulemart | With Rulemart |
 | --- | --- |
 | Write every rule yourself | Pick rules other teams proved |
 | Agent skills bundle many practices in one file | Each rule is one practice, so you adopt exactly what fits |
-| Skills change under you, with no versions | Each rule is versioned, and updates show what changed |
+| Skills change under you, with nothing to show what changed | Each skill and rule is versioned, and updates show what changed |
 | Skills help only when the agent picks one for a task | Rules apply to every change, so code comes out right the first time and review checks the same standard |
 
 ## Quick start
 
 You need a Git repository and a coding agent that can run commands in it, such as Claude Code or Codex, or a
 terminal to run them yourself. The prompt installs [trailguide](https://trailguide.fabricahq.com/start-here/install/)
-0.4.0 or later if the project doesn't use it yet.
+0.10.0 or later if the project doesn't use it yet.
 
 1. Open [rulemart.fabricahq.com](https://rulemart.fabricahq.com) and search for what your project uses, or browse
-   **Techs** and **Practices**.
-2. Open a rule to read it, its versions, and what changed between them. Its library's page shows the library's
-   groups, every rule, and its releases.
-3. Add what you want to your cart, which needs no account: a single rule, or a rule's whole group. Picking the
-   groups on a library's page adds several at once.
+   **Skills**, **Techs**, and **Practices**.
+2. Open a skill or rule to read it, its versions, and what changed between them. Its library's page shows the
+   library's stacks, skills, rules, and releases.
+3. Add what you want to your cart, which needs no account: a skill, a whole stack of skills, a single rule, or a
+   rule's whole group. Ticking groups on a library's Rules tab adds several at once.
 4. Open the cart. Choose for each rule whether it stays in sync with its library or is forked into your project,
    and enter your project's GitHub repository if you like, so the prompt names it. Signed in, pick one of your
    projects instead, each listed with the libraries it uses.
@@ -66,7 +69,7 @@ Checkout pins nothing by default: the rules you keep in sync move to newer versi
 `trailguide project update`, which previews each change first. To hold a library at one release instead, the Commands
 tab's footnote says how to add `--ref release/<number>` to its `add source` command.
 
-Your project now has `.trailguide/_managed/generated/RULES.md`, the index your agent reads before it works, listing
+Your project now has `.trailguide/RULES.md`, the index your agent reads before it works, listing
 the rules you picked. [trailguide's guide](https://trailguide.fabricahq.com) covers what comes next: adding your own
 rules, overriding a library's, and updating to newer versions.
 

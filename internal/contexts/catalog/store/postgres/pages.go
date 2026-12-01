@@ -71,7 +71,7 @@ func (s *Store) OwnerLibraries(ctx context.Context, vetted []domain.LibraryKey, 
 		for i, row := range rows {
 			cards[i] = views.LibraryCard{
 				Owner: row.Owner, Name: row.Name, Description: row.Description, OwnerAvatarURL: row.OwnerAvatarUrl,
-				Rules: int(row.RuleCount), Vetted: true,
+				Rules: int(row.RuleCount), Skills: int(row.SkillCount), Vetted: true,
 			}
 		}
 		return nil
@@ -95,7 +95,7 @@ func (s *Store) UnvettedLibraries(ctx context.Context, vetted []domain.LibraryKe
 		for i, row := range rows {
 			cards[i] = views.LibraryCard{
 				Owner: row.Owner, Name: row.Name, Description: row.Description, OwnerAvatarURL: row.OwnerAvatarUrl,
-				Rules: int(row.RuleCount),
+				Rules: int(row.RuleCount), Skills: int(row.SkillCount),
 			}
 		}
 		return nil
@@ -135,7 +135,7 @@ func libraries(ctx context.Context, q *catalogdb.Queries, vetted []domain.Librar
 	for i, row := range rows {
 		cards[i] = views.LibraryCard{
 			Owner: row.Owner, Name: row.Name, Description: row.Description, OwnerAvatarURL: row.OwnerAvatarUrl,
-			Rules: int(row.RuleCount), Vetted: row.Vetted,
+			Rules: int(row.RuleCount), Skills: int(row.SkillCount), Vetted: row.Vetted,
 		}
 	}
 	return cards, nil
@@ -315,7 +315,7 @@ func libraryRulePage(ctx context.Context, q *catalogdb.Queries, lib views.Librar
 	}
 	page := views.RulePage{Library: lib, Rule: views.Rule{
 		Path: r.Path, Group: r.GroupPath, Title: r.Title.String, Impact: r.Impact.String,
-		WhenToRead: r.WhenToRead.String, WhenToReadHTML: r.WhenToReadHtml, HTML: r.Html.String, Tags: r.Tags,
+		WhenToRead: r.WhenToRead.String, WhenToReadHTML: r.WhenToReadHtml, HTML: r.Html.String, Markdown: r.Markdown, ImpactDescription: r.ImpactDescription, Tags: r.Tags,
 		Version: version(r.Major, r.Minor, r.Patch),
 		Release: int(r.Release), PublishedAt: r.PublishedAt.Time,
 	}, Links: links}
@@ -627,7 +627,8 @@ func library(ctx context.Context, q *catalogdb.Queries, vetted []domain.LibraryK
 		Vetted: row.Vetted, Owner: row.Owner, Name: row.Name, Description: row.Description, OwnerAvatarURL: row.OwnerAvatarUrl,
 		LicenseExpression: row.LicenseExpression.String, LicenseFile: row.LicenseFile.String,
 		LatestRelease: int(row.LatestRelease), LatestTaggedAt: row.LatestTaggedAt.Time, Layouts: layouts,
-		Groups: int(row.GroupCount), Rules: int(row.RuleCount), AddedBy: row.AddedBy, AddedAt: row.AddedAt.Time,
+		Groups: int(row.GroupCount), Rules: int(row.RuleCount), Skills: int(row.SkillCount), Stacks: int(row.StackCount), AddedBy: row.AddedBy,
+		AddedAt: row.AddedAt.Time, SkillsKnown: row.SkillsKnown, RequiredSkills: row.RequiredSkills,
 	}, row.ID, nil
 }
 

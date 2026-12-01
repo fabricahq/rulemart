@@ -270,6 +270,10 @@ func (failingPages) LibraryPage(_ context.Context, owner, name string) (views.Li
 	return views.LibraryPage{}, fmt.Errorf("load library %s/%s: connection refused", owner, name)
 }
 
+func (failingPages) LibrarySkills(_ context.Context, owner, name string) (views.LibrarySkills, error) {
+	return views.LibrarySkills{}, fmt.Errorf("load library %s/%s: connection refused", owner, name)
+}
+
 func (failingPages) RulePage(_ context.Context, owner, name, rulePath string) (views.RulePage, error) {
 	return views.RulePage{}, fmt.Errorf("load rule %s/%s/%s: connection refused", owner, name, rulePath)
 }

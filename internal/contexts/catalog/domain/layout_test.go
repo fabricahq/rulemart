@@ -52,6 +52,7 @@ func TestLayoutLibraryPath_LeavesOutFilesTheLibraryDoesNotPublish(t *testing.T) 
 func TestLayoutManifestFile_NamesEachLayoutsManifest(t *testing.T) {
 	for layout, want := range map[Layout]string{
 		RootLayout: "rule-library.yaml", TrailGuideLayout: ".trailguide/config.yaml", CodeRulesLayout: ".code-rules/config.yaml",
+		RulesLayout: ".trailguide/library.yaml",
 	} {
 		if got := layout.ManifestFile(); got != want {
 			t.Errorf("%q.ManifestFile() = %q, want %q", layout, got, want)
@@ -67,8 +68,10 @@ func TestDetectLayout_FindsWhereTheReleaseKeepsTheLibrary(t *testing.T) {
 		"rule-library.yaml at the root": {library(files{"techs/go/return-errors.md": ""}), RootLayout},
 		// A library in the earlier layout could be a project too, whose files were in .trailguide/.
 		"rule-library.yaml beside a project's files": {library(files{".trailguide/config.yaml": ""}), RootLayout},
-		"the trailguide directory":                  {files{".trailguide/config.yaml": "", "LICENSE": ""}, TrailGuideLayout},
+		"the trailguide directory":                   {files{".trailguide/config.yaml": "", "LICENSE": ""}, TrailGuideLayout},
 		"the directory before the rename":            {files{".code-rules/config.yaml": "", "LICENSE": ""}, CodeRulesLayout},
+		// library.yaml makes a repository a library of schema version 3 or later, whatever its configuration says.
+		"library.yaml": {files{".trailguide/library.yaml": "", ".trailguide/config.yaml": "", "rules/techs/go/x.md": ""}, RulesLayout},
 		// trailguide reads .code-rules/ only while there's no .trailguide/.
 		"both directories":    {files{".trailguide/rules/techs/go/x.md": "", ".code-rules/config.yaml": ""}, TrailGuideLayout},
 		"no library at all":   {files{"README.md": ""}, RootLayout},
@@ -115,12 +118,12 @@ func TestLayoutResolveLibraryLink_ResolvesFromWhereTheFileLives(t *testing.T) {
 }
 
 func TestParseLayout_AcceptsOnlyTheLayoutsTheCatalogStores(t *testing.T) {
-	for _, text := range []string{"", ".trailguide", ".code-rules"} {
+	for _, text := range []string{"", ".trailguide", ".code-rules", "rules"} {
 		if got, err := ParseLayout(text); err != nil || string(got) != text {
 			t.Errorf("ParseLayout(%q) = %q, %v", text, got, err)
 		}
 	}
-	for _, text := range []string{"trailguide", ".trailguide/", "rules"} {
+	for _, text := range []string{"trailguide", ".trailguide/", "rules/"} {
 		if _, err := ParseLayout(text); err == nil {
 			t.Errorf("ParseLayout(%q) succeeded, want an error", text)
 		}

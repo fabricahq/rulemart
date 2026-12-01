@@ -232,7 +232,7 @@ func TestTheDashboardsProjectsTabShowsTheLibrariesTheVisitorsProjectsUse(t *test
 	assertShows(t, page,
 		"Libraries your projects use rules · 2 projects octocat/api · 1 rule update · octocat/billing (private) · up to date",
 		"Public repos only · read from GitHub 3 minutes ago · Refresh · Include private projects",
-		"Read from each project's .trailguide/generated/provenance.json .")
+		"Read from each project's .trailguide/lock.json .")
 }
 
 // My libraries and Projects lead with their lists, then what adds to them, and end with one line on the read of GitHub:
@@ -241,7 +241,7 @@ func TestTheDashboardsListsComeBeforeTheirPrompts(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
 	for target, order := range map[string][]string{
 		"/me":              {"Libraries you and your organizations publish", "+ Add a library", "Public repos only · read from GitHub"},
-		"/me?tab=projects": {"Libraries your projects use", "Public repos only · read from GitHub", "provenance.json"},
+		"/me?tab=projects": {"Libraries your projects use", "Public repos only · read from GitHub", "lock.json"},
 	} {
 		text := visibleText(t, site.get(t, target))
 		last := -1
@@ -262,7 +262,7 @@ func TestTheDashboardsListsComeBeforeTheirPrompts(t *testing.T) {
 func TestEachDashboardTabShowsOnlyItsOwnContent(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
 	libraries := []string{"Libraries you and your organizations publish", "+ Add a library"}
-	projects := []string{"Libraries your projects use", "provenance.json"}
+	projects := []string{"Libraries your projects use", "lock.json"}
 	stars := []string{"You haven't starred any rules yet."}
 	account := []string{"GitHub user ID", "Account created", "Sign out everywhere", "Delete my account"}
 	gitHub := []string{"Public repos only", "read from GitHub"}
@@ -282,7 +282,7 @@ func TestEachDashboardTabShowsOnlyItsOwnContent(t *testing.T) {
 		page := site.get(t, tc.target)
 		text := visibleText(t, page)
 
-		assertShows(t, page, "My libraries , 2 Projects , 1 Starred rules , 0 Account")
+		assertShows(t, page, "My libraries 2 Projects 1 Starred rules 0 Account")
 		if got := currentTabs(t, page); !slices.Equal(got, []string{tc.tab}) {
 			t.Errorf("%s marks %q as the current tab, want %q", tc.target, got, tc.tab)
 		}
@@ -318,7 +318,7 @@ func TestTheDashboardHasNoProjectsTabWithoutGitHub(t *testing.T) {
 
 	page := site.get(t, "/me?tab=projects")
 
-	assertShows(t, page, "My libraries , 0 Starred rules , 0 Account", "Libraries you and your organizations publish")
+	assertShows(t, page, "My libraries 0 Starred rules 0 Account", "Libraries you and your organizations publish")
 	if text := visibleText(t, page); strings.Contains(text, "Projects") || strings.Contains(text, "Libraries your projects use") {
 		t.Errorf("without GitHub, the dashboard offers projects:\n%s", text)
 	}
@@ -337,7 +337,7 @@ func currentTabs(t *testing.T, page string) []string {
 	var names []string
 	for n := range doc.Descendants() {
 		if n.Type == html.ElementNode && n.Data == "a" && attribute(n, "aria-current") == "page" && n.Parent != nil && hasAttribute(n.Parent, "data-tabs") {
-			name, _, _ := strings.Cut(nodeText(n), " ,")
+			name, _, _ := strings.Cut(accessibleName(n), ",")
 			names = append(names, name)
 		}
 	}
@@ -361,7 +361,7 @@ func TestMyLibrariesShowsTheVisitorsListingsInPlace(t *testing.T) {
 
 	page := site.get(t, "/me")
 
-	assertShows(t, page, "My libraries , 5",
+	assertShows(t, page, "My libraries 5",
 		"Published by you and your orgs · 4 rules ★ 1,235 1,235 stars in all Vetted example/rules · 2 rules · Remove "+
 			"new ★ 0 0 stars in all New Unvetted octo-org/new · 1 rule "+
 			"new-rules Checking octocat/new-rules · Rulemart is checking it on GitHub. You asked 1 minute ago. · Remove "+
@@ -414,7 +414,7 @@ func TestTheDashboardSaysWhenTheVisitorHasNothingYet(t *testing.T) {
 
 	page := site.get(t, "/me")
 
-	assertShows(t, page, "The Octocat @octocat My libraries , 0 Projects , 0",
+	assertShows(t, page, "The Octocat @octocat My libraries 0 Projects 0",
 		"Libraries you and your organizations publish No library of yours or your organizations' is on Rulemart yet.")
 	if strings.Contains(visibleText(t, page), "member of") {
 		t.Error("the head names organizations the visitor isn't in")
@@ -1188,7 +1188,7 @@ func TestCheckoutNeverCopiesAnUnsafeSourceNameFromAProjectsProvenance(t *testing
 			t.Errorf("the texts hold %q:\n%s", unsafe, text)
 		}
 	}
-	if !strings.Contains(text, "trailguide project add source example \\\n") {
+	if !strings.Contains(text, "trailguide project add source example-rules \\\n") {
 		t.Errorf("the texts don't add the library as example:\n%s", text)
 	}
 }

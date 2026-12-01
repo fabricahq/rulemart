@@ -165,3 +165,39 @@ type Session struct {
 	ExpiresAt   pgtype.Timestamptz
 	GithubToken []byte
 }
+
+type Skill struct {
+	ID               int64
+	LibraryID        int64
+	Name             string
+	SkillID          string
+	Stack            string
+	Level            string
+	Title            string
+	Description      string
+	SkillType        string
+	Version          string
+	Html             string
+	Markdown         string
+	SourcePath       string
+	BuiltPath        string
+	Curated          bool
+	OriginSource     string
+	OriginRepository string
+	OriginID         string
+	OriginRef        string
+	OriginReason     string
+	Uses             []string
+	Rules            []string
+	History          []byte
+	MarkdownHtml     string
+}
+
+type Stack struct {
+	ID        int64
+	LibraryID int64
+	Name      string
+	Title     string
+	Summary   string
+	Html      string
+}

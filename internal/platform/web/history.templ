@@ -10,7 +10,7 @@ import (
 	"github.com/fabricahq/rulemart/internal/lib/textdiff"
 )
 
-// releasesPage is a library's Library releases tab: a page of its releases, newest first, each as its release notes
+// releasesPage is a library's Releases tab: a page of its releases, newest first, each as its release notes
 // describe it, with links to newer and older pages.
 templ releasesPage(c chrome, lib libraryView, v releasesView) {
 	@libraryFrame(c, head{title: "Library releases · " + lib.owner + "/" + lib.name + " · Rulemart", description: lib.summary(), compare: true}, lib, releasesTab, libraryFacts(lib)) {
@@ -99,7 +99,8 @@ templ versionNotesLink(href, tag string) {
 }
 
 // githubLink leads to a page on GitHub, marked with GitHub's logo, its text muted beside the content it's about, and
-// named in full for a screen reader by label.
+// named in full for a screen reader by label, which starts with or holds text, so that a visitor who speaks the link's
+// text to a screen reader finds it.
 templ githubLink(href, text, label string) {
 	<a class="inline-flex items-center gap-[5px] text-[13px] whitespace-nowrap text-muted underline-offset-3 hover:text-ink" href={ templ.SafeURL(href) } aria-label={ label }>
 		@githubMark("size-3.5 flex-none")
@@ -285,7 +286,7 @@ templ releaseComparisonPage(c chrome, lib libraryView, v releaseComparisonView) 
 
 // ruleComparisonPage is what changed between two versions of a rule, and its text.
 templ ruleComparisonPage(c chrome, r ruleView, v ruleComparisonView) {
-	@ruleFrame(c, head{title: "Compare " + v.from + "..." + v.to + " · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab) {
+	@ruleFrame(c, head{title: "Compare " + v.from + "..." + v.to + " · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab, nil) {
 		@compareBar(v.backHref, "All versions", !v.same, diffMode(v.mode), v.wordsHref, v.linesHref) {
 			@compareForm(r.href, "versions", v.fromOptions, v.toOptions, diffMode(v.mode), "Older version", "Newer version")
 		}
@@ -322,7 +323,7 @@ templ ruleComparisonPage(c chrome, r ruleView, v ruleComparisonView) {
 	}
 }
 
-// releasesNotFoundPage is a library's Library releases tab that says it can't show the releases a link asked for, with
+// releasesNotFoundPage is a library's Releases tab that says it can't show the releases a link asked for, with
 // the means to choose two releases to compare.
 templ releasesNotFoundPage(c chrome, lib libraryView, v releasesView, message string) {
 	@libraryFrame(c, head{title: "Not found · " + lib.owner + "/" + lib.name + " · Rulemart", noindex: true, compare: true}, lib, releasesTab, nil) {
@@ -338,7 +339,7 @@ templ releasesNotFoundPage(c chrome, lib libraryView, v releasesView, message st
 // ruleComparisonNotFoundPage is a rule's Versions tab that says it can't compare the versions a link asked for, with
 // the means to choose two of its versions.
 templ ruleComparisonNotFoundPage(c chrome, r ruleView, from, to []releaseOption, message string) {
-	@ruleFrame(c, head{title: "Not found · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab) {
+	@ruleFrame(c, head{title: "Not found · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab, nil) {
 		@compareBar(r.href+"?tab=versions", "All versions", false, diffWords, "", "") {
 			if len(from) > 1 {
 				@compareForm(r.href, "versions", from, to, diffWords, "Older version", "Newer version")

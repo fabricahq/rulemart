@@ -447,9 +447,10 @@ func (g GitHubAccounts) projectSources(ctx context.Context, token string, repo d
 }
 
 // holdsManifest reports whether repo, whose root holds root, holds a library manifest, as trailguide finds it:
-// rule-library.yaml at the root, or else a library section in the configuration in its trailguide directory. It reads
-// the configuration only for a repository with a trailguide directory and no rule-library.yaml, at most
-// domain.MaxConfigBytes of it, so a read makes one more request only for those.
+// rule-library.yaml at the root, or else a library section in the configuration in its trailguide directory, or
+// .trailguide/library.yaml. It reads the configuration only for a repository with a trailguide directory and no
+// rule-library.yaml, at most domain.MaxConfigBytes of it, and library.yaml only when the configuration in .trailguide/
+// declares no library, so a read makes more requests only for those.
 func (g GitHubAccounts) holdsManifest(ctx context.Context, token string, repo domain.Repository, root domain.RootEntries) (bool, error) {
 	if root.LegacyManifest {
 		return true, nil
@@ -458,13 +459,23 @@ func (g GitHubAccounts) holdsManifest(ctx context.Context, token string, repo do
 		return false, nil
 	}
 	config, found, err := g.GitHub.File(ctx, token, repo, domain.ConfigPath(root.ProjectDirectory), domain.MaxConfigBytes)
+	if err != nil && !errors.Is(err, domain.ErrFileTooLarge) {
+		return false, err
+	}
+	if err == nil && found && domain.DeclaresLibrary(config) {
+		return true, nil
+	}
+	if root.ProjectDirectory != domain.ProjectDirectory {
+		return false, nil
+	}
+	manifest, found, err := g.GitHub.File(ctx, token, repo, domain.LibraryFilePath, domain.MaxConfigBytes)
 	if errors.Is(err, domain.ErrFileTooLarge) {
 		return false, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	return found && domain.DeclaresLibrary(config), nil
+	return found && domain.DeclaresLibraryFile(manifest), nil
 }
 
 // latestRelease returns the largest library release number tags name, or 0 when none is a release tag.
