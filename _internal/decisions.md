@@ -156,8 +156,9 @@ matters.
   beside rules. The libraries page is titled "Libraries Rulemart has vetted", and "Every library on Rulemart" while
   it includes unvetted ones.
 - **Pages live at the addresses a visitor would guess**: `/browse/techs`, `/browse/practices`, `/browse/{kind}/other`,
-  `/g/{kind}/{name}`, `/{owner}`, `/{owner}/{repo}`, `/{owner}/{repo}/{kind}/{group}`, a rule at
-  `/{owner}/{repo}/{kind}/{group}/{rule}`, `/cart`, `/signin`, `/me`, `/me/add`, `/me/private`, `/faq`, and `/feedback`.
+  `/g/{kind}/{name}`, `/skills`, `/{owner}`, `/{owner}/{repo}`, `/{owner}/{repo}/stacks/{stack}`,
+  `/{owner}/{repo}/skills/{name}`, `/{owner}/{repo}/{kind}/{group}`, a rule at `/{owner}/{repo}/{kind}/{group}/{rule}`,
+  `/cart`, `/signin`, `/me`, `/me/add`, `/me/private`, `/faq`, and `/feedback`.
   Older addresses, such as `/groups`, `/sign-in`, `/list`, and `/account/...`, redirect permanently, keeping the
   query, and `/browse` redirects to `/browse/techs`.
 - **No page has a trailing slash or a second spelling.** A path with a trailing slash redirects to the path without
@@ -165,7 +166,7 @@ matters.
   where an owner named like one has a library page. A path starting with two slashes never redirects off the site,
   and a path with a NUL byte or bytes that aren't UTF-8 is missing before any read.
 - **The site's one-segment pages are reserved from owners, and an owner whose login is one is at `/o/{login}`.**
-  `browse`, `g`, `o`, `groups`, `libraries`, `search`, `unvetted`, `about`, `privacy`, `faq`, `feedback`, `cart`, and
+  `browse`, `g`, `o`, `groups`, `libraries`, `search`, `skills`, `unvetted`, `about`, `privacy`, `faq`, `feedback`, `cart`, and
   the account pages, such as `me`, `signin`, `signout`, `account`, `stars`, and `list`, are reserved; GitHub has users
   named `g`, `faq`, `browse`, `list`, `o`, and `me`. `/o/{login}` is canonical for those, and every other owner's
   `/o/{login}` redirects to `/{login}`. A library's page has two segments, a library group's four, and a rule's at
@@ -176,8 +177,8 @@ matters.
   listed, unvetted library, so listing a repository can't create a page under Rulemart's address. It shows the login,
   the avatar the catalog stores, and the owner's vetted libraries; the display name, kind, verified domain, and bio
   wait for a change that stores them.
-- **The home page leads with a search field and the groups people look for.** "Popular" names the two technologies
-  and two practices with the most rules, since Rulemart has no traffic data yet. Technology and practice tiles sort
+- **The home page leads with a search field, then skills, then the groups people look for**, as "Stacks and skills
+  come first" below describes. Technology and practice tiles sort
   by rule count, then name, and say "N rules · M libraries"; below 384 pixels they stand in one column. The libraries
   band shows the first four vetted libraries in owner and name order, and "List your library" leads to `/me/add`, or
   to sign-in with a return to it.
@@ -218,11 +219,12 @@ matters.
 
 - **A library's page is titled by its repository's name**, beside its owner's avatar with the vetted check mark, since
   Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Stacks (N) and Skills (N), for a
-  library that publishes them, Rules (N), and Releases (N). The About panel lists Owner, Repository, License, Latest library release, Updated, On
-  Rulemart since, Added by, and Report this library. Owner leads to the owner's page, or, for an unvetted library,
-  which has none, to the owner on GitHub; "Latest library release" leads to the Library releases tab.
-- **"Published by" names Fabrica for a library of Fabrica's, and otherwise the owner's login**, on a rule's About
-  panel and every row's library mark alike, since Rulemart keeps no display name. "Added by" stays the lister's
+  library that publishes them, Rules (N), and Releases (N). The facts beside its tabs list Owner, Repository, License,
+  Latest library release, Updated, On Rulemart since, Added by, and Report this library. Owner leads to the owner's
+  page, or, for an unvetted library, which has none, to the owner on GitHub; "Latest library release" leads to the
+  Releases tab.
+- **"Published by" names Fabrica for a library of Fabrica's, and otherwise the owner's login**, on a rule's
+  facts and every row's library mark alike, since Rulemart keeps no display name. "Added by" stays the lister's
   `@login`, or "Fabrica" for a library vetted without a listing.
 - **The Rules tab's groups view selects whole groups to add to the cart.** Its ticked groups live in `?sel=`, so they survive a
   visit to a group's page and back, and adding the groups clears them. Its controls need JavaScript, as every cart
@@ -252,12 +254,17 @@ matters.
   trailguide installs it under: its folder's name, or the alias the library gives a curated skill. `/skills` lists
   every vetted library's skills.
 - **A skill's page shows its `README.md`, falling back to `SKILL.md`, with tabs for `SKILL.md` and its versions.**
-  The aside has the install command and Add to cart, its level, type, and version, and links to the skills it uses,
-  the skills of the library that use it, and the rules it applies, each to its page on Rulemart.
+  The aside has Add to cart and the prompt and commands that install it now, and its level and version; the page
+  links to the skills it uses, the skills of the library that use it, and the rules it applies, each to its page on
+  Rulemart.
+- **An unvetted library's skill and stack pages offer no install.** Checkout leaves their skills out, so the install
+  box says Rulemart hasn't reviewed the library's skills and links to their source on GitHub instead. Search tags
+  their cards Unvetted and doesn't ask search engines to follow them, as it does unvetted rules.
 - **A fork says where it came from and why**, linking to the upstream skill on GitHub at the commit it's based on.
 - **A curated skill isn't rendered.** Rulemart shows its name, level, where it comes from, and the library skills
   that use it, and links to its source on GitHub at the commit the library pins, rather than ingesting another
-  repository. Curated skills nothing recommends, which install only because a skill uses them, read
+  repository. A curated skill taken at a branch or tag says that it moves when the project updates, rather than that
+  the library reviewed a commit. Curated skills nothing recommends, which install only because a skill uses them, read
   "Installs with others" and come last.
 - **Installing is the checkout of that skill alone**: `trailguide project add source <alias> --repository <url>
   --skills <skill ID>`, then `trailguide project sync`, which installs the skill and the skills it uses. A stack's page
@@ -267,7 +274,9 @@ matters.
 ### Rule pages
 
 - **A rule's page** has crumbs that lead its group to the group across libraries, the title, the impact badge, the
-  version, and `#tag` links to search; the engage row; Rule and Versions tabs; and About, Assets, and facts panels.
+  version, and `#tag` links to search; the engage row; Overview, Full rule, and Versions tabs; and Install, Assets,
+  and facts panels. The Overview shows when to apply the rule, why it matters (its impact description), and its intro
+  and outline; Full rule shows its whole text rendered or as Markdown.
   The impact label leads to trailguide's explanation of the levels, named by what its level means, so touch and
   keyboard visitors reach it too. A rule's reading guidance can hold inline Markdown, so ingestion renders it with the
   body's renderer, and pages that show text, such as results and descriptions, show its text without the syntax.
@@ -325,7 +334,7 @@ matters.
   that retired a rule added its replacement under the retired rule's last title, Rulemart shows one change, under
   Renamed rules, comparing the old text with the new. A chain of replacements is followed to the rule current now,
   stopping at a rule already named and after 20, and naming only its first two and last when it's longer than three.
-- **Comparisons are the Library releases and Versions tabs with `from` and `to` parameters**, chosen with a GET form
+- **Comparisons are the Releases and Versions tabs with `from` and `to` parameters**, chosen with a GET form
   that compares as soon as a choice is made with a script, and carry `noindex` without a canonical address, as
   search does, since every pair would be a page of its own. The older release comes first whichever way round they're
   given; one the library or rule doesn't have is a 404 inside the library's or rule's own page. A release comparison

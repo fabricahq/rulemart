@@ -26,13 +26,13 @@ Preconditions:
   `control-rulemart browser click --role link --name "public-library fabricahq/public-library"`. The address is
   `/fabricahq/public-library` and the heading reads `public-library Vetted by Rulemart`.
 - **Stacks tab by default.** Run `control-rulemart browser snapshot --within-role main`. The tab bar is a
-  `navigation` with `Stacks , 1`, `Skills , 14`, `Rules , 149`, and `Releases , 16` (counts follow the library),
+  `navigation` with `Stacks, 1`, `Skills, 14`, `Rules, 149`, and `Releases, 16` (counts follow the library),
   and below it `Stacks are collections of skills.` and a `Verification` stack card named for its title, its skill
   count, and its summary, as `Verification 2 skills Give your agent...`; the card counts the skills but doesn't name
   them.
   The side panel says how to install a stack. The visitor can tell which tab they are on from the screenshot's
   underlined tab.
-- **Skills tab.** Run `control-rulemart browser click --role link --name "Skills ," --contains --within-role main`.
+- **Skills tab.** Run `control-rulemart browser click --role link --name "Skills," --contains --within-role main`.
   The address gains `?tab=skills`; the snapshot shows `region "Verification"` with `View stack` and the stack's two
   skills, `region "STANDALONE SKILLS · 4"`, and the curated skills. Each skill row's link is its title alone, as
   `link "Build"`; its ID, level badge (with what the level means, such as `Recommended` and
@@ -50,8 +50,7 @@ Automated tests: `TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs` in
 
 ## Gotchas
 
-- The tab links' accessible names include their counts as `Skills , 14`, with a space before the comma; match with
-  `--name "Skills ," --contains`. That spacing is what a screen reader announces, so report it if it reads badly.
+- The tab links' accessible names include their counts as `Skills, 14`; match with `--name "Skills," --contains`.
 - The library link in the catalog's region is named `public-library fabricahq/public-library`; the breadcrumb on
   stack and skill pages is named `public-library` and matches the side panel's `Library` link too, so add `--nth 1`.
 - A library without stacks opens on another tab; this recipe needs one with a stack.

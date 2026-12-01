@@ -14,7 +14,10 @@ now.
 - `skill-versions` the `Versions` tab lists each version with its kind (Major, Minor, Patch, or New for the first),
   its release, and its notes, newest first.
 - `skill-add` `Add to cart` adds the skill; the panel then shows `In cart`, `Checkout`, and `Remove from cart`.
-- `skill-install-now` the panel's `Agent prompt` and `Command` toggle, and a note when it installs skills it uses.
+- `skill-install-now` the panel's `Agent prompt` and `Commands` toggle, the commands' note `Copies N commands to run
+  in your project.`, and a note when it installs skills it uses.
+- `skill-unvetted` a skill of a library Rulemart hasn't vetted has no `Add to cart`: its panel says `Rulemart hasn't
+  reviewed this library's skills` and links `Read the source` on GitHub.
 
 ## How to get to it (user POV)
 
@@ -35,7 +38,7 @@ Preconditions:
   then `control-rulemart browser click --role link --name "Build build" --contains`. The address is
   `/fabricahq/public-library/skills/build`.
 - **Overview.** Run `control-rulemart browser snapshot --within-role main`. It shows `heading "Build" [level=1]`, a
-  tab `navigation` with `Overview`, `SKILL.md`, and `Versions , N`, `heading "When to use it"`,
+  tab `navigation` with `Overview`, `SKILL.md`, and `Versions, N`, `heading "When to use it"`,
   `region "Uses · 8"`, `region "Rules it applies · 5"`, and `region "INSTALL"` with `button "Add to cart"` and the
   note `Installs 8 skills it uses too.` The visitor can tell what installing brings along.
 - **Level.** Run `control-rulemart browser click --role text --name Recommended --within-role main`, which clicks the
@@ -48,7 +51,7 @@ Preconditions:
   `control-rulemart browser open /fabricahq/public-library/skills/build` before the next step.
 - **SKILL.md tab.** Run `control-rulemart browser click --role link --name SKILL.md --within-role main`. The address
   gains `?tab=skill`, `group "Show"` has `Rendered [pressed]`, and the skill's text follows.
-- **Versions tab.** Run `control-rulemart browser click --role link --name "Versions ," --contains --within-role main`.
+- **Versions tab.** Run `control-rulemart browser click --role link --name "Versions," --contains --within-role main`.
   The address gains `?tab=versions`; the newest version is first, marked `Latest`, with its release link and notes.
 - **Add it.** Run `control-rulemart browser click --role link --name Overview --within-role main`, then
   `control-rulemart browser click --role button --name "Add to cart"`. The panel shows `In cart`, `Checkout`, and
@@ -65,6 +68,6 @@ search in `TestSearchShowsOnlyTheKindsItsShowFilterNames` in `internal/platform/
 ## Gotchas
 
 - A skill that uses no other skills has no `Uses` region; pick `Build` to see one.
-- The `Versions` link's name ends with its count, as `Versions , 3`; match with `--contains`.
+- The `Versions` link's name ends with its count, as `Versions, 3`; match with `--contains`.
 - The `SKILL.md` tab can be long; snapshot `--within-role main --max-lines` to keep the output readable and read the
   evidence file for the rest.

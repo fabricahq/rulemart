@@ -42,7 +42,7 @@ install it, `trailguide project add source <name> --repository <url> --skills sk
 | --- | --- |
 | Write every rule yourself | Pick rules other teams proved |
 | Agent skills bundle many practices in one file | Each rule is one practice, so you adopt exactly what fits |
-| Skills change under you, with no versions | Each rule is versioned, and updates show what changed |
+| Skills change under you, with nothing to show what changed | Each skill and rule is versioned, and updates show what changed |
 | Skills help only when the agent picks one for a task | Rules apply to every change, so code comes out right the first time and review checks the same standard |
 
 ## Quick start
@@ -52,11 +52,11 @@ terminal to run them yourself. The prompt installs [trailguide](https://trailgui
 0.10.0 or later if the project doesn't use it yet.
 
 1. Open [rulemart.fabricahq.com](https://rulemart.fabricahq.com) and search for what your project uses, or browse
-   **Techs** and **Practices**.
-2. Open a rule to read it, its versions, and what changed between them. Its library's page shows the library's
-   groups, every rule, and its releases.
+   **Skills**, **Techs**, and **Practices**.
+2. Open a skill or rule to read it, its versions, and what changed between them. Its library's page shows the
+   library's stacks, skills, rules, and releases.
 3. Add what you want to your cart, which needs no account: a skill, a whole stack of skills, a single rule, or a
-   rule's whole group. Picking the groups on a library's Groups tab adds several at once.
+   rule's whole group. Ticking groups on a library's Rules tab adds several at once.
 4. Open the cart. Choose for each rule whether it stays in sync with its library or is forked into your project,
    and enter your project's GitHub repository if you like, so the prompt names it. Signed in, pick one of your
    projects instead, each listed with the libraries it uses.
@@ -69,7 +69,7 @@ Checkout pins nothing by default: the rules you keep in sync move to newer versi
 `trailguide project update`, which previews each change first. To hold a library at one release instead, the Commands
 tab's footnote says how to add `--ref release/<number>` to its `add source` command.
 
-Your project now has `.trailguide/_managed/generated/RULES.md`, the index your agent reads before it works, listing
+Your project now has `.trailguide/RULES.md`, the index your agent reads before it works, listing
 the rules you picked. [trailguide's guide](https://trailguide.fabricahq.com) covers what comes next: adding your own
 rules, overriding a library's, and updating to newer versions.
 

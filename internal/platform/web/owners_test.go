@@ -112,7 +112,7 @@ func TestOwnerPageFailureLeavesTheLoginOutOfTheLogs(t *testing.T) {
 	}
 }
 
-// A vetted library's About panel leads to its owner's page, and its repository to GitHub. An unvetted library's
+// A vetted library's facts lead to its owner's page, and its repository to GitHub. An unvetted library's
 // owner has no page, so its owner leads to GitHub instead.
 func TestLibraryPageLeadsToItsOwner(t *testing.T) {
 	handler := newSite(t, unvettedCatalog())

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -231,10 +232,17 @@ func TestSlugKeepsFileNamesShortAndSafe(t *testing.T) {
 }
 
 func TestRunIDsSortInTimeOrderAndNameAValidDatabase(t *testing.T) {
-	id := newRunID(time.Date(2026, 12, 1, 9, 5, 7, 0, time.UTC))
+	at := time.Date(2026, 12, 1, 9, 5, 7, 0, time.UTC)
+	id, other := newRunID(at), newRunID(at)
 
-	if id != "20261201-090507" || freshDatabaseName(id) != "rulemart_verify_20261201_090507" {
-		t.Fatalf("id %q, database %q", id, freshDatabaseName(id))
+	if !regexp.MustCompile(`^20261201-090507-[0-9a-f]{4}$`).MatchString(id) {
+		t.Fatalf("id %q doesn't start with its time", id)
+	}
+	if !regexp.MustCompile(`^rulemart_verify_20261201_090507_[0-9a-f]{4}$`).MatchString(freshDatabaseName(id)) {
+		t.Fatalf("database %q isn't a valid name", freshDatabaseName(id))
+	}
+	if id == other && newRunID(at) == id {
+		t.Errorf("three runs started in the same second share the id %q", id)
 	}
 }
 

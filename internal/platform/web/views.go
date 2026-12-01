@@ -37,7 +37,7 @@ type libraryView struct {
 	// license is the declared SPDX expression, and licenseFile the declared license file, which licenseURL links;
 	// each is empty when the library declares none.
 	license, licenseFile, licenseURL string
-	// latestHref leads to the latest release on the Library releases tab.
+	// latestHref leads to the latest release on the Releases tab.
 	latestTag, latestHref, updated string
 	// groups counts the groups that hold current rules, rules the current rules, releases the releases, and skills
 	// the skills the latest release publishes.
@@ -75,7 +75,7 @@ func (l libraryView) skillsTabHref() string {
 	return l.href
 }
 
-// groupsBackHref leads back to the library's Groups tab with selection ticked: a selection opens the Groups tab, so
+// groupsBackHref leads back to the library's groups view with selection ticked: a selection opens the groups view, so
 // without one the link names the tab.
 func groupsBackHref(l libraryView, selection groupSelection) string {
 	if len(selection) == 0 {
@@ -422,11 +422,11 @@ func retiredSeparator(r ruleRowView) string {
 	return ", "
 }
 
-// selectionParam carries the groups ticked on a library's Groups tab, by ID, joined by commas, so the ticks outlive a
+// selectionParam carries the groups ticked on a library's groups view, by ID, joined by commas, so the ticks outlive a
 // visit to a group's page and back.
 const selectionParam = "sel"
 
-// groupSelection is the groups ticked on a library's Groups tab, by ID, in the tab's order.
+// groupSelection is the groups ticked on a library's groups view, by ID, in the tab's order.
 type groupSelection []string
 
 // newGroupSelection reads the groups query ticks, among groups, by their IDs, matched without regard to case, in the
@@ -460,7 +460,7 @@ func (s groupSelection) query() string {
 	return "?" + selectionParam + "=" + strings.Join(s, ",")
 }
 
-// current returns the groups that hold current rules, technologies first, which the Groups tab lists.
+// current returns the groups that hold current rules, technologies first, which the groups view lists.
 func (c libraryContents) current() []groupView {
 	var groups []groupView
 	for _, g := range c.all() {
@@ -571,7 +571,7 @@ type replacedRule struct {
 // versionView is one row of a rule's Versions tab.
 type versionView struct {
 	version, tag, date, notesURL string
-	// releaseHref leads to the release on the library's Library releases tab, and compareHref compares the version
+	// releaseHref leads to the release on the library's Releases tab, and compareHref compares the version
 	// with the one before it, previous; both compare fields are empty for the first version.
 	releaseHref, previous, compareHref string
 	latest, major                      bool

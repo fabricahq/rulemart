@@ -19,7 +19,7 @@ import (
 	"github.com/fabricahq/rulemart/internal/lib/textdiff"
 )
 
-// releasesPage is a library's Library releases tab: a page of its releases, newest first, each as its release notes
+// releasesPage is a library's Releases tab: a page of its releases, newest first, each as its release notes
 // describe it, with links to newer and older pages.
 func releasesPage(c chrome, lib libraryView, v releasesView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -1916,7 +1916,7 @@ func ruleComparisonPage(c chrome, r ruleView, v ruleComparisonView) templ.Compon
 	})
 }
 
-// releasesNotFoundPage is a library's Library releases tab that says it can't show the releases a link asked for, with
+// releasesNotFoundPage is a library's Releases tab that says it can't show the releases a link asked for, with
 // the means to choose two releases to compare.
 func releasesNotFoundPage(c chrome, lib libraryView, v releasesView, message string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

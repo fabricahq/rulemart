@@ -4,4 +4,4 @@
 ALTER TABLE skills ADD COLUMN markdown_html text NOT NULL DEFAULT '';
 
 -- +goose Down
-ALTER TABLE skills DROP COLUMN markdown_html;
+-- Up-only migration; no rollback defined.

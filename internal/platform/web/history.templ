@@ -10,7 +10,7 @@ import (
 	"github.com/fabricahq/rulemart/internal/lib/textdiff"
 )
 
-// releasesPage is a library's Library releases tab: a page of its releases, newest first, each as its release notes
+// releasesPage is a library's Releases tab: a page of its releases, newest first, each as its release notes
 // describe it, with links to newer and older pages.
 templ releasesPage(c chrome, lib libraryView, v releasesView) {
 	@libraryFrame(c, head{title: "Library releases · " + lib.owner + "/" + lib.name + " · Rulemart", description: lib.summary(), compare: true}, lib, releasesTab, libraryFacts(lib)) {
@@ -323,7 +323,7 @@ templ ruleComparisonPage(c chrome, r ruleView, v ruleComparisonView) {
 	}
 }
 
-// releasesNotFoundPage is a library's Library releases tab that says it can't show the releases a link asked for, with
+// releasesNotFoundPage is a library's Releases tab that says it can't show the releases a link asked for, with
 // the means to choose two releases to compare.
 templ releasesNotFoundPage(c chrome, lib libraryView, v releasesView, message string) {
 	@libraryFrame(c, head{title: "Not found · " + lib.owner + "/" + lib.name + " · Rulemart", noindex: true, compare: true}, lib, releasesTab, nil) {

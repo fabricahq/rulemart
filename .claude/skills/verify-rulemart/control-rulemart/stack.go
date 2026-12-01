@@ -142,7 +142,7 @@ func runUp(e *env, args []string) (any, error) {
 	if err := os.MkdirAll(e.runDir(), 0o755); err != nil {
 		return nil, fmt.Errorf("create run directory: %v", err)
 	}
-	s := &state{RunID: runID, Port: *port, BaseURL: fmt.Sprintf("http://127.0.0.1:%d", *port), Database: plan.Database, DatabaseCreated: plan.Fresh, Evidence: plan.Evidence}
+	s := &state{RunID: runID, Port: *port, BaseURL: fmt.Sprintf("http://127.0.0.1:%d", *port), Database: plan.Database, Evidence: plan.Evidence}
 	// Record as soon as anything exists, so down can clean up a failed up.
 	failUp := func(err error) (any, error) {
 		_ = e.saveState(s)
@@ -190,6 +190,11 @@ func prepareDatabase(e *env, s *state, libraries []string, from string) error {
 		return fmt.Errorf("%v; start it with make db", err)
 	}
 	if err := step("create database "+s.Database, exec.Command("docker", "exec", pgContainer, "createdb", "-U", "postgres", s.Database)); err != nil {
+		return err
+	}
+	// Only now is the database this run's to drop: down drops it, and a failed createdb may mean another run's exists.
+	s.DatabaseCreated = true
+	if err := e.saveState(s); err != nil {
 		return err
 	}
 	migrate := exec.Command("go", "run", "./cmd/migrate-database")

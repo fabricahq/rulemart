@@ -9,7 +9,7 @@
  * paints the header's count and each page's cart controls from the data attributes the page renders, opens the dialogs
  * that add, and toasts what changed. The cart's page, which cart-page.js renders, reads and changes the cart only
  * through window.rulemartCart, and learns of each change, here or in another tab, from the rulemart:cart event. A
- * library's Groups tab keeps the groups ticked to add in its address, as sel, and in its links to each group's page.
+ * library's groups view keeps the groups ticked to add in its address, as sel, and in its links to each group's page.
  * Without JavaScript, or storage, there's no cart: the stylesheet hides every control marked data-needs-script. */
 (() => {
   const STORE = 'rulemart-cart';
@@ -249,7 +249,7 @@
     }
   }
 
-  /** Return the Groups tab's checkboxes that pick groups for panel, its Add to cart box: those of panel's library
+  /** Return the groups view's checkboxes that pick groups for panel, its Add to cart box: those of panel's library
    * whose group the cart doesn't hold yet. */
   const picksOf = (panel) => [...document.querySelectorAll(`[data-cart-pick-group][data-cart-library="${CSS.escape(panel.dataset.cartLibrary)}"]`)]
     .filter((box) => !box.disabled);

@@ -94,7 +94,7 @@ templ rulesViewLink(href, name string, on bool) {
 	}
 }
 
-// libraryAside is what a library's page shows beside its tab: on the Groups tab, the box that adds the ticked groups,
+// libraryAside is what a library's page shows beside its tab: on the groups view, the box that adds the ticked groups,
 // selection, to the cart, then the library's facts.
 templ libraryAside(lib libraryView, current libraryTab, selection groupSelection) {
 	if current == groupsTab {
@@ -152,7 +152,7 @@ templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside 
 	}
 }
 
-// groupList lists one kind of group, as the prototype's Groups tab: each row a label that ticks the group, with
+// groupList lists one kind of group, as the groups view: each row a label that ticks the group, with
 // selection's ticked, for the Add to cart box of its library, which shades the row and marks its edge while ticked,
 // showing the group's icon, name, and ID, or its ID flagged as not canonical, a practice's blurb, the In cart badge
 // once the cart holds it, and its rules, leading to its page in the library with the selection.
@@ -206,7 +206,7 @@ templ groupList(kind string, lib libraryView, groups []groupView, selection grou
 
 // libraryGroupPage shows one group of a library, as the prototype's library group page: where it is, its icon and
 // name, its rules, the way back to the library's groups, and the Whole group box that adds the group to the cart.
-// selection is the groups the library's Groups tab ticks, which its links back carry.
+// selection is the groups the library's groups view ticks, which its links back carry.
 templ libraryGroupPage(c chrome, lib libraryView, g groupView, selection groupSelection) {
 	@layout(c, libraryHead(head{title: g.label.display() + " · " + lib.fullName() + " · Rulemart", description: lib.fullName() + ": " + plural(len(g.rules), g.label.display()+" rule", g.label.display()+" rules") + " for coding agents, in a trailguide library on Rulemart."}, lib)) {
 		<div class="page wrap">
@@ -413,9 +413,10 @@ templ ruleCrumbs(r ruleView) {
 	</div>
 }
 
-// libraryCrumb is a library at the start of a page's crumbs: its owner's avatar, with the check mark when Rulemart vets
+// libraryCrumb is a library at the start of a page's crumbs: the library icon, its owner's avatar, with the check mark when Rulemart vets
 // it, and its name, leading to href, its page.
 templ libraryCrumb(lib libraryView, href string) {
+	@libraryIcon("size-3.5 shrink-0 text-faint")
 	@libraryAvatar(lib.avatar, lib.owner, avatarSM, lib.vetted)
 	<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(href) }>{ lib.name }</a>
 }
@@ -469,7 +470,7 @@ templ replacesNotes(r ruleView) {
 }
 
 // ruleContent is a current rule's Rule tab, as the prototype's: what it replaced, when to apply it and its text, and
-// beside them, the About panel, its assets, when it has any, and its facts.
+// beside them, its assets, when it has any, and its facts.
 templ ruleContent(r ruleView) {
 	{{ lead, intro, _, outline := ruleOutline(r.html) }}
 	@replacesNotes(r)
@@ -546,7 +547,7 @@ templ ruleFile(r ruleView) {
 	</div>
 }
 
-// ruleAside is beside a current rule's Rule tab: its About panel, its assets, when it has any, and its facts. Other
+// ruleAside is beside a current rule's Rule tab: its install box, its assets, when it has any, and its facts. Other
 // tabs, and a retired rule's page, have none.
 func ruleAside(r ruleView, current ruleTab) templ.Component {
 	if r.retired != nil || current == versionsTab {
@@ -615,29 +616,6 @@ templ ruleInstallPanel(r ruleView) {
 	}
 }
 
-// ruleAbout is a rule's About panel, as the prototype's: who publishes it, how fresh it is, and where to ask about it,
-// which leads to its library's issues on GitHub until Discuss comes with rulemart#27.
-templ ruleAbout(r ruleView) {
-	@sidePanel("About", "about", nil) {
-		<div class="grid gap-[14px] px-[18px] py-4">
-			<a class="group flex items-center gap-2.5 text-ink no-underline" href={ templ.SafeURL(r.library.href) }>
-				@libraryAvatar(r.library.avatar, r.library.owner, avatarMD, r.library.vetted)
-				<span class="grid min-w-0 gap-px">
-					<span class="text-[14px] font-medium underline-offset-3 group-hover:underline [overflow-wrap:anywhere]">{ r.library.name }</span>
-					<span class="text-[12px] text-faint">Published by { publisher(r.library.owner) }</span>
-				</span>
-			</a>
-			<div class="flex justify-between gap-3 border-t border-border pt-3 text-[13px]">
-				<span class="text-muted">Updated</span>
-				<span>{ r.updated }</span>
-			</div>
-			<div class="border-t border-border pt-3">
-				<p class="text-[13px] text-muted">Questions or suggestions? <a class="whitespace-nowrap" href={ templ.SafeURL(r.library.githubURL + "/issues") }>Ask on GitHub</a></p>
-			</div>
-		</div>
-	}
-}
-
 // versions lists every version of a rule, newest first, with what it replaced and a way to compare its versions.
 templ versions(r ruleView) {
 	@replacesNotes(r)
@@ -698,7 +676,7 @@ templ versionList(r ruleView) {
 	}
 }
 
-// releaseTagLink leads to a library release, named by its tag, on the Library releases tab.
+// releaseTagLink leads to a library release, named by its tag, on the Releases tab.
 templ releaseTagLink(href, tag string) {
 	<a class={ releaseTagClass } href={ templ.SafeURL(href) }>{ tag }</a>
 }

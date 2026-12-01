@@ -40,8 +40,6 @@ type skillView struct {
 	library                     libraryView
 	name, id, title, href       string
 	description, level, version string
-	// kind is the skill's trailguide-skill-type, playbook or review, or empty.
-	kind string
 	// stack is the skill's stack, or nil for a standalone or curated skill.
 	stack *stackRef
 	// fork is the skill a forked skill came from, and upstream where a curated skill is; nil otherwise.
@@ -95,10 +93,10 @@ type originView struct {
 }
 
 // skillLink is another skill a skill page names: one it uses, or one that uses it. href is its page on Rulemart, and
-// external where it is on GitHub, for a curated one.
+// curated marks one the library curates from another repository.
 type skillLink struct {
-	title, name, href, external string
-	curated                     bool
+	title, name, href string
+	curated           bool
 }
 
 // skillRuleLink is a rule a skill applies: its ID, its title, empty when the library has no such current rule, and
@@ -167,7 +165,7 @@ func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) st
 func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) skillView {
 	v := skillView{
 		library: lib, name: s.Name, id: s.ID, title: s.Title, href: skillHref(lib.href, s.Name),
-		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: domain.LinksForLibrary(s.HTML, lib.fullName()), markdown: s.Markdown,
+		description: s.Description, level: s.Level, version: s.Version, html: domain.LinksForLibrary(s.HTML, lib.fullName()), markdown: s.Markdown,
 		markdownHTML: domain.LinksForLibrary(s.MarkdownHTML, lib.fullName()),
 		cartKey:      domain.SkillCartKey(lib.fullName(), s.Name),
 	}
@@ -218,11 +216,7 @@ func newSkillLink(lib libraryView, page views.LibrarySkills, id string) skillLin
 	if !ok {
 		return skillLink{title: id, name: id}
 	}
-	link := skillLink{title: s.Title, name: s.Name, href: skillHref(lib.href, s.Name), curated: s.IsCurated()}
-	if s.Upstream != nil {
-		link.external = newOriginView(*s.Upstream).url
-	}
-	return link
+	return skillLink{title: s.Title, name: s.Name, href: skillHref(lib.href, s.Name), curated: s.IsCurated()}
 }
 
 // newOriginView describes the skill in another repository that o names.
@@ -292,8 +286,8 @@ type skillStackGroup struct {
 
 // skillCardView is a skill in the list across libraries.
 type skillCardView struct {
-	title, name, href, description, level, version string
-	forkedFrom, curatedFrom, library               string
+	title, name, href, description, level string
+	forkedFrom, curatedFrom, library      string
 }
 
 // newSkillLibraries groups cards, in their order, by library and then stack.
@@ -311,7 +305,7 @@ func newSkillLibraries(cards []views.SkillCard) []skillLibraryView {
 		s := c.Skill
 		card := skillCardView{
 			title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: s.Description, level: s.Level,
-			version: s.Version, library: c.Library.Name,
+			library: c.Library.Name,
 		}
 		if s.Fork != nil {
 			card.forkedFrom = s.Fork.Source

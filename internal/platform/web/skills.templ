@@ -510,8 +510,6 @@ templ skillLinks(links []skillLink) {
 				</span>
 				if l.href != "" {
 					<a href={ templ.SafeURL(l.href) }>{ l.title }</a>
-				} else if l.external != "" {
-					<a href={ templ.SafeURL(l.external) }>{ l.title }</a>
 				} else {
 					<span class="mono">{ l.title }</span>
 				}

@@ -1,9 +1,12 @@
 package main
 
 import (
+	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -107,5 +110,8 @@ func (e *env) saveState(s *state) error {
 	return os.Rename(tmp, e.statePath())
 }
 
-// newRunID names a run by when it started, so evidence directories sort in time order.
-func newRunID(now time.Time) string { return now.Format("20060102-150405") }
+// newRunID names a run by when it started, so evidence directories sort in time order, then by a random suffix, so two
+// runs started in the same second, such as from two checkouts, never share a database.
+func newRunID(now time.Time) string {
+	return now.Format("20060102-150405") + "-" + hex.EncodeToString(binary.BigEndian.AppendUint16(nil, uint16(rand.Uint32())))
+}

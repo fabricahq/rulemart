@@ -235,7 +235,7 @@ templ rowItem() {
 }
 
 // libraryRow is a library's row in a list of libraries, the prototype's libLine: its owner's avatar, with the check
-// mark when Rulemart vets the library, its name, the Unvetted chip on an unvetted library in a list of vetted ones,
+// mark when Rulemart vets the library, the library icon and its name, the Unvetted chip on an unvetted library in a list of vetted ones,
 // its description, and its repository with its rule count, leading to its page. The library's name is a heading of
 // level 2, or 3 when headed is true, under a heading of the page's own. A link to an unvetted library's page carries
 // nofollow.
@@ -245,6 +245,9 @@ templ libraryRow(lib libraryCard, headed bool) {
 			@libraryAvatar(lib.avatar, lib.owner, avatarMD, lib.vetted)
 			<div class="min-w-0">
 				<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+					<span class="text-faint">
+						@libraryIcon("size-4 shrink-0")
+					</span>
 					if headed {
 						<h3 class="leading-[1.35] font-semibold">{ lib.name }</h3>
 					} else {

@@ -64,7 +64,7 @@ doesn't vet it, so locally its pages answer 404 until you list it or vet it. Lis
 by ingesting it with `make ingest URL=https://github.com/fabricahq/code-rules-test-library` and adding it to
 `vetted.yaml` in a change you don't commit, every page has two libraries to show: `/browse/techs` and a group such as
 `/g/techs/go` across both, and `/search?q=retry`. It has six releases to
-compare: its Library releases tab, `/fabricahq/code-rules-test-library?tab=releases`, compares two of them, and a
+compare: its Releases tab, `/fabricahq/code-rules-test-library?tab=releases`, compares two of them, and a
 rule's Versions tab compares two of its versions. Its `practices/testing/verify-retries` rule is retired, and its
 `techs/go/use-contexts` rule has assets of its own and shared ones, such as
 `/fabricahq/code-rules-test-library/techs/go/use-contexts/assets/example.go`. Run `make ingest` again to bring a

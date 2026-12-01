@@ -103,7 +103,7 @@ test('should keep a confirmation given on the cart\'s page for a library the car
   assert.deepEqual(Object.keys(stored(storage).confirmed), ['stranger/rules']);
 });
 
-/** Return a library's Groups tab, at /example/rules, with its Add to cart box and a ticked or unticked checkbox and a
+/** Return a library's groups view, at /example/rules, with its Add to cart box and a ticked or unticked checkbox and a
  * link to the group's page for each of groups, as static/cart.js finds them, keeping the cart in storage. It returns
  * the boxes, the links, the address the script leaves in the history, the box's parts by selector, such as its phone
  * bar, and the page's body, shows the box's own button on screen when a test calls showButton, and tells the page

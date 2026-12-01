@@ -105,7 +105,7 @@ func assertLinks(t *testing.T, body string, want ...string) {
 	}
 }
 
-// The Library releases tab shows each release as its release notes do, newest first, linking each change to the
+// The Releases tab shows each release as its release notes do, newest first, linking each change to the
 // rule's versions and its comparison, and each release to its GitHub Release page.
 func TestReleasesTabListsWhatEachReleaseChanged(t *testing.T) {
 	resp := get(t, newSite(t, historyCatalog()), library+"?tab=releases")

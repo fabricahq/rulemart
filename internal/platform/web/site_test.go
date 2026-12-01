@@ -444,7 +444,7 @@ func TestLibraryPageShowsGroupsAndLatestRelease(t *testing.T) {
 			"On Rulemart since 1 Sep 2026 Added by Fabrica Rules harmful, misleading, or not what they claim? Report this library",
 	)
 	if !strings.Contains(resp.Body.String(), `href="/example/rules?tab=releases#release-3"`) {
-		t.Fatal("the latest release doesn't link to it on the Library releases tab")
+		t.Fatal("the latest release doesn't link to it on the Releases tab")
 	}
 	// A narrow phone wraps a group's ID after its slash, rather than inside a word.
 	if !strings.Contains(resp.Body.String(), `<span class="id-part">practices/</span><wbr><span class="id-part">testing</span>`) {

@@ -56,7 +56,7 @@ func parseDiffMode(text string) diffMode {
 	return diffWords
 }
 
-// releasesHref is the path of a library's Library releases tab, which starts at its latest release.
+// releasesHref is the path of a library's Releases tab, which starts at its latest release.
 func releasesHref(lib libraryView) string { return lib.href + "?tab=releases" }
 
 // releasesPageHref is the path of the page of a library's releases that holds release n, or the first page when n is
@@ -68,7 +68,7 @@ func releasesPageHref(lib libraryView, n int) string {
 	return releasesHref(lib) + "&release=" + strconv.Itoa(n)
 }
 
-// releaseHref is the path of release n's card on a library's Library releases tab, on the page that holds it.
+// releaseHref is the path of release n's card on a library's Releases tab, on the page that holds it.
 func releaseHref(lib libraryView, n int) string {
 	return releasesPageHref(lib, n) + "#" + releaseAnchor(n)
 }
@@ -76,7 +76,7 @@ func releaseHref(lib libraryView, n int) string {
 // releaseTagClass styles a link to a release by its tag the same wherever a page shows one.
 const releaseTagClass = "font-mono text-[13px] text-muted decoration-border-strong underline-offset-3 hover:text-ink hover:decoration-ink"
 
-// releaseAnchor is the fragment of a release's card on the Library releases tab.
+// releaseAnchor is the fragment of a release's card on the Releases tab.
 func releaseAnchor(n int) string { return "release-" + strconv.Itoa(n) }
 
 // releaseComparisonHref is the path of the comparison of a library's releases from and to.
@@ -104,7 +104,7 @@ func ruleComparisonHref(lib libraryView, rulePath string, from, to trailguide.Ru
 // long as its library, leads to its GitHub Release page instead, which lists them all.
 const maxVersionRows = 1000
 
-// releaseCard is one release on a library's Library releases tab, laid out like its generated release notes.
+// releaseCard is one release on a library's Releases tab, laid out like its generated release notes.
 type releaseCard struct {
 	anchor, tag, date, notesURL string
 	// compareHref compares the release with the one before it, previous; both are empty for the first release.
@@ -518,7 +518,7 @@ type releaseComparisonView struct {
 	omitted int
 	// sharedFiles names the releases between them that changed library-wide files, or counts more than three.
 	sharedFiles string
-	// backHref leads to the Library releases tab, and wordsHref and linesHref show this comparison each way.
+	// backHref leads to the Releases tab, and wordsHref and linesHref show this comparison each way.
 	backHref, wordsHref, linesHref string
 }
 
