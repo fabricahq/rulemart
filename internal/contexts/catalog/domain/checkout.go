@@ -290,8 +290,8 @@ func NewCheckout(target CheckoutTarget, libraries []CheckoutLibrary) Checkout {
 
 // checkoutID matches a skill ID that checkout's texts can name as it is, in a shell word, a YAML list item, or the
 // prompt: a library's own, such as skills/build, or a curated one, its source's name and its ID there, such as
-// pstack:skills/correct.
-var checkoutID = regexp.MustCompile(`^([a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$`)
+// pstack:skills/correct, or one in a hidden folder, such as src:.claude/skills/x. No part of its path may be . or ..
+var checkoutID = regexp.MustCompile(`^([a-z][a-z0-9-]*:)?\.?[A-Za-z0-9][A-Za-z0-9._-]*(/\.?[A-Za-z0-9][A-Za-z0-9._-]*)*$`)
 
 // checkoutIDs returns ids without repeats and without any that aren't checkoutID's.
 func checkoutIDs(ids []string) []string {

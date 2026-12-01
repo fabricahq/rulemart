@@ -430,18 +430,20 @@ func TestCheckoutTellsAnUnknownProjectNotToAddToAnUnvettedSourceItHas(t *testing
 func TestCheckoutLeavesOutSkillIDsItCantNameSafely(t *testing.T) {
 	checkout := NewCheckout(CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{"fabricahq/public-library": "fabrica"}}, []CheckoutLibrary{{
 		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1,
-		Skills:   []string{"skills/x';rm -rf ~;'", "pstack:skills/a b", "pstack:skills/#c", "pstack:skills/d: e", "pstack:skills/correct"},
+		Skills:   []string{"skills/x';rm -rf ~;'", "pstack:skills/a b", "pstack:skills/#c", "pstack:skills/d: e", "pstack:skills/correct", "src:.claude/skills/review", "src:../skills/up"},
 		Required: []string{"upstream:skills/x y"},
 	}})
 
 	text := checkout.Prompt() + stepsText(checkout.Commands())
-	for _, bad := range []string{"rm -rf", "a b", "#c", "d: e", "x y"} {
+	for _, bad := range []string{"rm -rf", "a b", "#c", "d: e", "x y", "../"} {
 		if strings.Contains(text, bad) {
 			t.Errorf("the texts name the skill ID with %q:\n%s", bad, text)
 		}
 	}
-	if !strings.Contains(text, "#   - pstack:skills/correct") {
-		t.Errorf("the texts leave out a curated skill they can name:\n%s", text)
+	for _, good := range []string{"#   - pstack:skills/correct", "#   - src:.claude/skills/review"} {
+		if !strings.Contains(text, good) {
+			t.Errorf("the texts leave out a curated skill they can name, %s:\n%s", good, text)
+		}
 	}
 	fresh := NewCheckout(CheckoutTarget{Mode: ProjectNew}, []CheckoutLibrary{{
 		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup},
