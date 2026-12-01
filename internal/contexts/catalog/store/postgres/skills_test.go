@@ -19,7 +19,7 @@ func withSkills(lib domain.Library) domain.Library {
 		{Name: "build", ID: "skills/build", Level: domain.LevelRecommended, Title: "Build", Description: "Build it.", Type: "playbook",
 			Version: "2.0.1", Uses: []string{"upstream:skills/correct"}, Rules: []string{"techs/go/return-errors"},
 			History: []domain.SkillVersion{{Version: "2.0.1", Release: 1, Change: "new", Summaries: []string{"Add the skill."}}}},
-		{Name: "verify", ID: "skills/verify", Stack: "verification", Level: domain.LevelOffered, Title: "Verify", Version: "1.0.0", Fork: &upstream},
+		{Name: "verify", ID: "skills/verify", Stack: "verification", Level: domain.LevelAvailable, Title: "Verify", Version: "1.0.0", Fork: &upstream},
 	}
 	return lib
 }

@@ -50,8 +50,8 @@ type skillView struct {
 	html, markdown, markdownHTML string
 	// sourceURL and builtURL are the skill's folders on GitHub at the latest release; empty for a curated skill.
 	sourceURL, builtURL string
-	// install is the command that installs the skill, and cartKey its key in the cart.
-	install, cartKey string
+	// commands install the skill, with the skills it uses, and cartKey is its key in the cart.
+	commands, cartKey string
 	// prompt is what a visitor gives their agent to install the skill.
 	prompt       string
 	uses, usedBy []skillLink
@@ -142,15 +142,14 @@ func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) st
 		library: lib, name: st.Name, title: st.Title, href: stackHref(lib.href, st.Name), summary: st.Summary, html: domain.LinksForLibrary(st.HTML, lib.fullName()),
 		sourceURL: domain.TreeURL(lib.fullName(), lib.latestTag) + "/skills/src/stacks/" + domain.EscapePath(st.Name),
 	}
-	var commands []string
+	var ids []string
 	for _, s := range page.StackSkills(st.Name) {
 		skill := newSkillView(lib, page, s)
 		v.skills = append(v.skills, skill)
 		v.cartKeys = append(v.cartKeys, skill.cartKey)
-		commands = append(commands, skill.install)
+		ids = append(ids, s.ID)
 	}
-	v.commands = strings.Join(commands, "\n")
-	v.prompt = domain.SkillsInstallPrompt(lib.fullName(), lib.vetted, commands)
+	v.prompt, v.commands = skillsInstall(lib, ids)
 	return v
 }
 
@@ -160,9 +159,9 @@ func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) ski
 		library: lib, name: s.Name, id: s.ID, title: s.Title, href: skillHref(lib.href, s.Name),
 		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: domain.LinksForLibrary(s.HTML, lib.fullName()), markdown: s.Markdown,
 		markdownHTML: domain.LinksForLibrary(s.MarkdownHTML, lib.fullName()),
-		install:      domain.SkillInstallCommand(lib.fullName(), s.ID), cartKey: domain.SkillCartKey(lib.fullName(), s.Name),
+		cartKey:      domain.SkillCartKey(lib.fullName(), s.Name),
 	}
-	v.prompt = domain.SkillsInstallPrompt(lib.fullName(), lib.vetted, []string{v.install})
+	v.prompt, v.commands = skillsInstall(lib, []string{s.ID})
 	if s.Stack != "" {
 		title := s.Stack
 		if st, ok := page.Stack(s.Stack); ok {
@@ -506,7 +505,7 @@ func featuredStacks(cards []views.SkillCard) ([]featuredStack, []featuredSkill) 
 func featuredSkills(cards []views.SkillCard) []featuredSkill {
 	own := slices.DeleteFunc(slices.Clone(cards), func(c views.SkillCard) bool { return c.Skill.IsCurated() })
 	slices.SortStableFunc(own, func(x, y views.SkillCard) int {
-		return boolOrder(x.Skill.Level == domain.LevelOffered) - boolOrder(y.Skill.Level == domain.LevelOffered)
+		return boolOrder(x.Skill.Level == domain.LevelAvailable) - boolOrder(y.Skill.Level == domain.LevelAvailable)
 	})
 	var featured []featuredSkill
 	for _, c := range own[:min(len(own), maxFeaturedSkills)] {
@@ -532,7 +531,7 @@ func levelName(level string) string {
 	case domain.LevelDependency:
 		return "Installs with others"
 	}
-	return "Offered"
+	return "Available"
 }
 
 // levelStyle is a level's badge style: solid for required, tinted for recommended, outlined otherwise.
@@ -556,5 +555,5 @@ func levelTitle(level, library string) string {
 	case domain.LevelDependency:
 		return "Installs with the skills in the " + library + " library that use it."
 	}
-	return "Offered: install it when you want it."
+	return "Available: install it when you want it."
 }

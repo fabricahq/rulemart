@@ -1,4 +1,4 @@
-Add these engineering rules to the acme/api repository with the trailguide CLI (0.4.0 or later). If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide project init first.
+Add these engineering rules to the acme/api repository with the trailguide CLI (0.10.0 or later). If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide project init first.
 
 From fabricahq/public-rules:
 - The whole Go group (techs/go), including rules the library adds to it later
@@ -26,7 +26,7 @@ trailguide project init
 # If the project uses trailguide already and its config.yaml has schemaVersion: 1,
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
 
-# Add your rules
+# Add your engineering rules
 trailguide project add source fabrica-public-rules \
   --repository https://github.com/fabricahq/public-rules.git \
   --rules 'techs/go/*' \
@@ -49,4 +49,4 @@ trailguide project add rule techs/go/errors-include-useful-diagnostic-data \
 
 trailguide project build
 
-Then make sure AGENTS.md tells agents to read .trailguide/_managed/generated/RULES.md, or .code-rules/generated/RULES.md if the project keeps its files in .code-rules/. The rules move to newer versions only when someone runs trailguide project update and confirms.
+Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/generated/RULES.md if the project keeps its files in .code-rules/. The rules move to newer versions only when someone runs trailguide project update and confirms.

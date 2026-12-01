@@ -122,9 +122,10 @@ func legacyRuleContent(path string) bool {
 	return err == nil && path != group+"/README.md"
 }
 
-// validateExpression checks an SPDX expression the way trailguide's library section does.
+// validateExpression checks an SPDX expression the way trailguide's library section does, in the newest library
+// schema version that has one.
 func validateExpression(expression string) error {
-	section, err := json.Marshal(map[string]any{"schemaVersion": trailguide.LibrarySchemaVersion, "name": "example", "license": map[string]any{"spdxExpression": expression, "file": "LICENSE", "notices": []string{}}})
+	section, err := json.Marshal(map[string]any{"schemaVersion": trailguide.OldestLibrarySchemaVersion, "name": "example", "license": map[string]any{"spdxExpression": expression, "file": "LICENSE", "notices": []string{}}})
 	if err != nil {
 		return err
 	}

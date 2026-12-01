@@ -6,31 +6,29 @@ import (
 	"testing"
 )
 
-// schemaThreeConfig is a library schema 3 configuration: one forked skill from a source, and a curated skill from it
+// schemaThreeManifest is a library schema 3 library.yaml: one forked skill from a source, and a curated skill from it
 // that the library recommends under an alias.
-const schemaThreeConfig = `schemaVersion: 2
+const schemaThreeManifest = `schemaVersion: 3
+name: example
+license:
+  spdxExpression: MIT
+  file: LICENSE.md
+  notices: []
 sources:
   upstream:
     repository: https://github.com/acme/skills.git
     ref: 0123456789abcdef0123456789abcdef01234567
-    skills:
-      forks:
-        skills/verify:
-          as: skills/verify
-          basedOn: "0123456789abcdef0123456789abcdef01234567"
-          reason: Work in any agent harness.
-library:
-  schemaVersion: 3
-  name: example
-  license:
-    spdxExpression: MIT
-    file: LICENSE.md
-    notices: []
-  skills:
-    recommended:
-      - skills/build
-      - id: upstream:skills/correct
-        alias: acme-correct
+skills:
+  recommended:
+    - skills/build
+    - upstream:skills/correct
+  aliases:
+    upstream:skills/correct: acme-correct
+  forks:
+    skills/verify:
+      from: upstream:skills/verify
+      basedOn: "0123456789abcdef0123456789abcdef01234567"
+      reason: Work in any agent harness.
 `
 
 // skillFile returns a SKILL.md for name, described as description, with metadata lines.
@@ -46,14 +44,14 @@ func schemaThreeRelease(t *testing.T) ReleaseSnapshot {
 release: 1
 rules: {techs/go/return-errors: 1.0.0}
 changes: {techs/go/return-errors: {change: new, summaries: [Add the rule.]}}
-libraryFiles: [config.yaml]
+libraryFiles: [library.yaml]
 skills:
   versions: {skills/build: 1.0.0, skills/verify: 1.0.0}
   changes:
     skills/build: {change: new, summaries: [Add the skill.]}
     skills/verify: {change: new, summaries: [Fork the skill.]}
 `, files{
-		".trailguide/config.yaml":         schemaThreeConfig,
+		".trailguide/library.yaml":        schemaThreeManifest,
 		"LICENSE.md":                      "MIT License\n",
 		"rules/techs/go/_group.yaml":      group("Go"),
 		"rules/techs/go/return-errors.md": rule("Return errors", "Return errors instead of panicking."),
@@ -106,10 +104,7 @@ func TestAssembleReadsASchemaThreeLibrarysSkillsAndStacks(t *testing.T) {
 	}
 }
 
-func TestSkillInstallCommandAndCartKey(t *testing.T) {
-	if got := SkillInstallCommand("acme/lib", "skills/build"); got != "trailguide add skill acme/lib:skills/build" {
-		t.Errorf("SkillInstallCommand = %q", got)
-	}
+func TestSkillCartKey(t *testing.T) {
 	key := SkillCartKey("acme/lib", "build")
 	item, err := ParseCartKey(key)
 	if err != nil || item.Kind != CartSkill || item.FullName() != "acme/lib" || item.Path != "build" || item.Key() != key {

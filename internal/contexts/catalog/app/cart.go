@@ -193,7 +193,7 @@ func (c Carts) resolveItem(item domain.CartItem, key string, lib *views.CartLibr
 		}
 		it.Item.Path, it.Title, it.SkillID, it.SkillVersion, it.UsesSkills = sk.Name, sk.Title, sk.ID, sk.Version, sk.UsesSkills
 	}
-	// trailguide add skill can't pin a library to the commit a review read, so an unvetted library's skills wait until
+	// The review of an unvetted library reads only its rules, so its skills wait until
 	// Rulemart vets it, confirmed or not.
 	if it.State == views.CartItemReady && !lib.Vetted && (!confirmed || item.Kind == domain.CartSkill) {
 		it.State = views.CartItemUnvetted

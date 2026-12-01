@@ -74,7 +74,7 @@ func TestASkillsPageShowsHowToInstallItAndWhatItUses(t *testing.T) {
 	page := resp.Body.String()
 	for _, want := range []string{
 		"Ships one slice at a time.",
-		"trailguide add skill example/rules:skills/build",
+		"--skills skills/build",
 		"skill::example/rules::build",
 		"/example/rules/skills/acme-correct",
 		"/example/rules/techs/go/return-errors",
@@ -110,7 +110,7 @@ func TestASkillsPageRedirectsToItsSpellingAndAnswersUnknownSkills(t *testing.T) 
 // A stack's page lists its skills, and installs them all at once.
 func TestAStacksPageInstallsItsSkills(t *testing.T) {
 	page := get(t, newSite(t, skillsCatalog()), library+"/stacks/verification").Body.String()
-	for _, want := range []string{"Prove the work on the real app.", "/example/rules/skills/verify", "trailguide add skill example/rules:skills/verify"} {
+	for _, want := range []string{"Prove the work on the real app.", "/example/rules/skills/verify", "--skills skills/verify"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the stack's page lacks %q", want)
 		}

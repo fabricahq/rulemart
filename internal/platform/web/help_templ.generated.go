@@ -235,13 +235,13 @@ func faqPage(c chrome) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p>A library sets a level for each skill it offers. When your project adds a library's skills and rules, the level decides which of its skills install:</p><ul><li><b>Required</b> skills install in every project that adds the library.</li><li><b>Recommended</b> skills install when your project takes the library's recommended skills.</li><li><b>Offered</b> skills install only when you add them yourself, one at a time or from your cart.</li></ul><p>A skill that others use installs with them, whatever its level.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p>A library sets a level for each skill it offers. When your project adds a library's skills and rules, the level decides which of its skills install:</p><ul><li><b>Required</b> skills install in every project that adds the library.</li><li><b>Recommended</b> skills install when your project takes the library's recommended skills.</li><li><b>Available</b> skills install only when you add them yourself, one at a time or from your cart.</li></ul><p>A skill that others use installs with them, whatever its level.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = faqItemWithID(skillLevelsFAQ, "What do Required, Recommended, and Offered mean?").Render(templ.WithChildren(ctx, templ_7745c5c3_Var12), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = faqItemWithID(skillLevelsFAQ, "What do Required, Recommended, and Available mean?").Render(templ.WithChildren(ctx, templ_7745c5c3_Var12), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

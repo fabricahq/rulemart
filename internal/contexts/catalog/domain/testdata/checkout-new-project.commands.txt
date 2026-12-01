@@ -4,7 +4,7 @@
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
 trailguide project init
 
-# Add your rules
+# Add your engineering rules
 trailguide project add source fabrica \
   --repository https://github.com/fabricahq/public-rules.git \
   --rules 'techs/golang/*' \
@@ -21,4 +21,4 @@ trailguide project add rule techs/go/return-errors \
 
 trailguide project build
 
-# Then make sure AGENTS.md tells agents to read .trailguide/_managed/generated/RULES.md
+# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md

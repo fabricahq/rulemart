@@ -3058,7 +3058,7 @@ func ruleInstallPanel(r ruleView) templ.Component {
 			}
 			if r.library.vetted {
 				prompt, commands := ruleInstall(r)
-				templ_7745c5c3_Err = installNow("rule", prompt, commands, 2).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = installNow("rule", prompt, commands).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

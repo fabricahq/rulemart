@@ -259,9 +259,10 @@ matters.
   that use it, and links to its source on GitHub at the commit the library pins, rather than ingesting another
   repository. Curated skills nothing recommends, which install only because a skill uses them, read
   "Installs with others" and come last.
-- **Installing is one command, `trailguide add skill owner/repo:<skill ID>`**, which adds the library, installs the
-  skill, and installs the skills it uses. A stack's page installs all its skills at once, and adds them all to the
-  cart.
+- **Installing is the checkout of that skill alone**: `trailguide project add source <alias> --repository <url>
+  --skills <skill ID>`, then `trailguide project sync`, which installs the skill and the skills it uses. A stack's page
+  installs all its skills at once, and adds them all to the cart. trailguide 0.11.0 plans `trailguide add skill
+  owner/repo:<skill ID>`, one command that does the same; switch to it once it ships.
 
 ### Rule pages
 
@@ -389,11 +390,11 @@ matters.
   a group always stays in sync. By default nothing is pinned, so rules move when the project runs
   `trailguide project update`; the Commands tab says how to pin with `ref`. The prompt holds no text a library
   wrote, so no library can write instructions into it: it names rules by ID, not title, a group by its canonical
-  name or ID, and a library by `owner/name`. It says it needs trailguide 0.4.0 or later, and it names each unvetted
+  name or ID, and a library by `owner/name`. It says it needs trailguide 0.10.0 or later, and it names each unvetted
   library so the agent reviews its rules first, pinned to the commit reviewed.
 - **The commands run in the order the CLI needs.** The commands add the libraries, sync, fork, then run
   `trailguide project build`, since `add rule --from` refuses until its source is synced, and end with a reminder
-  that AGENTS.md tells agents to read `.trailguide/_managed/generated/RULES.md`. A library's alias is its owner lowercased
+  that AGENTS.md tells agents to read `.trailguide/RULES.md`. A library's alias is its owner lowercased
   without a trailing `hq`, made unique by adding the repository's name, and a known project's own source names win.
   A group is selected whole by its selector, such as `--rules 'techs/go/*'`, quoted so the shell doesn't expand it.
   A known project gets no `add source` for a library it imports already, since trailguide adds a source once; a note
@@ -407,10 +408,10 @@ matters.
   block never imports rules nobody read. Its items say "Pinned to the reviewed commit", and its rules can't be forked
   yet, since `add rule --from` finds the release in the repository's tags, which a publisher could move after the
   review. A cart of vetted libraries keeps one block.
-- **A cart holds skills too**, keyed `skill::owner/repo::<name>`. Checkout installs them first, one
-  `trailguide add skill` each, before the rules' commands, and the prompt then needs trailguide 0.11.0 or later.
-  An unvetted library's skills are left out even once confirmed: `trailguide add skill` can't pin a library to the
-  commit a review read.
+- **A cart holds skills too**, keyed `skill::owner/repo::<name>`. Checkout installs them with the library's rules,
+  as `--skills <skill ID>` options of its `add source` command, before its `--rules`, or in `skills.include` for a
+  known project's source. An unvetted library's skills are left out even once confirmed, since the review reads only
+  its rules.
 - **The checkout request is the site's one request with a body, so it sends the body's SHA-256 in
   `x-amz-content-sha256`.** CloudFront's origin access control signs a request's body only when the viewer sends
   that header, and the function URL refuses an unsigned body with 403; every other write is a POST with an empty

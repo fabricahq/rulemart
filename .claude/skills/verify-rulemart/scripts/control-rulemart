@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs control-rulemart, building it first when its source changed. Run it from anywhere inside the Rulemart checkout:
-#   .trailguide/skills/local/verify-rulemart/scripts/control-rulemart --help
+#   .claude/skills/verify-rulemart/scripts/control-rulemart --help
 set -eu
 src="$(cd "$(dirname "$0")/../control-rulemart" && pwd)"
 repo="${RULEMART_REPO:-$(git -C "$src" rev-parse --show-toplevel)}"

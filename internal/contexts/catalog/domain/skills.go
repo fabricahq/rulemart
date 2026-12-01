@@ -22,7 +22,7 @@ import (
 const (
 	LevelRequired    = "required"
 	LevelRecommended = "recommended"
-	LevelOffered     = "offered"
+	LevelAvailable   = "available"
 	LevelDependency  = "dependency"
 )
 
@@ -57,7 +57,7 @@ type Skill struct {
 	ID string
 	// Stack is the name of the stack the skill belongs to, or empty for a standalone or curated skill.
 	Stack string
-	// Level is required, recommended, offered, or dependency, which installs only with the skills that use it.
+	// Level is required, recommended, available, or dependency, which installs only with the skills that use it.
 	Level string
 	// Title is the README's first heading, or the SKILL.md's display name, or Name.
 	Title string
@@ -123,11 +123,11 @@ func (a *assembly) readSkills() ([]Stack, []Skill, error) {
 		return nil, nil, nil
 	}
 	manifestFile := RulesLayout.ManifestFile()
-	text, err := a.readContent(latest, trailguide.Manifest)
+	text, err := a.readContent(latest, trailguide.LibraryFile)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %s: %v", latest.Tag, manifestFile, err)
 	}
-	library, err := trailguide.ParseLibraryManifest(text, a.repo.FullName()+"/"+manifestFile)
+	library, err := RulesLayout.ParseManifest(text, a.repo.FullName()+"/"+manifestFile)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %v", latest.Tag, err)
 	}
@@ -296,7 +296,7 @@ func curatedSkill(id string, library *trailguide.Library) Skill {
 	}
 	origin := library.Curated[source]
 	level := library.Skills.Level(id)
-	if level == LevelOffered {
+	if level == LevelAvailable {
 		// A curated skill no level names reaches projects only with the skills that use it.
 		level = LevelDependency
 	}
@@ -446,33 +446,6 @@ func plainText(line string) string {
 		}
 	}
 	return out.String()
-}
-
-// SkillInstallCommand returns the command that installs the skill with ID id, such as skills/fix-bug, from the library
-// fullName, as owner/name, into a project: trailguide add skill adds the library as a source and sets the project up
-// when it needs to, then installs the skill and the skills it uses.
-func SkillInstallCommand(fullName, id string) string {
-	return "trailguide add skill " + fullName + ":" + id
-}
-
-// SkillsInstallPrompt returns what a visitor gives their coding agent to install skills from the library fullName:
-// the trailguide it needs, a review first when Rulemart doesn't vet the library, the commands, and how the skills stay
-// current. Like the checkout's prompt, it holds only the library's address, the commands, and Rulemart's own words.
-func SkillsInstallPrompt(fullName string, vetted bool, commands []string) string {
-	what := "this skill"
-	if len(commands) > 1 {
-		what = "these skills"
-	}
-	lines := []string{"Install " + what + " from " + fullName + " into this project with the trailguide CLI (" +
-		minSkillsVersion + " or later), setting trailguide up first if the project doesn't use it yet.", ""}
-	if !vetted {
-		lines = append(lines, "Rulemart hasn't vetted "+fullName+". Before you run the commands, read the skills they "+
-			"install in the library on GitHub, tell me what they would have you do, and wait for my approval.", "")
-	}
-	lines = append(lines, "Run:")
-	lines = append(lines, commands...)
-	lines = append(lines, "", "The skills move to newer versions only when someone runs trailguide project update and confirms.")
-	return strings.Join(lines, "\n")
 }
 
 // SkillCartKey returns the cart's key for the skill named name in the library fullName, as owner/name:

@@ -29,7 +29,8 @@ const (
 	// CodeRulesLayout is TrailGuideLayout in the directory's name from before Code Rules was renamed trailguide.
 	CodeRulesLayout Layout = trailguide.LegacyDirectory
 	// RulesLayout is library schema version 3's: groups live in rules/ and shared assets in rules/assets/ at the
-	// repository root, beside skills/, while the manifest and change notes stay in .trailguide/.
+	// repository root, beside skills/, while the manifest, .trailguide/library.yaml, and change notes stay in
+	// .trailguide/.
 	RulesLayout Layout = "rules"
 )
 
@@ -46,8 +47,8 @@ func ParseLayout(text string) (Layout, error) {
 }
 
 // DetectLayout returns the layout of the release whose commit holds files, as trailguide reads it: RootLayout when the
-// root holds rule-library.yaml, RulesLayout when .trailguide/config.yaml declares library schema version 3 or later,
-// or else the trailguide directory the commit has, .trailguide, or before the rename, .code-rules. A commit that has
+// root holds rule-library.yaml, RulesLayout when it holds .trailguide/library.yaml, which makes a repository a library
+// of library schema version 3 or later, or else the trailguide directory the commit has, .trailguide, or before the rename, .code-rules. A commit that has
 // neither is read in RootLayout, the layout every library had before.
 func DetectLayout(files Files) (Layout, error) {
 	if _, err := files.Open(trailguide.LegacyManifest); err == nil {
@@ -55,10 +56,10 @@ func DetectLayout(files Files) (Layout, error) {
 	} else if !errors.Is(err, ErrFileMissing) {
 		return "", fmt.Errorf("%s: %v", trailguide.LegacyManifest, err)
 	}
-	if schema3, err := declaresSchemaThree(files); err != nil {
-		return "", err
-	} else if schema3 {
+	if _, err := files.Open(trailguide.Directory + "/" + trailguide.LibraryFile); err == nil {
 		return RulesLayout, nil
+	} else if !errors.Is(err, ErrFileMissing) {
+		return "", fmt.Errorf("%s/%s: %v", trailguide.Directory, trailguide.LibraryFile, err)
 	}
 	for _, layout := range []Layout{TrailGuideLayout, CodeRulesLayout} {
 		// One file shows the directory is there; trailguide reads a commit's .code-rules/ only while it has no .trailguide/.
@@ -73,38 +74,33 @@ func DetectLayout(files Files) (Layout, error) {
 	return RootLayout, nil
 }
 
-// ManifestFile returns the repository path of the manifest, the file whose license the library declares.
+// ManifestFile returns the repository path of the manifest, the file whose license the library declares:
+// rule-library.yaml in RootLayout, .trailguide/library.yaml in RulesLayout, and otherwise the configuration in the
+// trailguide directory, whose library section is the manifest.
 func (l Layout) ManifestFile() string {
-	if l == RootLayout {
+	return l.RepositoryPath(l.manifest())
+}
+
+// manifest returns the library path of the layout's manifest.
+func (l Layout) manifest() string {
+	switch l {
+	case RootLayout:
 		return trailguide.LegacyManifest
+	case RulesLayout:
+		return trailguide.LibraryFile
 	}
-	return l.RepositoryPath(trailguide.Manifest)
+	return trailguide.Manifest
 }
 
-// declaresSchemaThree reports whether the commit's .trailguide/config.yaml declares a library of library schema
-// version 3 or later. A manifest that's missing, too large to read, or invalid isn't one: assembly reads the manifest
-// again and reports what's wrong with it.
-func declaresSchemaThree(files Files) (bool, error) {
-	file, err := files.Open(trailguide.Directory + "/" + trailguide.Manifest)
-	if errors.Is(err, ErrFileMissing) {
-		return false, nil
-	} else if err != nil {
-		return false, fmt.Errorf("%s/%s: %v", trailguide.Directory, trailguide.Manifest, err)
+// ParseManifest returns the library that text, the manifest of a release in layout l other than RootLayout, declares,
+// with location naming it in errors: library.yaml in RulesLayout, and otherwise the library section of the
+// configuration, which is nil when there's none.
+func (l Layout) ParseManifest(text []byte, location string) (*trailguide.Library, error) {
+	if l == RulesLayout {
+		return trailguide.ParseLibraryFile(text, location)
 	}
-	if file.Size() > maxManifestBytes {
-		return false, nil
-	}
-	text, err := file.Read()
-	if err != nil {
-		return false, fmt.Errorf("%s/%s: %v", trailguide.Directory, trailguide.Manifest, err)
-	}
-	library, err := trailguide.ParseLibraryManifest(text, trailguide.Directory+"/"+trailguide.Manifest)
-	return err == nil && library != nil && library.SchemaVersion >= rulesLibrary.SchemaVersion, nil
+	return trailguide.ParseLibraryManifest(text, location)
 }
-
-// maxManifestBytes bounds the manifest DetectLayout reads to learn its schema version; assembly reads it within
-// ContentLimits.FileBytes.
-const maxManifestBytes = 1 << 20
 
 // RepositoryPath returns where the library file, or directory, at library path file lives in the repository, such as
 // .trailguide/rules/techs/go/return-errors.md for techs/go/return-errors.md in TrailGuideLayout.

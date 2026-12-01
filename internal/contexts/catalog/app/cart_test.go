@@ -382,7 +382,7 @@ func TestCheckoutResolvesSkills(t *testing.T) {
 		t.Errorf("build = %+v", build)
 	}
 	commands := commandsOf(checkout)
-	if !strings.Contains(commands, "trailguide add skill acme/rules:skills/build") || strings.Contains(commands, "sneaky") {
+	if !strings.Contains(commands, "--repository https://github.com/acme/rules.git \\\n  --skills skills/build") || strings.Contains(commands, "sneaky") {
 		t.Errorf("commands install the wrong skills:\n%s", commands)
 	}
 }

@@ -38,12 +38,13 @@ Preconditions:
   tell what they are about to install, which version, and from where.
 - **Read the checkout.** Run `control-rulemart browser snapshot --within-role complementary --within-name "Finish checkout"`.
   `region "Prompt for your agent"` names each of the three skills under `From fabricahq/public-library:`, then after
-  `Run:` gives the setup lines for a project without trailguide and one
-  `trailguide add skill fabricahq/public-library:skills/<name>` line per skill, and closes by saying when the skills
-  move to newer versions.
+  `Run:` gives the setup lines for a project without trailguide, one
+  `trailguide project add source fabrica --repository https://github.com/fabricahq/public-library.git` command with a
+  `--skills skills/<name>` option per skill, and `trailguide project sync`, and closes by saying when the skills move
+  to newer versions.
 - **Switch to commands.** Run `control-rulemart browser click --role button --name Commands --within-role complementary --within-name "Finish checkout"`.
   `Commands [pressed]`; `region "Commands to run"` shows the same setup lines, marked as only needed for a project
-  without trailguide, and the same three `trailguide add skill` lines.
+  without trailguide, and the same `project add source` command with its three `--skills` options.
 - **Name the project.** Run `control-rulemart browser fill --role textbox --name "GitHub repository (optional, so the prompt names it)" --value acme/app`,
   then `control-rulemart browser click --role button --name Prompt --within-role complementary --within-name "Finish checkout"`.
   The prompt now names `acme/app`.
@@ -51,8 +52,7 @@ Preconditions:
   `2 skills from 1 library` without `Build`, the cart link reads `Cart, 2 items`, and the checkout text no longer
   names `skills/build`.
 - **One skill left.** Optionally remove another, then read the prompt: with one skill it opens `Add this skill to...`.
-  Judge whether the rest of the text agrees with that singular; no golden file covers the one-skill wording, so
-  report what it says.
+  Judge whether the rest of the text agrees with that singular, and report what it says.
 - **Clear it.** Run `control-rulemart browser click --role button --name "Clear cart" --dry-run` to confirm the target,
   then without `--dry-run`. The heading reads `Your cart is empty`, the cart link `Cart, 0 items`, and
   `control-rulemart browser storage` shows an empty `cart`.
@@ -76,10 +76,8 @@ checkout scripts in `internal/platform/web/cart.test.mjs` and `cart-checkout.tes
   its server HTML, which is a shell.
 - `Copy prompt for agent` and `Copy commands` write to the clipboard, which headless Chrome may refuse; prove the text
   from the snapshot.
-- On a cart of skills only, the empty cart still says `Browse rules and add the ones you want` with links to techs
-  and practices only, and the checkout's footnote speaks of `Skills and rules`. Judge such copy as the visitor would
-  and report it; don't treat it as expected.
-- Every ready item reads `Installs with the skills it uses`, including skills that use none; judge it against the
-  skill's page (`Uses · N`) rather than taking it as a list of what comes along.
+- The empty cart says `Browse skills and rules and add the ones you want`, with links to skills, techs, and practices.
+- A ready skill reads `Installs with the skills it uses` only when it uses other skills; check it against the skill's
+  page (`Uses · N`).
 - Signing in starts a session in this run's database; each `up` starts with no accounts, so run `signed-in` again
   after every `up`.

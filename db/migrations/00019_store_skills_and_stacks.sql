@@ -34,7 +34,7 @@ CREATE TABLE skills (
     skill_id      text NOT NULL CHECK (skill_id <> ''),
     -- The stack it belongs to, or empty.
     stack         text NOT NULL,
-    level         text NOT NULL CHECK (level IN ('required', 'recommended', 'offered', 'dependency')),
+    level         text NOT NULL CHECK (level IN ('required', 'recommended', 'available', 'dependency')),
     title         text NOT NULL CHECK (title <> ''),
     description   text NOT NULL,
     skill_type    text NOT NULL,

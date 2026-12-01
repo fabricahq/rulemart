@@ -15,9 +15,24 @@ func ruleInstall(r ruleView) (prompt, commands string) {
 		Owner: r.library.owner, Name: r.library.name, Vetted: r.library.vetted,
 		Rules: []domain.CheckoutRule{{ID: r.id, Group: group, Version: r.version}},
 	}})
+	return checkout.Prompt(), checkoutCommands(checkout)
+}
+
+// skillsInstall returns the prompt and commands that install the skills ids of lib, with the skills they use, into a
+// project Rulemart knows nothing of, as a checkout of a cart holding just those skills writes them; both are empty for
+// an unvetted library, whose skills checkout leaves out.
+func skillsInstall(lib libraryView, ids []string) (prompt, commands string) {
+	checkout := domain.NewCheckout(domain.CheckoutTarget{Mode: domain.ProjectUnknown}, []domain.CheckoutLibrary{{
+		Owner: lib.owner, Name: lib.name, Vetted: lib.vetted, Skills: ids,
+	}})
+	return checkout.Prompt(), checkoutCommands(checkout)
+}
+
+// checkoutCommands returns the commands of checkout's steps, one after another.
+func checkoutCommands(checkout domain.Checkout) string {
 	var steps []string
 	for _, step := range checkout.Commands() {
 		steps = append(steps, step.Commands)
 	}
-	return checkout.Prompt(), strings.Join(steps, "\n\n")
+	return strings.Join(steps, "\n\n")
 }

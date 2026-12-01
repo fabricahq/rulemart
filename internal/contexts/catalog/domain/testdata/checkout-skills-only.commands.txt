@@ -4,6 +4,10 @@
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
 trailguide project init
 
-# Install your skills, with the skills they use
-trailguide add skill fabricahq/public-library:skills/build
-trailguide add skill fabricahq/public-library:skills/verify
+# Add your skills
+trailguide project add source fabrica \
+  --repository https://github.com/fabricahq/public-library.git \
+  --skills skills/build \
+  --skills skills/verify
+
+trailguide project sync

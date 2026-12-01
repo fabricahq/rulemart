@@ -605,7 +605,7 @@ templ ruleInstallPanel(r ruleView) {
 			@ruleCartControl(r)
 			if r.library.vetted {
 				{{ prompt, commands := ruleInstall(r) }}
-				@installNow("rule", prompt, commands, 2)
+				@installNow("rule", prompt, commands)
 			}
 		</div>
 	}

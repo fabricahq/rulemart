@@ -269,7 +269,7 @@ func lockedProject(t *testing.T) (config, lock string) {
 
 // A read finds a library whose manifest is where trailguide reads it: rule-library.yaml at the root, or else a library
 // section in the configuration in the trailguide directory, .trailguide, or .code-rules while the repository has no
-// .trailguide, even one that gives its skills levels, of hundreds of kilobytes, or exactly as large as the catalog reads
+// .trailguide, or .trailguide/library.yaml, which a library of library schema version 3 has, even one that gives its skills levels, of hundreds of kilobytes, or exactly as large as the catalog reads
 // of a manifest. A configuration without a library section, one trailguide would refuse, one a byte larger than the
 // catalog reads, or one in .code-rules beside .trailguide makes no library, and fails no read.
 func TestSnapshotFindsLibrariesWhoseManifestTrailGuideReads(t *testing.T) {
@@ -295,6 +295,9 @@ func TestSnapshotFindsLibrariesWhoseManifestTrailGuideReads(t *testing.T) {
 			repository("at-limit", map[string]string{trailGuideConfig: library + "# " + strings.Repeat("x", domain.MaxConfigBytes-len(library)-3) + "\n"}),
 			repository("too-large", map[string]string{trailGuideConfig: library + "# " + strings.Repeat("x", domain.MaxConfigBytes-len(library)-2) + "\n"}),
 			repository("beside-trailguide", map[string]string{trailGuideConfig: project, legacyConfig: library}),
+			repository("schema-three", map[string]string{trailGuideConfig: project, domain.LibraryFilePath: "schemaVersion: 3\nname: example\n"}),
+			repository("schema-three-alone", map[string]string{domain.LibraryFilePath: "schemaVersion: 3\nname: example\n"}),
+			repository("schema-three-refused", map[string]string{domain.LibraryFilePath: "schemaVersion: 3\n"}),
 		},
 	}
 	site := newGitHubSite(t, fake, false)
@@ -305,7 +308,7 @@ func TestSnapshotFindsLibrariesWhoseManifestTrailGuideReads(t *testing.T) {
 	for _, l := range got.Libraries {
 		names = append(names, l.Name)
 	}
-	if want := []string{"at-limit", "large", "not-renamed", "root", "skills", "trailguide"}; !slices.Equal(names, want) || got.ReadFailed {
+	if want := []string{"at-limit", "large", "not-renamed", "root", "schema-three", "schema-three-alone", "skills", "trailguide"}; !slices.Equal(names, want) || got.ReadFailed {
 		t.Errorf("libraries %v (read failed %v), want %v", names, got.ReadFailed, want)
 	}
 }
@@ -377,9 +380,10 @@ func TestAReadLooksIntoAtMostTheMostRecentlyPushedRepositories(t *testing.T) {
 
 	got := site.snapshot(t)
 
-	// Each repository read costs a listing of its root, and mona/api and mona/broken, which have a trailguide directory
-	// and no rule-library.yaml, a configuration, a lockfile, and a provenance file too.
-	if inspected := site.fake.Requests("GET /repos/{owner}/{repo}/contents/{path...}") - 6; inspected != domain.MaxRepositories {
+	// Each repository read costs a listing of its root, and mona/api and mona/broken, which have a .trailguide directory
+	// whose configuration declares no library, and no rule-library.yaml, a configuration, a library.yaml, a lockfile,
+	// and a provenance file too.
+	if inspected := site.fake.Requests("GET /repos/{owner}/{repo}/contents/{path...}") - 8; inspected != domain.MaxRepositories {
 		t.Errorf("looked into %d repositories, want %d", inspected, domain.MaxRepositories)
 	}
 	if !got.Truncated || slices.ContainsFunc(got.Libraries, func(l domain.PublishableRepository) bool { return l.Name == "old-rules" }) {

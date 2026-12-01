@@ -17,12 +17,12 @@ the cart in `localStorage`, and the page carry across commands. Each command pri
 Put it on your `PATH` from the repository root:
 
 ```sh
-export PATH="$PWD/.trailguide/skills/local/verify-rulemart/scripts:$PATH"
+export PATH="$PWD/.claude/skills/verify-rulemart/scripts:$PATH"
 control-rulemart --help
 ```
 
 The wrapper builds the tool from `control-rulemart/` the first time and whenever its source changes. Run its tests with
-`cd .trailguide/skills/local/verify-rulemart/control-rulemart && go test -race ./...`. It is its own Go module, so the
+`cd .claude/skills/verify-rulemart/control-rulemart && go test -race ./...`. It is its own Go module, so the
 app's `make check` doesn't build it.
 
 The feature map in [features/README.md](features/README.md) lists what to verify and how. Read it, then the feature

@@ -5,6 +5,8 @@ package web
 import (
 	"strconv"
 	"strings"
+
+	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
 )
 
 // skillsPage lists the skills of the vetted libraries, and of listed ones too when unvetted is true: each library's
@@ -111,12 +113,12 @@ templ skillCardRow(card skillCardView) {
 	</a>
 }
 
-// skillBadges marks a skill's level, when it isn't offered, that it's a fork, unless short, where rows show the fork at
+// skillBadges marks a skill's level, when it isn't available, that it's a fork, unless short, where rows show the fork at
 // their right, and whether it's curated, naming the source. library names the library whose level it is. A short
 // badge, as rows inside a link show it, explains the level on hover; a full one opens a note that explains it and
 // leads to the FAQ.
 templ skillBadges(level, forkedFrom, curatedFrom, library string, short bool) {
-	if level != "offered" && level != "" {
+	if level != domain.LevelAvailable && level != "" {
 		if short {
 			<span class={ levelStyle(level) } title={ levelTitle(level, library) }>{ levelName(level) }</span>
 		} else {
@@ -134,7 +136,7 @@ templ skillBadges(level, forkedFrom, curatedFrom, library string, short bool) {
 // levelNote is a level's badge with a note that opens on hover or focus, saying what the level means and leading to
 // the FAQ. It sits above a row's stretched link, so the note's link stays clickable.
 templ levelNote(level, library string) {
-	if level != "offered" && level != "" {
+	if level != domain.LevelAvailable && level != "" {
 		<span class="group/level relative z-10 inline-flex focus-within:z-30 hover:z-30">
 			<span class={ levelStyle(level), "cursor-help" } tabindex="0">
 				{ levelName(level) }
@@ -239,7 +241,7 @@ templ librarySkillsAside(lib libraryView, current libraryTab) {
 			<p class="mt-2 text-[13px] text-muted">Open a stack to copy the commands that install all its skills, or add the whole stack to your cart.</p>
 		} else {
 			<p class={ labelStyle }>Install a skill</p>
-			<p class="mt-2 text-[13px] text-muted">Open a skill to copy the command that installs it, with the skills it uses, or add skills to your cart to install several at once.</p>
+			<p class="mt-2 text-[13px] text-muted">Open a skill to copy the commands that install it, with the skills it uses, or add skills to your cart to install several at once.</p>
 		}
 	</div>
 	@libraryFacts(lib)
@@ -322,7 +324,7 @@ templ stackPage(c chrome, v stackView) {
 				<aside class="grid content-start gap-[18px]">
 					@sidePanel("Install the stack", "install-stack", nil) {
 						<div class="px-[18px] py-4">
-							@installOptions("stack", v.library, v.cartKeys, "Add "+plural(len(v.cartKeys), "skill", "skills")+" to cart", v.prompt, v.commands, len(v.skills))
+							@installOptions("stack", v.library, v.cartKeys, "Add "+plural(len(v.cartKeys), "skill", "skills")+" to cart", v.prompt, v.commands)
 						</div>
 					}
 					<dl class="grid gap-[7px] px-0.5 text-[13px]">
@@ -411,7 +413,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 							}
 						}
 						// The level's badge, under the title, names any other level and explains it.
-						if v.level == "offered" || v.level == "" {
+						if v.level == domain.LevelAvailable || v.level == "" {
 							@kv("Level") {
 								<span title={ levelTitle(v.level, v.library.name) }>{ levelName(v.level) }</span>
 							}
@@ -626,7 +628,7 @@ func changeStyle(change string) string {
 templ skillInstallPanel(v skillView) {
 	@sidePanel("Install", "install", nil) {
 		<div class="grid grid-cols-[minmax(0,1fr)] gap-3 px-[18px] py-4">
-			@installOptions("skill", v.library, []string{v.cartKey}, "Add to cart", v.prompt, v.install, 1)
+			@installOptions("skill", v.library, []string{v.cartKey}, "Add to cart", v.prompt, v.commands)
 			if len(v.uses) > 0 {
 				<p class="text-[12.5px] text-muted">Installs { plural(len(v.uses), "skill", "skills") } it uses too.</p>
 			}
@@ -660,16 +662,19 @@ templ forkPanel(v skillView) {
 // installOptions offers the three ways to install skills, as alternatives: adding them to the cart, the primary way,
 // or installing them now with a prompt for the visitor's agent or the commands, each shown as one line whose Copy copies
 // all of it. cart.js switches between the prompt and the commands.
-templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands string, n int) {
+templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands string) {
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-3" data-switch>
 		@skillsCartControl(lib, keys, label)
-		@installNow(id, prompt, commands, n)
+		if commands != "" {
+			@installNow(id, prompt, commands)
+		}
 	</div>
 }
 
 // installNow offers, after a cart control, a prompt for a coding agent and the commands it gives, either to copy, in
 // the switch around it.
-templ installNow(id, prompt, commands string, n int) {
+templ installNow(id, prompt, commands string) {
+	{{ n := commandCount(commands) }}
 	<div class="flex items-center gap-2.5 text-[12px] text-faint" data-needs-script>
 			<span class="h-px flex-1 bg-border"></span>
 			or install it now
@@ -697,15 +702,40 @@ const sectionTitleStyle = "text-[1.25rem] font-medium tracking-[-.03em]"
 // commandsNote says what copying n install commands copies.
 func commandsNote(n int) string {
 	if n > 1 {
-		return "Copies " + strconv.Itoa(n) + " commands, one a skill, to run in your project."
+		return "Copies " + strconv.Itoa(n) + " commands to run in your project."
 	}
 	return "Run it in your project."
 }
 
-// copyLine shows the first line of text, cut to fit, with a Copy button that copies all of it, and a note below.
+// firstLine returns the first line of text that isn't empty or a shell comment, or its first line when every line is.
+func firstLine(text string) string {
+	for line := range strings.Lines(text) {
+		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
+			return line
+		}
+	}
+	return strings.SplitN(text, "\n", 2)[0]
+}
+
+// commandCount returns how many commands text holds: its lines that aren't empty, comments, or the continuation of a
+// command whose line ends with a backslash.
+func commandCount(text string) int {
+	n, continued := 0, false
+	for line := range strings.Lines(text) {
+		line = strings.TrimSpace(line)
+		if !continued && line != "" && !strings.HasPrefix(line, "#") {
+			n++
+		}
+		continued = strings.HasSuffix(line, "\\")
+	}
+	return n
+}
+
+// copyLine shows the first line of text that isn't a comment, cut to fit, with a Copy button that copies all of it, and
+// a note below.
 templ copyLine(id, text, note string) {
 	<div class="flex items-center gap-2 rounded-card border border-border bg-paper py-1.5 pr-1.5 pl-3">
-		<code class="min-w-0 flex-1 truncate text-[12px]" title={ text }>{ strings.SplitN(text, "\n", 2)[0] }</code>
+		<code class="min-w-0 flex-1 truncate text-[12px]" title={ text }>{ firstLine(text) }</code>
 		<button class="inline-flex flex-none cursor-pointer items-center rounded-full border border-border bg-paper px-2.5 py-0.5 text-[12px] text-muted hover:border-border-strong hover:text-ink" type="button" data-needs-script data-copy={ id }>Copy</button>
 	</div>
 	<pre id={ id } hidden>{ text }</pre>
