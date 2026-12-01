@@ -333,32 +333,31 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 					@notCanonical(flagSM)
 				}
 			}
-			<div class="flex flex-wrap items-start justify-between gap-6">
-				<div class="min-w-0">
-					<h1 class="title-xl max-w-[44rem]">{ r.title }</h1>
-					<div class="mt-2.5 flex flex-wrap items-center gap-x-[14px] gap-y-1.5 text-[13px] text-muted">
-						if r.retired != nil {
-							<span class="rounded-full border border-border-strong px-2.5 text-[12px] font-medium text-ink">Retired</span>
-							<span>Last version <span class="mono">{ r.version }</span></span>
-						} else {
-							@impactLink(r.impact)
-							<span class="mono" title="Latest version">{ r.version }</span>
-							for _, t := range r.tags {
-								<a class="text-faint no-underline underline-offset-3 hover:text-ink hover:underline" href={ templ.SafeURL(t.href) } title="Search this tag">#{ t.text }</a>
-							}
+			<div class="min-w-0 max-w-[48rem]">
+				<h1 class="title-xl flex items-start gap-3">
+					<span class="mt-1 shrink-0 text-ink">
+						@ruleIcon("size-9")
+					</span>
+					{ r.title }
+				</h1>
+				<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
+					<span class="mono text-faint">{ r.id }</span>
+					if r.retired != nil {
+						<span class="rounded-full border border-border-strong px-2.5 text-[12px] font-medium text-ink">Retired</span>
+						<span>Last version <span class="mono">{ r.version }</span></span>
+					} else {
+						@impactLink(r.impact)
+						for _, t := range r.tags {
+							<a class="text-faint no-underline underline-offset-3 hover:text-ink hover:underline" href={ templ.SafeURL(t.href) } title="Search this tag">#{ t.text }</a>
 						}
-					</div>
-					if r.retired == nil && r.star.shown {
-						// The prototype's engage row: Star, then Discuss, which comes with rulemart#27. Without a Star control, as
-						// in an unvetted library, it holds nothing yet, so it goes rather than leave a gap.
-						<div class="mt-[14px] flex min-h-8 flex-wrap items-center gap-2" data-engage>
-							@starControl(r.star)
-						</div>
+						if r.star.shown {
+							// The prototype's engage row, Star, then Discuss with rulemart#27, sits at the end of the badges.
+							<span class="inline-flex" data-engage>
+								@starControl(r.star)
+							</span>
+						}
 					}
 				</div>
-				if r.retired == nil {
-					@ruleCartControl(r)
-				}
 			</div>
 			// Discussion's tab comes between Rule and Versions with rulemart#27.
 			if aside != nil {
@@ -384,7 +383,7 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 templ ruleTabs(r ruleView, current ruleTab) {
 	if r.retired == nil {
 		@tabs([]tab{
-			{name: "Rule", href: r.href, count: -1, on: current == contentTab},
+			{name: "Overview", href: r.href, count: -1, on: current == contentTab},
 			{name: "Versions", href: r.href + "?tab=versions", count: len(r.versions), on: current == versionsTab},
 		})
 	} else {
@@ -498,18 +497,28 @@ func ruleAside(r ruleView, current ruleTab) templ.Component {
 }
 
 templ ruleAsideContent(r ruleView) {
-	@ruleAbout(r)
+	@ruleInstallPanel(r)
 	if len(r.assets) > 0 {
 		@assetsPanel(r.assets)
 	}
-	<dl class="grid grid-cols-[minmax(0,1fr)] gap-[7px] text-[13px]">
+	<dl class="grid grid-cols-[minmax(0,1fr)] gap-[7px] px-0.5 text-[13px]">
 		@libraryOwnership(r.library, false)
-		@kv("File") {
+		@kv("Version") {
+			<span class="mono">{ r.version }</span>
+		}
+		@kv("Group") {
+			<a href={ templ.SafeURL(libraryGroupHref(r.library.href, r.group.id)) }>{ r.group.display() }</a>
+		}
+		@kv("Updated") {
+			{ r.updated }
+		}
+		@kv("Source") {
 			// A long name keeps one line, cut from its start, so its end, which tells rules apart, shows, and the
 			// whole path shows on hover.
 			<span class="block truncate [direction:rtl]"><a class="font-mono text-[.86em]" href={ templ.SafeURL(r.fileURL) } title={ r.id + ".md" }><bdi>{ r.fileName }</bdi></a></span>
 		}
 	</dl>
+	<p class="px-0.5 text-[12.5px] text-faint">Questions or suggestions? <a class="whitespace-nowrap text-muted" href={ templ.SafeURL(r.library.githubURL + "/issues") }>Ask on GitHub</a></p>
 	{{ _, _, outline := ruleOutline(r.html) }}
 	if len(outline) > 0 {
 		@ruleOutlineNav(outline)
@@ -529,6 +538,20 @@ templ ruleOutlineNav(outline []outlineEntry) {
 			}
 		</ul>
 	</nav>
+}
+
+// ruleInstallPanel is the box that installs a rule: Add to cart, which offers its group too, and for a vetted library,
+// a prompt for a coding agent and the commands that add the rule now.
+templ ruleInstallPanel(r ruleView) {
+	@sidePanel("Install", "install", nil) {
+		<div class="grid grid-cols-[minmax(0,1fr)] gap-3 px-[18px] py-4" data-switch>
+			@ruleCartControl(r)
+			if r.library.vetted {
+				{{ prompt, commands := ruleInstall(r) }}
+				@installNow("rule", prompt, commands, 2)
+			}
+		</div>
+	}
 }
 
 // ruleAbout is a rule's About panel, as the prototype's: who publishes it, how fresh it is, and where to ask about it,

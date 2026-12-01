@@ -663,7 +663,14 @@ templ forkPanel(v skillView) {
 templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands string, n int) {
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-3" data-switch>
 		@skillsCartControl(lib, keys, label)
-		<div class="flex items-center gap-2.5 text-[12px] text-faint" data-needs-script>
+		@installNow(id, prompt, commands, n)
+	</div>
+}
+
+// installNow offers, after a cart control, a prompt for a coding agent and the commands it gives, either to copy, in
+// the switch around it.
+templ installNow(id, prompt, commands string, n int) {
+	<div class="flex items-center gap-2.5 text-[12px] text-faint" data-needs-script>
 			<span class="h-px flex-1 bg-border"></span>
 			or install it now
 			<span class="h-px flex-1 bg-border"></span>
@@ -678,10 +685,9 @@ templ installOptions(id string, lib libraryView, keys []string, label, prompt, c
 		<div data-switch-pane="command" hidden>
 			@copyLine(id+"-command", commands, commandsNote(n))
 		</div>
-		<noscript>
-			@commandBox(id+"-commands", commands)
-		</noscript>
-	</div>
+	<noscript>
+		@commandBox(id+"-commands", commands)
+	</noscript>
 }
 
 // sectionTitleStyle is a section's heading on a stack's or skill's page, below its title, as the home page's

@@ -402,7 +402,7 @@ func TestRuleComparisonShowsWhatChangedAndTheText(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Rule Versions , 2 ← All versions Compare",
+		"Overview Versions , 2 ← All versions Compare",
 		"What changed 1 version Includes a major change. Work that complied with 1.0.0 could fail 2.0.0, so review the changes before updating. "+
 			"2.0.0 Major release/3 3 Sep 2026 Require context on every error. Add an example. 1 file changed between release/1 and release/3, limited to this rule's file. "+
 			"techs/go/return-errors.md 1.0.0 → 2.0.0 +4 −2 View at 2.0.0",
@@ -522,7 +522,7 @@ func TestRetiredRulePageShowsItsRetirementAndVersions(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Check retry backoff Retired Last version 1.1.0 Retired in release/3 · 3 Sep 2026 Merge it. "+
+		"Check retry backoff practices/testing/check-retry-backoff Retired Last version 1.1.0 Retired in release/3 · 3 Sep 2026 Merge it. "+
 			"Replaced by Verify retries practices/testing/verify-retries , itself replaced by Verify retry limits practices/testing/verify-retry-limits .",
 		// It shows its last version's text, and links that file at the release that published it.
 		"Text of version 1.1.0 View on GitHub Rule Wait longer after each attempt. Why",

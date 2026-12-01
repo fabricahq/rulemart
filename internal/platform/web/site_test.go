@@ -473,9 +473,9 @@ func TestRulePageShowsTheCurrentVersion(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"rules › Go techs/go", "Return errors with context", "HIGH 2.0.0", "Rule Versions , 2",
+		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Versions , 2",
 		"When to apply When changing return errors with context.", "Wrap every returned error.",
-		"Updated 3 Sep 2026", "File return-errors.md",
+		"Updated 3 Sep 2026", "Source return-errors.md",
 	)
 	if !strings.Contains(page, `href="https://github.com/example/rules/blob/release/3/techs/go/return-errors.md"`) {
 		t.Fatal("the file doesn't link to the release that published the current version")
@@ -1132,12 +1132,12 @@ func TestRulePageShowsTagsAndItsPanels(t *testing.T) {
 	without := get(t, handler, retryRule).Body.String()
 
 	assertShows(t, withAssets,
-		"Return errors with context HIGH 2.0.0 #errors #error wrapping",
-		"About rules Published by example Updated 3 Sep 2026 Questions or suggestions? Ask on GitHub "+
-			"Assets 2 files loop.svg 2.4 KB This file comes with the rule when you add it. "+
+		"Return errors with context techs/go/return-errors HIGH #errors #error wrapping",
+		"Assets 2 files loop.svg 2.4 KB This file comes with the rule when you add it. "+
 			"Shared across the library glossary.md 1.6 KB "+
 			"Not part of this rule's version. Projects get the copy from the newest library release. "+
-			"Owner example Library rules License MIT File return-errors.md",
+			"Owner example Library rules License MIT Version 2.0.0 Group Go Updated 3 Sep 2026 Source return-errors.md "+
+			"Questions or suggestions? Ask on GitHub",
 	)
 	for text, want := range map[string]string{
 		"#errors":         "/search?q=errors",
@@ -1165,19 +1165,6 @@ func TestAssetsPanelSpeaksOfOneFileAsOne(t *testing.T) {
 	assertShows(t, get(t, newSite(t, c), errorsRule).Body.String(), "Assets 1 file notes.txt 12 B This file comes with the rule when you add it.")
 }
 
-// A rule's About panel and a row's library mark name the publisher one way: Fabrica for a library of Fabrica's, and
-// the owner's login for any other.
-func TestPagesNameAFabricaLibrarysPublisherFabrica(t *testing.T) {
-	c := newCatalog()
-	page := c.rules["example/rules/techs/go/return-errors"]
-	page.Library.Owner = "fabricahq"
-	c.rules["fabricahq/rules/techs/go/return-errors"] = page
-	handler := newSite(t, c)
-
-	assertShows(t, get(t, handler, "/fabricahq/rules/techs/go/return-errors").Body.String(), "Published by Fabrica Updated")
-	assertShows(t, get(t, handler, errorsRule).Body.String(), "Published by example Updated")
-}
-
 // Discuss and the Discussion tab come with rulemart#27, so a rule's page shows neither yet, and its engage row goes
 // when it has nothing to show, such as in a library Rulemart doesn't vet, where no one can star a rule, rather than
 // leave a gap under the rule's title.
@@ -1189,8 +1176,8 @@ func TestRulePageShowsNoDiscussionYetNorAnEmptyEngageRow(t *testing.T) {
 
 	body := get(t, newSite(t, c), errorsRule).Body.String()
 
-	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Rule Versions , 2") {
-		t.Errorf("the page shows Discuss, or tabs other than Rule and Versions:\n%s", text)
+	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Overview Versions , 2") {
+		t.Errorf("the page shows Discuss, or tabs other than Overview and Versions:\n%s", text)
 	}
 	if engage := find(parsePage(t, body), withAttribute("data-engage")); engage != nil {
 		t.Errorf("the page shows an engage row with nothing in it: %q", nodeText(engage))

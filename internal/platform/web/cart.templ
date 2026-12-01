@@ -47,9 +47,9 @@ templ cartLink(current bool) {
 // holds the rule, or its whole group, the In cart pill, Checkout, and a way to remove it. cart.js shows the state
 // the cart is in.
 templ ruleCartControl(r ruleView) {
-	@cartNeedsScript("max-w-[16rem] text-right max-narrow:text-left")
+	@cartNeedsScript("")
 	<div
-		class="flex flex-col items-end gap-2 max-narrow:items-start"
+		class="flex flex-col gap-2"
 		data-needs-script
 		data-cart-control
 		data-cart-library={ r.library.fullName() }
@@ -58,11 +58,11 @@ templ ruleCartControl(r ruleView) {
 		data-cart-group={ cartKey(r.library, domain.CartGroup, r.group.id) }
 		data-cart-group-name={ r.group.display() }
 	>
-		<button class={ cartPrimaryStyle } type="button" data-cart-open>
+		<button class={ cartPrimaryStyle, "w-full" } type="button" data-cart-open>
 			@cartIcon("size-[15px] flex-none")
 			Add to cart
 		</button>
-		@heldControls(heldAtEnd)
+		@heldControls(heldAcross)
 	</div>
 	@addToCartDialog(r)
 }

@@ -453,14 +453,22 @@ func (c Checkout) what() string {
 	return "skills and engineering rules"
 }
 
-// these names what the checkout adds after Add: this skill when it's one skill alone, or these and what.
+// these names what the checkout adds after Add: this skill or this engineering rule when it's one alone, or these
+// and what. A group counts as more than one rule.
 func (c Checkout) these() string {
 	skills := 0
 	for _, s := range c.sources {
 		skills += len(s.Skills)
 	}
-	if skills == 1 && !c.importsRules() {
+	rules := 0
+	for _, s := range c.sources {
+		rules += len(s.Groups)*2 + len(s.Rules) + len(s.Forks)
+	}
+	switch {
+	case skills == 1 && rules == 0:
 		return "this skill"
+	case skills == 0 && rules == 1:
+		return "this engineering rule"
 	}
 	return "these " + c.what()
 }
