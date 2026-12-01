@@ -152,7 +152,11 @@ templ skillResults(v searchView) {
 	<section class="mb-10" aria-labelledby="skill-results">
 		<h2 id="skill-results" class={ sectionTitleStyle, "mb-3 flex items-center gap-2" }>
 			@skillIcon("size-5")
-			Skills
+			if len(v.stacks) > 0 {
+				Skills and stacks
+			} else {
+				Skills
+			}
 			<span class="font-normal text-faint">· { strconv.Itoa(len(v.stacks) + len(v.skills)) }</span>
 		</h2>
 		<div class="grid grid-cols-3 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">

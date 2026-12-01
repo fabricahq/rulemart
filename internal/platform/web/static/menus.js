@@ -8,7 +8,7 @@
   const openNamed = () => {
     const id = decodeURIComponent(location.hash.slice(1));
     const target = id && document.getElementById(id);
-    if (target instanceof HTMLDetailsElement) target.open = true;
+    if (target && target.tagName === 'DETAILS') target.open = true;
   };
   document.addEventListener('DOMContentLoaded', openNamed);
   // A rule's table of contents marks the last section whose heading has scrolled past the top of the view.
