@@ -48,9 +48,9 @@ Preconditions:
   `control-rulemart browser click --role button --name "Remove these skills from cart"`. The panel shows
   `Add 2 skills to cart` again and the cart link reads `Cart, 0 items`.
 - **Install now.** Run `control-rulemart browser click --role button --name Commands --within-role region --within-name "INSTALL THE STACK"`.
-  The button reads `[pressed]`; the box shows the `trailguide project add source` line, cut to fit, with `Copy` and a note that says how many
+  The button reads `[pressed]`; the box shows the `trailguide add skill` line, cut to fit, with `Copy` and a note that says how many
   commands Copy copies, such as `Copies 4 commands to run in your project.` (installing trailguide, project init,
-  project add source with both skills, and project sync). The visitor can read only the first; judge whether that is
+  project migrate, and add skill with both skills). The visitor can read only the first; judge whether that is
   enough to act on, and report it if not.
 - **From search.** Run `control-rulemart browser open "/search?q=verification"`, then
   `control-rulemart browser click --role link --name "Verification 2 skills" --contains --within-role region --within-name Results`.

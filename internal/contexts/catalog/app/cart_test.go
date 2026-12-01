@@ -122,7 +122,7 @@ func TestCheckoutResolvesEachItemsState(t *testing.T) {
 	if lib := checkout.Libraries[2]; !lib.Gone || lib.Library.FullName() != "gone/rules" {
 		t.Errorf("got %+v, want gone/rules gone", lib)
 	}
-	if pin := checkout.PinExample; pin == nil || *pin != (domain.ReleasePin{Library: "acme/rules", Release: 3}) {
+	if pin := checkout.PinExample; pin == nil || *pin != (domain.ReleasePin{Library: "acme/rules", Release: 3, Commit: strings.Repeat("a", 40)}) {
 		t.Errorf("got the pin example %+v, want acme/rules at its latest release", pin)
 	}
 	group := checkout.Libraries[0].Items[1]
@@ -130,7 +130,7 @@ func TestCheckoutResolvesEachItemsState(t *testing.T) {
 		t.Errorf("got %+v, want the Testing group with its two rules", group)
 	}
 	// Only the ready items are imported, and the unvetted library is named nowhere until it's confirmed.
-	for _, want := range []string{"--rules 'practices/testing/*'", "--rules techs/go/return-errors"} {
+	for _, want := range []string{"'acme/rules:practices/testing/*'", "acme/rules:techs/go/return-errors"} {
 		if !strings.Contains(commandsOf(checkout), want) {
 			t.Errorf("the commands lack %q:\n%s", want, commandsOf(checkout))
 		}
@@ -182,7 +182,7 @@ func TestCheckoutTreatsAForkFromAnUnvettedLibraryAsSync(t *testing.T) {
 	if it := checkout.Libraries[0].Items[0]; it.Fork || it.State != views.CartItemReady {
 		t.Errorf("got %+v, want the rule ready and not forked", it)
 	}
-	if strings.Contains(commandsOf(checkout), "add rule") ||
+	if strings.Contains(commandsOf(checkout), "fork rule") ||
 		!strings.Contains(commandsOf(checkout), "--ref "+strings.Repeat("b", 40)+" \\\n  --rules techs/go/use-go") {
 		t.Errorf("the commands should add the rule pinned to the reviewed commit, and fork nothing:\n%s", commandsOf(checkout))
 	}
@@ -207,7 +207,7 @@ func TestCheckoutForksAndOffersTheRestOfTheGroup(t *testing.T) {
 	if len(lib.RestOfGroups) != 1 || lib.RestOfGroups[0].Path != "techs/go" || lib.RestOfGroupsRules != 0 || lib.RestOfGroupsAdded {
 		t.Errorf("got the offer %+v, %d more, added %t, want the Go group with none more", lib.RestOfGroups, lib.RestOfGroupsRules, lib.RestOfGroupsAdded)
 	}
-	if !lib.Items[1].Fork || !strings.Contains(commandsOf(checkout), "add rule techs/go/close-bodies \\\n  --from acme-rules@1.2.0") {
+	if !lib.Items[1].Fork || !strings.Contains(commandsOf(checkout), "fork rule https://github.com/acme/rules.git:techs/go/close-bodies@1.2.0") {
 		t.Errorf("the fork isn't copied at its version:\n%s", commandsOf(checkout))
 	}
 
@@ -228,7 +228,7 @@ func TestCheckoutForksAndOffersTheRestOfTheGroup(t *testing.T) {
 	if lib := checkout.Libraries[0]; !lib.RestOfGroupsAdded || lib.RestOfGroupsRules != 0 || len(lib.RestOfGroups) != 1 {
 		t.Errorf("got added %t, %d more, groups %+v, want the offer taken", lib.RestOfGroupsAdded, lib.RestOfGroupsRules, lib.RestOfGroups)
 	}
-	if !strings.Contains(commandsOf(checkout), "--rules 'techs/go/*'") || !strings.Contains(commandsOf(checkout), "--reason") {
+	if !strings.Contains(commandsOf(checkout), "'acme/rules:techs/go/*'") || !strings.Contains(commandsOf(checkout), "--reason") {
 		t.Errorf("the group isn't imported whole, with the fork's reason:\n%s", commandsOf(checkout))
 	}
 }
@@ -261,8 +261,8 @@ func TestCheckoutMarksARuleItsWholeGroupBrings(t *testing.T) {
 	if want := []string{"acme/rules::techs/go/return-errors", "acme/rules::techs/go/close-bodies"}; !slices.Equal(inGroup, want) {
 		t.Errorf("got %q in their groups, want %q", inGroup, want)
 	}
-	if strings.Contains(commandsOf(checkout), "--rules techs/go/return-errors") ||
-		!strings.Contains(commandsOf(checkout), "add rule techs/go/close-bodies") {
+	if strings.Contains(commandsOf(checkout), "acme/rules:techs/go/return-errors") ||
+		!strings.Contains(commandsOf(checkout), "fork rule https://github.com/acme/rules.git:techs/go/close-bodies") {
 		t.Errorf("the group should bring return-errors, and close-bodies stay a fork:\n%s", commandsOf(checkout))
 	}
 }
@@ -276,8 +276,8 @@ func TestCheckoutResolvesKeysThatDifferOnlyInCaseToOneItem(t *testing.T) {
 		forks map[string]bool
 		want  string
 	}{
-		{"both forked", map[string]bool{"acme/rules::techs/go/close-bodies": true, "ACME/Rules::techs/go/Close-Bodies": true}, "add rule techs/go/close-bodies"},
-		{"the first synced", map[string]bool{"ACME/Rules::techs/go/Close-Bodies": true}, "--rules techs/go/close-bodies"},
+		{"both forked", map[string]bool{"acme/rules::techs/go/close-bodies": true, "ACME/Rules::techs/go/Close-Bodies": true}, "fork rule https://github.com/acme/rules.git:techs/go/close-bodies"},
+		{"the first synced", map[string]bool{"ACME/Rules::techs/go/Close-Bodies": true}, "acme/rules:techs/go/close-bodies"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			cart := app.Cart{
@@ -298,7 +298,7 @@ func TestCheckoutResolvesKeysThatDifferOnlyInCaseToOneItem(t *testing.T) {
 				t.Errorf("got\n%q\nwant\n%q", got, want)
 			}
 			if strings.Count(commandsOf(checkout), "close-bodies") != 1 || !strings.Contains(commandsOf(checkout), c.want) ||
-				strings.Count(commandsOf(checkout), "--rules 'practices/testing/*'") != 1 {
+				strings.Count(commandsOf(checkout), "'acme/rules:practices/testing/*'") != 1 {
 				t.Errorf("want close-bodies once, as %q, and the group once:\n%s", c.want, commandsOf(checkout))
 			}
 		})
@@ -382,7 +382,7 @@ func TestCheckoutResolvesSkills(t *testing.T) {
 		t.Errorf("build = %+v", build)
 	}
 	commands := commandsOf(checkout)
-	if !strings.Contains(commands, "--repository https://github.com/acme/rules.git \\\n  --skills skills/build") || strings.Contains(commands, "sneaky") {
+	if !strings.Contains(commands, "trailguide add skill acme/rules:skills/build") || strings.Contains(commands, "sneaky") {
 		t.Errorf("commands install the wrong skills:\n%s", commands)
 	}
 }

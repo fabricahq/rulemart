@@ -36,7 +36,8 @@ ORDER BY lower(l.owner), lower(l.name);
 -- latest release, how many current rules it holds and in how many groups, when it came to Rulemart: when its
 -- listing was made, with the login of the account that made it, or when it was first ingested, without a listing, and
 -- where its releases keep their files: the layout of each release whose layout differs from the release before's,
--- the first included, in layout_releases and layouts, in number order.
+-- the first included, in layout_releases and layouts, in number order, and whether a library vetted holds curates a
+-- skill from it.
 -- name: GetLibrary :one
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expression, l.license_file,
        latest.number AS latest_release, latest.tagged_at AS latest_tagged_at, current.rule_count, current.group_count,
@@ -47,7 +48,15 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
        (SELECT count(*) FROM stacks st WHERE st.library_id = l.id) AS stack_count,
        (latest.layout = 'rules')::boolean AS skills_known,
        (SELECT coalesce(array_agg(sk.skill_id ORDER BY sk.skill_id), '{}')::text[] FROM skills sk
-        WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills
+        WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills,
+       EXISTS (
+           SELECT 1 FROM skills s JOIN libraries curator ON curator.id = s.library_id
+           WHERE s.curated
+             AND curator.host || ':' || curator.host_repository_id = ANY (@vetted::text[])
+             AND lower(regexp_replace(s.origin_repository,
+                 '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)|(\.git)?/*$', '', 'g'))
+                 = lower(l.owner || '/' || l.name)
+       )::boolean AS curated_by_vetted
 FROM libraries l
 LEFT JOIN LATERAL (
     SELECT a.github_login, s.created_at

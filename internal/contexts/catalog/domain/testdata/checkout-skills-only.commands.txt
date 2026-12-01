@@ -1,13 +1,9 @@
-# From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
+# From the root of acme/api, with trailguide 0.11.1 or later (trailguide --version)
 
 # Set up trailguide
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
 trailguide project init
 
 # Add your skills
-trailguide project add source fabrica-public-library \
-  --repository https://github.com/fabricahq/public-library.git \
-  --skills skills/build \
-  --skills skills/verify
-
-trailguide project sync
+trailguide add skill fabricahq/public-library:skills/build \
+  fabricahq/public-library:skills/verify

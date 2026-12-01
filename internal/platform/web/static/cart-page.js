@@ -466,7 +466,7 @@
         pinned.length ? `, except those from ${listed(pinned)}, which stay at the commit you review.` : '.'];
       const pin = answer?.pin;
       if (!prompt && pin) {
-        parts.push(' To pin a library to one release instead, add ', code(pin.option), ` to its add source command; ${pin.release} is the latest release of ${pin.library}.`);
+        parts.push(' To hold a library at one release instead, set its source to ', code(pin.option), ` in .trailguide/config.yaml, the commit of ${pin.release}, the latest release of ${pin.library}.`);
       }
       $('[data-cart-footnote]').replaceChildren(...parts);
     }

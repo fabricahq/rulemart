@@ -266,10 +266,9 @@ matters.
   repository. A curated skill taken at a branch or tag says that it moves when the project updates, rather than that
   the library reviewed a commit. Curated skills nothing recommends, which install only because a skill uses them, read
   "Installs with others" and come last.
-- **Installing is the checkout of that skill alone**: `trailguide project add source <alias> --repository <url>
-  --skills <skill ID>`, then `trailguide project sync`, which installs the skill and the skills it uses. A stack's page
-  installs all its skills at once, and adds them all to the cart. trailguide 0.11.0 plans `trailguide add skill
-  owner/repo:<skill ID>`, one command that does the same; switch to it once it ships.
+- **Installing is the checkout of that skill alone**: `trailguide add skill owner/repo:<skill ID>`, which adds the
+  library as a source the first time and syncs, installing the skill and the skills it uses. A stack's page installs
+  all its skills at once, and adds them all to the cart.
 
 ### Rule pages
 
@@ -394,22 +393,24 @@ matters.
   "+N more", and every title the checkout sends is cut to 200 characters, so its answer always fits a Lambda
   function's response.
 - **Checkout is a page that asks a JSON endpoint for the cart's items, each library's latest release, and the
-  texts.** It shows a Prompt tab and a Commands tab, both built from `trailguide project add source`,
-  `trailguide project add rule --from`, and `trailguide project sync`; each rule can stay in sync or be forked, and
+  texts.** It shows a Prompt tab and a Commands tab, both built from `trailguide add skill`, `trailguide add rule`,
+  and `trailguide project fork rule`; each rule can stay in sync or be forked, and
   a group always stays in sync. By default nothing is pinned, so rules move when the project runs
-  `trailguide project update`; the Commands tab says how to pin with `ref`. The prompt holds no text a library
+  `trailguide project update`; the Commands tab says how to hold a source at a release with its `ref`. The prompt holds no text a library
   wrote, so no library can write instructions into it: it names rules by ID, not title, a group by its canonical
-  name or ID, and a library by `owner/name`. It says it needs trailguide 0.10.0 or later, and it names each unvetted
+  name or ID, and a library by `owner/name`. It says it needs trailguide 0.11.1 or later, and it names each unvetted
   library so the agent reviews its rules first, pinned to the commit reviewed.
-- **The commands run in the order the CLI needs.** The commands add the libraries, sync, fork, then run
-  `trailguide project build`, since `add rule --from` refuses until its source is synced, and end with a reminder
-  that AGENTS.md tells agents to read `.trailguide/RULES.md`. A library's alias is its owner lowercased
-  without a trailing `hq`, made unique by adding the repository's name, and a known project's own source names win.
-  A group is selected whole by its selector, such as `--rules 'techs/go/*'`, quoted so the shell doesn't expand it.
-  A known project gets no `add source` for a library it imports already, since trailguide adds a source once; a note
-  says which selectors to add to the source's `rules.include` instead, as a version 2 configuration holds them.
-  trailguide 0.4.0 reads no version 1 configuration, so the commands for a project that may use trailguide already,
-  known or unknown, first say to rewrite one as version 2, linking trailguide's guide.
+- **The commands run in the order the CLI needs.** One `trailguide add skill` names every vetted library's skills,
+  then one `trailguide add rule` their groups and rules, each as `owner/repo:<selector>`; each finds the source the
+  project has for that repository, whatever its name, or adds one at `latest-release`, and syncs. So the commands are
+  the same for a known project, an unknown one, and a new one, and never name a project's own source. Then each
+  unvetted library's `add source` and a sync, then each fork, `trailguide project fork rule
+  https://github.com/owner/repo.git:<rule ID>@<version>`, named by address so trailguide matches it to the project's
+  source, then `trailguide project build`, and a reminder that AGENTS.md tells agents to read `.trailguide/RULES.md`.
+  A group is selected whole by its selector, such as `'owner/repo:techs/go/*'`, quoted so the shell doesn't expand it.
+  trailguide 0.11.0 refuses a schema version 2 configuration for every command but sync, so the commands for a project
+  that may use trailguide already first run `trailguide project migrate`, which changes nothing in a current project.
+  An unvetted library's alias is its owner lowercased without a trailing `hq`, with the repository's name.
   Every command is checked against the real CLI.
 - **An unvetted library is reviewed outside the project, and its items are pinned, not synced.** Its `add source`
   command carries `--ref <commit>`, and the Commands tab shows two blocks, "1. Fetch and review", which fetches each
@@ -418,8 +419,7 @@ matters.
   yet, since `add rule --from` finds the release in the repository's tags, which a publisher could move after the
   review. A cart of vetted libraries keeps one block.
 - **A cart holds skills too**, keyed `skill::owner/repo::<name>`. Checkout installs them with the library's rules,
-  as `--skills <skill ID>` options of its `add source` command, before its `--rules`, or in `skills.include` for a
-  known project's source. An unvetted library's skills are left out even once confirmed, since the review reads only
+  with `trailguide add skill`, before its rules. An unvetted library's skills are left out even once confirmed, since the review reads only
   its rules.
 - **Checkout leaves out an unvetted library whose review can't cover all that syncing it installs** (Josh's call
   pending; this is the fail-closed default): one that requires skills, which sync installs with its rules along with

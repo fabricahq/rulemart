@@ -70,6 +70,8 @@ type Library struct {
 	// schema version 3, and RequiredSkills the IDs of the skills it requires, which install with anything taken from it.
 	SkillsKnown    bool
 	RequiredSkills []string
+	// CuratedByVetted is whether a library Rulemart vets curates a skill from this library's repository.
+	CuratedByVetted bool
 }
 
 // FullName returns the library's repository as owner/name.
@@ -603,6 +605,8 @@ type CartLibrary struct {
 	LatestCommit  string
 	// SkillsKnown is whether Rulemart reads the skills of the latest release, which it does in library schema version 3.
 	SkillsKnown bool
+	// CuratedByVetted is whether a library Rulemart vets curates a skill from this library's repository.
+	CuratedByVetted bool
 	// Rules are the rules, current and retired, of the groups the cart names of the library, a rule's or a whole
 	// group's, in group path, then title and ID order.
 	Rules []CartRule

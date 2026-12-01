@@ -315,7 +315,7 @@ func importsOf(resolved views.ResolvedLibrary, lib *views.CartLibrary) domain.Ch
 		RestOfGroups: resolved.RestOfGroupsAdded,
 	}
 	if lib != nil {
-		imports.Commit, imports.SkillsKnown = lib.LatestCommit, lib.SkillsKnown
+		imports.Commit, imports.SkillsKnown, imports.CuratedByVetted = lib.LatestCommit, lib.SkillsKnown, lib.CuratedByVetted
 		for _, sk := range lib.Skills {
 			if sk.Required {
 				imports.Required = append(imports.Required, sk.ID)

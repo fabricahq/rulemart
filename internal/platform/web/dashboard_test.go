@@ -1188,7 +1188,7 @@ func TestCheckoutNeverCopiesAnUnsafeSourceNameFromAProjectsProvenance(t *testing
 			t.Errorf("the texts hold %q:\n%s", unsafe, text)
 		}
 	}
-	if !strings.Contains(text, "trailguide project add source example-rules \\\n") {
-		t.Errorf("the texts don't add the library as example:\n%s", text)
+	if !strings.Contains(text, "trailguide add rule example/rules:techs/go/return-errors\n") {
+		t.Errorf("the texts don't name the library by its repository:\n%s", text)
 	}
 }
