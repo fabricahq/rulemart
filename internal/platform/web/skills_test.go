@@ -182,3 +182,34 @@ func TestACuratedSkillAtABranchSaysItMoves(t *testing.T) {
 		t.Errorf("the page doesn't link to the skill on GitHub")
 	}
 }
+
+// Search tags the skills and stacks of a library Rulemart hasn't vetted, which it shows when the visitor asks, and asks
+// search engines not to follow their links, as it does an unvetted library's rules; a vetted library's it leaves be.
+func TestSearchTagsUnvettedSkillsAndStacks(t *testing.T) {
+	c := skillsCatalog()
+	for _, s := range c.skills["example/rules"].Skills {
+		card := views.SkillCard{Library: views.LibraryRef{Owner: "example", Name: "rules"}, Vetted: true, Skill: s}
+		if s.Stack == "verification" {
+			card.StackTitle = "Verification"
+		}
+		c.allSkills = append(c.allSkills, card)
+		card.Library, card.Vetted = views.LibraryRef{Owner: "stranger", Name: "rules"}, false
+		c.allSkills = append(c.allSkills, card)
+	}
+
+	page := get(t, newSite(t, c), "/search?q=verify&unvetted=1").Body.String()
+
+	for _, href := range []string{"/stranger/rules/skills/verify", "/stranger/rules/stacks/verification"} {
+		if !strings.Contains(page, `href="`+href+`" rel="nofollow"`) {
+			t.Errorf("search follows the link to %s", href)
+		}
+	}
+	for _, href := range []string{"/example/rules/skills/verify", "/example/rules/stacks/verification"} {
+		if !strings.Contains(page, `href="`+href+`">`) {
+			t.Errorf("search doesn't follow the link to %s", href)
+		}
+	}
+	if n := strings.Count(visibleText(t, page), "Unvetted"); n < 2 {
+		t.Errorf("search tags %d results Unvetted, want the unvetted skill and stack", n)
+	}
+}

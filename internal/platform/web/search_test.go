@@ -176,3 +176,13 @@ func TestSearchShowsOnlyTheKindsItsShowFilterNames(t *testing.T) {
 		t.Error("the search shows rules its Show filter leaves out")
 	}
 }
+
+// Search's Show filter, naming only skills and stacks, asks for a word when there's no query, rather than say nothing
+// matches.
+func TestSearchForSkillsWithoutAQueryAsksForAWord(t *testing.T) {
+	text := visibleText(t, get(t, newSite(t, newBrowsingCatalog()), "/search?show=stacks%2Cskills").Body.String())
+
+	if !strings.Contains(text, "Type a word to search skills and stacks") || strings.Contains(text, "No skills or stacks match") {
+		t.Errorf("the search doesn't ask for a word:\n%s", text)
+	}
+}

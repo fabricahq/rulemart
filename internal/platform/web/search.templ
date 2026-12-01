@@ -38,6 +38,10 @@ templ searchPage(c chrome, v searchView) {
 						}
 						if v.list.choices.Filters.Shows("rules") {
 							@ruleResults(v)
+						} else if !v.showsSkills() && v.query == "" {
+							<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
+								Type a word to search skills and stacks, or <a href={ templ.SafeURL(skillsHref) }>browse all skills</a>.
+							</div>
 						} else if !v.showsSkills() {
 							<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
 								No skills or stacks match. Try a broader word, or <a href={ templ.SafeURL(feedbackHref) }>tell us what you were looking for</a>.

@@ -796,13 +796,24 @@ templ skillCount(n int) {
 }
 
 // stackTile is a stack's card on the home page and in search results: its title and how many skills it holds, its
-// summary, and its library.
+// summary, and its library. A stack of an unvetted library is tagged so, and its link not followed.
 templ stackTile(st featuredStack) {
-	<a class="flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-card border border-border bg-paper px-5 pt-[18px] text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(st.href) }>
+	<a
+		class="flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-card border border-border bg-paper px-5 pt-[18px] text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface"
+		href={ templ.SafeURL(st.href) }
+		if st.unvetted {
+			rel="nofollow"
+		}
+	>
 		<span class="flex items-start justify-between gap-3">
 			<span class="text-[17px] font-semibold">{ st.title }</span>
 			@skillCount(len(st.skills))
 		</span>
+		if st.unvetted {
+			<span>
+				@unvettedBadge()
+			</span>
+		}
 		if st.summary != "" {
 			<span class="line-clamp-3 text-[13px] text-muted">{ st.summary }</span>
 		}
@@ -811,14 +822,23 @@ templ stackTile(st featuredStack) {
 }
 
 // skillTile is a skill's card on the home page and in search results: its icon and title, its description, and its
-// library and stack.
+// library and stack. A skill of an unvetted library is tagged so, and its link not followed.
 templ skillTile(sk featuredSkill) {
-	<a class="flex min-w-0 flex-col gap-1 overflow-hidden rounded-card border border-border bg-paper px-5 pt-4 text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(sk.href) }>
+	<a
+		class="flex min-w-0 flex-col gap-1 overflow-hidden rounded-card border border-border bg-paper px-5 pt-4 text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface"
+		href={ templ.SafeURL(sk.href) }
+		if sk.unvetted {
+			rel="nofollow"
+		}
+	>
 		<span class="flex items-center gap-2 text-[15px] font-semibold">
 			<span class="text-faint">
 				@skillIcon("size-4 shrink-0")
 			</span>
 			{ sk.title }
+			if sk.unvetted {
+				@unvettedBadge()
+			}
 		</span>
 		<span class="line-clamp-3 text-[12.5px] text-muted">{ sk.description }</span>
 		@tileFooter(sk.avatar, sk.owner, sk.library, sk.stack)

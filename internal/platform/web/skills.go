@@ -477,6 +477,8 @@ type featuredSkill struct {
 	title, description, href, library, stack string
 	// owner and avatar are the library's owner and the owner's avatar, which the card's footer shows.
 	owner, avatar string
+	// unvetted marks a skill of a library Rulemart hasn't vetted, which search shows when the visitor asks.
+	unvetted bool
 }
 
 // maxFeaturedStacks is how many stacks the home page features.
@@ -488,6 +490,8 @@ type featuredStack struct {
 	// owner and avatar are the library's owner and the owner's avatar, which the card's footer shows.
 	owner, avatar string
 	skills        []string
+	// unvetted marks a stack of a library Rulemart hasn't vetted, which search shows when the visitor asks.
+	unvetted bool
 }
 
 // featuredStacks returns the stacks of cards' skills, in the cards' order, at most maxFeaturedStacks, and the own skills

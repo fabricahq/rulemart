@@ -309,7 +309,7 @@ func matchingSkills(cards []views.SkillCard, words []string) ([]featuredStack, [
 			}
 			skills = append(skills, featuredSkill{
 				title: s.Title, description: description, library: c.Library.Name, stack: c.StackTitle,
-				href: skillHref(lib, s.Name), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL,
+				href: skillHref(lib, s.Name), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL, unvetted: !c.Vetted,
 			})
 		}
 		if s.Stack == "" {
@@ -321,7 +321,7 @@ func matchingSkills(cards []views.SkillCard, words []string) ([]featuredStack, [
 			i, at[key] = len(stacks), len(stacks)
 			stacks = append(stacks, featuredStack{
 				title: cmp.Or(c.StackTitle, s.Stack), summary: c.StackSummary, library: c.Library.Name,
-				href: stackHref(lib, s.Stack), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL,
+				href: stackHref(lib, s.Stack), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL, unvetted: !c.Vetted,
 			})
 			stackText = append(stackText, strings.Join([]string{s.Stack, c.StackTitle, c.StackSummary}, " "))
 		}
