@@ -9,7 +9,7 @@ templ heroLogo(c chrome) {
 	<img class="mx-auto hidden h-14 w-auto max-narrow:h-12 dark:block" src={ c.darkLogo } alt="Rulemart" width="321" height="96"/>
 }
 
-// homePage is the prototype's: the hero with its search and the popular groups, each kind's groups as tiles, the
+// homePage is the prototype's: the hero with its search, each kind's groups as tiles, the
 // first libraries, and the band that invites a library's owner to list it.
 templ homePage(c chrome, v homeView) {
 	@layout(c, head{title: "Rulemart: agent skills and rules", description: "Browse and install agent skills and rules: proven skills and the engineering rules coding agents follow, from trailguide libraries other teams publish."}) {
@@ -22,16 +22,6 @@ templ homePage(c chrome, v homeView) {
 			</h1>
 			<p class="mx-auto max-w-[50rem] text-[18px] text-balance text-muted">Discover useful skills and rules, then add them directly to your project, individually or as a complete skill stack.</p>
 			@bigSearch("home-search")
-			if len(v.popular) > 0 {
-				<div class="mt-[14px] flex flex-wrap items-center justify-center gap-2 text-[13px] text-faint">
-					Popular
-					for _, g := range v.popular {
-						@chipLink(g.href) {
-							{ g.label.name }
-						}
-					}
-				</div>
-			}
 		</section>
 		if len(v.stacks) > 0 || len(v.skills) > 0 {
 			<section class="border-t border-border-subtle py-11">
@@ -42,18 +32,7 @@ templ homePage(c chrome, v homeView) {
 						<p class="mb-3 max-w-[44rem] text-[13px] text-muted">Stacks are collections of skills.</p>
 						<div class="grid grid-cols-3 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
 							for _, st := range v.stacks {
-								<a class="flex min-w-0 flex-col gap-1.5 rounded-card border border-border bg-paper px-5 py-[18px] text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(st.href) }>
-									<span class="text-[17px] font-semibold">{ st.title }</span>
-									if st.summary != "" {
-										<span class="line-clamp-3 text-[13px] text-muted">{ st.summary }</span>
-									}
-									<span class="mt-1.5 flex flex-wrap gap-1.5">
-										for _, name := range st.skills {
-											<span class="rounded-full border border-border px-2.5 py-0.5 text-[12px] text-muted">{ name }</span>
-										}
-									</span>
-									<span class="mt-auto pt-2 text-[12px] text-faint">{ st.library } · { plural(len(st.skills), "skill", "skills") }</span>
-								</a>
+								@stackTile(st)
 							}
 						</div>
 					}
@@ -61,21 +40,7 @@ templ homePage(c chrome, v homeView) {
 						<h3 class={ "mb-3 text-[1.1rem] font-medium tracking-[-.03em]", templ.KV("mt-[30px]", len(v.stacks) > 0) }>Standalone skills</h3>
 					<div class="grid grid-cols-4 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
 						for _, sk := range v.skills {
-							<a class="flex min-w-0 flex-col gap-1 rounded-card border border-border bg-paper px-[18px] py-4 text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(sk.href) }>
-								<span class="flex items-center gap-2 text-[15px] font-semibold">
-									<span class="text-faint">
-										@skillIcon("size-4 shrink-0")
-									</span>
-									{ sk.title }
-								</span>
-								<span class="line-clamp-3 text-[12.5px] text-muted">{ sk.description }</span>
-								<span class="mt-auto pt-1.5 text-[12px] text-faint">
-									{ sk.library }
-									if sk.stack != "" {
-										· { sk.stack } stack
-									}
-								</span>
-							</a>
+							@skillTile(sk)
 						}
 					</div>
 					}

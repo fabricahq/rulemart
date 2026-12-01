@@ -67,7 +67,7 @@ func TestDetectLayout_FindsWhereTheReleaseKeepsTheLibrary(t *testing.T) {
 		"rule-library.yaml at the root": {library(files{"techs/go/return-errors.md": ""}), RootLayout},
 		// A library in the earlier layout could be a project too, whose files were in .trailguide/.
 		"rule-library.yaml beside a project's files": {library(files{".trailguide/config.yaml": ""}), RootLayout},
-		"the trailguide directory":                  {files{".trailguide/config.yaml": "", "LICENSE": ""}, TrailGuideLayout},
+		"the trailguide directory":                   {files{".trailguide/config.yaml": "", "LICENSE": ""}, TrailGuideLayout},
 		"the directory before the rename":            {files{".code-rules/config.yaml": "", "LICENSE": ""}, CodeRulesLayout},
 		// trailguide reads .code-rules/ only while there's no .trailguide/.
 		"both directories":    {files{".trailguide/rules/techs/go/x.md": "", ".code-rules/config.yaml": ""}, TrailGuideLayout},

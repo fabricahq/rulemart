@@ -285,7 +285,7 @@ templ releaseComparisonPage(c chrome, lib libraryView, v releaseComparisonView) 
 
 // ruleComparisonPage is what changed between two versions of a rule, and its text.
 templ ruleComparisonPage(c chrome, r ruleView, v ruleComparisonView) {
-	@ruleFrame(c, head{title: "Compare " + v.from + "..." + v.to + " · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab) {
+	@ruleFrame(c, head{title: "Compare " + v.from + "..." + v.to + " · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab, nil) {
 		@compareBar(v.backHref, "All versions", !v.same, diffMode(v.mode), v.wordsHref, v.linesHref) {
 			@compareForm(r.href, "versions", v.fromOptions, v.toOptions, diffMode(v.mode), "Older version", "Newer version")
 		}
@@ -338,7 +338,7 @@ templ releasesNotFoundPage(c chrome, lib libraryView, v releasesView, message st
 // ruleComparisonNotFoundPage is a rule's Versions tab that says it can't compare the versions a link asked for, with
 // the means to choose two of its versions.
 templ ruleComparisonNotFoundPage(c chrome, r ruleView, from, to []releaseOption, message string) {
-	@ruleFrame(c, head{title: "Not found · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab) {
+	@ruleFrame(c, head{title: "Not found · " + r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", noindex: true, compare: true}, r, versionsTab, nil) {
 		@compareBar(r.href+"?tab=versions", "All versions", false, diffWords, "", "") {
 			if len(from) > 1 {
 				@compareForm(r.href, "versions", from, to, diffWords, "Older version", "Newer version")

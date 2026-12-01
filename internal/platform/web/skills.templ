@@ -101,36 +101,60 @@ templ skillCardRow(card skillCardView) {
 				if card.title != card.name {
 					<span class="mono text-[12px] text-faint">{ card.name }</span>
 				}
-				@skillBadges(card.level, card.forkedFrom, card.curatedFrom, true)
+				@skillBadges(card.level, card.forkedFrom, card.curatedFrom, card.library, true)
 			</span>
 			if card.description != "" {
 				<span class="mt-0.5 line-clamp-2 block text-[13px] text-muted">{ card.description }</span>
 			}
 		</span>
-
+		@forkBadge(card.forkedFrom)
 	</a>
 }
 
-// skillBadges marks a skill's level, when it isn't offered, and whether it's a fork, or curated, naming the source. A
-// short fork badge, as rows show, says Fork and names the source on hover and to screen readers, since names run long.
-templ skillBadges(level, forkedFrom, curatedFrom string, short bool) {
-	switch level {
-		case "required":
-			<span class="rounded-full bg-ink px-2 text-[11px] leading-[18px] font-semibold text-paper">Required</span>
-		case "recommended":
-			<span class="rounded-full bg-ok-surface px-2 text-[11px] leading-[18px] font-semibold text-ok">Recommended</span>
-		case "dependency":
-			<span class="rounded-full border border-border px-2 text-[11px] leading-[16px] text-muted">Installs with others</span>
-	}
-	if forkedFrom != "" {
+// skillBadges marks a skill's level, when it isn't offered, that it's a fork, unless short, where rows show the fork at
+// their right, and whether it's curated, naming the source. library names the library whose level it is. A short
+// badge, as rows inside a link show it, explains the level on hover; a full one opens a note that explains it and
+// leads to the FAQ.
+templ skillBadges(level, forkedFrom, curatedFrom, library string, short bool) {
+	if level != "offered" && level != "" {
 		if short {
-			<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted" title={ "Forked from " + forkedFrom }>Fork<span class="sr-only"> of { forkedFrom }</span></span>
+			<span class={ levelStyle(level) } title={ levelTitle(level, library) }>{ levelName(level) }</span>
 		} else {
-			<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted">Fork of { forkedFrom }</span>
+			@levelNote(level, library)
 		}
+	}
+	if forkedFrom != "" && !short {
+		<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted">Fork of { forkedFrom }</span>
 	}
 	if curatedFrom != "" {
 		<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted">From { curatedFrom }</span>
+	}
+}
+
+// levelNote is a level's badge with a note that opens on hover or focus, saying what the level means and leading to
+// the FAQ. It sits above a row's stretched link, so the note's link stays clickable.
+templ levelNote(level, library string) {
+	if level != "offered" && level != "" {
+		<span class="group/level relative z-10 inline-flex focus-within:z-30 hover:z-30">
+			<span class={ levelStyle(level), "cursor-help" } tabindex="0">
+				{ levelName(level) }
+				<span class="sr-only">: { levelTitle(level, library) }</span>
+			</span>
+			<span class="invisible absolute top-full left-0 z-20 w-72 pt-1.5 opacity-0 transition-opacity group-focus-within/level:visible group-focus-within/level:opacity-100 group-hover/level:visible group-hover/level:opacity-100">
+				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">
+					<span class="block" aria-hidden="true">{ levelTitle(level, library) }</span>
+					<a class="mt-1.5 inline-block" href={ templ.SafeURL(faqHref + "#" + skillLevelsFAQ) }>Learn more →</a>
+				</span>
+			</span>
+		</span>
+	}
+}
+
+// forkBadge marks a forked skill in a row, at its right: Fork, naming the source on hover and to screen readers, since
+// names run long.
+templ forkBadge(forkedFrom string) {
+	if forkedFrom != "" {
+		<span class="flex-none rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted" title={ "Forked from " + forkedFrom }>Fork<span class="sr-only"> of { forkedFrom }</span></span>
 	}
 }
 
@@ -146,8 +170,8 @@ templ librarySkillsPage(c chrome, v librarySkillsView, current libraryTab) {
 	}
 }
 
-// stackCards lists a library's stacks, each a card leading to the stack's page, with its summary and its skills'
-// names.
+// stackCards lists a library's stacks, each a card leading to the stack's page, with its summary and how many skills
+// it holds.
 templ stackCards(stacks []stackView) {
 	if len(stacks) == 0 {
 		<p class="text-[14px] text-muted">This library has no stacks. Its skills are on the Skills tab.</p>
@@ -156,19 +180,12 @@ templ stackCards(stacks []stackView) {
 	<div class="grid gap-3">
 		for _, st := range stacks {
 			<a class="block rounded-card border border-border bg-paper px-5 py-4 text-ink no-underline hover:border-border-strong" href={ templ.SafeURL(st.href) }>
-				<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<div class="flex flex-wrap items-center justify-between gap-2">
 					<h2 class="text-[18px] leading-[1.3] font-semibold">{ st.title }</h2>
-					<span class="text-[13px] text-faint">{ plural(len(st.skills), "skill", "skills") }</span>
+					@skillCount(len(st.skills))
 				</div>
 				if st.summary != "" {
 					<p class="mt-1 max-w-[44rem] text-[14px] text-muted">{ st.summary }</p>
-				}
-				if len(st.skills) > 0 {
-					<div class="mt-3 flex flex-wrap gap-1.5">
-						for _, sk := range st.skills {
-							<span class="rounded-full border border-border px-2.5 py-0.5 text-[12.5px] text-muted">{ sk.title }</span>
-						}
-					</div>
 				}
 			</a>
 		}
@@ -228,33 +245,47 @@ templ librarySkillsAside(lib libraryView, current libraryTab) {
 	@libraryFacts(lib)
 }
 
-// skillList lists skills, each a row leading to its page.
+// skillList lists skills, each a row leading to its page. The title's link stretches over the row, so the row leads
+// to the skill, while its level's note, above the link, keeps a link of its own.
 templ skillList(skills []skillView) {
 	@rowList() {
 		for _, s := range skills {
 			@rowItem() {
-				@rowLink(s.href, !s.library.vetted, rowStacked) {
+				<div class="group relative grid grid-cols-[minmax(0,1fr)_14px] items-center gap-[18px] px-[18px] py-[14px] transition-colors duration-[120ms] [overflow-wrap:break-word] hover:bg-surface has-[a.row-title:focus-visible]:bg-surface">
 					<div class="min-w-0">
 						<div class="flex items-start justify-between gap-3">
 							<div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
 								<span class="text-faint">
 									@skillIcon("size-4 shrink-0")
 								</span>
-								<h3 class="leading-[1.35] font-semibold">{ s.title }</h3>
+								<h3 class="leading-[1.35] font-semibold">
+									<a
+										class="row-title text-ink no-underline group-hover:underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:[outline:2px_solid_var(--focus)] focus-visible:after:outline-offset-[-3px]"
+										href={ templ.SafeURL(s.href) }
+										if !s.library.vetted {
+											rel="nofollow"
+										}
+									>{ s.title }</a>
+								</h3>
 								if s.title != s.name {
 									<span class="mono text-[12px] text-faint">{ s.name }</span>
 								}
-								@skillBadges(s.level, forkSource(s), curatedSource(s), true)
+								@levelNote(s.level, s.library.name)
+								if c := curatedSource(s); c != "" {
+									<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted">From { c }</span>
+								}
 								if n := len(s.uses); n > 0 {
 									<span class="text-[12.5px] text-faint">uses { strconv.Itoa(n) } { pluralWord(n, "skill", "skills") }</span>
 								}
 							</div>
+							@forkBadge(forkSource(s))
 						</div>
 						if s.description != "" {
 							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ s.description }</p>
 						}
 					</div>
-				}
+					@chevron()
+				</div>
 			}
 		}
 	}
@@ -335,7 +366,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					</h1>
 					<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
 						<span class="mono text-faint">{ v.name }</span>
-						@skillBadges(v.level, forkSource(v), curatedSource(v), false)
+						@skillBadges(v.level, forkSource(v), curatedSource(v), v.library.name, false)
 					</div>
 				</div>
 			</div>
@@ -368,14 +399,22 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 						@forkPanel(v)
 					}
 					<dl class="grid gap-[7px] px-0.5 text-[13px]">
-						@libraryOwnership(v.library, v.sourceURL == "")
+						@libraryOwnership(v.library, false)
+						if v.upstream != nil && v.upstream.url != "" {
+							@kv("Source") {
+								@githubLink(v.upstream.url, v.upstream.repositoryName(), v.upstream.id+" on GitHub")
+							}
+						}
 						if v.version != "" {
 							@kv("Version") {
 								<span class="mono">{ v.version }</span>
 							}
 						}
-						@kv("Level") {
-							<span title={ v.levelText() }>{ v.level }</span>
+						// The level's badge, under the title, names any other level and explains it.
+						if v.level == "offered" || v.level == "" {
+							@kv("Level") {
+								<span title={ levelTitle(v.level, v.library.name) }>{ levelName(v.level) }</span>
+							}
 						}
 						if v.stack != nil {
 							@kv("Stack") {
@@ -440,16 +479,18 @@ templ skillRelations(v skillView) {
 				Rules it applies
 				<span class="font-normal text-faint">· { strconv.Itoa(len(v.rules)) }</span>
 			</h2>
-			<p class="mb-2.5 text-[13px] text-faint">The skill cites these rules instead of restating them. Add them to your project so your agent and your reviews follow the same standard.</p>
+			<p class="mb-2.5 text-[13px] text-faint">This skill refers to these rules.</p>
 			<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper text-[14px]">
 				for _, r := range v.rules {
-					<li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-[18px] py-2.5">
+					<li class="flex items-center gap-2 px-[18px] py-2.5">
+						<span class="text-faint">
+							@ruleIcon("size-4 shrink-0")
+						</span>
 						if r.href != "" {
-							<a href={ templ.SafeURL(r.href) }>{ r.title }</a>
+							<a class="min-w-0 truncate" href={ templ.SafeURL(r.href) } title={ r.id }>{ r.title }</a>
 						} else {
-							<span>{ r.id }</span>
+							<span class="mono min-w-0 truncate">{ r.id }</span>
 						}
-						<span class="mono text-[12px] text-faint">{ r.id }</span>
 					</li>
 				}
 			</ul>
@@ -457,50 +498,47 @@ templ skillRelations(v skillView) {
 	}
 }
 
-// skillLinks lists skills a skill page names, each leading to its page, a curated one with a link to it on GitHub too.
+// skillLinks lists skills a skill page names, one line each, each leading to its page.
 templ skillLinks(links []skillLink) {
 	<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper text-[14px]">
 		for _, l := range links {
-			<li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-[18px] py-2.5">
-				<span class="flex flex-wrap items-baseline gap-x-2">
-					if l.href != "" {
-						<a href={ templ.SafeURL(l.href) }>{ l.title }</a>
-					} else {
-						<span class="mono">{ l.title }</span>
-					}
-					if l.curated {
-						<span class="text-[12px] text-faint">curated</span>
-					}
+			<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-[18px] py-2.5">
+				<span class="text-faint">
+					@skillIcon("size-4 shrink-0")
 				</span>
-				if l.external != "" {
-					@githubLink(l.external, "Source on GitHub", l.title+" on GitHub")
+				if l.href != "" {
+					<a href={ templ.SafeURL(l.href) }>{ l.title }</a>
+				} else if l.external != "" {
+					<a href={ templ.SafeURL(l.external) }>{ l.title }</a>
 				} else {
-					<span class="mono text-[12px] text-faint">{ l.name }</span>
+					<span class="mono">{ l.title }</span>
+				}
+				if l.curated {
+					<span class="text-[12px] text-faint">curated</span>
 				}
 			</li>
 		}
 	</ul>
 }
 
-// curatedSkillContent is a curated skill's page: where it is, and how it reaches projects, then the skills that use it.
+// curatedSkillContent is a curated skill's page: where it comes from, then the skills that use it.
 templ curatedSkillContent(v skillView) {
 	<div class="mb-8 rounded-[10px] border border-l-[3px] border-border border-l-border-strong bg-surface px-[18px] py-[14px] text-[14px]">
-		<p><b class="font-semibold">Curated from { v.upstream.repositoryName() }</b></p>
+		<p><b class="font-semibold">Curated from { curatedSource(v) }</b></p>
 		<p class="mt-1 text-muted">
-			{ v.library.name } doesn't copy this skill: projects that install it get it from <span class="mono">{ v.upstream.repositoryName() }</span>, at
+			Installs straight from <span class="mono">{ v.upstream.repositoryName() }</span>,
 			if v.upstream.ref != "" {
-				<span class="mono">{ v.upstream.ref }</span>,
+				at the commit { v.library.name } reviewed (<span class="mono">{ v.upstream.ref }</span>).
 			} else {
-				its latest library release,
+				at its latest release.
 			}
-			the version { v.library.name } reviewed.
 			if v.name != pathBase(v.upstream.id) {
-				{ v.library.name } installs it as <span class="mono">{ v.name }</span>.
+				Projects get it as <span class="mono">{ v.name }</span>.
 			}
 		</p>
 		if v.upstream.url != "" {
 			<p class="mt-2">
-				@githubLink(v.upstream.url, "Read it on GitHub", v.upstream.id+" on GitHub")
+				@githubLink(v.upstream.url, "Read it on GitHub →", v.upstream.id+" on GitHub")
 			</p>
 		}
 	</div>
@@ -687,4 +725,59 @@ templ skillsCartControl(lib libraryView, keys []string, label string) {
 		@heldControls(heldAcross)
 	</div>
 	@cartNeedsScript("")
+}
+
+// skillCount says how many skills a stack holds, as a pill with the skill icon, on a stack's card.
+templ skillCount(n int) {
+	<span class="inline-flex flex-none items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[12.5px] font-medium text-ink">
+		@skillIcon("size-3.5 text-muted")
+		{ plural(n, "skill", "skills") }
+	</span>
+}
+
+// stackTile is a stack's card on the home page and in search results: its title and how many skills it holds, its
+// summary, and its library.
+templ stackTile(st featuredStack) {
+	<a class="flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-card border border-border bg-paper px-5 pt-[18px] text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(st.href) }>
+		<span class="flex items-start justify-between gap-3">
+			<span class="text-[17px] font-semibold">{ st.title }</span>
+			@skillCount(len(st.skills))
+		</span>
+		if st.summary != "" {
+			<span class="line-clamp-3 text-[13px] text-muted">{ st.summary }</span>
+		}
+		@tileFooter(st.avatar, st.owner, st.library, "")
+	</a>
+}
+
+// skillTile is a skill's card on the home page and in search results: its icon and title, its description, and its
+// library and stack.
+templ skillTile(sk featuredSkill) {
+	<a class="flex min-w-0 flex-col gap-1 overflow-hidden rounded-card border border-border bg-paper px-5 pt-4 text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(sk.href) }>
+		<span class="flex items-center gap-2 text-[15px] font-semibold">
+			<span class="text-faint">
+				@skillIcon("size-4 shrink-0")
+			</span>
+			{ sk.title }
+		</span>
+		<span class="line-clamp-3 text-[12.5px] text-muted">{ sk.description }</span>
+		@tileFooter(sk.avatar, sk.owner, sk.library, sk.stack)
+	</a>
+}
+
+// tileFooter is the quiet bar along the bottom of a stack's or skill's card: its library's avatar and name, and the
+// stack a skill belongs to, when it belongs to one.
+templ tileFooter(avatarURL, owner, library, stack string) {
+	<span class="min-h-2 flex-1" aria-hidden="true"></span>
+	<span class="-mx-5 flex min-w-0 items-center gap-2 rounded-b-[inherit] border-t border-border-subtle bg-surface/60 px-5 py-2.5 text-[12px] text-faint">
+		<span class="opacity-75">
+			@avatar(avatarURL, owner, avatarXS)
+		</span>
+		<span class="truncate">
+			{ library }
+			if stack != "" {
+				· { stack } stack
+			}
+		</span>
+	</span>
 }

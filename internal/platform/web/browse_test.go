@@ -131,7 +131,7 @@ func assertSearchForm(t *testing.T, page, id, value string) {
 		t.Fatalf("no search field %s holding %q", id, value)
 	}
 	label := find(doc, func(n *html.Node) bool { return n.Data == "label" && attribute(n, "for") == id })
-	if label == nil || nodeText(label) != "Search rules" {
+	if label == nil || nodeText(label) != "Search skills and rules" {
 		t.Errorf("the search field %s has no label", id)
 	}
 	for form := input.Parent; ; form = form.Parent {
@@ -319,7 +319,7 @@ func TestSearchPageShowsTheQueryAsTextAndSearchesItCleaned(t *testing.T) {
 
 	page := get(t, handler, "/search?q="+url.QueryEscape("<script>alert(1)</script>\x00\xff \"x")).Body.String()
 
-	assertShows(t, page, "Rules matching “<script>alert(1)</script> \"x”", "No rules match.")
+	assertShows(t, page, "Results for “<script>alert(1)</script> \"x”", "No rules match.")
 	if strings.Contains(page, "<script>alert") {
 		t.Fatal("the page holds the query as markup")
 	}
@@ -411,7 +411,7 @@ func TestHeaderMenuComesBetweenTheLinksAndTheSearchIconInFocusOrder(t *testing.T
 	site := newAccountsSite(t, nil)
 	token := site.accounts.signedIn(t, octocat)
 	sections := []string{"Skills", "Techs", "Practices", "Libraries", "FAQ"}
-	start := slices.Concat([]string{"Fabrica", "Rulemart home", "Search rules"}, sections, []string{"Menu"}, sections, []string{"Search rules", "Cart"})
+	start := slices.Concat([]string{"Fabrica", "Rulemart home", "Search skills and rules"}, sections, []string{"Menu"}, sections, []string{"Search skills and rules", "Cart"})
 
 	for name, test := range map[string]struct {
 		cookies []*http.Cookie

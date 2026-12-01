@@ -30,6 +30,9 @@ templ searchPage(c chrome, v searchView) {
 					<p class="mt-1">Search skips common words, such as “the”, “and”, and “of”, and words left out with a hyphen. Add a word to look for.</p>
 				}
 			} else {
+				if len(v.stacks) > 0 || len(v.skills) > 0 {
+					@skillResults(v)
+				}
 				@listLayout() {
 					@filterSidebar(v.list)
 					<section aria-label="Results">
@@ -142,4 +145,27 @@ templ searchPages(v searchView) {
 			}
 		</nav>
 	}
+}
+
+// skillResults is the stacks and skills that match a search, before its rules, with the heading that starts the rules.
+templ skillResults(v searchView) {
+	<section class="mb-10" aria-labelledby="skill-results">
+		<h2 id="skill-results" class={ sectionTitleStyle, "mb-3 flex items-center gap-2" }>
+			@skillIcon("size-5")
+			Skills
+			<span class="font-normal text-faint">· { strconv.Itoa(len(v.stacks) + len(v.skills)) }</span>
+		</h2>
+		<div class="grid grid-cols-3 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
+			for _, st := range v.stacks {
+				@stackTile(st)
+			}
+			for _, sk := range v.skills {
+				@skillTile(sk)
+			}
+		</div>
+	</section>
+	<h2 class={ sectionTitleStyle, "mb-3 flex items-center gap-2" }>
+		@ruleIcon("size-5")
+		Rules
+	</h2>
 }

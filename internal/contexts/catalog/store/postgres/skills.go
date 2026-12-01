@@ -59,7 +59,7 @@ func skillParams(library int64, s domain.Skill) (catalogdb.UpsertSkillParams, er
 		LibraryID: library, Name: s.Name, SkillID: s.ID, Stack: s.Stack, Level: s.Level, Title: s.Title,
 		Description: s.Description, SkillType: s.Type, Version: s.Version, Html: s.HTML, Markdown: s.Markdown,
 		MarkdownHtml: s.MarkdownHTML,
-		SourcePath: s.SourcePath, BuiltPath: s.BuiltPath, Curated: s.IsCurated(),
+		SourcePath:   s.SourcePath, BuiltPath: s.BuiltPath, Curated: s.IsCurated(),
 		Uses: nonNil(s.Uses), Rules: nonNil(s.Rules), History: history,
 	}
 	origin := s.Fork

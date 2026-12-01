@@ -41,13 +41,13 @@ type catalog struct {
 	unvetted []views.LibraryCard
 	// pages and releases are keyed by lowercase owner/name, and rules by lowercase owner/name, then /<rule path>. A
 	// page of releases after the first adds " release=<n>" to its key, once for each release it holds.
-	pages    map[string]views.LibraryPage
+	pages map[string]views.LibraryPage
 	// skills are keyed by lowercase owner/name, and allSkills are what AllSkills answers. A library pages holds without
 	// skills has none.
 	skills    map[string]views.LibrarySkills
 	allSkills []views.SkillCard
-	releases map[string]views.ReleasesPage
-	rules    map[string]views.RulePage
+	releases  map[string]views.ReleasesPage
+	rules     map[string]views.RulePage
 	// releaseComparisons are keyed by lowercase owner/name, then " <from>...<to>", and ruleComparisons by the rule's
 	// key, then " <from>...<to>", the older first.
 	releaseComparisons map[string]views.ReleaseComparison
@@ -213,7 +213,9 @@ func (c catalog) LibrarySkills(_ context.Context, owner, name string) (views.Lib
 	return views.LibrarySkills{Library: page.Library}, nil
 }
 
-func (c catalog) AllSkills(context.Context, bool) ([]views.SkillCard, error) { return c.allSkills, c.err }
+func (c catalog) AllSkills(context.Context, bool) ([]views.SkillCard, error) {
+	return c.allSkills, c.err
+}
 
 // RulePage matches the rule's ID without regard to case, as the store does.
 func (c catalog) RulePage(_ context.Context, owner, name, rulePath string) (views.RulePage, error) {
@@ -1135,7 +1137,7 @@ func TestRulePageShowsTagsAndItsPanels(t *testing.T) {
 			"Assets 2 files loop.svg 2.4 KB This file comes with the rule when you add it. "+
 			"Shared across the library glossary.md 1.6 KB "+
 			"Not part of this rule's version. Projects get the copy from the newest library release. "+
-			"Owner example Repository rules License MIT File return-errors.md",
+			"Owner example Library rules License MIT File return-errors.md",
 	)
 	for text, want := range map[string]string{
 		"#errors":         "/search?q=errors",

@@ -26,7 +26,7 @@ func TestSearchPageGroupsItsRulesUnderTheirGroups(t *testing.T) {
 	words := get(t, handler, "/search?q=errors+handling").Body.String()
 
 	assertShows(t, page,
-		"Search Rules matching “errors”",
+		"Search Results for “errors”",
 		"Libraries example/ rules 1 other/ go-rules 1 Kind Technologies Practices Impact",
 		"2 rules in 2 libraries Best match Most starred Newest",
 		"Go techs/go 3 Return errors with context HIGH example/rules",
@@ -70,7 +70,7 @@ func TestSearchPageListsEveryRuleAndSaysWhenNoneMatch(t *testing.T) {
 	if !strings.Contains(all, "<title>All rules · Search · Rulemart</title>") {
 		t.Error("the title doesn't say it lists every rule")
 	}
-	assertShows(t, none, "Rules matching “nothing”", "No rules match. Try a broader word, or tell us what you were looking for .")
+	assertShows(t, none, "Results for “nothing”", "No rules match. Try a broader word, or tell us what you were looking for .")
 	if strings.Contains(visibleText(t, none), "0 rules") {
 		t.Error("the empty search counts no rules beside saying none match")
 	}

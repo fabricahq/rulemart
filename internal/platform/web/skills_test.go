@@ -49,7 +49,7 @@ func TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs(t *testing.T) {
 	handler := newSite(t, skillsCatalog())
 
 	stacks := get(t, handler, library).Body.String()
-	assertShows(t, stacks, "Stacks , 1 Skills , 3 Rules , 2 Releases , 3", "Verification 1 skill Prove the work on the real app. Verify")
+	assertShows(t, stacks, "Stacks , 1 Skills , 3 Rules , 2 Releases , 3", "Verification 1 skill Prove the work on the real app.")
 	if !strings.Contains(stacks, `href="/example/rules/stacks/verification"`) || strings.Contains(stacks, "acme-correct") {
 		t.Errorf("the Stacks tab should lead to the stack and list no single skills")
 	}
@@ -133,7 +133,7 @@ func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
 
 	home := get(t, newSite(t, c), "/").Body.String()
 
-	assertShows(t, home, "Skills Browse all skills → Stacks Stacks are collections of skills.", "Standalone skills", "Verification Prove the work on the real app. Verify rules · 1 skill",
+	assertShows(t, home, "Skills Browse all skills → Stacks Stacks are collections of skills.", "Standalone skills", "Verification 1 skill Prove the work on the real app. E rules",
 		"Standalone skills Build")
 	if !strings.Contains(home, `href="/example/rules/stacks/verification"`) || strings.Contains(home, "acme-correct") {
 		t.Errorf("the home page should lead to the stack and leave out curated skills")

@@ -173,26 +173,33 @@
 @layer components {
   /* A rule's rendered Markdown, which has no classes of its own. A rule's leading heading repeats its title, which
      rendering drops, but an asset's Markdown often opens with one. */
-  .prose h1 { font-size: 1.6rem; letter-spacing: -.04em; line-height: 1.25; margin: 28px 0 12px; }
-  .prose h2 { font-size: 1.3rem; letter-spacing: -.035em; margin: 26px 0 10px; }
-  .prose h3 { font-size: 1.05rem; letter-spacing: -.025em; margin: 22px 0 8px; font-weight: 600; }
-  .prose h4, .prose h5 { font-size: 15px; margin: 18px 0 6px; font-weight: 600; }
-  .prose p, .prose li { color: var(--muted); }
-  .prose p { margin: 0 0 10px; }
+  .prose { line-height: 1.7; }
+  .prose h1 { font-size: 1.7rem; letter-spacing: -.04em; line-height: 1.25; margin: 40px 0 14px; }
+  .prose h2 { font-size: 1.4rem; letter-spacing: -.035em; line-height: 1.3; margin: 36px 0 12px; }
+  .prose h3 { font-size: 1.1rem; letter-spacing: -.025em; margin: 28px 0 10px; font-weight: 600; }
+  .prose h4, .prose h5 { font-size: 15px; margin: 22px 0 8px; font-weight: 600; }
+  /* A step brighter than muted, since a README is read at length. */
+  .prose p, .prose li { color: color-mix(in oklab, var(--muted), var(--ink) 35%); }
+  .prose p { margin: 0 0 16px; }
   .prose p strong, .prose li strong { color: var(--ink); }
-  .prose ul, .prose ol { margin: 0 0 12px; padding-left: 22px; }
+  .prose ul, .prose ol { margin: 0 0 16px; padding-left: 22px; }
   .prose ul { list-style: disc; }
   .prose ol { list-style: decimal; }
-  .prose li { margin: 4px 0; }
+  .prose li { margin: 6px 0; }
   .prose li > p { margin: 0; }
   .prose blockquote { margin: 0 0 12px; border-left: 2px solid var(--border-strong); padding: 2px 0 2px 14px; }
   .prose hr { border: 0; border-top: 1px solid var(--border); margin: 22px 0; }
   .prose pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 10px 0 16px; }
   .prose code { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 0 4px; }
+  /* Inline code breaks only where it must, not between any two characters, so a flag such as --ref stays whole. */
+  .prose :not(pre) > code { overflow-wrap: break-word; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .prose pre code { background: none; border: 0; padding: 0; font-size: inherit; }
   .prose a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+  /* A rule's first paragraph states it, so it leads the page, larger and in ink. */
+  .prose .rule-lead p { font-size: 1.15rem; line-height: 1.55; color: var(--ink); margin-bottom: 20px; }
+  .prose :is(h2, h3, h4)[id] { scroll-margin-top: 80px; }
   .prose a:hover { text-decoration-color: var(--ink); }
-  .prose img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; margin: 6px 0; }
+  .prose img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; margin: 16px 0; }
   .prose table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0 16px; }
   .prose th { text-align: left; font-weight: 500; color: var(--faint); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   .prose td { padding: 11px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--muted); }

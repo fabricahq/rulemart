@@ -53,27 +53,14 @@ type skillView struct {
 	// install is the command that installs the skill, and cartKey its key in the cart.
 	install, cartKey string
 	// prompt is what a visitor gives their agent to install the skill.
-	prompt string
-	uses, usedBy     []skillLink
-	rules            []skillRuleLink
-	history          []skillVersionView
+	prompt       string
+	uses, usedBy []skillLink
+	rules        []skillRuleLink
+	history      []skillVersionView
 }
 
 // isCurated reports whether the library curates the skill from another repository.
 func (s skillView) isCurated() bool { return s.upstream != nil }
-
-// levelText says what the skill's level means for a project that uses its library.
-func (s skillView) levelText() string {
-	switch s.level {
-	case domain.LevelRequired:
-		return "Required: every project that uses the library installs it."
-	case domain.LevelRecommended:
-		return "Recommended: projects that take the library's recommended skills install it."
-	case domain.LevelDependency:
-		return "Installs with the skills that use it."
-	}
-	return "Offered: install it when you want it."
-}
 
 // summary is the skill's description for search results, cut to maxSummary.
 func (s skillView) summary() string {
@@ -287,7 +274,7 @@ type skillStackGroup struct {
 // skillCardView is a skill in the list across libraries.
 type skillCardView struct {
 	title, name, href, description, level, version string
-	forkedFrom, curatedFrom                        string
+	forkedFrom, curatedFrom, library               string
 }
 
 // newSkillLibraries groups cards, in their order, by library and then stack.
@@ -305,7 +292,7 @@ func newSkillLibraries(cards []views.SkillCard) []skillLibraryView {
 		s := c.Skill
 		card := skillCardView{
 			title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: s.Description, level: s.Level,
-			version: s.Version,
+			version: s.Version, library: c.Library.Name,
 		}
 		if s.Fork != nil {
 			card.forkedFrom = s.Fork.Source
@@ -469,6 +456,8 @@ const maxFeaturedSkills = 8
 // featuredSkill is a skill the home page features: its title, description, library, stack, and page.
 type featuredSkill struct {
 	title, description, href, library, stack string
+	// owner and avatar are the library's owner and the owner's avatar, which the card's footer shows.
+	owner, avatar string
 }
 
 // maxFeaturedStacks is how many stacks the home page features.
@@ -477,7 +466,9 @@ const maxFeaturedStacks = 6
 // featuredStack is a stack as the home page features it: its title, summary, library, page, and its skills' titles.
 type featuredStack struct {
 	title, summary, href, library string
-	skills                        []string
+	// owner and avatar are the library's owner and the owner's avatar, which the card's footer shows.
+	owner, avatar string
+	skills        []string
 }
 
 // featuredStacks returns the stacks of cards' skills, in the cards' order, at most maxFeaturedStacks, and the own skills
@@ -501,7 +492,7 @@ func featuredStacks(cards []views.SkillCard) ([]featuredStack, []featuredSkill) 
 			i, at[key] = len(stacks), len(stacks)
 			stacks = append(stacks, featuredStack{
 				title: cmp.Or(c.StackTitle, c.Skill.Stack), summary: c.StackSummary, library: c.Library.Name,
-				href: stackHref(lib, c.Skill.Stack),
+				href: stackHref(lib, c.Skill.Stack), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL,
 			})
 		}
 		stacks[i].skills = append(stacks[i].skills, c.Skill.Title)
@@ -520,8 +511,49 @@ func featuredSkills(cards []views.SkillCard) []featuredSkill {
 	for _, c := range own[:min(len(own), maxFeaturedSkills)] {
 		featured = append(featured, featuredSkill{
 			title: c.Skill.Title, description: c.Skill.Description, library: c.Library.Name, stack: c.StackTitle,
-			href: skillHref(libraryHref(c.Library.Owner, c.Library.Name), c.Skill.Name),
+			href: skillHref(libraryHref(c.Library.Owner, c.Library.Name), c.Skill.Name), owner: c.Library.Owner,
+			avatar: c.Library.OwnerAvatarURL,
 		})
 	}
 	return featured
+}
+
+// skillLevelsFAQ is the id of the FAQ question that explains a skill's level, which a level's note leads to.
+const skillLevelsFAQ = "skill-levels"
+
+// levelName is a level's badge text.
+func levelName(level string) string {
+	switch level {
+	case domain.LevelRequired:
+		return "Required"
+	case domain.LevelRecommended:
+		return "Recommended"
+	case domain.LevelDependency:
+		return "Installs with others"
+	}
+	return "Offered"
+}
+
+// levelStyle is a level's badge style: solid for required, tinted for recommended, outlined otherwise.
+func levelStyle(level string) string {
+	switch level {
+	case domain.LevelRequired:
+		return "rounded-full bg-ink px-2 text-[11px] leading-[18px] font-semibold text-paper"
+	case domain.LevelRecommended:
+		return "rounded-full bg-ok-surface px-2 text-[11px] leading-[18px] font-semibold text-ok"
+	}
+	return "rounded-full border border-border px-2 text-[11px] leading-[16px] text-muted"
+}
+
+// levelTitle says what a level means, naming the library that sets it.
+func levelTitle(level, library string) string {
+	switch level {
+	case domain.LevelRequired:
+		return "The " + library + " library requires this skill: every project that adds its skills and rules installs it."
+	case domain.LevelRecommended:
+		return "The " + library + " library recommends installing this skill when you add its skills and rules."
+	case domain.LevelDependency:
+		return "Installs with the skills in the " + library + " library that use it."
+	}
+	return "Offered: install it when you want it."
 }

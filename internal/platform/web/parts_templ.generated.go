@@ -696,7 +696,7 @@ func bigSearch(id string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "\">Search rules</label>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "\">Search skills and rules</label>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -717,14 +717,14 @@ func bigSearch(id string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "\" class=\"w-full rounded-full border border-border-strong bg-paper py-[14px] pr-5 pl-[46px] text-[16px] text-ink placeholder:text-faint focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_1px_var(--focus)] focus-visible:outline-none\" type=\"search\" name=\"q\" placeholder=\"Try React effects, logging, testing\" maxlength=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "\" class=\"w-full rounded-full border border-border-strong bg-paper py-[14px] pr-5 pl-[46px] text-[16px] text-ink placeholder:text-faint focus-visible:border-(--focus) focus-visible:shadow-[0_0_0_1px_var(--focus)] focus-visible:outline-none\" type=\"search\" name=\"q\" placeholder=\"Search skills and rules, like verification or React\" maxlength=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var41 string
 		templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.ResolveAttributeValue(strconv.Itoa(domain.MaxSearchQueryLength))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `parts.templ`, Line: 122, Col: 383}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `parts.templ`, Line: 122, Col: 399}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var41)
 		if templ_7745c5c3_Err != nil {
@@ -2273,7 +2273,7 @@ func searchForm(id, query string, autofocus bool) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 147, "\">Search rules</label> <input id=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 147, "\">Search skills and rules</label> <input id=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -2299,14 +2299,14 @@ func searchForm(id, query string, autofocus bool) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 149, "\" placeholder=\"Search rules\" maxlength=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 149, "\" placeholder=\"Search skills and rules\" maxlength=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var114 string
 		templ_7745c5c3_Var114, templ_7745c5c3_Err = templ.ResolveAttributeValue(strconv.Itoa(domain.MaxSearchQueryLength))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `parts.templ`, Line: 460, Col: 252}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `parts.templ`, Line: 460, Col: 263}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var114)
 		if templ_7745c5c3_Err != nil {
@@ -3051,8 +3051,9 @@ func license(lib libraryView) templ.Component {
 	})
 }
 
-// skillIcon, ruleIcon, and libraryIcon tell skills, rules, and libraries apart in the style of Rulemart's logo: a
-// skill is one thick isometric slab, a rule one thin slab, and a library a stack of slabs.
+// skillIcon, ruleIcon, and libraryIcon tell skills, rules, and libraries apart in the style of Rulemart's logo: each an
+// isometric solid on the same square footprint, its left face lightly shaded and its right face more, so it reads as a
+// solid even small. A skill is a thick slab, a rule a thin one, and a library three thin ones stacked.
 func skillIcon(class string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -3092,7 +3093,7 @@ func skillIcon(class string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 188, "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 10 12 5 22 10 12 15Z\"></path> <path d=\"M2 10v4l10 5 10-5v-4M12 15v4\"></path></svg>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 188, "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M3 9.25 12 14.44 12 19.94 3 14.75Z\" fill=\"currentColor\" fill-opacity=\".28\" stroke=\"none\"></path> <path d=\"M12 14.44 21 9.25 21 14.75 12 19.94Z\" fill=\"currentColor\" fill-opacity=\".55\" stroke=\"none\"></path> <path d=\"M12 4.05 21 9.25 12 14.44 3 9.25Z\" fill=\"currentColor\" fill-opacity=\".06\" stroke=\"none\"></path> <path d=\"M3 9.25 L12 4.05 L21 9.25 L21 14.75 L12 19.94 L3 14.75 Z M3 9.25 L12 14.44 L21 9.25 M12 14.44 L12 19.94\"></path></svg>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -3139,7 +3140,7 @@ func ruleIcon(class string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 190, "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 11 12 6 22 11 12 16Z\"></path> <path d=\"M2 11v1.5l10 5 10-5V11M12 16v1.5\"></path></svg>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 190, "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M3 10.70 12 15.89 12 18.49 3 13.30Z\" fill=\"currentColor\" fill-opacity=\".28\" stroke=\"none\"></path> <path d=\"M12 15.89 21 10.70 21 13.30 12 18.49Z\" fill=\"currentColor\" fill-opacity=\".55\" stroke=\"none\"></path> <path d=\"M12 5.50 21 10.70 12 15.89 3 10.70Z\" fill=\"currentColor\" fill-opacity=\".06\" stroke=\"none\"></path> <path d=\"M3 10.70 L12 5.50 L21 10.70 L21 13.30 L12 18.49 L3 13.30 Z M3 10.70 L12 15.89 L21 10.70 M12 15.89 L12 18.49\"></path></svg>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -3186,7 +3187,7 @@ func libraryIcon(class string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 192, "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 7 12 2 22 7 12 12Z\"></path> <path d=\"M2 7v1.5l10 5 10-5V7M12 12v1.5\"></path> <path d=\"M2 11v1.5l10 5 10-5V11\"></path> <path d=\"M2 15v1.5l10 5 10-5V15\"></path></svg>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 192, "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M3 14.90 12 20.09 12 22.29 3 17.10Z\" fill=\"currentColor\" fill-opacity=\".28\" stroke=\"none\"></path> <path d=\"M12 20.09 21 14.90 21 17.10 12 22.29Z\" fill=\"currentColor\" fill-opacity=\".55\" stroke=\"none\"></path> <path d=\"M3 14.90 L12 20.09 L21 14.90 L21 17.10 L12 22.29 L3 17.10 Z M12 20.09 L12 22.29\"></path> <path d=\"M3 10.90 12 16.09 12 18.29 3 13.10Z\" fill=\"currentColor\" fill-opacity=\".28\" stroke=\"none\"></path> <path d=\"M12 16.09 21 10.90 21 13.10 12 18.29Z\" fill=\"currentColor\" fill-opacity=\".55\" stroke=\"none\"></path> <path d=\"M3 10.90 L12 16.09 L21 10.90 L21 13.10 L12 18.29 L3 13.10 Z M12 16.09 L12 18.29\"></path> <path d=\"M3 6.90 12 12.09 12 14.29 3 9.10Z\" fill=\"currentColor\" fill-opacity=\".28\" stroke=\"none\"></path> <path d=\"M12 12.09 21 6.90 21 9.10 12 14.29Z\" fill=\"currentColor\" fill-opacity=\".55\" stroke=\"none\"></path> <path d=\"M12 1.70 21 6.90 12 12.09 3 6.90Z\" fill=\"currentColor\" fill-opacity=\".06\" stroke=\"none\"></path> <path d=\"M3 6.90 L12 1.70 L21 6.90 L21 9.10 L12 14.29 L3 9.10 Z M3 6.90 L12 12.09 L21 6.90 M12 12.09 L12 14.29\"></path></svg>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

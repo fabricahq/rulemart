@@ -47,10 +47,26 @@
     return svg;
   }
 
-  // A rule's document icon, the prototype's, and the warning triangle unvetted libraries show.
-  // Rulemart's icons for a skill, a thick isometric slab, and a rule, a thin one, as the home page draws them.
-  const skillIcon = () => icon('size-[18px]', 'M2 10 12 5 22 10 12 15Z', 'M2 10v4l10 5 10-5v-4M12 15v4');
-  const ruleIcon = () => icon('size-[18px]', 'M2 11 12 6 22 11 12 16Z', 'M2 11v1.5l10 5 10-5V11M12 16v1.5');
+  /** Return one of Rulemart's isometric solids, as parts.templ draws them: its shaded faces, then its outline. */
+  function solid(cls, faces, outline) {
+    const svg = icon(cls, outline);
+    svg.setAttribute('stroke-width', '1.5');
+    svg.setAttribute('stroke-linecap', 'round');
+    for (const [d, opacity] of faces) {
+      const path = document.createElementNS(SVG, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'currentColor');
+      path.setAttribute('fill-opacity', opacity);
+      path.setAttribute('stroke', 'none');
+      svg.prepend(path);
+    }
+    return svg;
+  }
+
+  // Rulemart's icons for a skill, a thick isometric slab, and a rule, a thin one, as parts.templ draws them, and the
+  // warning triangle unvetted libraries show.
+  const skillIcon = () => solid('size-[18px]', [['M3 9.25 12 14.44 12 19.94 3 14.75Z', '.28'], ['M12 14.44 21 9.25 21 14.75 12 19.94Z', '.55'], ['M12 4.05 21 9.25 12 14.44 3 9.25Z', '.06']], 'M3 9.25 L12 4.05 L21 9.25 L21 14.75 L12 19.94 L3 14.75 Z M3 9.25 L12 14.44 L21 9.25 M12 14.44 L12 19.94');
+  const ruleIcon = () => solid('size-[18px]', [['M3 10.70 12 15.89 12 18.49 3 13.30Z', '.28'], ['M12 15.89 21 10.70 21 13.30 12 18.49Z', '.55'], ['M12 5.50 21 10.70 12 15.89 3 10.70Z', '.06']], 'M3 10.70 L12 5.50 L21 10.70 L21 13.30 L12 18.49 L3 13.30 Z M3 10.70 L12 15.89 L21 10.70 M12 15.89 L12 18.49');
   const warningIcon = () => icon('mt-[3px] size-[18px] shrink-0 text-warn-ink', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z', 'M12 9v4M12 17h.01');
 
   /** Return a library owner's avatar, as the avatar part draws a small one: the image, or the owner's initial. */

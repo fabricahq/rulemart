@@ -306,7 +306,7 @@ const (
 // rulePage shows a rule's current version, or with versionsTab every version, newest first. A retired rule's page
 // shows how it was retired and its versions instead.
 templ rulePage(c chrome, r ruleView, current ruleTab) {
-	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", description: r.summary()}, r, current) {
+	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Rulemart", description: r.summary()}, r, current, ruleAside(r, current)) {
 		if r.retired != nil {
 			@retiredRule(r)
 		} else if current == versionsTab {
@@ -320,7 +320,7 @@ templ rulePage(c chrome, r ruleView, current ruleTab) {
 // ruleFrame is every page about a rule: where it is in its library, its title, its star control while it's a current
 // rule of a vetted library, its tabs with current on while it's current, and the tab's content, under the warning when
 // the library isn't vetted.
-templ ruleFrame(c chrome, h head, r ruleView, current ruleTab) {
+templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Component) {
 	@layout(c, ruleHead(h, r)) {
 		<div class="page wrap">
 			if !r.library.vetted {
@@ -361,16 +361,34 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab) {
 				}
 			</div>
 			// Discussion's tab comes between Rule and Versions with rulemart#27.
-			if r.retired == nil {
-				@tabs([]tab{
-					{name: "Rule", href: r.href, count: -1, on: current == contentTab},
-					{name: "Versions", href: r.href + "?tab=versions", count: len(r.versions), on: current == versionsTab},
-				})
+			if aside != nil {
+				// The tabs head the content beside the aside, not the aside, which starts level with them.
+				<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
+					<div class="min-w-0">
+						@ruleTabs(r, current)
+						{ children... }
+					</div>
+					<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
+						@aside
+					</aside>
+				</div>
 			} else {
-				<div class="mt-[26px]"></div>
+				@ruleTabs(r, current)
+				{ children... }
 			}
-			{ children... }
 		</div>
+	}
+}
+
+// ruleTabs are a current rule's tabs, with current on, or for a retired rule, the space they'd take.
+templ ruleTabs(r ruleView, current ruleTab) {
+	if r.retired == nil {
+		@tabs([]tab{
+			{name: "Rule", href: r.href, count: -1, on: current == contentTab},
+			{name: "Versions", href: r.href + "?tab=versions", count: len(r.versions), on: current == versionsTab},
+		})
+	} else {
+		<div class="mt-[26px]"></div>
 	}
 }
 
@@ -450,34 +468,67 @@ templ replacesNotes(r ruleView) {
 // ruleContent is a current rule's Rule tab, as the prototype's: what it replaced, when to apply it and its text, and
 // beside them, the About panel, its assets, when it has any, and its facts.
 templ ruleContent(r ruleView) {
+	{{ lead, rest, _ := ruleOutline(r.html) }}
 	@replacesNotes(r)
-	<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
-		<div class="prose min-w-0">
-			<div class="when-to-apply mb-5 border-l-2 border-border-strong py-0.5 pl-[14px] text-[14px] text-muted">
-				<b class="mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">When to apply</b>
-				if r.whenToReadHTML != "" {
-					@templ.Raw(r.whenToReadHTML)
-				} else {
-					{ r.whenToRead }
-				}
+	<div class="prose min-w-0">
+		if lead != "" {
+			<div class="rule-lead">
+				@templ.Raw(lead)
 			</div>
-			@templ.Raw(r.html)
-		</div>
-		<aside class="grid content-start gap-[18px]">
-			@ruleAbout(r)
-			if len(r.assets) > 0 {
-				@assetsPanel(r.assets)
+		}
+		<div class="when-to-apply mb-5 border-l-2 border-border-strong py-0.5 pl-[14px] text-[14px] text-muted">
+			<b class="mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">When to apply</b>
+			if r.whenToReadHTML != "" {
+				@templ.Raw(r.whenToReadHTML)
+			} else {
+				{ r.whenToRead }
 			}
-			<dl class="grid grid-cols-[minmax(0,1fr)] gap-[7px] text-[13px]">
-				@libraryOwnership(r.library, true)
-				@kv("File") {
-					// A long name keeps one line, cut from its start, so its end, which tells rules apart, shows, and the
-					// whole path shows on hover.
-					<span class="block truncate [direction:rtl]"><a class="font-mono text-[.86em]" href={ templ.SafeURL(r.fileURL) } title={ r.id + ".md" }><bdi>{ r.fileName }</bdi></a></span>
-				}
-			</dl>
-		</aside>
+		</div>
+		@templ.Raw(rest)
 	</div>
+}
+
+// ruleAside is beside a current rule's Rule tab: its About panel, its assets, when it has any, and its facts. Other
+// tabs, and a retired rule's page, have none.
+func ruleAside(r ruleView, current ruleTab) templ.Component {
+	if r.retired != nil || current != contentTab {
+		return nil
+	}
+	return ruleAsideContent(r)
+}
+
+templ ruleAsideContent(r ruleView) {
+	@ruleAbout(r)
+	if len(r.assets) > 0 {
+		@assetsPanel(r.assets)
+	}
+	<dl class="grid grid-cols-[minmax(0,1fr)] gap-[7px] text-[13px]">
+		@libraryOwnership(r.library, false)
+		@kv("File") {
+			// A long name keeps one line, cut from its start, so its end, which tells rules apart, shows, and the
+			// whole path shows on hover.
+			<span class="block truncate [direction:rtl]"><a class="font-mono text-[.86em]" href={ templ.SafeURL(r.fileURL) } title={ r.id + ".md" }><bdi>{ r.fileName }</bdi></a></span>
+		}
+	</dl>
+	{{ _, _, outline := ruleOutline(r.html) }}
+	if len(outline) > 0 {
+		@ruleOutlineNav(outline)
+	}
+}
+
+// ruleOutlineNav is a rule's table of contents, beside it while it scrolls; menus.js marks the section in view. Where
+// the side column stacks under the rule, it's left out.
+templ ruleOutlineNav(outline []outlineEntry) {
+	<nav class="sticky top-20 border-t border-border-subtle pt-4 text-[13px] max-wide:hidden" aria-labelledby="rule-outline" data-outline>
+		<h2 id="rule-outline" class="mb-2 text-[11px] font-semibold tracking-[.1em] text-faint uppercase">On this page</h2>
+		<ul class="grid gap-1">
+			for _, e := range outline {
+				<li class={ templ.KV("pl-3", e.nested) }>
+					<a class={ "block border-l-2 border-transparent py-0.5 pl-2.5 text-muted no-underline hover:text-ink data-[current]:border-ink data-[current]:text-ink", templ.KV("text-[12.5px] text-faint", e.nested) } href={ templ.SafeURL("#" + e.id) }>{ e.text }</a>
+				</li>
+			}
+		</ul>
+	</nav>
 }
 
 // ruleAbout is a rule's About panel, as the prototype's: who publishes it, how fresh it is, and where to ask about it,

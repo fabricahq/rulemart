@@ -4,6 +4,7 @@
 package web
 
 import (
+	"cmp"
 	"errors"
 	"net/http"
 	"net/url"
@@ -32,6 +33,10 @@ type searchView struct {
 	// groups are the page's rules, under their groups, in the order of each group's first rule: first the current rules
 	// that hold every word of the query, then the other current rules, then the retired rules, each among themselves.
 	groups []resultGroupView
+	// stacks and skills are the stacks and skills that hold every word of the query, which the first page shows
+	// before the rules.
+	stacks []featuredStack
+	skills []featuredSkill
 }
 
 // resultTier is where a rule stands among a search's results, which come in tiers, each grouping its rules apart.
@@ -176,7 +181,7 @@ func (v searchView) heading() string {
 	if v.query == "" {
 		return "All rules"
 	}
-	return "Rules matching “" + v.query + "”"
+	return "Results for “" + v.query + "”"
 }
 
 // groupsIn returns the page's groups of rules in tier, in order.
@@ -256,11 +261,73 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	view := newSearchView(query, choices, mineView{offered: visitorOf(r.Context()).account != nil, gitHub: gitHub}, tooLong, results, page, s.assets.iconURL)
+	if words := queryWords(query); page == 1 && !tooLong && len(words) > 0 {
+		cards, err := s.catalog.AllSkills(r.Context(), choices.Unvetted)
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		view.stacks, view.skills = matchingSkills(cards, words)
+	}
 	status := http.StatusOK
 	if view.pageMissing() {
 		status = http.StatusNotFound
 	}
 	s.render(w, r, status, searchPage(s.chrome, view))
+}
+
+// matchingSkills returns the stacks and the libraries' own skills of cards that hold every one of words, which are in
+// lowercase, in their names, titles, descriptions, or summaries; a stack holds the words of its skills too.
+func matchingSkills(cards []views.SkillCard, words []string) ([]featuredStack, []featuredSkill) {
+	holds := func(text string) bool {
+		text = strings.ToLower(text)
+		for _, w := range words {
+			if !strings.Contains(text, w) {
+				return false
+			}
+		}
+		return true
+	}
+	var stacks []featuredStack
+	var skills []featuredSkill
+	var stackText []string
+	at := map[string]int{}
+	for _, c := range cards {
+		if c.Skill.IsCurated() {
+			continue
+		}
+		s := c.Skill
+		lib := libraryHref(c.Library.Owner, c.Library.Name)
+		text := strings.Join([]string{s.Name, s.Title, s.Description}, " ")
+		if holds(text + " " + c.StackTitle) {
+			skills = append(skills, featuredSkill{
+				title: s.Title, description: s.Description, library: c.Library.Name, stack: c.StackTitle,
+				href: skillHref(lib, s.Name), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL,
+			})
+		}
+		if s.Stack == "" {
+			continue
+		}
+		key := lib + "/" + s.Stack
+		i, ok := at[key]
+		if !ok {
+			i, at[key] = len(stacks), len(stacks)
+			stacks = append(stacks, featuredStack{
+				title: cmp.Or(c.StackTitle, s.Stack), summary: c.StackSummary, library: c.Library.Name,
+				href: stackHref(lib, s.Stack), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL,
+			})
+			stackText = append(stackText, strings.Join([]string{s.Stack, c.StackTitle, c.StackSummary}, " "))
+		}
+		stacks[i].skills = append(stacks[i].skills, s.Title)
+		stackText[i] += " " + text
+	}
+	var matched []featuredStack
+	for i, st := range stacks {
+		if holds(stackText[i]) {
+			matched = append(matched, st)
+		}
+	}
+	return matched, skills
 }
 
 // searchPageNumber returns the page params number, and whether they spell it as its address does: the first page

@@ -78,7 +78,7 @@ type SkillCard struct {
 	Library                  LibraryRef
 	Vetted                   bool
 	StackTitle, StackSummary string
-	Skill      domain.Skill
+	Skill                    domain.Skill
 }
 
 func boolOrder(b bool) int {
