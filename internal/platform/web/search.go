@@ -303,8 +303,12 @@ func matchingSkills(cards []views.SkillCard, words []string) ([]featuredStack, [
 			text += " " + s.Upstream.Source
 		}
 		if holds(text + " " + c.StackTitle) {
+			description := s.Description
+			if description == "" && s.Upstream != nil {
+				description = "Curated from " + s.Upstream.Source + "."
+			}
 			skills = append(skills, featuredSkill{
-				title: s.Title, description: s.Description, library: c.Library.Name, stack: c.StackTitle,
+				title: s.Title, description: description, library: c.Library.Name, stack: c.StackTitle,
 				href: skillHref(lib, s.Name), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL,
 			})
 		}
