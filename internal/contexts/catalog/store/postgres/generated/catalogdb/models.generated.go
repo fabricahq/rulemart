@@ -190,6 +190,7 @@ type Skill struct {
 	Uses             []string
 	Rules            []string
 	History          []byte
+	MarkdownHtml     string
 }
 
 type Stack struct {

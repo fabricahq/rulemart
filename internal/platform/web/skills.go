@@ -46,8 +46,8 @@ type skillView struct {
 	stack *stackRef
 	// fork is the skill a forked skill came from, and upstream where a curated skill is; nil otherwise.
 	fork, upstream *originView
-	// html is the README rendered, and markdown the SKILL.md projects install.
-	html, markdown string
+	// html is the README rendered, markdown the SKILL.md projects install, and markdownHTML its body rendered.
+	html, markdown, markdownHTML string
 	// sourceURL and builtURL are the skill's folders on GitHub at the latest release; empty for a curated skill.
 	sourceURL, builtURL string
 	// install is the command that installs the skill, and cartKey its key in the cart.
@@ -171,7 +171,7 @@ func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) st
 func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) skillView {
 	v := skillView{
 		library: lib, name: s.Name, id: s.ID, title: s.Title, href: skillHref(lib.href, s.Name),
-		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: s.HTML, markdown: s.Markdown,
+		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: s.HTML, markdown: s.Markdown, markdownHTML: s.MarkdownHTML,
 		install: domain.SkillInstallCommand(lib.fullName(), s.ID), cartKey: domain.SkillCartKey(lib.fullName(), s.Name),
 	}
 	v.prompt = domain.SkillsInstallPrompt(lib.fullName(), lib.vetted, []string{v.install})

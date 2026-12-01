@@ -357,10 +357,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 						case v.isCurated():
 							@curatedSkillContent(v)
 						case current == skillFileTab:
-							<div class="mb-3 flex justify-end">
-								@githubLink(v.builtURL+"/SKILL.md", "View on GitHub", "SKILL.md on GitHub")
-							</div>
-							<pre class="overflow-x-auto rounded-card border border-border bg-surface p-4 text-[12.5px] leading-[1.6] whitespace-pre-wrap"><code>{ v.markdown }</code></pre>
+							@skillFile(v)
 						case current == skillVersionsTab:
 							@skillVersions(v)
 						default:
@@ -507,30 +504,81 @@ templ curatedSkillContent(v skillView) {
 	@skillRelations(v)
 }
 
+// skillFile is a skill's SKILL.md: its body rendered, or with a switch that cart.js wires, the file itself with a
+// Copy, as projects install it. Before an ingest renders it, the file alone.
+templ skillFile(v skillView) {
+	<div data-switch>
+		<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+			if v.markdownHTML != "" {
+				<div class="inline-flex gap-0.5 rounded-full border border-border p-0.5 text-[12.5px]" role="group" aria-label="Show" data-needs-script>
+					<button class={ segmentStyle } type="button" aria-pressed="true" data-switch-tab="rendered">Rendered</button>
+					<button class={ segmentStyle } type="button" aria-pressed="false" data-switch-tab="source">Source</button>
+				</div>
+			}
+			<span class="ml-auto">
+				@githubLink(v.builtURL+"/SKILL.md", "View on GitHub", "SKILL.md on GitHub")
+			</span>
+		</div>
+		if v.markdownHTML != "" {
+			<div class="prose" data-switch-pane="rendered">
+				@templ.Raw(v.markdownHTML)
+			</div>
+		}
+		<div data-switch-pane="source" hidden?={ v.markdownHTML != "" }>
+			@commandBox("skill-file", v.markdown)
+		</div>
+	</div>
+}
+
 // skillVersions lists every version of a skill, newest first, with the release that published it and what changed.
 templ skillVersions(v skillView) {
-	<p class="mb-[14px] text-[13px] text-faint">
-		A skill's version describes what it produces and requires. <b>Major:</b> it may need something new or produce something different. <b>Minor:</b> it adds to what it does. <b>Patch:</b> it does the same thing better.
+	<p class="mb-5 text-[12.5px] text-faint">
+		<b>Major:</b> it may need something new or produce something different. <b>Minor:</b> it adds to what it does. <b>Patch:</b> it does the same thing better.
 	</p>
-	<ol class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+	<ol class="relative grid gap-3 pl-7 before:absolute before:top-4 before:bottom-4 before:left-[7px] before:w-px before:bg-border">
 		for i, h := range v.history {
-			<li class="px-[18px] py-3">
-				<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-					<span class="mono font-semibold">{ h.version }</span>
-					if i == 0 {
-						@latestBadge()
+			<li class="relative">
+				<span class={ "absolute top-[17px] -left-7 size-[15px] rounded-full border-2", templ.KV("border-ink bg-ink", i == 0), templ.KV("border-border-strong bg-paper", i != 0) } aria-hidden="true"></span>
+				<div class="rounded-card border border-border bg-paper px-[18px] py-3.5">
+					<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+						<span class="mono text-[15px] font-semibold">{ h.version }</span>
+						@changePill(h.change)
+						if i == 0 {
+							@latestBadge()
+						}
+						<span class="ml-auto text-[12.5px]">
+							@releaseTagLink(h.tagHref, h.tag)
+						</span>
+					</div>
+					if len(h.summaries) > 0 {
+						<ul class="mt-2 grid list-disc gap-1 pl-5 text-[13.5px] text-muted marker:text-faint">
+							for _, summary := range h.summaries {
+								<li>{ summary }</li>
+							}
+						</ul>
 					}
-					<span class="text-[12.5px] text-faint">{ h.change }</span>
-					<span class="ml-auto">
-						@releaseTagLink(h.tagHref, h.tag)
-					</span>
 				</div>
-				for _, summary := range h.summaries {
-					<p class="mt-1 text-[13.5px] text-muted">{ summary }</p>
-				}
 			</li>
 		}
 	</ol>
+}
+
+// changePill names the kind of change a version made, in a color of its own: major, minor, patch, or new.
+templ changePill(change string) {
+	<span class={ "rounded-full px-2 text-[11px] leading-[18px] font-semibold capitalize", changeStyle(change) }>{ change }</span>
+}
+
+// changeStyle is the colors of the pill of change.
+func changeStyle(change string) string {
+	switch change {
+	case "major":
+		return "bg-warn-surface text-warn-ink"
+	case "minor":
+		return "border border-vetted text-vetted leading-[16px]"
+	case "new":
+		return "bg-ok-surface text-ok"
+	}
+	return "border border-border text-muted leading-[16px]"
 }
 
 // skillInstallPanel is the box that installs a skill: the command to copy, and the cart control.
@@ -572,7 +620,7 @@ templ forkPanel(v skillView) {
 // or installing them now with a prompt for the visitor's agent or the commands, each shown as one line whose Copy copies
 // all of it. cart.js switches between the prompt and the commands.
 templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands string, n int) {
-	<div class="grid grid-cols-[minmax(0,1fr)] gap-3" data-install>
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-3" data-switch>
 		@skillsCartControl(lib, keys, label)
 		<div class="flex items-center gap-2.5 text-[12px] text-faint" data-needs-script>
 			<span class="h-px flex-1 bg-border"></span>
@@ -580,13 +628,13 @@ templ installOptions(id string, lib libraryView, keys []string, label, prompt, c
 			<span class="h-px flex-1 bg-border"></span>
 		</div>
 		<div class="inline-flex gap-0.5 justify-self-start rounded-full border border-border p-0.5 text-[12.5px]" role="group" aria-label="Install with" data-needs-script>
-			<button class={ segmentStyle } type="button" aria-pressed="true" data-install-tab="prompt">Agent prompt</button>
-			<button class={ segmentStyle } type="button" aria-pressed="false" data-install-tab="command">{ pluralWord(n, "Command", "Commands") }</button>
+			<button class={ segmentStyle } type="button" aria-pressed="true" data-switch-tab="prompt">Agent prompt</button>
+			<button class={ segmentStyle } type="button" aria-pressed="false" data-switch-tab="command">{ pluralWord(n, "Command", "Commands") }</button>
 		</div>
-		<div data-install-pane="prompt" data-needs-script>
+		<div data-switch-pane="prompt" data-needs-script>
 			@copyLine(id+"-prompt", prompt, "Paste it into your coding agent.")
 		</div>
-		<div data-install-pane="command" hidden>
+		<div data-switch-pane="command" hidden>
 			@copyLine(id+"-command", commands, commandsNote(n))
 		</div>
 		<noscript>

@@ -58,6 +58,7 @@ func skillParams(library int64, s domain.Skill) (catalogdb.UpsertSkillParams, er
 	params := catalogdb.UpsertSkillParams{
 		LibraryID: library, Name: s.Name, SkillID: s.ID, Stack: s.Stack, Level: s.Level, Title: s.Title,
 		Description: s.Description, SkillType: s.Type, Version: s.Version, Html: s.HTML, Markdown: s.Markdown,
+		MarkdownHtml: s.MarkdownHTML,
 		SourcePath: s.SourcePath, BuiltPath: s.BuiltPath, Curated: s.IsCurated(),
 		Uses: nonNil(s.Uses), Rules: nonNil(s.Rules), History: history,
 	}
@@ -84,7 +85,7 @@ func nonNil[T any](list []T) []T {
 func skillFromRow(row catalogdb.Skill) (domain.Skill, error) {
 	s := domain.Skill{
 		Name: row.Name, ID: row.SkillID, Stack: row.Stack, Level: row.Level, Title: row.Title,
-		Description: row.Description, Type: row.SkillType, Version: row.Version, HTML: row.Html, Markdown: row.Markdown,
+		Description: row.Description, Type: row.SkillType, Version: row.Version, HTML: row.Html, Markdown: row.Markdown, MarkdownHTML: row.MarkdownHtml,
 		SourcePath: row.SourcePath, BuiltPath: row.BuiltPath, Uses: row.Uses, Rules: row.Rules,
 	}
 	if err := json.Unmarshal(row.History, &s.History); err != nil {

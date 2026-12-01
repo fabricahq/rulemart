@@ -72,6 +72,8 @@ type Skill struct {
 	HTML string
 	// Markdown is the SKILL.md projects install, as skills/dist/ holds it; empty for a curated skill.
 	Markdown string
+	// MarkdownHTML is Markdown's body rendered, without its frontmatter; empty for a curated skill.
+	MarkdownHTML string
 	// SourcePath and BuiltPath are the repository paths of the skill's folders in skills/src/ and skills/dist/;
 	// empty for a curated skill.
 	SourcePath, BuiltPath string
@@ -234,7 +236,7 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 		return Skill{}, fmt.Errorf("%s: %v", skillFile, err)
 	}
 	s.Markdown = string(text)
-	front, err := parseSkillFrontmatter(s.Markdown, skillFile)
+	front, body, err := parseSkillFrontmatter(s.Markdown, skillFile)
 	if err != nil {
 		return Skill{}, err
 	}
@@ -244,6 +246,9 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 	s.Rules = lines(front.Metadata["trailguide-rules-used"])
 	if display := strings.TrimSpace(front.Metadata["display-name"]); display != "" {
 		s.Title = display
+	}
+	if _, _, s.MarkdownHTML, err = a.renderReadme(r, skillFile, body, s.Title); err != nil {
+		return Skill{}, fmt.Errorf("%s: %v", skillFile, err)
 	}
 	readme := s.SourcePath + "/README.md"
 	if body, err := a.readRepositoryFile(r, readme); err == nil {
@@ -346,9 +351,9 @@ func (a *assembly) readRepositoryFile(r ReleaseSnapshot, file string) ([]byte, e
 	return opened.Read()
 }
 
-// renderReadme renders a skill's or stack's README.md, the file at repository path file in release r, and returns
-// its first heading as its title, or fallback when it has none, its first paragraph as plain text, and its HTML
-// without that heading. Its links and images lead to GitHub at r.
+// renderReadme renders a skill's or stack's README.md, or a SKILL.md's body, the file at repository path file in
+// release r, and returns its first heading as its title, or fallback when it has none, its first paragraph as plain
+// text, and its HTML without that heading. Its links and images lead to GitHub at r.
 func (a *assembly) renderReadme(r ReleaseSnapshot, file, text, fallback string) (title, summary, html string, err error) {
 	title, summary = readmeTitle(text), readmeSummary(text)
 	if title == "" {
@@ -362,17 +367,17 @@ func (a *assembly) renderReadme(r ReleaseSnapshot, file, text, fallback string) 
 	return title, summary, html, err
 }
 
-// parseSkillFrontmatter returns what pages show of the frontmatter of text, a SKILL.md at file.
-func parseSkillFrontmatter(text, file string) (skillFrontmatter, error) {
+// parseSkillFrontmatter returns what pages show of the frontmatter of text, a SKILL.md at file, and its Markdown body.
+func parseSkillFrontmatter(text, file string) (skillFrontmatter, string, error) {
 	document, err := trailguide.SplitDocument(text, file)
 	if err != nil {
-		return skillFrontmatter{}, err
+		return skillFrontmatter{}, "", err
 	}
 	var front skillFrontmatter
 	if err := yaml.Unmarshal([]byte(document.Frontmatter), &front); err != nil {
-		return skillFrontmatter{}, fmt.Errorf("%s: the frontmatter isn't YAML that names the skill: %v", file, err)
+		return skillFrontmatter{}, "", fmt.Errorf("%s: the frontmatter isn't YAML that names the skill: %v", file, err)
 	}
-	return front, nil
+	return front, document.Body, nil
 }
 
 // lines returns the non-blank lines of text, trimmed, such as a SKILL.md metadata field that lists one ID a line.

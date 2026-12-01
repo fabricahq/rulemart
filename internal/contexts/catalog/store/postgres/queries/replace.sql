@@ -161,24 +161,25 @@ DELETE FROM stacks WHERE library_id = @library_id AND NOT (name = ANY (@names::t
 
 -- name: UpsertSkill :execrows
 INSERT INTO skills (library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown,
-                    source_path, built_path, curated, origin_source, origin_repository, origin_id, origin_ref,
+                    markdown_html, source_path, built_path, curated, origin_source, origin_repository, origin_id, origin_ref,
                     origin_reason, uses, rules, history)
 VALUES (@library_id, @name, @skill_id, @stack, @level, @title, @description, @skill_type, @version, @html, @markdown,
-        @source_path, @built_path, @curated, @origin_source, @origin_repository, @origin_id, @origin_ref,
+        @markdown_html, @source_path, @built_path, @curated, @origin_source, @origin_repository, @origin_id, @origin_ref,
         @origin_reason, @uses, @rules, @history)
 ON CONFLICT (library_id, name) DO UPDATE SET
     skill_id = excluded.skill_id, stack = excluded.stack, level = excluded.level, title = excluded.title,
     description = excluded.description, skill_type = excluded.skill_type, version = excluded.version,
-    html = excluded.html, markdown = excluded.markdown, source_path = excluded.source_path,
+    html = excluded.html, markdown = excluded.markdown, markdown_html = excluded.markdown_html,
+    source_path = excluded.source_path,
     built_path = excluded.built_path, curated = excluded.curated, origin_source = excluded.origin_source,
     origin_repository = excluded.origin_repository, origin_id = excluded.origin_id, origin_ref = excluded.origin_ref,
     origin_reason = excluded.origin_reason, uses = excluded.uses, rules = excluded.rules, history = excluded.history
 WHERE (skills.skill_id, skills.stack, skills.level, skills.title, skills.description, skills.skill_type,
-       skills.version, skills.html, skills.markdown, skills.source_path, skills.built_path, skills.curated,
+       skills.version, skills.html, skills.markdown, skills.markdown_html, skills.source_path, skills.built_path, skills.curated,
        skills.origin_source, skills.origin_repository, skills.origin_id, skills.origin_ref, skills.origin_reason,
        skills.uses, skills.rules, skills.history)
     IS DISTINCT FROM (excluded.skill_id, excluded.stack, excluded.level, excluded.title, excluded.description,
-       excluded.skill_type, excluded.version, excluded.html, excluded.markdown, excluded.source_path,
+       excluded.skill_type, excluded.version, excluded.html, excluded.markdown, excluded.markdown_html, excluded.source_path,
        excluded.built_path, excluded.curated, excluded.origin_source, excluded.origin_repository, excluded.origin_id,
        excluded.origin_ref, excluded.origin_reason, excluded.uses, excluded.rules, excluded.history);
 

@@ -355,7 +355,7 @@
 
   document.addEventListener('click', (event) => {
     const target = event.target.closest(
-      '[data-cart-open], [data-cart-pick], [data-cart-confirm], [data-cart-close], [data-cart-remove], [data-cart-add-group], [data-cart-add-skills], [data-cart-groups-add], [data-cart-groups-all], [data-cart-groups-clear], [data-copy], [data-install-tab]',
+      '[data-cart-open], [data-cart-pick], [data-cart-confirm], [data-cart-close], [data-cart-remove], [data-cart-add-group], [data-cart-add-skills], [data-cart-groups-add], [data-cart-groups-all], [data-cart-groups-clear], [data-copy], [data-switch-tab]',
     );
     if (!target) return;
     const control = target.closest('[data-cart-control]');
@@ -393,11 +393,11 @@
         toast(keys.length > 1 ? `Added ${count(keys.length, 'skill', 'skills')} to cart` : 'Added to cart');
         focusCheckout(control);
       }
-    } else if (target.matches('[data-install-tab]')) {
-      // An install box's switch between the prompt for an agent and the commands.
-      const box = target.closest('[data-install]');
-      for (const button of box.querySelectorAll('[data-install-tab]')) button.setAttribute('aria-pressed', String(button === target));
-      for (const pane of box.querySelectorAll('[data-install-pane]')) pane.hidden = pane.dataset.installPane !== target.dataset.installTab;
+    } else if (target.matches('[data-switch-tab]')) {
+      // A switch between views of one thing, such as an install box's prompt and commands.
+      const box = target.closest('[data-switch]');
+      for (const button of box.querySelectorAll('[data-switch-tab]')) button.setAttribute('aria-pressed', String(button === target));
+      for (const pane of box.querySelectorAll('[data-switch-pane]')) pane.hidden = pane.dataset.switchPane !== target.dataset.switchTab;
     } else if (target.matches('[data-copy]')) {
       // A Copy button: copies all the text of the element it names, which may show only part of it.
       const text = document.getElementById(target.dataset.copy)?.textContent ?? '';
