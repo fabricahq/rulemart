@@ -18,13 +18,14 @@ type outlineEntry struct {
 	nested   bool
 }
 
-// ruleOutline splits a rule's rendered body into its lead, its first paragraph, which states the rule, and the rest.
+// ruleOutline splits a rule's rendered body into its lead, its first paragraph, which states the rule, and the rest,
+// and returns the intro too: what comes before the rest's first section.
 // When the rest has sections, the paragraphs before the first gain an Overview heading, and outline lists the
 // sections, with the level under the top one nested, or nothing when there are fewer than minOutline.
-func ruleOutline(body string) (lead, rest string, outline []outlineEntry) {
+func ruleOutline(body string) (lead, intro, rest string, outline []outlineEntry) {
 	nodes, err := html.ParseFragment(strings.NewReader(body), &html.Node{Type: html.ElementNode, Data: "div", DataAtom: atom.Div})
 	if err != nil || len(nodes) == 0 {
-		return "", body, nil
+		return "", "", body, nil
 	}
 	var elements []*html.Node
 	for _, n := range nodes {
@@ -43,10 +44,17 @@ func ruleOutline(body string) (lead, rest string, outline []outlineEntry) {
 			top = l
 		}
 	}
-	var b strings.Builder
+	var b, introB strings.Builder
 	sections := 0
+	inIntro := true
 	for i, n := range elements {
 		level := headingLevel(n)
+		if level > 0 {
+			inIntro = false
+		}
+		if inIntro {
+			introB.WriteString(render(n))
+		}
 		if i == 0 && top > 0 && level == 0 {
 			b.WriteString("<h" + string(rune('0'+top)) + ` id="overview">Overview</h` + string(rune('0'+top)) + ">")
 			outline = append(outline, outlineEntry{id: "overview", text: "Overview"})
@@ -65,7 +73,7 @@ func ruleOutline(body string) (lead, rest string, outline []outlineEntry) {
 	if sections < minOutline {
 		outline = nil
 	}
-	return lead, b.String(), outline
+	return lead, introB.String(), b.String(), outline
 }
 
 // headingLevel is an h2 to h4's level, or 0 for anything else.

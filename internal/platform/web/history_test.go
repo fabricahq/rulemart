@@ -402,7 +402,7 @@ func TestRuleComparisonShowsWhatChangedAndTheText(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Overview Versions , 2 ← All versions Compare",
+		"Overview Full rule Versions , 2 ← All versions Compare",
 		"What changed 1 version Includes a major change. Work that complied with 1.0.0 could fail 2.0.0, so review the changes before updating. "+
 			"2.0.0 Major release/3 3 Sep 2026 Require context on every error. Add an example. 1 file changed between release/1 and release/3, limited to this rule's file. "+
 			"techs/go/return-errors.md 1.0.0 → 2.0.0 +4 −2 View at 2.0.0",

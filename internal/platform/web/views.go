@@ -503,6 +503,8 @@ type ruleView struct {
 	library                 libraryView
 	href, id, title, impact string
 	version, html           string
+	// markdown is the rule's whole file, which its Full rule tab shows as source.
+	markdown string
 	// whenToRead is the reading guidance as text, and whenToReadHTML as rendered Markdown, or empty when the catalog
 	// holds no HTML for it, so the page shows the text.
 	whenToRead, whenToReadHTML string
@@ -613,6 +615,7 @@ func newRuleView(lib libraryView, page views.RulePage) ruleView {
 	v.groupRules = max(page.GroupRuleCount(), 1)
 	v.tags, v.assets = newTagViews(r.Tags), newAssetViews(v, page.Assets)
 	v.html, v.whenToReadHTML = pageHTML(r.HTML, lib, r.Path), pageHTML(r.WhenToReadHTML, lib, r.Path)
+	v.markdown = r.Markdown
 	if retirement := r.Retirement; retirement != nil {
 		v.retired = &retiredView{
 			tag: domain.ReleaseTag(retirement.Release), href: releaseHref(lib, retirement.Release),

@@ -331,6 +331,10 @@ func TestRulePageReadsTheCurrentVersionAndEveryVersionNewestFirst(t *testing.T) 
 	}
 	r := page.Rule
 	r.PublishedAt = day(3)
+	if !strings.HasPrefix(r.Markdown, "---") {
+		t.Errorf("the rule's file is %q, want it whole, frontmatter first", r.Markdown)
+	}
+	r.Markdown = ""
 	want := views.Rule{
 		Path: "techs/go/return-errors", Group: "techs/go", Title: "Return errors", Impact: "HIGH",
 		WhenToRead: "When changing Return errors.", WhenToReadHTML: "<p>When changing <code>Return errors</code>.</p>\n",

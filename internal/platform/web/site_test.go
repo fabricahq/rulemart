@@ -473,7 +473,7 @@ func TestRulePageShowsTheCurrentVersion(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Versions , 2",
+		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Full rule Versions , 2",
 		"When to apply When changing return errors with context.", "Wrap every returned error.",
 		"Updated 3 Sep 2026", "Source return-errors.md",
 	)
@@ -1176,8 +1176,8 @@ func TestRulePageShowsNoDiscussionYetNorAnEmptyEngageRow(t *testing.T) {
 
 	body := get(t, newSite(t, c), errorsRule).Body.String()
 
-	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Overview Versions , 2") {
-		t.Errorf("the page shows Discuss, or tabs other than Overview and Versions:\n%s", text)
+	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Overview Full rule Versions , 2") {
+		t.Errorf("the page shows Discuss, or tabs other than Overview, Full rule, and Versions:\n%s", text)
 	}
 	if engage := find(parsePage(t, body), withAttribute("data-engage")); engage != nil {
 		t.Errorf("the page shows an engage row with nothing in it: %q", nodeText(engage))

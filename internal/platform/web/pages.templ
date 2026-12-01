@@ -300,6 +300,7 @@ type ruleTab string
 
 const (
 	contentTab  ruleTab = "rule"
+	fileTab     ruleTab = "file"
 	versionsTab ruleTab = "versions"
 )
 
@@ -311,6 +312,8 @@ templ rulePage(c chrome, r ruleView, current ruleTab) {
 			@retiredRule(r)
 		} else if current == versionsTab {
 			@versions(r)
+		} else if current == fileTab {
+			@ruleFile(r)
 		} else {
 			@ruleContent(r)
 		}
@@ -384,6 +387,7 @@ templ ruleTabs(r ruleView, current ruleTab) {
 	if r.retired == nil {
 		@tabs([]tab{
 			{name: "Overview", href: r.href, count: -1, on: current == contentTab},
+			{name: "Full rule", href: r.href + "?tab=file", count: -1, on: current == fileTab},
 			{name: "Versions", href: r.href + "?tab=versions", count: len(r.versions), on: current == versionsTab},
 		})
 	} else {
@@ -467,7 +471,7 @@ templ replacesNotes(r ruleView) {
 // ruleContent is a current rule's Rule tab, as the prototype's: what it replaced, when to apply it and its text, and
 // beside them, the About panel, its assets, when it has any, and its facts.
 templ ruleContent(r ruleView) {
-	{{ lead, rest, _ := ruleOutline(r.html) }}
+	{{ lead, intro, _, outline := ruleOutline(r.html) }}
 	@replacesNotes(r)
 	<div class="prose min-w-0">
 		if lead != "" {
@@ -475,28 +479,79 @@ templ ruleContent(r ruleView) {
 				@templ.Raw(lead)
 			</div>
 		}
-		<div class="when-to-apply mb-5 border-l-2 border-border-strong py-0.5 pl-[14px] text-[14px] text-muted">
-			<b class="mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">When to apply</b>
-			if r.whenToReadHTML != "" {
-				@templ.Raw(r.whenToReadHTML)
-			} else {
-				{ r.whenToRead }
+		@whenToApply(r)
+		@templ.Raw(intro)
+		if len(outline) > 0 {
+			<h2 id="rule-sections">In the full rule</h2>
+			<ul>
+				for _, e := range outline {
+					if !e.nested && e.id != "overview" {
+						<li><a href={ templ.SafeURL(r.href + "?tab=file#" + e.id) }>{ e.text }</a></li>
+					}
+				}
+			</ul>
+		} else if lead == "" && intro == "" {
+			@templ.Raw(r.html)
+		}
+	</div>
+}
+
+// whenToApply is a rule's reading guidance, in a callout.
+templ whenToApply(r ruleView) {
+	<div class="when-to-apply mb-5 border-l-2 border-border-strong py-0.5 pl-[14px] text-[14px] text-muted">
+		<b class="mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">When to apply</b>
+		if r.whenToReadHTML != "" {
+			@templ.Raw(r.whenToReadHTML)
+		} else {
+			{ r.whenToRead }
+		}
+	</div>
+}
+
+// ruleFile is a rule's Full rule tab: its whole text rendered, with an Overview heading over its intro so the table of
+// contents can lead to it, or with a switch that cart.js wires, its file as the library publishes it, with a Copy.
+templ ruleFile(r ruleView) {
+	{{ lead, _, rest, _ := ruleOutline(r.html) }}
+	@replacesNotes(r)
+	<div data-switch>
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+			if r.markdown != "" {
+				<div class="inline-flex gap-0.5 rounded-full border border-border p-0.5 text-[12.5px]" role="group" aria-label="Show" data-needs-script>
+					<button class={ segmentStyle } type="button" aria-pressed="true" data-switch-tab="rendered">Rendered</button>
+					<button class={ segmentStyle } type="button" aria-pressed="false" data-switch-tab="source">Source</button>
+				</div>
 			}
+			<span class="ml-auto">
+				@githubLink(r.fileURL, r.fileName, r.id+".md on GitHub")
+			</span>
 		</div>
-		@templ.Raw(rest)
+		<div class="prose min-w-0" data-switch-pane="rendered">
+			if lead != "" {
+				<div class="rule-lead">
+					@templ.Raw(lead)
+				</div>
+			}
+			@whenToApply(r)
+			@templ.Raw(rest)
+		</div>
+		if r.markdown != "" {
+			<div data-switch-pane="source" hidden>
+				@commandBox("rule-file", r.markdown)
+			</div>
+		}
 	</div>
 }
 
 // ruleAside is beside a current rule's Rule tab: its About panel, its assets, when it has any, and its facts. Other
 // tabs, and a retired rule's page, have none.
 func ruleAside(r ruleView, current ruleTab) templ.Component {
-	if r.retired != nil || current != contentTab {
+	if r.retired != nil || current == versionsTab {
 		return nil
 	}
-	return ruleAsideContent(r)
+	return ruleAsideContent(r, current == fileTab)
 }
 
-templ ruleAsideContent(r ruleView) {
+templ ruleAsideContent(r ruleView, withOutline bool) {
 	@ruleInstallPanel(r)
 	if len(r.assets) > 0 {
 		@assetsPanel(r.assets)
@@ -519,9 +574,11 @@ templ ruleAsideContent(r ruleView) {
 		}
 	</dl>
 	<p class="px-0.5 text-[12.5px] text-faint">Questions or suggestions? <a class="whitespace-nowrap text-muted" href={ templ.SafeURL(r.library.githubURL + "/issues") }>Ask on GitHub</a></p>
-	{{ _, _, outline := ruleOutline(r.html) }}
-	if len(outline) > 0 {
-		@ruleOutlineNav(outline)
+	if withOutline {
+		{{ _, _, _, outline := ruleOutline(r.html) }}
+		if len(outline) > 0 {
+			@ruleOutlineNav(outline)
+		}
 	}
 }
 

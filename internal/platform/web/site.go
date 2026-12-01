@@ -711,7 +711,7 @@ func (s *server) rule(w http.ResponseWriter, r *http.Request) {
 	if !s.found(w, r, page.Library, page.Rule.Path, err) {
 		return
 	}
-	if tab != versionsTab {
+	if tab != versionsTab && tab != fileTab {
 		tab = contentTab
 	}
 	view, err := s.ruleView(r, page)

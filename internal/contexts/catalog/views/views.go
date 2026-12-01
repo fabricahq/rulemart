@@ -203,8 +203,9 @@ type Rule struct {
 	// WhenToReadHTML is WhenToRead rendered as Markdown, or empty when the catalog holds no HTML rendered from it, or
 	// the rule is retired, so the page shows WhenToRead as text.
 	WhenToReadHTML string
-	// HTML is the current version's body; empty when the rule is retired.
-	HTML string
+	// HTML is the current version's body; empty when the rule is retired. Markdown is the newest version's whole
+	// file, frontmatter and all, or empty when the catalog doesn't have it.
+	HTML, Markdown string
 	// Tags are the topics the version's frontmatter lists, in its order; empty when it lists none, or the catalog
 	// doesn't have them yet.
 	Tags    []string

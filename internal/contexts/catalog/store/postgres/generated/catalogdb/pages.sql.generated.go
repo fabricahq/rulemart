@@ -200,11 +200,11 @@ func (q *Queries) GetLibrary(ctx context.Context, arg GetLibraryParams) (GetLibr
 const getRule = `-- name: GetRule :one
 SELECT r.id, r.path, g.path AS group_path, v.title, v.impact, v.when_to_read, v.when_to_read_html, v.html, v.major,
        v.minor, v.patch, v.release, v.published_at, coalesce(v.tags, '{}')::text[] AS tags, retired.number AS retired_in,
-       retired.tagged_at AS retired_at, r.retirement_summaries
+       retired.tagged_at AS retired_at, r.retirement_summaries, coalesce(v.markdown, '')::text AS markdown
 FROM rules r
 JOIN library_groups g ON g.id = r.group_id
 JOIN LATERAL (
-    SELECT v.title, v.impact, v.when_to_read,
+    SELECT v.title, v.impact, v.when_to_read, v.markdown,
            coalesce(CASE WHEN v.rendered_when_to_read = v.when_to_read THEN v.when_to_read_html END, '')::text
                AS when_to_read_html,
            coalesce(v.html, v.retired_html) AS html, v.major, v.minor, v.patch, p.number AS release,
@@ -241,11 +241,12 @@ type GetRuleRow struct {
 	RetiredIn           pgtype.Int4
 	RetiredAt           pgtype.Timestamptz
 	RetirementSummaries []string
+	Markdown            string
 }
 
 // GetRule returns the rule at path, current or retired, matched without regard to case, preferring the rule spelled
 // exactly so, with its newest version: the current version while it's current, and the last once retired, and a
-// retired rule's retirement. Its html is the newest version's body. when_to_read_html is empty unless it was rendered
+// retired rule's retirement. Its html is the newest version's body, and markdown its whole file. when_to_read_html is empty unless it was rendered
 // from the reading guidance the version holds now, since a release that didn't render it may have changed it since.
 func (q *Queries) GetRule(ctx context.Context, arg GetRuleParams) (GetRuleRow, error) {
 	row := q.db.QueryRow(ctx, getRule, arg.LibraryID, arg.Path)
@@ -268,6 +269,7 @@ func (q *Queries) GetRule(ctx context.Context, arg GetRuleParams) (GetRuleRow, e
 		&i.RetiredIn,
 		&i.RetiredAt,
 		&i.RetirementSummaries,
+		&i.Markdown,
 	)
 	return i, err
 }
