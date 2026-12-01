@@ -55,7 +55,7 @@ func TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs(t *testing.T) {
 	}
 	skills := get(t, handler, library+"?tab=skills").Body.String()
 	for _, want := range []string{"/example/rules/stacks/verification", "/example/rules/skills/verify", "/example/rules/skills/build",
-		"acme-correct", "Fork of upstream", "Standalone skills"} {
+		"acme-correct", "Forked from upstream", "Standalone skills"} {
 		if !strings.Contains(skills, want) {
 			t.Errorf("the Skills tab lacks %q", want)
 		}

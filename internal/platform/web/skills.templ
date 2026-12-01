@@ -91,8 +91,8 @@ templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
 	}
 }
 
-// skillCardRow is a skill's row in the list across libraries: its title, name, and description, its badges, and its
-// version, leading to its page.
+// skillCardRow is a skill's row in the list across libraries: its title, name, description, and badges, leading to its
+// page.
 templ skillCardRow(card skillCardView) {
 	<a class="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-[18px] py-3 text-ink no-underline hover:bg-surface" href={ templ.SafeURL(card.href) }>
 		<span class="min-w-0">
@@ -101,20 +101,19 @@ templ skillCardRow(card skillCardView) {
 				if card.title != card.name {
 					<span class="mono text-[12px] text-faint">{ card.name }</span>
 				}
-				@skillBadges(card.level, card.forkedFrom, card.curatedFrom)
+				@skillBadges(card.level, card.forkedFrom, card.curatedFrom, true)
 			</span>
 			if card.description != "" {
 				<span class="mt-0.5 line-clamp-2 block text-[13px] text-muted">{ card.description }</span>
 			}
 		</span>
-		if card.version != "" {
-			<span class="mono pt-0.5 text-[12px] text-faint">{ card.version }</span>
-		}
+
 	</a>
 }
 
-// skillBadges marks a skill's level, when it isn't offered, and whether it's a fork, or curated, naming the source.
-templ skillBadges(level, forkedFrom, curatedFrom string) {
+// skillBadges marks a skill's level, when it isn't offered, and whether it's a fork, or curated, naming the source. A
+// short fork badge, as rows show, says Fork and names the source on hover and to screen readers, since names run long.
+templ skillBadges(level, forkedFrom, curatedFrom string, short bool) {
 	switch level {
 		case "required":
 			<span class="rounded-full bg-ink px-2 text-[11px] leading-[18px] font-semibold text-paper">Required</span>
@@ -124,7 +123,11 @@ templ skillBadges(level, forkedFrom, curatedFrom string) {
 			<span class="rounded-full border border-border px-2 text-[11px] leading-[16px] text-muted">Installs with others</span>
 	}
 	if forkedFrom != "" {
-		<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted">Fork of { forkedFrom }</span>
+		if short {
+			<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted" title={ "Forked from " + forkedFrom }>Fork<span class="sr-only"> of { forkedFrom }</span></span>
+		} else {
+			<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted">Fork of { forkedFrom }</span>
+		}
 	}
 	if curatedFrom != "" {
 		<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted">From { curatedFrom }</span>
@@ -241,14 +244,11 @@ templ skillList(skills []skillView) {
 								if s.title != s.name {
 									<span class="mono text-[12px] text-faint">{ s.name }</span>
 								}
-								@skillBadges(s.level, forkSource(s), curatedSource(s))
+								@skillBadges(s.level, forkSource(s), curatedSource(s), true)
 								if n := len(s.uses); n > 0 {
 									<span class="text-[12.5px] text-faint">uses { strconv.Itoa(n) } { pluralWord(n, "skill", "skills") }</span>
 								}
 							</div>
-							if s.version != "" {
-								<span class="mono shrink-0 pt-0.5 text-[12px] text-faint">{ s.version }</span>
-							}
 						</div>
 						if s.description != "" {
 							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ s.description }</p>
@@ -276,19 +276,17 @@ templ stackPage(c chrome, v stackView) {
 			<h1 class="title-xl mt-1 max-w-[44rem]">{ v.title }</h1>
 			<div class="mt-7 grid grid-cols-[minmax(0,1fr)_320px] gap-9 max-wide:grid-cols-1">
 				<div class="min-w-0">
-					@labelHeading("mb-1") {
-						Skills in this stack
-					}
-					<p class="mb-2.5 text-[13px] text-muted">{ plural(len(v.skills), "skill", "skills") } from { v.library.fullName() }</p>
-					@skillList(v.skills)
 					if v.html != "" {
-						@labelHeading("mt-9 mb-2") {
-							README
-						}
-						<div class="prose">
+						<h2 class={ sectionTitleStyle }>README</h2>
+						<div class="prose mb-10">
 							@templ.Raw(v.html)
 						</div>
 					}
+					<h2 class={ sectionTitleStyle }>
+						Skills in this stack
+						<span class="font-normal text-faint">· { strconv.Itoa(len(v.skills)) }</span>
+					</h2>
+					@skillList(v.skills)
 				</div>
 				<aside class="grid content-start gap-[18px]">
 					@sidePanel("Install the stack", "install-stack", nil) {
@@ -337,13 +335,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					</h1>
 					<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
 						<span class="mono text-faint">{ v.name }</span>
-						if v.version != "" {
-							<span class="mono" title="Latest version">{ v.version }</span>
-						}
-						@skillBadges(v.level, forkSource(v), curatedSource(v))
-						if v.kind != "" {
-							<span class="rounded-full border border-border px-2 text-[11px] leading-[16px] text-muted">{ strings.ToUpper(v.kind[:1]) + v.kind[1:] }</span>
-						}
+						@skillBadges(v.level, forkSource(v), curatedSource(v), false)
 					</div>
 					if v.description != "" {
 						<p class="mt-3 text-[15px] text-muted">{ v.description }</p>
@@ -382,6 +374,11 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					}
 					<dl class="grid gap-[7px] px-0.5 text-[13px]">
 						@libraryOwnership(v.library, v.sourceURL == "")
+						if v.version != "" {
+							@kv("Version") {
+								<span class="mono">{ v.version }</span>
+							}
+						}
 						@kv("Level") {
 							<span title={ v.levelText() }>{ v.level }</span>
 						}
@@ -597,6 +594,10 @@ templ installOptions(id string, lib libraryView, keys []string, label, prompt, c
 		</noscript>
 	</div>
 }
+
+// sectionTitleStyle is a section's heading on a stack's page, below the eyebrow and title, as the home page's
+// subheadings are.
+const sectionTitleStyle = "mb-3 text-[1.25rem] font-medium tracking-[-.03em]"
 
 // commandsNote says what copying n install commands copies.
 func commandsNote(n int) string {
