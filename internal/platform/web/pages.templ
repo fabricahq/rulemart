@@ -441,7 +441,7 @@ templ retiredRule(r ruleView) {
 				@labelHeading("") {
 					<span id="last-text">Text of version <span class="mono tracking-normal normal-case">{ r.version }</span></span>
 				}
-				@githubLink(r.fileURL, "View on GitHub", r.fileName+" at "+r.version+" on GitHub")
+				@githubLink(r.fileURL, "View on GitHub", "View on GitHub: "+r.fileName+" at "+r.version)
 			</div>
 			<div class="prose mb-9 max-w-[52rem]">
 				@templ.Raw(r.html)
@@ -526,7 +526,7 @@ templ ruleFile(r ruleView) {
 				</div>
 			}
 			<span class="ml-auto">
-				@githubLink(r.fileURL, r.fileName, r.id+".md on GitHub")
+				@githubLink(r.fileURL, r.fileName, r.fileName+" on GitHub")
 			</span>
 		</div>
 		<div class="prose min-w-0" data-switch-pane="rendered">

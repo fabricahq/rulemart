@@ -2099,7 +2099,7 @@ func retiredRule(r ruleView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = githubLink(r.fileURL, "View on GitHub", r.fileName+" at "+r.version+" on GitHub").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = githubLink(r.fileURL, "View on GitHub", "View on GitHub: "+r.fileName+" at "+r.version).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -2624,7 +2624,7 @@ func ruleFile(r ruleView) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = githubLink(r.fileURL, r.fileName, r.id+".md on GitHub").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = githubLink(r.fileURL, r.fileName, r.fileName+" on GitHub").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

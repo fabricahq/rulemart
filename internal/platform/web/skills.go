@@ -59,6 +59,14 @@ type skillView struct {
 	history      []skillVersionView
 }
 
+// readURL is where a visitor reads the skill on GitHub: its source folder, or the upstream skill a curated skill is.
+func (s skillView) readURL() string {
+	if s.sourceURL == "" && s.upstream != nil {
+		return s.upstream.url
+	}
+	return s.sourceURL
+}
+
 // isCurated reports whether the library curates the skill from another repository.
 func (s skillView) isCurated() bool { return s.upstream != nil }
 
@@ -82,6 +90,8 @@ type stackRef struct{ name, title, href string }
 // why the library changed it.
 type originView struct {
 	source, id, repository, ref, url, reason string
+	// commit is whether ref names a commit, which doesn't move, rather than a branch or tag.
+	commit bool
 }
 
 // skillLink is another skill a skill page names: one it uses, or one that uses it. href is its page on Rulemart, and
@@ -217,7 +227,7 @@ func newSkillLink(lib libraryView, page views.LibrarySkills, id string) skillLin
 
 // newOriginView describes the skill in another repository that o names.
 func newOriginView(o domain.SkillOrigin) *originView {
-	v := &originView{source: o.Source, id: o.ID, repository: o.Repository, ref: shortRef(o.Ref), reason: o.Reason}
+	v := &originView{source: o.Source, id: o.ID, repository: o.Repository, ref: shortRef(o.Ref), commit: isCommit(o.Ref), reason: o.Reason}
 	if repo, ok := gitHubRepository(o.Repository); ok {
 		ref := cmp.Or(o.Ref, "HEAD")
 		v.url = domain.RepositoryURL(repo) + "/tree/" + domain.EscapePath(ref) + "/" + domain.EscapePath(o.ID)
@@ -234,9 +244,15 @@ func (o originView) repositoryName() string {
 }
 
 // gitHubRepository returns the owner/name of a repository URL on GitHub, such as https://github.com/cursor/plugins.git,
-// or false for one elsewhere.
+// or by SSH, such as git@github.com:cursor/plugins.git, or false for one elsewhere.
 func gitHubRepository(repository string) (string, bool) {
-	rest, ok := strings.CutPrefix(repository, "https://github.com/")
+	var rest string
+	ok := false
+	for _, prefix := range []string{"https://github.com/", "git@github.com:", "ssh://git@github.com/"} {
+		if rest, ok = strings.CutPrefix(repository, prefix); ok {
+			break
+		}
+	}
 	if !ok {
 		return "", false
 	}
@@ -249,11 +265,14 @@ func gitHubRepository(repository string) (string, bool) {
 
 // shortRef returns a commit ID shortened to 12 characters, as trailguide prints it, or another ref as it is.
 func shortRef(ref string) string {
-	if len(ref) == 40 && strings.Trim(ref, "0123456789abcdef") == "" {
+	if isCommit(ref) {
 		return ref[:12]
 	}
 	return ref
 }
+
+// isCommit reports whether ref names a commit, by its full hash, rather than a branch or tag that can move.
+func isCommit(ref string) bool { return len(ref) == 40 && strings.Trim(ref, "0123456789abcdef") == "" }
 
 // skillLibraryView is one library's skills in the list across libraries: its stacks with their skills, then its own
 // skills outside them, then the ones it curates.

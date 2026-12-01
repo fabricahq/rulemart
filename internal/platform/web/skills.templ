@@ -324,13 +324,13 @@ templ stackPage(c chrome, v stackView) {
 				<aside class="grid content-start gap-[18px]">
 					@sidePanel("Install the stack", "install-stack", nil) {
 						<div class="px-[18px] py-4">
-							@installOptions("stack", v.library, v.cartKeys, "Add "+plural(len(v.cartKeys), "skill", "skills")+" to cart", v.prompt, v.commands)
+							@installOptions("stack", v.library, v.cartKeys, "Add "+plural(len(v.cartKeys), "skill", "skills")+" to cart", v.prompt, v.commands, v.sourceURL)
 						</div>
 					}
 					<dl class="grid gap-[7px] px-0.5 text-[13px]">
 						@libraryOwnership(v.library, false)
 						@kv("Source") {
-							@githubLink(v.sourceURL, "skills/src/stacks/"+v.name, "The stack's source on GitHub")
+							@githubLink(v.sourceURL, "skills/src/stacks/"+v.name, "skills/src/stacks/"+v.name+" on GitHub")
 						}
 					</dl>
 				</aside>
@@ -404,7 +404,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 						@libraryOwnership(v.library, false)
 						if v.upstream != nil && v.upstream.url != "" {
 							@kv("Source") {
-								@githubLink(v.upstream.url, v.upstream.repositoryName(), v.upstream.id+" on GitHub")
+								@githubLink(v.upstream.url, v.upstream.repositoryName(), v.upstream.repositoryName()+" on GitHub: "+v.upstream.id)
 							}
 						}
 						if v.version != "" {
@@ -530,7 +530,11 @@ templ curatedSkillContent(v skillView) {
 		<p class="mt-1 text-muted">
 			Installs straight from <span class="mono">{ v.upstream.repositoryName() }</span>,
 			if v.upstream.ref != "" {
-				at the commit { v.library.name } reviewed (<span class="mono">{ v.upstream.ref }</span>).
+				if v.upstream.commit {
+					at the commit { v.library.name } reviewed (<span class="mono">{ v.upstream.ref }</span>).
+				} else {
+					from <span class="mono">{ v.upstream.ref }</span>, which moves: a project gets the commit it points at when the project updates.
+				}
 			} else {
 				at its latest release.
 			}
@@ -540,7 +544,7 @@ templ curatedSkillContent(v skillView) {
 		</p>
 		if v.upstream.url != "" {
 			<p class="mt-2">
-				@githubLink(v.upstream.url, "Read it on GitHub →", v.upstream.id+" on GitHub")
+				@githubLink(v.upstream.url, "Read it on GitHub →", "Read it on GitHub: "+v.upstream.id)
 			</p>
 		}
 	</div>
@@ -559,7 +563,7 @@ templ skillFile(v skillView) {
 				</div>
 			}
 			<span class="ml-auto">
-				@githubLink(v.builtURL+"/SKILL.md", "View on GitHub", "SKILL.md on GitHub")
+				@githubLink(v.builtURL+"/SKILL.md", "View on GitHub", "View SKILL.md on GitHub")
 			</span>
 		</div>
 		if v.markdownHTML != "" {
@@ -628,11 +632,13 @@ func changeStyle(change string) string {
 templ skillInstallPanel(v skillView) {
 	@sidePanel("Install", "install", nil) {
 		<div class="grid grid-cols-[minmax(0,1fr)] gap-3 px-[18px] py-4">
-			@installOptions("skill", v.library, []string{v.cartKey}, "Add to cart", v.prompt, v.commands)
-			if len(v.uses) > 0 {
-				<p class="text-[12.5px] text-muted">Installs { plural(len(v.uses), "skill", "skills") } it uses too.</p>
+			@installOptions("skill", v.library, []string{v.cartKey}, "Add to cart", v.prompt, v.commands, v.readURL())
+			if v.library.vetted {
+				if len(v.uses) > 0 {
+					<p class="text-[12.5px] text-muted">Installs { plural(len(v.uses), "skill", "skills") } it uses too.</p>
+				}
+				<p class="text-[12px] text-faint">Installing adds { v.library.fullName() } to your project if it doesn't use it yet, and sets up trailguide when the project needs it.</p>
 			}
-			<p class="text-[12px] text-faint">Installing adds { v.library.fullName() } to your project if it doesn't use it yet, and sets up trailguide when the project needs it.</p>
 		</div>
 	}
 }
@@ -661,14 +667,25 @@ templ forkPanel(v skillView) {
 
 // installOptions offers the three ways to install skills, as alternatives: adding them to the cart, the primary way,
 // or installing them now with a prompt for the visitor's agent or the commands, each shown as one line whose Copy copies
-// all of it. cart.js switches between the prompt and the commands.
-templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands string) {
-	<div class="grid grid-cols-[minmax(0,1fr)] gap-3" data-switch>
-		@skillsCartControl(lib, keys, label)
-		if commands != "" {
-			@installNow(id, prompt, commands)
-		}
-	</div>
+// all of it. cart.js switches between the prompt and the commands. Rulemart offers no way to install the skills of a
+// library it hasn't vetted, as checkout leaves them out: it says so instead, and links to their source, at sourceURL
+// when they have one, for the visitor to read and install themselves.
+templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands, sourceURL string) {
+	if !lib.vetted {
+		<div class="grid gap-2 text-[13px]">
+			<p class="text-muted">Rulemart hasn't reviewed this library's skills, so it doesn't install them. Read them on GitHub, and install them yourself if you trust them.</p>
+			if sourceURL != "" {
+				@githubLink(sourceURL, "Read the source", "Read the source on GitHub")
+			}
+		</div>
+	} else {
+		<div class="grid grid-cols-[minmax(0,1fr)] gap-3" data-switch>
+			@skillsCartControl(lib, keys, label)
+			if commands != "" {
+				@installNow(id, prompt, commands)
+			}
+		</div>
+	}
 }
 
 // installNow offers, after a cart control, a prompt for a coding agent and the commands it gives, either to copy, in

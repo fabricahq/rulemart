@@ -532,7 +532,7 @@ func TestRetiredRulePageShowsItsRetirementAndVersions(t *testing.T) {
 		t.Error("a retired rule's page marks a latest version or shows tabs")
 	}
 	// The text's headings sit under the section's heading, a level below it.
-	for _, want := range []string{`<h3 id="rule">Rule</h3>`, `<h4 id="why">Why</h4>`, `aria-label="check-retry-backoff.md at 1.1.0 on GitHub"`} {
+	for _, want := range []string{`<h3 id="rule">Rule</h3>`, `<h4 id="why">Why</h4>`, `aria-label="View on GitHub: check-retry-backoff.md at 1.1.0"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page doesn't have %s", want)
 		}

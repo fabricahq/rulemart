@@ -23,6 +23,7 @@ func skillsCatalog() catalog {
 		Name: "build", ID: "skills/build", Level: domain.LevelRecommended, Title: "Build", Description: "Build one slice of work.",
 		Type: "playbook", Version: "2.0.1", HTML: "<p>Ships one slice at a time.</p>\n",
 		Uses: []string{"upstream:skills/correct"}, Rules: []string{"techs/go/return-errors"},
+		SourcePath: "skills/src/skills/build", BuiltPath: "skills/dist/build",
 	}
 	correct := domain.Skill{
 		Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended,
@@ -137,5 +138,47 @@ func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
 		"Standalone skills Build")
 	if !strings.Contains(home, `href="/example/rules/stacks/verification"`) || strings.Contains(home, "acme-correct") {
 		t.Errorf("the home page should lead to the stack and leave out curated skills")
+	}
+}
+
+// The page of a skill or stack in a library Rulemart hasn't vetted offers no way to install it, as checkout leaves
+// such skills out: it says Rulemart hasn't reviewed them and links to their source.
+func TestAnUnvettedLibrarysSkillAndStackPagesOfferNoInstall(t *testing.T) {
+	c := skillsCatalog()
+	skills := c.skills["example/rules"]
+	skills.Library.Vetted = false
+	c.skills["example/rules"] = skills
+	page := c.pages["example/rules"]
+	page.Library.Vetted = false
+	c.pages["example/rules"] = page
+	handler := newSite(t, c)
+
+	for _, path := range []string{library + "/skills/build", library + "/skills/acme-correct", library + "/stacks/verification"} {
+		body := get(t, handler, path).Body.String()
+		if text := visibleText(t, body); !strings.Contains(text, "Rulemart hasn't reviewed this library's skills") || !strings.Contains(text, "Read the source") {
+			t.Errorf("%s doesn't say Rulemart hasn't reviewed the skills, with a link to their source", path)
+		}
+		if strings.Contains(body, "data-cart-add-skills") || strings.Contains(body, "trailguide project add source") {
+			t.Errorf("%s offers to install the skills", path)
+		}
+	}
+}
+
+// A curated skill taken at a branch, from a repository named by its SSH address, says the branch moves rather than
+// that the library reviewed a commit, and still links to the skill on GitHub.
+func TestACuratedSkillAtABranchSaysItMoves(t *testing.T) {
+	c := skillsCatalog()
+	skills := c.skills["example/rules"]
+	skills.Skills[0].Upstream = &domain.SkillOrigin{Source: "upstream", Repository: "git@github.com:acme/skills.git", ID: "skills/correct", Ref: "main"}
+	c.skills["example/rules"] = skills
+
+	page := get(t, newSite(t, c), library+"/skills/acme-correct").Body.String()
+	text := visibleText(t, page)
+
+	if !strings.Contains(text, "main , which moves") || strings.Contains(text, "reviewed") {
+		t.Errorf("the page doesn't say the branch moves:\n%s", text)
+	}
+	if !strings.Contains(page, `href="https://github.com/acme/skills/tree/main/skills/correct"`) {
+		t.Errorf("the page doesn't link to the skill on GitHub")
 	}
 }
