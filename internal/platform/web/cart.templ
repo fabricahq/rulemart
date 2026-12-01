@@ -452,7 +452,7 @@ templ projectSection(v projectsView) {
 				if v.gitHub.available && !v.gitHub.private && v.gitHub.privateAvailable {
 					We didn't find any of your projects using trailguide in your public repos. <a href={ templ.SafeURL(privateHref) }>Include private projects</a>.
 				} else {
-					We didn't find any of your projects using trailguide: repositories with <code>.trailguide/generated/provenance.json</code>. Enter the project below, and the prompt names it.
+					We didn't find any of your projects using trailguide: repositories with <code>.trailguide/lock.json</code>. Enter the project below, and the prompt names it.
 				}
 			</p>
 			<b class="mb-2.5 block text-[13px] font-semibold">Enter your project</b>
@@ -489,7 +489,7 @@ templ repositoryField() {
 // projectsFootnote says where the projects came from, and how to include private ones.
 templ projectsFootnote(g gitHubView) {
 	<p class="mt-3.5 text-[12px] text-faint">
-		Read from each project's <span class="mono">.trailguide/generated/provenance.json</span>
+		Read from each project's <span class="mono">.trailguide/lock.json</span>
 		if g.readAt != "" {
 			{ g.readAt + "." }
 		} else {

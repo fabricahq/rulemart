@@ -232,7 +232,7 @@ func TestTheDashboardsProjectsTabShowsTheLibrariesTheVisitorsProjectsUse(t *test
 	assertShows(t, page,
 		"Libraries your projects use rules · 2 projects octocat/api · 1 rule update · octocat/billing (private) · up to date",
 		"Public repos only · read from GitHub 3 minutes ago · Refresh · Include private projects",
-		"Read from each project's .trailguide/generated/provenance.json .")
+		"Read from each project's .trailguide/lock.json .")
 }
 
 // My libraries and Projects lead with their lists, then what adds to them, and end with one line on the read of GitHub:
@@ -241,7 +241,7 @@ func TestTheDashboardsListsComeBeforeTheirPrompts(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
 	for target, order := range map[string][]string{
 		"/me":              {"Libraries you and your organizations publish", "+ Add a library", "Public repos only · read from GitHub"},
-		"/me?tab=projects": {"Libraries your projects use", "Public repos only · read from GitHub", "provenance.json"},
+		"/me?tab=projects": {"Libraries your projects use", "Public repos only · read from GitHub", "lock.json"},
 	} {
 		text := visibleText(t, site.get(t, target))
 		last := -1
@@ -262,7 +262,7 @@ func TestTheDashboardsListsComeBeforeTheirPrompts(t *testing.T) {
 func TestEachDashboardTabShowsOnlyItsOwnContent(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
 	libraries := []string{"Libraries you and your organizations publish", "+ Add a library"}
-	projects := []string{"Libraries your projects use", "provenance.json"}
+	projects := []string{"Libraries your projects use", "lock.json"}
 	stars := []string{"You haven't starred any rules yet."}
 	account := []string{"GitHub user ID", "Account created", "Sign out everywhere", "Delete my account"}
 	gitHub := []string{"Public repos only", "read from GitHub"}

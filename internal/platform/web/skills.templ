@@ -330,7 +330,7 @@ templ stackPage(c chrome, v stackView) {
 					<dl class="grid gap-[7px] px-0.5 text-[13px]">
 						@libraryOwnership(v.library, false)
 						@kv("Source") {
-							@githubLink(v.sourceURL, "skills/src/stacks/"+v.name, "skills/src/stacks/"+v.name+" on GitHub")
+							@githubLink(v.sourceURL, "View on GitHub", "View on GitHub: the stack's source")
 						}
 					</dl>
 				</aside>
@@ -425,10 +425,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 						}
 						if v.sourceURL != "" {
 							@kv("Source") {
-								<a class="font-mono text-[.86em]" href={ templ.SafeURL(v.sourceURL) }>skills/src</a>
-							}
-							@kv("Built skill") {
-								<a class="font-mono text-[.86em]" href={ templ.SafeURL(v.builtURL) }>skills/dist/{ v.name }</a>
+								@githubLink(v.sourceURL, "View on GitHub", "View on GitHub: the skill's source")
 							}
 						}
 					</dl>
@@ -462,7 +459,7 @@ templ skillRelations(v skillView) {
 				Uses
 				<span class="font-normal text-faint">· { strconv.Itoa(len(v.uses)) }</span>
 			</h2>
-			<p class="mb-2.5 text-[13px] text-faint">These skills install with { v.name }.</p>
+			<p class="mb-2.5 text-[13px] text-faint">These skills install with { v.title }.</p>
 			@skillLinks(v.uses)
 		</section>
 	}
