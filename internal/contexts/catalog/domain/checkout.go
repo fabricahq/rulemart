@@ -11,11 +11,10 @@ import (
 	"strings"
 )
 
-// minTrailGuideVersion is the oldest trailguide whose commands and files checkout writes and names: project add source
-// --skills for a library of library schema version 3, which keeps its skills at the repository root, and --rules,
-// project add rule --from, a version 2 configuration's skills.include and rules.include, and RULES.md beside
-// config.yaml.
-const minTrailGuideVersion = "0.10.0"
+// minTrailGuideVersion is the oldest trailguide whose commands and files checkout writes and names: add skill and add
+// rule, which find the source a project has for a library by its repository, or add one, project fork rule, project
+// migrate to configuration schema version 3, and RULES.md beside config.yaml.
+const minTrailGuideVersion = "0.11.0"
 
 // trailGuideInstall is the command trailguide's documentation gives to install it.
 const trailGuideInstall = "curl -fsSL https://trailguide.fabricahq.com/install.sh | sh"
@@ -49,8 +48,8 @@ type CheckoutTarget struct {
 	// named none.
 	Repository string
 	// Sources are the source names a known project imports libraries under, by each library's owner/name in
-	// lowercase. The texts add to those sources rather than adding the libraries again, and give no new source one of
-	// their names.
+	// lowercase. trailguide's add finds those sources by repository itself, so the texts use the names only to leave
+	// out a library Rulemart doesn't vet that the project imports already, and to give no new source one of them.
 	Sources map[string]string
 	// Directory is where a known project keeps its files, which the texts name: .trailguide, or .code-rules for a
 	// project from before Code Rules was renamed trailguide, which trailguide still reads. Empty means .trailguide.
@@ -164,18 +163,16 @@ func (s checkoutSource) importsGroup(id string) bool {
 	return slices.ContainsFunc(s.Groups, func(g CheckoutGroup) bool { return g.ID == id })
 }
 
-// forkFrom returns where the source's forks copy from: its alias, once the project has the source, or else the
-// library's address.
-func (s checkoutSource) forkFrom() string {
-	if s.Configured || s.adds() {
-		return s.Alias
-	}
-	return s.Repository()
-}
-
 // refOption is the option of project add source that pins the library to ref, a release's tag or a commit, which
 // trailguide writes to the source's configuration.
 func refOption(ref string) string { return "--ref " + ref }
+
+// target returns how add skill and add rule name an item of the source's library: its GitHub repository, a colon,
+// and the item's selector, such as fabricahq/public-library:skills/build. trailguide finds the source a project has for
+// that repository, whatever its name, or adds one named after the repository, so the texts never need its name.
+func (s checkoutSource) target(selector string) string {
+	return shellWord(s.FullName() + ":" + selector)
+}
 
 // ReleasePin is a library's latest release, which a project could pin the library to instead of following its
 // releases, as the Commands tab's footnote shows.
@@ -185,8 +182,8 @@ type ReleasePin struct {
 	Release int
 }
 
-// Option returns the option of the library's add source command that pins it to the release.
-func (p ReleasePin) Option() string { return refOption(ReleaseTag(p.Release)) }
+// Option returns the ref that holds the library's source at the release, in the project's config.yaml.
+func (p ReleasePin) Option() string { return "ref: " + ReleaseTag(p.Release) }
 
 // PinExample returns the release a project could pin the first vetted library the checkout imports from to, rather
 // than only forks, and false when there's none: an unvetted library is pinned to its commit already.
@@ -380,10 +377,11 @@ const (
 
 // Commands returns the shell commands that import the checkout into its target, or none when there's nothing to
 // import. They're one step, without a heading, when Rulemart vets every library, run from the project's root, each
-// block apart: trailguide's setup when the project is new, or may be; for each library, the command that adds it, or for
-// a library a known project imports already, what to add to its source; then each fork, once its library is synced,
-// the command that builds the project's guidance, and a reminder to point agents at it. Nothing is pinned to a
-// release, except a library Rulemart doesn't vet, which is pinned to the commit reviewed. When the checkout imports
+// block apart: trailguide's setup when the project is new, or may be, and a move to the current configuration schema
+// when it may use trailguide already; add skill with every vetted library's skills, and add rule with their groups and
+// rules, each of which syncs; for each library Rulemart doesn't vet, the command that adds it, pinned to the commit
+// reviewed, and a sync; then each fork, the command that builds the project's guidance, and a reminder to point agents
+// at it. A vetted library follows its latest release, which moves only when the project updates. When the checkout imports
 // such a library, the commands that fetch it for review come first, in a step of their own that ends by saying to stop
 // if a rule is unsafe, so that no one pastes the import with the review and imports rules nobody read.
 //
@@ -465,14 +463,15 @@ func (c Checkout) agentsInstruction() string {
 func rulesIndex(directory string) string { return directory + "/RULES.md" }
 
 // commands returns the commands of the step of Commands that imports, without its closing reminder, which the prompt
-// says in its own words, as it asks for the review in its own words first. A project that may use trailguide already is
-// told to rewrite a version 1 configuration before any project command runs, since none reads one.
+// says in its own words, as it asks for the review in its own words first. A project that may use trailguide already
+// moves its configuration to schema version 3 before any other project command runs, since none but sync reads an
+// earlier one.
 func (c Checkout) commands() string {
 	root := "# From the root of " + cmp.Or(c.Target.Repository, "your project") + ", with trailguide " +
 		minTrailGuideVersion + " or later (trailguide --version)"
 	var steps []string
 	if c.importsRules() || c.installsSkills() {
-		add := strings.Join(slices.Concat(c.sourceBlocks(), c.syncBlocks(), c.forkBlocks(), []string{c.finalBlock()}), "\n\n")
+		add := strings.Join(slices.Concat(c.addBlocks(), c.sourceBlocks(), c.syncBlocks(), c.forkBlocks(), c.finalBlock()), "\n\n")
 		if c.setupBlock() != "" {
 			add = "# Add your " + c.what() + "\n" + add
 		}
@@ -482,8 +481,8 @@ func (c Checkout) commands() string {
 	if setup := c.setupBlock(); setup != "" {
 		blocks = append(blocks, setup)
 	}
-	if note := c.version1Note(); note != "" {
-		blocks = append(blocks, note)
+	if migrate := c.migrateBlock(); migrate != "" {
+		blocks = append(blocks, migrate)
 	}
 	return strings.Join(append(blocks, steps...), "\n\n")
 }
@@ -539,19 +538,14 @@ func (c Checkout) these() string {
 	return "these " + c.what()
 }
 
-// version1Note says, as comments, to rewrite the project's configuration as version 2 when it's version 1, which
-// trailguide 0.4.0 no longer reads, or returns "" for a new project, whose configuration init writes as version 2.
-func (c Checkout) version1Note() string {
-	var where string
-	switch c.Target.Mode {
-	case ProjectKnown:
-		where = "# If " + c.Target.directory() + "/config.yaml"
-	case ProjectUnknown:
-		where = "# If the project uses trailguide already and its config.yaml"
-	default:
+// migrateBlock returns the command that moves a project that may use trailguide already to configuration schema
+// version 3, which every project command but sync refuses an earlier one for, or "" for a new project, whose
+// configuration init writes as version 3. It changes nothing in a project that's current, so it's safe to run.
+func (c Checkout) migrateBlock() string {
+	if c.Target.Mode == ProjectNew {
 		return ""
 	}
-	return where + " has schemaVersion: 1,\n# rewrite it as version 2 first: " + configurationVersion1Docs
+	return "# Move the project to trailguide's current configuration, if it isn't already\ntrailguide project migrate"
 }
 
 // setupBlock returns the commands that set trailguide up in a new project, or in one that may not use it yet, or ""
@@ -568,75 +562,63 @@ func (c Checkout) setupBlock() string {
 	return ""
 }
 
-// sourceBlocks returns a block for each source that installs skills or selects groups or rules, in order: what to add
-// to a known project's source, or the command that adds the library.
+// addBlocks returns add skill with the skills of every vetted library, and add rule with their groups and rules, in
+// the cart's order, each one command, or none of either. Each finds the source the project has for a library, or adds
+// one at its latest release, and syncs, so what it names is installed when it returns. A group is selected by its
+// selector, quoted so the shell doesn't expand its *.
+func (c Checkout) addBlocks() []string {
+	skills, rules := []string{"trailguide add skill"}, []string{"trailguide add rule"}
+	for _, s := range c.sources {
+		if !s.Vetted {
+			continue
+		}
+		for _, id := range s.Skills {
+			skills = append(skills, s.target(id))
+		}
+		for _, g := range s.Groups {
+			rules = append(rules, s.target(groupSelector(g.ID)))
+		}
+		for _, r := range s.Rules {
+			rules = append(rules, s.target(r.ID))
+		}
+	}
+	var blocks []string
+	for _, command := range [][]string{skills, rules} {
+		switch {
+		case len(command) == 2:
+			blocks = append(blocks, strings.Join(command, " "))
+		case len(command) > 2:
+			blocks = append(blocks, continued(command))
+		}
+	}
+	return blocks
+}
+
+// sourceBlocks returns the command that adds each library Rulemart doesn't vet, pinned to the commit reviewed, with
+// the rules it selects: add rule would take it at its latest release, which its publisher could move after the review.
+// For a project that may take the library already, a note says not to run it then.
 func (c Checkout) sourceBlocks() []string {
 	var blocks []string
 	for _, s := range c.sources {
-		if !s.adds() {
+		if s.Vetted || !s.adds() {
 			continue
 		}
 		block := s.addCommand()
-		switch {
-		case c.Target.Mode == ProjectUnknown && !s.Vetted:
+		if c.Target.Mode == ProjectUnknown {
 			// Its source would bring the rules at its own ref, which may not be the commit reviewed.
 			block = "# If the project takes " + s.FullName() + " already, don't run this or add to that source:\n" +
 				"# Rulemart saw it at " + s.ref() + ", and the source may be at another commit.\n" + block
-		case c.Target.Mode == ProjectUnknown:
-			// trailguide adds a source once, so a project that takes the library already fails this command.
-			block = "# If the project takes " + s.FullName() + " already, add " + s.these() + " to that source's\n" +
-				"# " + s.includeLists() + " in config.yaml instead:\n" + block
-		}
-		if s.Configured {
-			block = s.configurationNote(c.Target)
 		}
 		blocks = append(blocks, block)
 	}
 	return blocks
 }
 
-// includeLists names the lists of a source's configuration that what the checkout adds goes in.
-func (c Checkout) includeLists() string {
-	switch {
-	case !c.selects():
-		return "skills.include"
-	case !c.installsSkills():
-		return "rules.include"
-	}
-	return "skills.include and rules.include"
-}
-
-// these names what the source adds, for a note on adding it to a source the project has: this when it's one skill or
-// rule, or these.
-func (s checkoutSource) these() string {
-	if len(s.Skills)+len(s.Rules)+2*len(s.Groups) == 1 {
-		return "this"
-	}
-	return "these"
-}
-
-// includeLists names the lists of a source's configuration that what the source adds goes in.
-func (s checkoutSource) includeLists() string {
-	switch {
-	case !s.selects():
-		return "skills.include"
-	case len(s.Skills) == 0:
-		return "rules.include"
-	}
-	return "skills.include and rules.include"
-}
-
-// addCommand returns the command that adds the source's library with the skills it installs and the groups and rules
-// it selects, pinned to the reviewed commit when Rulemart doesn't vet it. Each group is selected by its selector,
-// quoted so the shell doesn't expand its *.
+// addCommand returns the command that adds the source's library, which Rulemart doesn't vet, pinned to the reviewed
+// commit, with the groups and rules it selects. Each group is selected by its selector, quoted so the shell doesn't
+// expand its *.
 func (s checkoutSource) addCommand() string {
-	lines := []string{"trailguide project add source " + s.Alias, "--repository " + s.Repository()}
-	if !s.Vetted {
-		lines = append(lines, refOption(s.ref()))
-	}
-	for _, id := range s.Skills {
-		lines = append(lines, "--skills "+shellWord(id))
-	}
+	lines := []string{"trailguide project add source " + s.Alias, "--repository " + s.Repository(), refOption(s.ref())}
 	for _, g := range s.Groups {
 		lines = append(lines, "--rules '"+groupSelector(g.ID)+"'")
 	}
@@ -661,22 +643,23 @@ func shellWord(word string) string {
 // techs/go/* for techs/go.
 func groupSelector(id string) string { return id + "/*" }
 
-// syncBlocks returns the sync that forks need before them, or none: a fork from a source the project imports needs the
-// source's record, which syncing writes, and the build after the forks doesn't fetch what the new sources select.
+// syncBlocks returns the sync that fetches what the sources of libraries Rulemart doesn't vet select, which adding
+// them doesn't, or none: add skill and add rule sync themselves.
 func (c Checkout) syncBlocks() []string {
-	forksFromSource := slices.ContainsFunc(c.sources, func(s checkoutSource) bool { return len(s.Forks) > 0 && s.forkFrom() == s.Alias })
-	if c.forks() && (c.adds() || forksFromSource) {
+	if slices.ContainsFunc(c.sources, func(s checkoutSource) bool { return !s.Vetted && s.adds() }) {
 		return []string{"trailguide project sync"}
 	}
 	return nil
 }
 
-// forkBlocks returns the command that copies each fork, by source. Only vetted libraries' sources fork.
+// forkBlocks returns the command that copies each fork, by source, naming the library by its address, which
+// trailguide matches to the source the project has for it, if any. A fork of a rule the source imports with its group,
+// which the fork then replaces, gives trailguide the reason it asks for. Only vetted libraries' sources fork.
 func (c Checkout) forkBlocks() []string {
 	var blocks []string
 	for _, s := range c.sources {
 		for _, r := range s.Forks {
-			lines := []string{"trailguide project add rule " + r.ID, "--from " + s.forkFrom() + "@" + r.Version}
+			lines := []string{"trailguide project fork rule " + shellWord(s.Repository()+":"+r.ID+"@"+r.Version)}
 			if s.importsGroup(r.Group.ID) {
 				lines = append(lines, "--reason '"+forkReason+"'")
 			}
@@ -686,13 +669,12 @@ func (c Checkout) forkBlocks() []string {
 	return blocks
 }
 
-// finalBlock returns the command that makes the project's guidance: a build after forks, or else the sync that
-// fetches what the sources select and builds it.
-func (c Checkout) finalBlock() string {
+// finalBlock returns the build that makes the project's guidance after forks, or none: the syncs before build it.
+func (c Checkout) finalBlock() []string {
 	if c.forks() {
-		return "trailguide project build"
+		return []string{"trailguide project build"}
 	}
-	return "trailguide project sync"
+	return nil
 }
 
 // forks reports whether any source forks a rule.
@@ -703,8 +685,6 @@ func (c Checkout) forks() bool {
 // selects reports whether any source imports a group or a rule.
 func (c Checkout) selects() bool { return slices.ContainsFunc(c.sources, checkoutSource.selects) }
 
-// adds reports whether any source installs a skill or imports a group or a rule.
-func (c Checkout) adds() bool { return slices.ContainsFunc(c.sources, checkoutSource.adds) }
 
 // continued joins a command's lines, each after the first indented, with a backslash ending every line but the last.
 func continued(lines []string) string {
@@ -717,33 +697,6 @@ func continued(lines []string) string {
 	}
 	return b.String()
 }
-
-// configurationNote says, as comments, what to add to the known project's source for the library, which it imports
-// already: trailguide adds a source once, so its skills, groups, and rules go in the configuration, as selectors in
-// the source's skills.include and rules.include of a version 2 configuration, which version1Note asks for first.
-func (s checkoutSource) configurationNote(target CheckoutTarget) string {
-	lines := []string{"# " + target.Repository + " already imports " + s.FullName() + " as " + s.Alias + "."}
-	if len(s.Skills) > 0 {
-		lines = append(lines, "# In "+target.directory()+"/config.yaml, add to sources."+s.Alias+".skills.include:")
-		for _, id := range s.Skills {
-			lines = append(lines, "#   - "+id)
-		}
-	}
-	if !s.selects() {
-		return strings.Join(lines, "\n")
-	}
-	lines = append(lines, "# In "+target.directory()+"/config.yaml, add to sources."+s.Alias+".rules.include:")
-	for _, g := range s.Groups {
-		lines = append(lines, "#   - "+groupSelector(g.ID))
-	}
-	for _, r := range s.Rules {
-		lines = append(lines, "#   - "+r.ID)
-	}
-	return strings.Join(lines, "\n")
-}
-
-// configurationVersion1Docs is trailguide's guide to rewriting a version 1 configuration as version 2.
-const configurationVersion1Docs = "https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility"
 
 // Prompt returns what a visitor gives their coding agent to import the checkout into its target, or "" when there's
 // nothing to import: what to import from each library, a review of each library Rulemart doesn't vet before its
@@ -767,8 +720,7 @@ func (c Checkout) Prompt() string {
 			", which doesn't use it yet, then add " + c.these() + ".",
 		ProjectUnknown: "Add " + c.these() + " to " + where + " with " + cli +
 			". If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide " +
-			"project init first. If it takes a library below as a source already, add to that source's " + c.includeLists() +
-			" in its config.yaml instead of adding the library again.",
+			"project init first.",
 	}[c.Target.Mode], ""}
 	if c.Target.Mode == ProjectUnknown && slices.ContainsFunc(c.sources, func(s checkoutSource) bool { return !s.Vetted }) {
 		lines[0] += " But leave out a library Rulemart hasn't vetted if the project takes it already, since that source " +

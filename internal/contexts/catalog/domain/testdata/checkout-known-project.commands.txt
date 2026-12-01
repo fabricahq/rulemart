@@ -1,21 +1,16 @@
-# From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
+# From the root of acme/api, with trailguide 0.11.0 or later (trailguide --version)
 
-# If .trailguide/config.yaml has schemaVersion: 1,
-# rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
+# Move the project to trailguide's current configuration, if it isn't already
+trailguide project migrate
 
-# acme/api already imports fabricahq/public-rules as team.
-# In .trailguide/config.yaml, add to sources.team.rules.include:
-#   - practices/testing/*
-#   - techs/go/return-errors
+trailguide add rule \
+  'fabricahq/public-rules:practices/testing/*' \
+  fabricahq/public-rules:techs/go/return-errors
 
-trailguide project sync
-
-trailguide project add rule practices/testing/keep-tests-independent \
-  --from team@1.0.0 \
+trailguide project fork rule https://github.com/fabricahq/public-rules.git:practices/testing/keep-tests-independent@1.0.0 \
   --reason 'We maintain our own version of this rule.'
 
-trailguide project add rule techs/go/close-bodies \
-  --from https://github.com/fabricahq/code-rules-test-library.git@1.0.0
+trailguide project fork rule https://github.com/fabricahq/code-rules-test-library.git:techs/go/close-bodies@1.0.0
 
 trailguide project build
 

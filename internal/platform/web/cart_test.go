@@ -183,7 +183,7 @@ func TestCheckoutAnswersWithTheResolvedCart(t *testing.T) {
 	if !slices.Equal(answer.Unknown, []string{"???"}) || answer.Prompt != "the prompt" || !slices.Equal(answer.Commands, steps) {
 		t.Errorf("got unknown %q, prompt %q, commands %q", answer.Unknown, answer.Prompt, answer.Commands)
 	}
-	if answer.Pin == nil || *answer.Pin != (struct{ Library, Release, Option string }{"example/rules", "release/6", "--ref release/6"}) {
+	if answer.Pin == nil || *answer.Pin != (struct{ Library, Release, Option string }{"example/rules", "release/6", "ref: release/6"}) {
 		t.Errorf("got the pin %+v, want example/rules at release/6", answer.Pin)
 	}
 }

@@ -38,13 +38,12 @@ Preconditions:
   tell what they are about to install, which version, and from where.
 - **Read the checkout.** Run `control-rulemart browser snapshot --within-role complementary --within-name "Finish checkout"`.
   `region "Prompt for your agent"` names each of the three skills under `From fabricahq/public-library:`, then after
-  `Run:` gives the setup lines for a project without trailguide, one
-  `trailguide project add source fabrica --repository https://github.com/fabricahq/public-library.git` command with a
-  `--skills skills/<name>` option per skill, and `trailguide project sync`, and closes by saying when the skills move
-  to newer versions.
+  `Run:` gives the setup lines for a project without trailguide, `trailguide project migrate`, and one
+  `trailguide add skill` command with a `fabricahq/public-library:skills/<name>` argument per skill, and closes by
+  saying when the skills move to newer versions.
 - **Switch to commands.** Run `control-rulemart browser click --role button --name Commands --within-role complementary --within-name "Finish checkout"`.
   `Commands [pressed]`; `region "Commands to run"` shows the same setup lines, marked as only needed for a project
-  without trailguide, and the same `project add source` command with its three `--skills` options.
+  without trailguide, and the same `trailguide add skill` command with its three arguments.
 - **Name the project.** Run `control-rulemart browser fill --role textbox --name "GitHub repository (optional, so the prompt names it)" --value acme/app`,
   then `control-rulemart browser click --role button --name Prompt --within-role complementary --within-name "Finish checkout"`.
   The prompt now names `acme/app`.

@@ -1,4 +1,4 @@
-Set up trailguide (0.10.0 or later) in this project, which doesn't use it yet, then add these engineering rules.
+Set up trailguide (0.11.0 or later) in this project, which doesn't use it yet, then add these engineering rules.
 
 From fabricahq/public-rules:
 - The whole group techs/golang, including rules the library adds to it later
@@ -7,26 +7,21 @@ From fabricahq/public-rules:
 - The rule techs/go/return-errors, forked from version 1.0.0 as a local rule I can edit
 
 Run:
-# From the root of your project, with trailguide 0.10.0 or later (trailguide --version)
+# From the root of your project, with trailguide 0.11.0 or later (trailguide --version)
 
 # Set up trailguide
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
 trailguide project init
 
 # Add your engineering rules
-trailguide project add source fabrica-public-rules \
-  --repository https://github.com/fabricahq/public-rules.git \
-  --rules 'techs/golang/*' \
-  --rules 'practices/testing/*'
+trailguide add rule \
+  'fabricahq/public-rules:techs/golang/*' \
+  'fabricahq/public-rules:practices/testing/*'
 
-trailguide project sync
-
-trailguide project add rule practices/testing/cover-boundary-cases \
-  --from fabrica-public-rules@1.0.0 \
+trailguide project fork rule https://github.com/fabricahq/public-rules.git:practices/testing/cover-boundary-cases@1.0.0 \
   --reason 'We maintain our own version of this rule.'
 
-trailguide project add rule techs/go/return-errors \
-  --from fabrica-public-rules@1.0.0
+trailguide project fork rule https://github.com/fabricahq/public-rules.git:techs/go/return-errors@1.0.0
 
 trailguide project build
 
