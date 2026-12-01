@@ -14,6 +14,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -34,8 +35,10 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: ingest https://github.com/<owner>/<repository>")
+	flags := flag.NewFlagSet("ingest", flag.ContinueOnError)
+	from := flags.String("from", "", "fetch the release tags from this Git URL or local repository instead, to preview a library's releases before they're pushed")
+	if flags.Parse(os.Args[1:]) != nil || flags.NArg() != 1 {
+		fmt.Fprintln(os.Stderr, "usage: ingest [-from <git URL or directory>] https://github.com/<owner>/<repository>")
 		os.Exit(2)
 	}
 	logger, err := logging.New(os.Stdout, os.Getenv)
@@ -49,7 +52,7 @@ func main() {
 	defer stop()
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
-	result, err := run(ctx, os.Args[1])
+	result, err := run(ctx, flags.Arg(0), *from)
 	if err != nil {
 		logger.Error("ingest failed", "error", err.Error())
 		os.Exit(1)
@@ -60,8 +63,11 @@ func main() {
 }
 
 // run ingests the library at repositoryURL and returns what it did. It checks the URL and looks the repository up
-// on GitHub before it reads the database settings, so a mistyped URL is reported as one.
-func run(ctx context.Context, repositoryURL string) (app.Result, error) {
+// on GitHub before it reads the database settings, so a mistyped URL is reported as one. When from isn't empty, it
+// fetches the release tags from there instead of GitHub, keeping the repository GitHub describes, so a library's
+// maintainer can see its pages before pushing a release; the catalog then records from as where the library is
+// fetched, so use it only on a local database.
+func run(ctx context.Context, repositoryURL, from string) (app.Result, error) {
 	token, err := secret.FromEnv(ctx, os.Getenv, "GITHUB_TOKEN")
 	if err != nil {
 		return app.Result{}, err
@@ -75,6 +81,9 @@ func run(ctx context.Context, repositoryURL string) (app.Result, error) {
 	repo, err := ingester.Resolve(ctx, repositoryURL)
 	if err != nil {
 		return app.Result{}, err
+	}
+	if from != "" {
+		repo.CloneURL = from
 	}
 	source, err := database.SourceFromEnv(ctx, os.Getenv)
 	if err != nil {

@@ -116,7 +116,7 @@ type checkoutLibraryJSON struct {
 
 // checkoutItemJSON is one item of a cart.
 type checkoutItemJSON struct {
-	// Key is as the cart sent it; Kind is rule or group.
+	// Key is as the cart sent it; Kind is rule, group, or skill.
 	Key  string `json:"key"`
 	Kind string `json:"kind"`
 	// State is ready, retired, missing, gone, or unvetted, as views.CartItemState says.
@@ -133,6 +133,8 @@ type checkoutItemJSON struct {
 	Fork      bool   `json:"fork,omitempty"`
 	InGroup   bool   `json:"inGroup,omitempty"`
 	RetiredIn string `json:"retiredIn,omitempty"`
+	// SkillID is a skill's trailguide ID, which installs it.
+	SkillID string `json:"skillId,omitempty"`
 	// Rules are the first previewRules of the current rules a whole group brings, and RuleCount how many it brings.
 	Rules     []ruleLinkJSON `json:"rules,omitempty"`
 	RuleCount int            `json:"ruleCount,omitempty"`
@@ -408,6 +410,11 @@ func newCheckoutItemJSON(it views.ResolvedItem, libraryHref string, gone bool, i
 		}
 		if it.RetiredIn > 0 {
 			item.RetiredIn = domain.ReleaseTag(it.RetiredIn)
+		}
+	case domain.CartSkill:
+		item.Title, item.Version, item.SkillID = titleOrID(it.Title, it.Item.Path), it.SkillVersion, it.SkillID
+		if it.State != views.CartItemMissing && !gone {
+			item.Href = skillHref(libraryHref, it.Item.Path)
 		}
 	}
 	return item

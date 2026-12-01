@@ -1789,7 +1789,7 @@ func cartPage(c chrome, projects projectsView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = cartEmptyFrame("Your cart needs JavaScript", "Your cart lives in your browser, which keeps the rules you add until you check out. Turn on JavaScript to add rules and check out.").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = cartEmptyFrame("Your cart needs JavaScript", "Your cart lives in your browser, which keeps the skills and rules you add until you check out. Turn on JavaScript to add them and check out.").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -2136,7 +2136,7 @@ func cartPage(c chrome, projects projectsView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: "Cart · Rulemart", description: "The rules you picked on Rulemart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var96), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: "Cart · Rulemart", description: "The skills and rules you picked on Rulemart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var96), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

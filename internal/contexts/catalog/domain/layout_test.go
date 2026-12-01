@@ -115,12 +115,12 @@ func TestLayoutResolveLibraryLink_ResolvesFromWhereTheFileLives(t *testing.T) {
 }
 
 func TestParseLayout_AcceptsOnlyTheLayoutsTheCatalogStores(t *testing.T) {
-	for _, text := range []string{"", ".trailguide", ".code-rules"} {
+	for _, text := range []string{"", ".trailguide", ".code-rules", "rules"} {
 		if got, err := ParseLayout(text); err != nil || string(got) != text {
 			t.Errorf("ParseLayout(%q) = %q, %v", text, got, err)
 		}
 	}
-	for _, text := range []string{"trailguide", ".trailguide/", "rules"} {
+	for _, text := range []string{"trailguide", ".trailguide/", "rules/"} {
 		if _, err := ParseLayout(text); err == nil {
 			t.Errorf("ParseLayout(%q) succeeded, want an error", text)
 		}

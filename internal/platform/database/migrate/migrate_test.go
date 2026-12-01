@@ -215,6 +215,8 @@ func TestMigrationsGrantTheGroupRolesAndNotTheLogins(t *testing.T) {
 			"table rule_stars SELECT",
 			"table rule_versions SELECT",
 			"table rules SELECT",
+			"table skills SELECT",
+			"table stacks SELECT",
 		},
 		postgrestest.CatalogWriterRole: {
 			"column listings.checked_at UPDATE",
@@ -250,6 +252,14 @@ func TestMigrationsGrantTheGroupRolesAndNotTheLogins(t *testing.T) {
 			"table rules INSERT",
 			"table rules SELECT",
 			"table rules UPDATE",
+			"table skills DELETE",
+			"table skills INSERT",
+			"table skills SELECT",
+			"table skills UPDATE",
+			"table stacks DELETE",
+			"table stacks INSERT",
+			"table stacks SELECT",
+			"table stacks UPDATE",
 		},
 		postgrestest.AccountsWriterRole: {
 			"column github_installations.suspended UPDATE",

@@ -37,3 +37,11 @@ JOIN LATERAL (
 LEFT JOIN library_releases retired ON retired.id = r.retired_in_release_id
 WHERE g.library_id = ANY (@library_ids::bigint[]) AND g.library_id::text || '/' || lower(g.path) = ANY (@groups::text[])
 ORDER BY r.library_id, g.path, lower(v.title), r.path;
+
+-- ListCartSkills returns the skills of the libraries library_ids, with at most title_runes characters of each title,
+-- since a library may write one of any length, in order of library, then name.
+-- name: ListCartSkills :many
+SELECT s.library_id, s.name, s.skill_id, left(s.title, @title_runes::integer) AS title, s.version, s.curated
+FROM skills s
+WHERE s.library_id = ANY (@library_ids::bigint[])
+ORDER BY s.library_id, s.name;

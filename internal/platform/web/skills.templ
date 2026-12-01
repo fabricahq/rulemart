@@ -1,0 +1,540 @@
+// The skill pages: the skills across libraries, a library's Skills tab, a stack's page, and a skill's page.
+
+package web
+
+import (
+	"strconv"
+	"strings"
+)
+
+// skillsPage lists the skills of the vetted libraries, and of listed ones too when unvetted is true: each library's
+// stacks with their skills, then its standalone skills, then the skills it curates from other repositories.
+templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
+	@layout(c, head{title: "Skills · Rulemart", description: "Agent skills from trailguide libraries, organized by library and stack, each with its version, where it came from, and one command that installs it.", section: skillsHref, noindex: unvetted, filters: true}) {
+		<div class="page wrap">
+			@label("") {
+				Skills
+			}
+			<h1 class="title-xl mt-2.5 mb-2">Skills for your coding agent</h1>
+			<p class="mb-[22px] max-w-[46rem] text-muted">
+				A skill teaches your agent how to carry out one kind of task, step by step. Libraries group skills that work together into stacks. Each skill has a version, says where it came from, and installs with one command, along with the skills it uses.
+				<a href={ templ.SafeURL(skillDocs) }>How skills work</a>
+			</p>
+			<div class="mb-6">
+				@unvettedOptIn(skillsHref, unvetted)
+			</div>
+			if len(libraries) == 0 {
+				<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">No library publishes skills yet.</div>
+			}
+			for _, lib := range libraries {
+				<section class="mb-11" aria-labelledby={ "library-" + lib.owner + "-" + lib.name }>
+					<div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+						<a class="group flex items-center gap-2.5 text-ink no-underline" href={ templ.SafeURL(lib.href) }>
+							@libraryAvatar(lib.avatar, lib.owner, avatarMD, lib.vetted)
+							<span class="grid">
+								<h2 id={ "library-" + lib.owner + "-" + lib.name } class="text-[18px] leading-[1.3] font-semibold group-hover:underline">{ lib.name }</h2>
+								<span class="mono text-[12px] text-faint">{ lib.owner }/{ lib.name }</span>
+							</span>
+						</a>
+						<span class="text-[13px] text-muted">{ plural(lib.count, "skill", "skills") }</span>
+					</div>
+					if len(lib.stacks) > 0 {
+						<div class="mb-6 grid grid-cols-2 gap-4 max-wide:grid-cols-1">
+							for _, st := range lib.stacks {
+								<div class="rounded-card border border-border bg-paper">
+									<a class="flex items-center justify-between gap-3 border-b border-border px-[18px] py-3 text-ink no-underline hover:bg-surface" href={ templ.SafeURL(st.href) }>
+										<span>
+											<span class={ labelStyle }>Stack</span>
+											<span class="block text-[16px] font-semibold">{ st.title }</span>
+										</span>
+										<span class="text-[13px] text-muted">{ plural(len(st.skills), "skill", "skills") } ›</span>
+									</a>
+									<ul class="divide-y divide-border-subtle">
+										for _, card := range st.skills {
+											<li>
+												@skillCardRow(card)
+											</li>
+										}
+									</ul>
+								</div>
+							}
+						</div>
+					}
+					if len(lib.standalone) > 0 {
+						@labelHeading("mb-2") {
+							Standalone skills · { strconv.Itoa(len(lib.standalone)) }
+						}
+						<ul class="mb-6 divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+							for _, card := range lib.standalone {
+								<li>
+									@skillCardRow(card)
+								</li>
+							}
+						</ul>
+					}
+					if len(lib.curated) > 0 {
+						@labelHeading("mb-1") {
+							Curated from other libraries · { strconv.Itoa(len(lib.curated)) }
+						}
+						<p class="mb-2 text-[13px] text-faint">{ lib.name } recommends these skills from other repositories. Projects install them from there, at the commit { lib.name } pins.</p>
+						<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+							for _, card := range lib.curated {
+								<li>
+									@skillCardRow(card)
+								</li>
+							}
+						</ul>
+					}
+				</section>
+			}
+		</div>
+	}
+}
+
+// skillCardRow is a skill's row in the list across libraries: its title, name, and description, its badges, and its
+// version, leading to its page.
+templ skillCardRow(card skillCardView) {
+	<a class="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-[18px] py-3 text-ink no-underline hover:bg-surface" href={ templ.SafeURL(card.href) }>
+		<span class="min-w-0">
+			<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+				<span class="font-semibold group-hover:underline">{ card.title }</span>
+				if card.title != card.name {
+					<span class="mono text-[12px] text-faint">{ card.name }</span>
+				}
+				@skillBadges(card.level, card.forkedFrom, card.curatedFrom)
+			</span>
+			if card.description != "" {
+				<span class="mt-0.5 line-clamp-2 block text-[13px] text-muted">{ card.description }</span>
+			}
+		</span>
+		if card.version != "" {
+			<span class="mono pt-0.5 text-[12px] text-faint">{ card.version }</span>
+		}
+	</a>
+}
+
+// skillBadges marks a skill's level, when it isn't offered, and whether it's a fork, or curated, naming the source.
+templ skillBadges(level, forkedFrom, curatedFrom string) {
+	switch level {
+		case "required":
+			<span class="rounded-full bg-ink px-2 text-[11px] leading-[18px] font-semibold text-paper">Required</span>
+		case "recommended":
+			<span class="rounded-full bg-ok-surface px-2 text-[11px] leading-[18px] font-semibold text-ok">Recommended</span>
+		case "dependency":
+			<span class="rounded-full border border-border px-2 text-[11px] leading-[16px] text-muted">Installs with others</span>
+	}
+	if forkedFrom != "" {
+		<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted">Fork of { forkedFrom }</span>
+	}
+	if curatedFrom != "" {
+		<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted">From { curatedFrom }</span>
+	}
+}
+
+// librarySkillsPage is a library's Skills tab: its stacks, each with its skills, its standalone skills, and the skills
+// it curates, beside its facts.
+templ librarySkillsPage(c chrome, v librarySkillsView) {
+	@libraryFrame(c, head{title: v.library.owner + "/" + v.library.name + " skills · Rulemart", description: v.library.summary()}, v.library, skillsTab, librarySkillsAside(v.library)) {
+		for _, st := range v.stacks {
+			<section class="mb-8" aria-labelledby={ "stack-" + st.name }>
+				<div class="mb-2.5 flex flex-wrap items-end justify-between gap-3">
+					<div class="min-w-0">
+						<p class={ labelStyle }>Stack</p>
+						<h2 id={ "stack-" + st.name } class="text-[20px] leading-[1.3] font-semibold"><a class="text-ink no-underline hover:underline" href={ templ.SafeURL(st.href) }>{ st.title }</a></h2>
+						if st.summary != "" {
+							<p class="mt-1 max-w-[44rem] text-[14px] text-muted">{ st.summary }</p>
+						}
+					</div>
+					@smallButton(st.href) {
+						View stack
+					}
+				</div>
+				@skillList(st.skills)
+			</section>
+		}
+		if len(v.standalone) > 0 {
+			<section class="mb-8" aria-labelledby="standalone-skills">
+				@labelHeading("mb-2") {
+					<span id="standalone-skills">Standalone skills · { strconv.Itoa(len(v.standalone)) }</span>
+				}
+				@skillList(v.standalone)
+			</section>
+		}
+		if len(v.curated) > 0 {
+			<section class="mb-8" aria-labelledby="curated-skills">
+				@labelHeading("mb-1") {
+					<span id="curated-skills">Curated from other libraries · { strconv.Itoa(len(v.curated)) }</span>
+				}
+				<p class="mb-2.5 text-[13px] text-faint">{ v.library.name } recommends these skills from other repositories, or installs them because its own skills use them. Projects install each from its own repository, at the commit { v.library.name } pins.</p>
+				@skillList(v.curated)
+			</section>
+		}
+	}
+}
+
+// librarySkillsAside is what a library's Skills tab shows beside its skills: how to install one, then its facts.
+templ librarySkillsAside(lib libraryView) {
+	<div class="rounded-panel border border-border bg-surface px-[18px] py-4">
+		<p class={ labelStyle }>Install a skill</p>
+		<p class="mt-2 text-[13px] text-muted">Open a skill to copy the command that installs it, with the skills it uses, or add skills to your cart to install several at once.</p>
+	</div>
+	@libraryFacts(lib)
+}
+
+// skillList lists skills, each a row leading to its page.
+templ skillList(skills []skillView) {
+	@rowList() {
+		for _, s := range skills {
+			@rowItem() {
+				@rowLink(s.href, !s.library.vetted, rowStacked) {
+					<div class="min-w-0">
+						<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+							<h3 class="leading-[1.35] font-semibold">{ s.title }</h3>
+							if s.title != s.name {
+								<span class="mono text-[12px] text-faint">{ s.name }</span>
+							}
+							@skillBadges(s.level, forkSource(s), curatedSource(s))
+						</div>
+						if s.description != "" {
+							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ s.description }</p>
+						}
+					</div>
+					<div class={ "flex items-center gap-2 text-[12.5px] text-faint", stackedMeta("") }>
+						if s.version != "" {
+							<span class="mono">{ s.version }</span>
+						}
+						if n := len(s.uses); n > 0 {
+							<span>· uses { strconv.Itoa(n) }</span>
+						}
+					</div>
+				}
+			}
+		}
+	}
+}
+
+// stackPage is a stack's page: where it is, its README, and its skills, beside the box that installs them all.
+templ stackPage(c chrome, v stackView) {
+	@layout(c, libraryHead(head{title: v.title + " stack · " + v.library.fullName() + " · Rulemart", description: v.summary}, v.library)) {
+		<div class="page wrap">
+			if !v.library.vetted {
+				@unvettedWarning(false)
+			}
+			<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
+				@libraryCrumb(v.library, v.library.href)
+				<span>›</span>
+				<span>Stacks</span>
+			</div>
+			<p class={ labelStyle }>Stack</p>
+			<h1 class="title-xl mt-1 max-w-[44rem]">{ v.title }</h1>
+			<p class="mt-2 text-[13px] text-muted">{ plural(len(v.skills), "skill", "skills") } in { v.library.fullName() }</p>
+			<div class="mt-7 grid grid-cols-[minmax(0,1fr)_320px] gap-9 max-wide:grid-cols-1">
+				<div class="min-w-0">
+					if v.html != "" {
+						<div class="prose mb-8">
+							@templ.Raw(v.html)
+						</div>
+					}
+					@labelHeading("mb-2") {
+						Skills in this stack
+					}
+					@skillList(v.skills)
+				</div>
+				<aside class="grid content-start gap-[18px]">
+					@sidePanel("Install the stack", "install-stack", nil) {
+						<div class="grid gap-3 px-[18px] py-4">
+							@commandBox("stack-command", v.commands)
+							@skillsCartControl(v.library, v.cartKeys, "Add "+plural(len(v.cartKeys), "skill", "skills")+" to cart")
+						</div>
+					}
+					<dl class="grid gap-[7px] px-0.5 text-[13px]">
+						@libraryOwnership(v.library)
+						@kv("Source") {
+							@githubLink(v.sourceURL, "skills/src/stacks/"+v.name, "The stack's source on GitHub")
+						}
+					</dl>
+				</aside>
+			</div>
+		</div>
+	}
+}
+
+// skillPage is a skill's page: where it is, its title and badges, and the tab current names, beside the box that
+// installs it and its facts.
+templ skillPage(c chrome, v skillView, current skillTab) {
+	@layout(c, libraryHead(head{title: v.title + " · " + v.library.fullName() + " · Rulemart", description: v.summary()}, v.library)) {
+		<div class="page wrap">
+			if !v.library.vetted {
+				@unvettedWarning(false)
+			}
+			<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
+				@libraryCrumb(v.library, v.library.href)
+				<span>›</span>
+				if v.stack != nil {
+					<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(v.stack.href) }>{ v.stack.title } stack</a>
+				} else if v.isCurated() {
+					<span>Curated skills</span>
+				} else {
+					<span>Skills</span>
+				}
+			</div>
+			<div class="flex flex-wrap items-start justify-between gap-6">
+				<div class="min-w-0 max-w-[48rem]">
+					<h1 class="title-xl">{ v.title }</h1>
+					<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
+						<span class="mono text-faint">{ v.name }</span>
+						if v.version != "" {
+							<span class="mono" title="Latest version">{ v.version }</span>
+						}
+						@skillBadges(v.level, forkSource(v), curatedSource(v))
+						if v.kind != "" {
+							<span class="rounded-full border border-border px-2 text-[11px] leading-[16px] text-muted">{ strings.ToUpper(v.kind[:1]) + v.kind[1:] }</span>
+						}
+					</div>
+					if v.description != "" {
+						<p class="mt-3 text-[15px] text-muted">{ v.description }</p>
+					}
+				</div>
+			</div>
+			if v.isCurated() {
+				<div class="mt-[26px]"></div>
+			} else {
+				@tabs([]tab{
+					{name: "Overview", href: v.href, count: -1, on: current == skillReadmeTab},
+					{name: "SKILL.md", href: v.href + "?tab=skill", count: -1, on: current == skillFileTab},
+					{name: "Versions", href: v.href + "?tab=versions", count: len(v.history), on: current == skillVersionsTab},
+				})
+			}
+			<div class="grid grid-cols-[minmax(0,1fr)_320px] gap-9 max-wide:grid-cols-1">
+				<div class="min-w-0">
+					switch {
+						case v.isCurated():
+							@curatedSkillContent(v)
+						case current == skillFileTab:
+							<div class="mb-3 flex justify-end">
+								@githubLink(v.builtURL+"/SKILL.md", "View on GitHub", "SKILL.md on GitHub")
+							</div>
+							<pre class="overflow-x-auto rounded-card border border-border bg-surface p-4 text-[12.5px] leading-[1.6] whitespace-pre-wrap"><code>{ v.markdown }</code></pre>
+						case current == skillVersionsTab:
+							@skillVersions(v)
+						default:
+							@skillOverview(v)
+					}
+				</div>
+				<aside class="grid content-start gap-[18px]">
+					@skillInstallPanel(v)
+					if v.fork != nil {
+						@forkPanel(v)
+					}
+					<dl class="grid gap-[7px] px-0.5 text-[13px]">
+						@libraryOwnership(v.library)
+						@kv("Level") {
+							<span title={ v.levelText() }>{ v.level }</span>
+						}
+						if v.stack != nil {
+							@kv("Stack") {
+								<a href={ templ.SafeURL(v.stack.href) }>{ v.stack.title }</a>
+							}
+						}
+						if v.sourceURL != "" {
+							@kv("Source") {
+								<a class="font-mono text-[.86em]" href={ templ.SafeURL(v.sourceURL) }>skills/src</a>
+							}
+							@kv("Built skill") {
+								<a class="font-mono text-[.86em]" href={ templ.SafeURL(v.builtURL) }>skills/dist/{ v.name }</a>
+							}
+						}
+					</dl>
+				</aside>
+			</div>
+		</div>
+	}
+}
+
+// skillOverview is a skill's Overview tab: its README, then the skills it uses, the skills that use it, and the rules
+// it applies.
+templ skillOverview(v skillView) {
+	if v.html != "" {
+		<div class="prose mb-9">
+			@templ.Raw(v.html)
+		</div>
+	} else {
+		<p class="mb-9 rounded-card border border-dashed border-border-strong p-[18px] text-[14px] text-muted">This skill has no README yet. Its <a href={ templ.SafeURL(v.href + "?tab=skill") }>SKILL.md</a> tells your agent how to use it.</p>
+	}
+	@skillRelations(v)
+}
+
+// skillRelations lists the skills a skill uses, which install with it, the skills that use it, and the rules it
+// applies.
+templ skillRelations(v skillView) {
+	if len(v.uses) > 0 {
+		<section class="mb-8" aria-labelledby="skill-uses">
+			@labelHeading("mb-1") {
+				<span id="skill-uses">Uses · { strconv.Itoa(len(v.uses)) }</span>
+			}
+			<p class="mb-2.5 text-[13px] text-faint">These skills install with { v.name }.</p>
+			@skillLinks(v.uses)
+		</section>
+	}
+	if len(v.usedBy) > 0 {
+		<section class="mb-8" aria-labelledby="skill-used-by">
+			@labelHeading("mb-2") {
+				<span id="skill-used-by">Used by · { strconv.Itoa(len(v.usedBy)) }</span>
+			}
+			@skillLinks(v.usedBy)
+		</section>
+	}
+	if len(v.rules) > 0 {
+		<section class="mb-8" aria-labelledby="skill-rules">
+			@labelHeading("mb-1") {
+				<span id="skill-rules">Rules it applies · { strconv.Itoa(len(v.rules)) }</span>
+			}
+			<p class="mb-2.5 text-[13px] text-faint">The skill cites these rules instead of restating them. Add them to your project so your agent and your reviews follow the same standard.</p>
+			<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper text-[14px]">
+				for _, r := range v.rules {
+					<li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-[18px] py-2.5">
+						if r.href != "" {
+							<a href={ templ.SafeURL(r.href) }>{ r.title }</a>
+						} else {
+							<span>{ r.id }</span>
+						}
+						<span class="mono text-[12px] text-faint">{ r.id }</span>
+					</li>
+				}
+			</ul>
+		</section>
+	}
+}
+
+// skillLinks lists skills a skill page names, each leading to its page, a curated one with a link to it on GitHub too.
+templ skillLinks(links []skillLink) {
+	<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper text-[14px]">
+		for _, l := range links {
+			<li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-[18px] py-2.5">
+				<span class="flex flex-wrap items-baseline gap-x-2">
+					if l.href != "" {
+						<a href={ templ.SafeURL(l.href) }>{ l.title }</a>
+					} else {
+						<span class="mono">{ l.title }</span>
+					}
+					if l.curated {
+						<span class="text-[12px] text-faint">curated</span>
+					}
+				</span>
+				if l.external != "" {
+					@githubLink(l.external, "Source on GitHub", l.title+" on GitHub")
+				} else {
+					<span class="mono text-[12px] text-faint">{ l.name }</span>
+				}
+			</li>
+		}
+	</ul>
+}
+
+// curatedSkillContent is a curated skill's page: where it is, and how it reaches projects, then the skills that use it.
+templ curatedSkillContent(v skillView) {
+	<div class="mb-8 rounded-[10px] border border-l-[3px] border-border border-l-border-strong bg-surface px-[18px] py-[14px] text-[14px]">
+		<p><b class="font-semibold">Curated from { v.upstream.repositoryName() }</b></p>
+		<p class="mt-1 text-muted">
+			{ v.library.name } doesn't copy this skill: projects that install it get it from <span class="mono">{ v.upstream.repositoryName() }</span>, at
+			if v.upstream.ref != "" {
+				<span class="mono">{ v.upstream.ref }</span>,
+			} else {
+				its latest library release,
+			}
+			the version { v.library.name } reviewed.
+			if v.name != pathBase(v.upstream.id) {
+				{ v.library.name } installs it as <span class="mono">{ v.name }</span>.
+			}
+		</p>
+		if v.upstream.url != "" {
+			<p class="mt-2">
+				@githubLink(v.upstream.url, "Read it on GitHub", v.upstream.id+" on GitHub")
+			</p>
+		}
+	</div>
+	@skillRelations(v)
+}
+
+// skillVersions lists every version of a skill, newest first, with the release that published it and what changed.
+templ skillVersions(v skillView) {
+	<p class="mb-[14px] text-[13px] text-faint">
+		A skill's version describes what it produces and requires. <b>Major:</b> it may need something new or produce something different. <b>Minor:</b> it adds to what it does. <b>Patch:</b> it does the same thing better.
+	</p>
+	<ol class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+		for i, h := range v.history {
+			<li class="px-[18px] py-3">
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+					<span class="mono font-semibold">{ h.version }</span>
+					if i == 0 {
+						@latestBadge()
+					}
+					<span class="text-[12.5px] text-faint">{ h.change }</span>
+					<span class="ml-auto">
+						@releaseTagLink(h.tagHref, h.tag)
+					</span>
+				</div>
+				for _, summary := range h.summaries {
+					<p class="mt-1 text-[13.5px] text-muted">{ summary }</p>
+				}
+			</li>
+		}
+	</ol>
+}
+
+// skillInstallPanel is the box that installs a skill: the command to copy, and the cart control.
+templ skillInstallPanel(v skillView) {
+	@sidePanel("Install", "install", nil) {
+		<div class="grid gap-3 px-[18px] py-4">
+			@commandBox("skill-command", v.install)
+			if len(v.uses) > 0 {
+				<p class="text-[12.5px] text-muted">Installs { plural(len(v.uses), "skill", "skills") } it uses too.</p>
+			}
+			@skillsCartControl(v.library, []string{v.cartKey}, "Add to cart")
+			<p class="text-[12px] text-faint">The command adds { v.library.fullName() } to your project if it doesn't use it yet, and sets up trailguide when the project needs it.</p>
+		</div>
+	}
+}
+
+// forkPanel says which skill a forked skill came from, at which commit, and why the library changed it.
+templ forkPanel(v skillView) {
+	@sidePanel("Forked from", "fork", nil) {
+		<div class="grid gap-2 px-[18px] py-4 text-[13px]">
+			<p>
+				if v.fork.url != "" {
+					<a class="mono" href={ templ.SafeURL(v.fork.url) }>{ v.fork.repositoryName() }</a>
+				} else {
+					<span class="mono">{ v.fork.repositoryName() }</span>
+				}
+			</p>
+			<p class="mono text-[12px] text-muted">{ v.fork.id }</p>
+			if v.fork.ref != "" {
+				<p class="text-muted">At commit <span class="mono">{ v.fork.ref }</span></p>
+			}
+			if v.fork.reason != "" {
+				<p class="border-t border-border pt-2 text-muted">{ v.fork.reason }</p>
+			}
+		</div>
+	}
+}
+
+// commandBox shows commands to copy, one a line, with a Copy button that cart.js wires.
+templ commandBox(id, commands string) {
+	<div class="relative">
+		<pre id={ id } class="overflow-x-auto rounded-card border border-border bg-paper py-2.5 pr-16 pl-3 text-[12px] leading-[1.6] whitespace-pre-wrap [overflow-wrap:anywhere]"><code>{ commands }</code></pre>
+		<button class="absolute top-1.5 right-1.5 inline-flex cursor-pointer items-center rounded-full border border-border bg-paper px-2.5 py-0.5 text-[12px] text-muted hover:border-border-strong hover:text-ink" type="button" data-needs-script data-copy={ id }>Copy</button>
+	</div>
+}
+
+// skillsCartControl adds the skills keys name to the cart, or once the cart holds them all, shows In cart, Checkout,
+// and a way to remove them. cart.js shows the state the cart is in.
+templ skillsCartControl(lib libraryView, keys []string, label string) {
+	<div class="flex flex-col gap-2" data-needs-script data-cart-control data-cart-skills={ strings.Join(keys, " ") } data-cart-library={ lib.fullName() }>
+		<button class={ cartPrimaryStyle, "w-full" } type="button" data-cart-add-skills>
+			@cartIcon("size-[15px] flex-none")
+			{ label }
+		</button>
+		@heldControls(heldAcross)
+	</div>
+	@cartNeedsScript("")
+}

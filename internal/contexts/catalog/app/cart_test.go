@@ -356,3 +356,33 @@ func TestCheckoutRefusesACartOfMoreThanTheMostItems(t *testing.T) {
 		t.Errorf("got %v after %d reads, want app.ErrCartTooLarge without reading", err, s.reads)
 	}
 }
+
+// A cart's skills resolve by name, without regard to case, and install by their IDs; a skill the library doesn't have
+// is missing, and an unvetted library's skill waits until Rulemart vets it, even once the visitor confirms the library.
+func TestCheckoutResolvesSkills(t *testing.T) {
+	carts, s := newCarts(t)
+	s.libraries[0].Skills = []views.CartSkill{{Name: "build", ID: "skills/build", Title: "Build", Version: "2.0.1"}}
+	s.libraries[1].Skills = []views.CartSkill{{Name: "sneaky", ID: "skills/sneaky", Title: "Sneaky"}}
+	cart := app.Cart{
+		Keys:      []string{"skill::acme/rules::Build", "skill::acme/rules::gone", "skill::stranger/rules::sneaky"},
+		Confirmed: map[string]bool{"stranger/rules": true},
+	}
+
+	checkout, err := carts.Checkout(context.Background(), cart, domain.CheckoutTarget{Mode: domain.ProjectNew})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"skill::acme/rules::Build ready", "skill::acme/rules::gone missing", "skill::stranger/rules::sneaky unvetted"}
+	if got := states(checkout); !slices.Equal(got, want) {
+		t.Fatalf("states = %v, want %v", got, want)
+	}
+	build := checkout.Libraries[0].Items[0]
+	if build.Item.Path != "build" || build.SkillID != "skills/build" || build.Title != "Build" || build.SkillVersion != "2.0.1" {
+		t.Errorf("build = %+v", build)
+	}
+	commands := commandsOf(checkout)
+	if !strings.Contains(commands, "trailguide add skill acme/rules:skills/build") || strings.Contains(commands, "sneaky") {
+		t.Errorf("commands install the wrong skills:\n%s", commands)
+	}
+}

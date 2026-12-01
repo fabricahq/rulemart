@@ -184,8 +184,18 @@ func (c Carts) resolveItem(item domain.CartItem, key string, lib *views.CartLibr
 		if r.RetiredIn > 0 {
 			it.State = views.CartItemRetired
 		}
+	case domain.CartSkill:
+		it.Group = views.ResolvedGroup{}
+		sk, ok := findCartSkill(lib.Skills, item.Path)
+		if !ok {
+			it.State = views.CartItemMissing
+			break
+		}
+		it.Item.Path, it.Title, it.SkillID, it.SkillVersion = sk.Name, sk.Title, sk.ID, sk.Version
 	}
-	if it.State == views.CartItemReady && !lib.Vetted && !confirmed {
+	// trailguide add skill can't pin a library to the commit a review read, so an unvetted library's skills wait until
+	// Rulemart vets it, confirmed or not.
+	if it.State == views.CartItemReady && !lib.Vetted && (!confirmed || item.Kind == domain.CartSkill) {
 		it.State = views.CartItemUnvetted
 	}
 	return it
@@ -233,6 +243,24 @@ func findCartRule(rules []views.CartRule, path string) (views.CartRule, bool) {
 	return *found, true
 }
 
+// findCartSkill returns the skill of skills named name, matched without regard to case, preferring the skill spelled
+// exactly so.
+func findCartSkill(skills []views.CartSkill, name string) (views.CartSkill, bool) {
+	found := -1
+	for i, sk := range skills {
+		if sk.Name == name {
+			return sk, true
+		}
+		if found < 0 && strings.EqualFold(sk.Name, name) {
+			found = i
+		}
+	}
+	if found < 0 {
+		return views.CartSkill{}, false
+	}
+	return skills[found], true
+}
+
 // group returns the group path as checkout names it, with its place on the canonical group list, if any.
 func (c Carts) group(path string) views.ResolvedGroup {
 	return views.ResolvedGroup{Path: path, Canonical: canonicalGroup(c.Groups, path)}
@@ -247,9 +275,10 @@ func restOfGroups(resolved views.ResolvedLibrary, lib *views.CartLibrary) ([]vie
 		if it.State != views.CartItemReady {
 			continue
 		}
-		if it.Item.Kind == domain.CartGroup {
+		switch it.Item.Kind {
+		case domain.CartGroup:
 			whole[strings.ToLower(it.Item.Path)] = true
-		} else {
+		case domain.CartRule:
 			held[strings.ToLower(it.Item.Path)] = true
 		}
 	}
@@ -286,6 +315,10 @@ func importsOf(resolved views.ResolvedLibrary, lib *views.CartLibrary) domain.Ch
 	}
 	for _, it := range resolved.Items {
 		if it.State != views.CartItemReady {
+			continue
+		}
+		if it.Item.Kind == domain.CartSkill {
+			imports.Skills = append(imports.Skills, it.SkillID)
 			continue
 		}
 		group := domain.CheckoutGroup{ID: it.Group.Path, Name: it.Group.Path}

@@ -12,7 +12,7 @@ func TestRunRejectsAnInvalidRepositoryURLBeforeConnecting(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
 	t.Setenv("DATABASE_URL_PARAMETER", "")
 
-	_, err := run(context.Background(), "https://gitlab.com/example/rules")
+	_, err := run(context.Background(), "https://gitlab.com/example/rules", "")
 
 	if err == nil || !strings.Contains(err.Error(), "expected https://github.com/<owner>/<repository>") {
 		t.Fatalf("got error %v, want one about the repository URL", err)

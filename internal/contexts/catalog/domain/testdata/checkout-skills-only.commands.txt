@@ -1,0 +1,9 @@
+# From the root of acme/api
+
+# Set up trailguide
+curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
+trailguide project init
+
+# Install your skills, with the skills they use
+trailguide add skill fabricahq/public-library:skills/build
+trailguide add skill fabricahq/public-library:skills/verify

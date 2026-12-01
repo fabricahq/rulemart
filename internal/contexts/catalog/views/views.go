@@ -58,8 +58,9 @@ type Library struct {
 	LatestTaggedAt time.Time
 	// Layouts says where each release keeps the library's files, which its files' addresses on GitHub follow.
 	Layouts domain.ReleaseLayouts
-	// Groups counts the groups that hold current rules, and Rules the current rules.
-	Groups, Rules int
+	// Groups counts the groups that hold current rules, Rules the current rules, and Skills the skills, own and
+	// curated, its latest release publishes.
+	Groups, Rules, Skills int
 	// AddedBy is the login of the account whose listing named the library, as it last signed in, or empty for a
 	// library vetted without one. AddedAt is when that listing was made, or without one, when the library was first
 	// ingested.
@@ -596,6 +597,19 @@ type CartLibrary struct {
 	// Rules are the rules, current and retired, of the groups the cart names of the library, a rule's or a whole
 	// group's, in group path, then title and ID order.
 	Rules []CartRule
+	// Skills are the library's skills, in name order.
+	Skills []CartSkill
+}
+
+// CartSkill is a skill of a library a cart names.
+type CartSkill struct {
+	// Name is the skill's name, which its cart key and page address, and ID its trailguide ID, which installs it.
+	Name, ID string
+	// Title is cut to MaxCartTitleRunes characters, as CartRule's is.
+	Title string
+	// Version is the skill's newest version, or empty for a skill the library curates from another repository.
+	Version string
+	Curated bool
 }
 
 // MaxCartTitleRunes bounds a rule's title as a cart shows it. A library may write a title of any length, up to its whole
@@ -676,6 +690,9 @@ type ResolvedItem struct {
 	Fork, InGroup bool
 	// Rules are a whole group's current rules, which it brings.
 	Rules []CartRule
+	// SkillID is a skill's trailguide ID, which installs it, and SkillVersion its newest version; they're empty for a
+	// group or a rule.
+	SkillID, SkillVersion string
 }
 
 // CartItemState says whether checkout imports a cart's item, or why it leaves it out.

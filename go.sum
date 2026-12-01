@@ -140,6 +140,8 @@ github.com/envoyproxy/go-control-plane v0.10.2-0.20220325020618-49ff273808a1/go.
 github.com/envoyproxy/protoc-gen-validate v0.1.0/go.mod h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c=
 github.com/fabricahq/trailguide v0.9.0 h1:eN/YSzA3slcNADPYZ1lNbYh7jKZ6CGnJJuAcWoSz4IE=
 github.com/fabricahq/trailguide v0.9.0/go.mod h1:ltjlMLoeKh4O5n9cfvNtb46sJs6Bh4+3azJGI2NZDTA=
+github.com/fabricahq/trailguide v0.9.2-0.20261201044132-aaff2d1cd802 h1:qc9xTSY5Qyc3D2mGnqWLQbEKeKjpcRY8YIh+QcL3Y8w=
+github.com/fabricahq/trailguide v0.9.2-0.20261201044132-aaff2d1cd802/go.mod h1:ltjlMLoeKh4O5n9cfvNtb46sJs6Bh4+3azJGI2NZDTA=
 github.com/fatih/color v1.16.0 h1:zmkK9Ngbjj+K0yRhTVONQh1p/HknKYSlNT+vZCzyokM=
 github.com/fatih/color v1.16.0/go.mod h1:fL2Sau1YI5c0pdGEVCbKQbLXB6edEj1ZgiY4NijnWvE=
 github.com/fatih/structtag v1.2.0 h1:/OdNE99OxoI/PqaW/SuSK9uxxT3f/tcSZgon/ssNSx4=

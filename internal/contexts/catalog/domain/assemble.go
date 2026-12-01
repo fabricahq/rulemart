@@ -68,6 +68,9 @@ func Assemble(repo Repository, releases []ReleaseSnapshot, limits ContentLimits,
 		return Library{}, fmt.Errorf("%s: %v", a.latest().Tag, err)
 	}
 	lib.Assets = a.libraryAssets()
+	if lib.Stacks, lib.Skills, err = a.readSkills(); err != nil {
+		return Library{}, err
+	}
 	return lib, nil
 }
 

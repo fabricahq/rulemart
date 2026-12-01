@@ -9,8 +9,8 @@
 <h3 align="center">Agent coding best practices, off the shelf.</h3>
 
 <p align="center">
-  Find the engineering rules other teams wrote for their coding agents, see who publishes them, and add them to your
-  project with one prompt, so your agent follows proven practices from the first line it writes.
+  Find the skills and engineering rules other teams wrote for their coding agents, see who publishes them, and add
+  them to your project with one prompt, so your agent follows proven practices from the first line it writes.
 </p>
 
 <p align="center">
@@ -32,8 +32,10 @@ wrong things, and repeat mistakes you have already corrected in review. [trailgu
 fixes that by giving your agent your team's rules before it writes code. But writing a good set of rules from scratch,
 for every technology you use, is slow work that other teams have already done.
 
-Rulemart is the catalog of those rules. Teams publish their rules as trailguide libraries on GitHub, and Rulemart
-shows each library's rules, who publishes it, and how each rule changed over time.
+Rulemart is the catalog of those skills and rules. Teams publish them as trailguide libraries on GitHub, and Rulemart
+shows each library's skills, grouped into stacks, and its rules, who publishes it, and how each changed over time. A
+skill's page shows what it does, which skills and rules it uses, where a fork came from, and the one command that
+installs it, `trailguide add skill owner/repo:skills/<name>`, which needs trailguide 0.11.0 or later.
 
 | Without Rulemart | With Rulemart |
 | --- | --- |
@@ -52,8 +54,8 @@ terminal to run them yourself. The prompt installs [trailguide](https://trailgui
    **Techs** and **Practices**.
 2. Open a rule to read it, its versions, and what changed between them. Its library's page shows the library's
    groups, every rule, and its releases.
-3. Add what you want to your cart, which needs no account: a single rule, or a rule's whole group. Picking the
-   groups on a library's page adds several at once.
+3. Add what you want to your cart, which needs no account: a skill, a whole stack of skills, a single rule, or a
+   rule's whole group. Picking the groups on a library's Groups tab adds several at once.
 4. Open the cart. Choose for each rule whether it stays in sync with its library or is forked into your project,
    and enter your project's GitHub repository if you like, so the prompt names it. Signed in, pick one of your
    projects instead, each listed with the libraries it uses.

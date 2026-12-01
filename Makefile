@@ -146,10 +146,11 @@ migrate:
 	$(LOCAL_DATABASE_ENV) go run ./cmd/migrate-database
 
 # Ingests the library at URL, such as https://github.com/fabricahq/public-rules, into the local rulemart
-# database as rulemart_worker, or into the one DATABASE_URL or DATABASE_URL_PARAMETER names.
+# database as rulemart_worker, or into the one DATABASE_URL or DATABASE_URL_PARAMETER names. FROM, a Git URL or local
+# repository, fetches the release tags from there instead, to preview releases that aren't on GitHub yet.
 ingest:
 	@test -n "$(URL)" || { echo "usage: make ingest URL=https://github.com/<owner>/<repository>"; exit 2; }
-	$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest '$(URL)'
+	$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest $(if $(FROM),-from '$(FROM)') '$(URL)'
 
 # Runs the worker's scheduled poll once: it checks every library catalog/vetted.yaml lists, and ingests the ones
 # whose release tags changed, through a queue in memory instead of SQS. It writes to the local rulemart database as

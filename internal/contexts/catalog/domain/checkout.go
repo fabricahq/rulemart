@@ -16,6 +16,10 @@ import (
 // rules.include.
 const minTrailGuideVersion = "0.4.0"
 
+// minSkillsVersion is the oldest trailguide whose trailguide add skill installs a library's skill, with the skills it
+// uses.
+const minSkillsVersion = "0.11.0"
+
 // trailGuideInstall is the command trailguide's documentation gives to install it.
 const trailGuideInstall = "curl -fsSL https://trailguide.fabricahq.com/install.sh | sh"
 
@@ -92,6 +96,9 @@ type CheckoutLibrary struct {
 	Rules, Forks []CheckoutRule
 	// RestOfGroups imports the groups of Rules whole instead: the visitor asked to add the rest of their groups too.
 	RestOfGroups bool
+	// Skills are the trailguide IDs of the skills to install, such as skills/build. Only a vetted library's skills
+	// install: trailguide add skill can't pin a library to a reviewed commit.
+	Skills []string
 }
 
 // Checkout is what a cart's checkout imports into its target: one trailguide source per library.
@@ -116,6 +123,8 @@ type checkoutSource struct {
 	// imported whole. Forks are copied into the project's own rules.
 	Groups       []CheckoutGroup
 	Rules, Forks []CheckoutRule
+	// Skills are the IDs of the skills trailguide add skill installs.
+	Skills []string
 }
 
 // FullName returns the library's repository as owner/name.
@@ -203,6 +212,9 @@ func NewCheckout(target CheckoutTarget, libraries []CheckoutLibrary) Checkout {
 		source := checkoutSource{
 			Owner: lib.Owner, Name: lib.Name, Vetted: lib.Vetted, Release: lib.Release, Commit: lib.Commit, Forks: forks,
 		}
+		if lib.Vetted {
+			source.Skills = slices.Compact(slices.Clone(lib.Skills))
+		}
 		for _, g := range lib.Groups {
 			if !source.importsGroup(g.ID) {
 				source.Groups = append(source.Groups, g)
@@ -220,7 +232,7 @@ func NewCheckout(target CheckoutTarget, libraries []CheckoutLibrary) Checkout {
 				source.Rules = append(source.Rules, r)
 			}
 		}
-		if source.selects() || len(source.Forks) > 0 {
+		if source.selects() || len(source.Forks) > 0 || len(source.Skills) > 0 {
 			sources = append(sources, source)
 		}
 	}
@@ -320,7 +332,10 @@ func (c Checkout) Commands() []CommandStep {
 	if len(c.sources) == 0 {
 		return nil
 	}
-	imports := c.commands() + "\n\n# Then " + c.agentsInstruction()
+	imports := c.commands()
+	if c.importsRules() {
+		imports += "\n\n# Then " + c.agentsInstruction()
+	}
 	review := c.reviewStep()
 	if review == "" {
 		return []CommandStep{{Commands: imports}}
@@ -375,15 +390,67 @@ func rulesIndex(directory string) string {
 // told to rewrite a version 1 configuration before any project command runs, since none reads one.
 func (c Checkout) commands() string {
 	root := "# From the root of " + cmp.Or(c.Target.Repository, "your project")
-	rules := strings.Join(slices.Concat(c.sourceBlocks(), c.syncBlocks(), c.forkBlocks(), []string{c.finalBlock()}), "\n\n")
+	var steps []string
+	if skills := c.skillBlock(); skills != "" {
+		steps = append(steps, skills)
+	}
+	if c.importsRules() {
+		rules := strings.Join(slices.Concat(c.sourceBlocks(), c.syncBlocks(), c.forkBlocks(), []string{c.finalBlock()}), "\n\n")
+		if len(steps) > 0 || c.setupBlock() != "" {
+			rules = "# Add your rules\n" + rules
+		}
+		steps = append(steps, rules)
+	}
 	blocks := []string{root}
 	if setup := c.setupBlock(); setup != "" {
-		blocks, rules = append(blocks, setup), "# Add your rules\n"+rules
+		blocks = append(blocks, setup)
 	}
 	if note := c.version1Note(); note != "" {
 		blocks = append(blocks, note)
 	}
-	return strings.Join(append(blocks, rules), "\n\n")
+	return strings.Join(append(blocks, steps...), "\n\n")
+}
+
+// skillBlock returns the commands that install each skill, with the skills it uses, by source, or "" when the checkout
+// installs none.
+func (c Checkout) skillBlock() string {
+	lines := []string{"# Install your skills, with the skills they use"}
+	for _, s := range c.sources {
+		for _, id := range s.Skills {
+			lines = append(lines, SkillInstallCommand(s.FullName(), id))
+		}
+	}
+	if len(lines) == 1 {
+		return ""
+	}
+	return strings.Join(lines, "\n")
+}
+
+// importsRules reports whether the checkout imports or forks any rule, rather than only installing skills.
+func (c Checkout) importsRules() bool { return c.selects() || c.forks() }
+
+// installsSkills reports whether the checkout installs any skill.
+func (c Checkout) installsSkills() bool {
+	return slices.ContainsFunc(c.sources, func(s checkoutSource) bool { return len(s.Skills) > 0 })
+}
+
+// minVersion returns the oldest trailguide that runs the checkout's commands.
+func (c Checkout) minVersion() string {
+	if c.installsSkills() {
+		return minSkillsVersion
+	}
+	return minTrailGuideVersion
+}
+
+// what names what the checkout adds in the prompt: engineering rules, skills, or both.
+func (c Checkout) what() string {
+	switch {
+	case !c.installsSkills():
+		return "engineering rules"
+	case !c.importsRules():
+		return "skills"
+	}
+	return "skills and engineering rules"
 }
 
 // version1Note says, as comments, to rewrite the project's configuration as version 2 when it's version 1, which
@@ -540,18 +607,21 @@ func (c Checkout) Prompt() string {
 	case c.Target.Repository != "":
 		where = "the " + c.Target.Repository + " repository"
 	}
-	cli := "the trailguide CLI (" + minTrailGuideVersion + " or later)"
+	cli := "the trailguide CLI (" + c.minVersion() + " or later)"
 	lines := []string{map[ProjectMode]string{
-		ProjectKnown: "Add these engineering rules to " + where + " with " + cli + ".",
-		ProjectNew: "Set up trailguide (" + minTrailGuideVersion + " or later) in " + where +
-			", which doesn't use it yet, then add these engineering rules.",
-		ProjectUnknown: "Add these engineering rules to " + where + " with " + cli +
+		ProjectKnown: "Add these " + c.what() + " to " + where + " with " + cli + ".",
+		ProjectNew: "Set up trailguide (" + c.minVersion() + " or later) in " + where +
+			", which doesn't use it yet, then add these " + c.what() + ".",
+		ProjectUnknown: "Add these " + c.what() + " to " + where + " with " + cli +
 			". If it has neither a .trailguide/ directory nor a .code-rules/ one, from before Code Rules was renamed " +
 			"trailguide, install the CLI and run trailguide project init first.",
 	}[c.Target.Mode], ""}
 	var unvetted []checkoutSource
 	for _, s := range c.sources {
 		lines = append(lines, "From "+s.FullName()+":")
+		for _, id := range s.Skills {
+			lines = append(lines, "- The skill "+id+", with the skills it uses")
+		}
 		for _, g := range s.Groups {
 			lines = append(lines, "- The whole "+groupPhrase(g)+", including rules the library adds to it later")
 		}
@@ -569,9 +639,18 @@ func (c Checkout) Prompt() string {
 	if len(unvetted) > 0 {
 		lines = append(lines, unvettedReview(unvetted)...)
 	}
-	lines = append(lines, "Run:", c.commands(), "",
-		"Then "+c.agentsInstruction()+". The rules move to newer versions only when someone runs trailguide project update "+
-			"and confirms.")
+	moving := "rules"
+	switch {
+	case !c.importsRules():
+		moving = "skills"
+	case c.installsSkills():
+		moving = "skills and rules"
+	}
+	then := "The " + moving + " move to newer versions only when someone runs trailguide project update and confirms."
+	if c.importsRules() {
+		then = "Then " + c.agentsInstruction() + ". " + then
+	}
+	lines = append(lines, "Run:", c.commands(), "", then)
 	return strings.Join(lines, "\n")
 }
 

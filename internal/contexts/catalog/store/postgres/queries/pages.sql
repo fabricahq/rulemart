@@ -39,7 +39,8 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
        latest.number AS latest_release, latest.tagged_at AS latest_tagged_at, current.rule_count, current.group_count,
        (l.host || ':' || l.host_repository_id = ANY (@vetted::text[]))::boolean AS vetted,
        coalesce(listing.github_login, '')::text AS added_by, coalesce(listing.created_at, l.created_at)::timestamptz AS added_at,
-       moves.layout_releases, moves.layouts
+       moves.layout_releases, moves.layouts,
+       (SELECT count(*) FROM skills sk WHERE sk.library_id = l.id) AS skill_count
 FROM libraries l
 LEFT JOIN LATERAL (
     SELECT a.github_login, s.created_at

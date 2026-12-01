@@ -25,6 +25,8 @@ const (
 	CartGroup CartItemKind = "group"
 	// CartRule holds one rule.
 	CartRule CartItemKind = "rule"
+	// CartSkill holds one skill, which installs with the skills it uses.
+	CartSkill CartItemKind = "skill"
 )
 
 // CartItem names what a cart holds: a library, by its owner and name, and of it a group or a rule, by its ID.
@@ -51,11 +53,17 @@ func (i CartItem) Group() string {
 // no GitHub owner has a colon in its name.
 const groupKeyPrefix = "group::"
 
+// skillKeyPrefix starts the key of a skill, which, like a group's, no rule's key does.
+const skillKeyPrefix = "skill::"
+
 // Key returns the item as the browser's cart keeps it, as the prototype does: owner/name::techs/go/return-errors for
 // a rule, and group::owner/name::techs/go for a whole group.
 func (i CartItem) Key() string {
-	if i.Kind == CartGroup {
+	switch i.Kind {
+	case CartGroup:
 		return groupKeyPrefix + i.FullName() + "::" + i.Path
+	case CartSkill:
+		return skillKeyPrefix + i.FullName() + "::" + i.Path
 	}
 	return i.FullName() + "::" + i.Path
 }
@@ -67,6 +75,9 @@ var ErrNotCartItem = errors.New("not a cart item")
 // matches them without regard to case.
 var idPart = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
+// skillName matches a skill's name as trailguide installs it, which its page addresses.
+var skillName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
 // ParseCartKey returns the item key names, as Key writes it. It fails with ErrNotCartItem when key names no item,
 // such as text no library or ID can hold, or a key longer than MaxCartKeyLength, without checking that the item
 // exists.
@@ -75,6 +86,8 @@ func ParseCartKey(key string) (CartItem, error) {
 	rest := key
 	if strings.HasPrefix(key, groupKeyPrefix) {
 		item.Kind, rest = CartGroup, strings.TrimPrefix(key, groupKeyPrefix)
+	} else if strings.HasPrefix(key, skillKeyPrefix) {
+		item.Kind, rest = CartSkill, strings.TrimPrefix(key, skillKeyPrefix)
 	}
 	library, path, ok := strings.Cut(rest, "::")
 	owner, name, named := strings.Cut(library, "/")
@@ -89,6 +102,9 @@ func ParseCartKey(key string) (CartItem, error) {
 // validCartPath reports whether path can be the ID of an item of kind: a group's two parts, or a rule's three or
 // more, as trailguide lays them out.
 func validCartPath(kind CartItemKind, path string) bool {
+	if kind == CartSkill {
+		return skillName.MatchString(path)
+	}
 	parts := strings.Split(path, "/")
 	if (kind == CartGroup && len(parts) != 2) || (kind == CartRule && len(parts) < 3) {
 		return false

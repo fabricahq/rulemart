@@ -39,8 +39,9 @@ type libraryView struct {
 	license, licenseFile, licenseURL string
 	// latestHref leads to the latest release on the Library releases tab.
 	latestTag, latestHref, updated string
-	// groups counts the groups that hold current rules, rules the current rules, and releases the releases.
-	groups, rules, releases int
+	// groups counts the groups that hold current rules, rules the current rules, releases the releases, and skills
+	// the skills the latest release publishes.
+	groups, rules, releases, skills int
 	// addedBy is the login of the account whose listing named the library, or empty for a library Rulemart vetted
 	// without one, and addedOn when the library came to Rulemart.
 	addedBy, addedOn string
@@ -50,6 +51,36 @@ type libraryView struct {
 
 // fullName returns the library's repository as owner/name.
 func (l libraryView) fullName() string { return l.owner + "/" + l.name }
+
+// groupsHref is the library's Groups tab: its page, unless it publishes skills, whose tab its page shows first.
+func (l libraryView) groupsHref() string {
+	if l.skills > 0 {
+		return l.href + "?tab=" + string(groupsTab)
+	}
+	return l.href
+}
+
+// groupsBackHref leads back to the library's Groups tab with selection ticked: a selection opens the Groups tab, so
+// without one the link names the tab.
+func groupsBackHref(l libraryView, selection groupSelection) string {
+	if len(selection) == 0 {
+		return l.groupsHref()
+	}
+	return l.href + selection.query()
+}
+
+// libraryTabs are the tabs of a library's pages, with current on: Skills first when it publishes any.
+func libraryTabs(l libraryView, current libraryTab) []tab {
+	var tabs []tab
+	if l.skills > 0 {
+		tabs = append(tabs, tab{name: "Skills", href: l.href, count: l.skills, on: current == skillsTab})
+	}
+	return append(tabs,
+		tab{name: "Groups", href: l.groupsHref(), count: l.groups, on: current == groupsTab},
+		tab{name: "All rules", href: l.href + "?tab=rules", count: l.rules, on: current == rulesTab},
+		tab{name: "Library releases", href: releasesHref(l), count: l.releases, on: current == releasesTab},
+	)
+}
 
 // fileAtVersionURL returns the library file at library path file on GitHub at library release n, where that release
 // keeps it.
@@ -113,7 +144,7 @@ func newLibraryView(lib views.Library) libraryView {
 		avatar: lib.OwnerAvatarURL, githubURL: domain.RepositoryURL(lib.FullName()),
 		latestTag: domain.ReleaseTag(lib.LatestRelease), updated: date(lib.LatestTaggedAt),
 		license: lib.LicenseExpression, licenseFile: lib.LicenseFile,
-		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
+		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, skills: lib.Skills, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
 		layouts: lib.Layouts,
 	}
 	v.latestHref = releaseHref(v, lib.LatestRelease)

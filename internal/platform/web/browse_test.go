@@ -366,7 +366,7 @@ func TestHeaderMarksALinkCurrentOnlyOnItsOwnPages(t *testing.T) {
 // without JavaScript, and menus.js closes it on Escape.
 func TestHeaderMenuOpensTheSectionsAndMarksTheCurrentOne(t *testing.T) {
 	handler := newSite(t, newBrowsingCatalog())
-	sections := []string{"Techs /browse/techs", "Practices /browse/practices", "Libraries /libraries", "FAQ /faq"}
+	sections := []string{"Skills /skills", "Techs /browse/techs", "Practices /browse/practices", "Libraries /libraries", "FAQ /faq"}
 
 	for path, current := range map[string]string{
 		"/libraries": "/libraries", library: "", "/browse/techs": "/browse/techs", "/browse/techs/other": "/browse/techs",
@@ -410,7 +410,7 @@ func TestHeaderMenuOpensTheSectionsAndMarksTheCurrentOne(t *testing.T) {
 func TestHeaderMenuComesBetweenTheLinksAndTheSearchIconInFocusOrder(t *testing.T) {
 	site := newAccountsSite(t, nil)
 	token := site.accounts.signedIn(t, octocat)
-	sections := []string{"Techs", "Practices", "Libraries", "FAQ"}
+	sections := []string{"Skills", "Techs", "Practices", "Libraries", "FAQ"}
 	start := slices.Concat([]string{"Fabrica", "Rulemart home", "Search rules"}, sections, []string{"Menu"}, sections, []string{"Search rules", "Cart"})
 
 	for name, test := range map[string]struct {

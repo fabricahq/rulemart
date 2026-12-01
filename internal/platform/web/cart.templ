@@ -312,9 +312,9 @@ templ checkIcon(class string) {
 // the three numbered cards: what you're adding, where it goes, and the finished prompt and commands. Without
 // JavaScript, the page says the cart needs it. projects is what Where it goes offers.
 templ cartPage(c chrome, projects projectsView) {
-	@layout(c, head{title: "Cart · Rulemart", description: "The rules you picked on Rulemart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}) {
+	@layout(c, head{title: "Cart · Rulemart", description: "The skills and rules you picked on Rulemart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}) {
 		<noscript>
-			@cartEmptyFrame("Your cart needs JavaScript", "Your cart lives in your browser, which keeps the rules you add until you check out. Turn on JavaScript to add rules and check out.")
+			@cartEmptyFrame("Your cart needs JavaScript", "Your cart lives in your browser, which keeps the skills and rules you add until you check out. Turn on JavaScript to add them and check out.")
 		</noscript>
 		<div data-needs-script data-cart-page data-cart-checkout={ checkoutHref }>
 			<div data-cart-empty hidden>

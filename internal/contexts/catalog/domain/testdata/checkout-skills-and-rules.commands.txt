@@ -1,0 +1,20 @@
+# From the root of your project
+
+# Only if it doesn't use trailguide yet
+curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
+trailguide project init
+
+# If the project uses trailguide already and its config.yaml has schemaVersion: 1,
+# rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
+
+# Install your skills, with the skills they use
+trailguide add skill fabricahq/public-library:skills/build
+
+# Add your rules
+trailguide project add source fabrica \
+  --repository https://github.com/fabricahq/public-library.git \
+  --rules 'techs/go/*'
+
+trailguide project sync
+
+# Then make sure AGENTS.md tells agents to read .trailguide/_managed/generated/RULES.md, or .code-rules/generated/RULES.md if the project keeps its files in .code-rules/

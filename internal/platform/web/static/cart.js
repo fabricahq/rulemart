@@ -24,9 +24,11 @@
   const PART = '[A-Za-z0-9][A-Za-z0-9._-]*';
   const RULE_KEY = new RegExp(`^${NAME}/${NAME}::${PART}(?:/${PART}){2,}$`);
   const GROUP_KEY = new RegExp(`^group::${NAME}/${NAME}::${PART}/${PART}$`);
+  // A skill's key: skill::, its library, then its name, as the server's ParseCartKey reads it.
+  const SKILL_KEY = new RegExp(`^skill::${NAME}/${NAME}::${PART}$`);
 
   /** Report whether key is one the cart can hold. */
-  const validKey = (key) => typeof key === 'string' && key.length <= MAX_KEY && (RULE_KEY.test(key) || GROUP_KEY.test(key));
+  const validKey = (key) => typeof key === 'string' && key.length <= MAX_KEY && (RULE_KEY.test(key) || GROUP_KEY.test(key) || SKILL_KEY.test(key));
 
   /** Report whether keys a and b name one item: the server finds libraries, groups, and rules without regard to case,
    * so keys that differ only in case name the same one. */
@@ -91,7 +93,7 @@
   let state = load();
 
   /** Return the library, as owner/name, of the item key names. */
-  const libraryOf = (key) => key.replace(/^group::/, '').split('::')[0];
+  const libraryOf = (key) => key.replace(/^(group|skill)::/, '').split('::')[0];
 
   /** Drop the choices for what the cart no longer holds: forks of rules it doesn't hold, and choices for libraries it
    * holds no item of. */
@@ -120,7 +122,7 @@
 
   /** Return the key of the whole group of the rule key names, or '' for a group's key. */
   function groupKeyOf(key) {
-    if (key.startsWith('group::')) return '';
+    if (key.startsWith('group::') || key.startsWith('skill::')) return '';
     const [library, path] = key.split('::');
     return `group::${library}::${path.split('/').slice(0, 2).join('/')}`;
   }
@@ -219,7 +221,18 @@
    * In cart, Checkout, and Remove, which names the group when the cart holds the rule's group, which brings the rule
    * whether the cart holds the rule too or not. */
   function paintControls() {
-    for (const control of document.querySelectorAll('[data-cart-control]')) {
+    for (const control of document.querySelectorAll('[data-cart-control][data-cart-skills]')) {
+      // Skills: Add, or once the cart holds every one of them, In cart, Checkout, and Remove, which removes them all.
+      const keys = control.dataset.cartSkills.split(' ').filter(Boolean);
+      const held = keys.length > 0 && keys.every(inCart);
+      control.querySelector('[data-cart-add-skills]').hidden = held;
+      const box = control.querySelector('[data-cart-held]');
+      box.hidden = !held;
+      const removeButton = box.querySelector('[data-cart-remove]');
+      removeButton.textContent = keys.length > 1 ? 'Remove these skills from cart' : 'Remove from cart';
+      removeButton.dataset.keys = keys.join(' ');
+    }
+    for (const control of document.querySelectorAll('[data-cart-control]:not([data-cart-skills])')) {
       const { cartRule: rule, cartGroup: group, cartGroupName: groupName } = control.dataset;
       const held = inCart(group) ? group : inCart(rule) ? rule : '';
       const asGroup = !!rule && held === group;
@@ -342,7 +355,7 @@
 
   document.addEventListener('click', (event) => {
     const target = event.target.closest(
-      '[data-cart-open], [data-cart-pick], [data-cart-confirm], [data-cart-close], [data-cart-remove], [data-cart-add-group], [data-cart-groups-add], [data-cart-groups-all], [data-cart-groups-clear]',
+      '[data-cart-open], [data-cart-pick], [data-cart-confirm], [data-cart-close], [data-cart-remove], [data-cart-add-group], [data-cart-add-skills], [data-cart-groups-add], [data-cart-groups-all], [data-cart-groups-clear], [data-copy]',
     );
     if (!target) return;
     const control = target.closest('[data-cart-control]');
@@ -374,10 +387,25 @@
           focusCheckout(control);
         }
       });
+    } else if (target.matches('[data-cart-add-skills]')) {
+      const keys = control.dataset.cartSkills.split(' ').filter(Boolean);
+      if (add(keys)) {
+        toast(keys.length > 1 ? `Added ${count(keys.length, 'skill', 'skills')} to cart` : 'Added to cart');
+        focusCheckout(control);
+      }
+    } else if (target.matches('[data-copy]')) {
+      // A command box's Copy: copies the commands it shows.
+      const text = document.getElementById(target.dataset.copy)?.textContent ?? '';
+      navigator.clipboard?.writeText(text).then(() => toast('Copied'), () => toast('Copy failed: select the text instead'));
     } else if (target.matches('[data-cart-remove]')) {
-      remove(target.dataset.key);
+      if (target.dataset.keys) {
+        state.cart = state.cart.filter((held) => !target.dataset.keys.split(' ').some((key) => sameKey(held, key)));
+        save();
+      } else {
+        remove(target.dataset.key);
+      }
       toast('Removed from cart');
-      control.querySelector('[data-cart-open], [data-cart-add-group]')?.focus();
+      control.querySelector('[data-cart-open], [data-cart-add-group], [data-cart-add-skills]')?.focus();
     } else if (target.matches('[data-cart-groups-add]')) {
       const panel = target.closest('[data-cart-groups]');
       const picked = picksOf(panel).filter((box) => box.checked);

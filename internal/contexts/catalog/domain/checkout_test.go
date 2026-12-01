@@ -323,3 +323,29 @@ func TestCheckoutNeverWritesASourceNameTrailGuideWouldNotTake(t *testing.T) {
 		}
 	}
 }
+
+// A new project's cart of skills alone installs each with trailguide add skill, and asks for a trailguide that has it.
+func TestCheckoutInstallsSkillsAlone(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectNew, Repository: "acme/api"}, []CheckoutLibrary{
+		{Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 15, Skills: []string{"skills/build", "skills/verify"}},
+	})
+
+	assertCheckout(t, "skills-only", checkout)
+}
+
+// Skills install before rules, and an unvetted library's skills are left out, since trailguide add skill can't pin a
+// reviewed commit.
+func TestCheckoutInstallsSkillsBeforeRulesAndOnlyFromVettedLibraries(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{
+		{
+			Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 15,
+			Groups: []CheckoutGroup{goGroup}, Skills: []string{"skills/build"},
+		},
+		{Owner: "stranger", Name: "skills", Release: 2, Commit: strings.Repeat("2", 40), Skills: []string{"skills/sneaky"}},
+	})
+
+	assertCheckout(t, "skills-and-rules", checkout)
+	if strings.Contains(checkout.Prompt(), "sneaky") {
+		t.Errorf("the prompt installs an unvetted library's skill:\n%s", checkout.Prompt())
+	}
+}

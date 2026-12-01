@@ -112,11 +112,7 @@ templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside 
 					}
 				</div>
 			</div>
-			@tabs([]tab{
-				{name: "Groups", href: lib.href, count: lib.groups, on: current == groupsTab},
-				{name: "All rules", href: lib.href + "?tab=rules", count: lib.rules, on: current == rulesTab},
-				{name: "Library releases", href: releasesHref(lib), count: lib.releases, on: current == releasesTab},
-			})
+			@tabs(libraryTabs(lib, current))
 			if aside != nil {
 				<div class="grid grid-cols-[minmax(0,1fr)_300px] gap-9 max-wide:grid-cols-1">
 					<div class="min-w-0">
@@ -219,7 +215,7 @@ templ libraryGroupPage(c chrome, lib libraryView, g groupView, selection groupSe
 							@ruleRow(r)
 						}
 					}
-					<a class="mt-6 inline-block text-[13px] text-muted hover:text-ink" href={ templ.SafeURL(lib.href + selection.query()) }>← Back to all groups in { lib.fullName() }</a>
+					<a class="mt-6 inline-block text-[13px] text-muted hover:text-ink" href={ templ.SafeURL(groupsBackHref(lib, selection)) }>← Back to all groups in { lib.fullName() }</a>
 				</div>
 				<aside class="grid content-start">
 					<div class="rounded-panel border border-border bg-paper p-[18px] wide:sticky wide:top-[84px]">

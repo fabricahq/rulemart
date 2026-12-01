@@ -23,6 +23,8 @@ type homeView struct {
 	techs, practices []groupSummaryView
 	// libraries are the first vetted libraries, in owner and name order.
 	libraries []libraryCard
+	// skills are the skills the home page features: libraries' own skills, recommended and required ones first.
+	skills []featuredSkill
 	// listHref is where List your library leads: the page that lists a library, signing in first when the visitor
 	// isn't, or how to get a library vetted when listing isn't available.
 	listHref string
@@ -55,8 +57,14 @@ func (s *server) home(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
+	skills, err := s.catalog.AllSkills(r.Context(), false)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
 	cards := newLibraryCards(page.Libraries, false)
 	view := newHomeView(cards, newGroupIndexView(page.Groups, false, s.assets.iconURL), s.listYourLibraryHref(r))
+	view.skills = featuredSkills(skills)
 	s.render(w, r, http.StatusOK, homePage(s.pageChrome("/"), view))
 }
 

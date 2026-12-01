@@ -20,7 +20,7 @@ templ homePage(c chrome, v homeView) {
 				<br class="max-narrow:hidden"/>
 				off the shelf
 			</h1>
-			<p class="mx-auto max-w-[50rem] text-[18px] text-balance text-muted">No need to reinvent the wheel. Pick proven rules from other teams and add them straight to your codebase.</p>
+			<p class="mx-auto max-w-[50rem] text-[18px] text-balance text-muted">No need to reinvent the wheel. Pick proven skills and rules from other teams and add them straight to your codebase.</p>
 			@bigSearch("home-search")
 			if len(v.popular) > 0 {
 				<div class="mt-[14px] flex flex-wrap items-center justify-center gap-2 text-[13px] text-faint">
@@ -33,6 +33,27 @@ templ homePage(c chrome, v homeView) {
 				</div>
 			}
 		</section>
+		if len(v.skills) > 0 {
+			<section class="border-t border-border-subtle py-11">
+				<div class="wrap">
+					@bandHeading("Skills", skillsHref, "Browse all skills →", "")
+					<div class="grid grid-cols-4 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
+						for _, sk := range v.skills {
+							<a class="flex min-w-0 flex-col gap-1 rounded-card border border-border bg-paper px-[18px] py-4 text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(sk.href) }>
+								<span class="text-[15px] font-semibold">{ sk.title }</span>
+								<span class="line-clamp-3 text-[12.5px] text-muted">{ sk.description }</span>
+								<span class="mt-auto pt-1.5 text-[12px] text-faint">
+									{ sk.library }
+									if sk.stack != "" {
+										· { sk.stack } stack
+									}
+								</span>
+							</a>
+						}
+					</div>
+				</div>
+			</section>
+		}
 		if !v.empty() {
 			<section class="border-t border-border-subtle py-11">
 				<div class="wrap">

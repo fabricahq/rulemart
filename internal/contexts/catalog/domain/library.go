@@ -18,6 +18,10 @@ type Library struct {
 	Groups []Group
 	// Rules are every rule the releases published, in path order.
 	Rules []Rule
+	// Stacks are the stacks of the latest release's skills, in name order, and Skills its skills, own and curated, in
+	// name order. Both are empty for a release before library schema version 3.
+	Stacks []Stack
+	Skills []Skill
 	// Assets are the supporting files of the current rules, their own and the shared ones they link to, each once, in
 	// path order.
 	Assets []Asset

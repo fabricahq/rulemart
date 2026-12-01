@@ -140,3 +140,53 @@ func (q *Queries) ListCartRules(ctx context.Context, arg ListCartRulesParams) ([
 	}
 	return items, nil
 }
+
+const listCartSkills = `-- name: ListCartSkills :many
+SELECT s.library_id, s.name, s.skill_id, left(s.title, $1::integer) AS title, s.version, s.curated
+FROM skills s
+WHERE s.library_id = ANY ($2::bigint[])
+ORDER BY s.library_id, s.name
+`
+
+type ListCartSkillsParams struct {
+	TitleRunes int32
+	LibraryIds []int64
+}
+
+type ListCartSkillsRow struct {
+	LibraryID int64
+	Name      string
+	SkillID   string
+	Title     string
+	Version   string
+	Curated   bool
+}
+
+// ListCartSkills returns the skills of the libraries library_ids, with at most title_runes characters of each title,
+// since a library may write one of any length, in order of library, then name.
+func (q *Queries) ListCartSkills(ctx context.Context, arg ListCartSkillsParams) ([]ListCartSkillsRow, error) {
+	rows, err := q.db.Query(ctx, listCartSkills, arg.TitleRunes, arg.LibraryIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListCartSkillsRow
+	for rows.Next() {
+		var i ListCartSkillsRow
+		if err := rows.Scan(
+			&i.LibraryID,
+			&i.Name,
+			&i.SkillID,
+			&i.Title,
+			&i.Version,
+			&i.Curated,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

@@ -1,0 +1,474 @@
+// The skill pages: the skills across libraries, a library's Skills tab, a stack's page, and a skill's page, with the
+// command that installs a skill and the cart control that adds it.
+
+package web
+
+import (
+	"cmp"
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+
+	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+)
+
+const (
+	// skillsHref lists the skills across libraries.
+	skillsHref = "/skills"
+	// skillsTab is a library's Skills tab, its page's first tab when it publishes skills.
+	skillsTab libraryTab = "skills"
+	// skillPattern and stackPattern are the routes of a skill's and a stack's page. A group's ID starts with techs or
+	// practices, so neither takes a library group's or a rule's page.
+	skillPattern = "GET /{owner}/{repo}/skills/{skill}"
+	stackPattern = "GET /{owner}/{repo}/stacks/{stack}"
+	// skillDocs explains skills and how trailguide installs them.
+	skillDocs = trailGuideURL + "/concepts/skill/"
+)
+
+// skillHref is the path of the page of the skill named name in the library whose page is library.
+func skillHref(library, name string) string { return library + "/skills/" + url.PathEscape(name) }
+
+// stackHref is the path of the page of the stack named name in the library whose page is library.
+func stackHref(library, name string) string { return library + "/stacks/" + url.PathEscape(name) }
+
+// skillView is a skill as its page, and its row in a list, shows it.
+type skillView struct {
+	library                     libraryView
+	name, id, title, href       string
+	description, level, version string
+	// kind is the skill's trailguide-skill-type, playbook or review, or empty.
+	kind string
+	// stack is the skill's stack, or nil for a standalone or curated skill.
+	stack *stackRef
+	// fork is the skill a forked skill came from, and upstream where a curated skill is; nil otherwise.
+	fork, upstream *originView
+	// html is the README rendered, and markdown the SKILL.md projects install.
+	html, markdown string
+	// sourceURL and builtURL are the skill's folders on GitHub at the latest release; empty for a curated skill.
+	sourceURL, builtURL string
+	// install is the command that installs the skill, and cartKey its key in the cart.
+	install, cartKey string
+	uses, usedBy     []skillLink
+	rules            []skillRuleLink
+	history          []skillVersionView
+}
+
+// isCurated reports whether the library curates the skill from another repository.
+func (s skillView) isCurated() bool { return s.upstream != nil }
+
+// levelText says what the skill's level means for a project that uses its library.
+func (s skillView) levelText() string {
+	switch s.level {
+	case domain.LevelRequired:
+		return "Required: every project that uses the library installs it."
+	case domain.LevelRecommended:
+		return "Recommended: projects that take the library's recommended skills install it."
+	case domain.LevelDependency:
+		return "Installs with the skills that use it."
+	}
+	return "Offered: install it when you want it."
+}
+
+// summary is the skill's description for search results, cut to maxSummary.
+func (s skillView) summary() string {
+	text := s.description
+	if text == "" {
+		text = s.title + ", a skill in " + s.library.fullName() + " on Rulemart."
+	}
+	if len(text) > maxSummary {
+		text = strings.TrimSpace(text[:maxSummary-1]) + "…"
+	}
+	return text
+}
+
+// stackRef is a skill's stack: its title and page.
+type stackRef struct{ name, title, href string }
+
+// originView is a skill in another repository: the source the library names it by, its ID there, its repository on
+// GitHub, the commit or ref the library takes it at, shortened when it's a commit, where to see it, and for a fork,
+// why the library changed it.
+type originView struct {
+	source, id, repository, ref, url, reason string
+}
+
+// skillLink is another skill a skill page names: one it uses, or one that uses it. href is its page on Rulemart, and
+// external where it is on GitHub, for a curated one.
+type skillLink struct {
+	title, name, href, external string
+	curated                     bool
+}
+
+// skillRuleLink is a rule a skill applies: its ID, its title, empty when the library has no such current rule, and
+// its page, empty then too.
+type skillRuleLink struct{ id, title, href string }
+
+// skillVersionView is one version of a skill, newest first, with the release that published it.
+type skillVersionView struct {
+	version, change, tag, tagHref string
+	summaries                     []string
+}
+
+// stackView is a stack's page and its card: the stack, its README, and its skills.
+type stackView struct {
+	library             libraryView
+	name, title, href   string
+	summary, html       string
+	skills              []skillView
+	cartKeys            []string
+	sourceURL, commands string
+}
+
+// librarySkillsView is a library's Skills tab: its stacks, its own skills outside them, and the skills it curates.
+type librarySkillsView struct {
+	library    libraryView
+	stacks     []stackView
+	standalone []skillView
+	curated    []skillView
+}
+
+// newLibrarySkillsView describes the skills page shows of lib.
+func newLibrarySkillsView(lib libraryView, page views.LibrarySkills) librarySkillsView {
+	v := librarySkillsView{library: lib}
+	for _, st := range page.Stacks {
+		v.stacks = append(v.stacks, newStackView(lib, page, st))
+	}
+	for _, s := range page.Standalone() {
+		v.standalone = append(v.standalone, newSkillView(lib, page, s))
+	}
+	for _, s := range page.Curated() {
+		v.curated = append(v.curated, newSkillView(lib, page, s))
+	}
+	return v
+}
+
+// newStackView describes the stack st of the library page shows.
+func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) stackView {
+	v := stackView{
+		library: lib, name: st.Name, title: st.Title, href: stackHref(lib.href, st.Name), summary: st.Summary, html: st.HTML,
+		sourceURL: domain.TreeURL(lib.fullName(), lib.latestTag) + "/skills/src/stacks/" + domain.EscapePath(st.Name),
+	}
+	var commands []string
+	for _, s := range page.StackSkills(st.Name) {
+		skill := newSkillView(lib, page, s)
+		v.skills = append(v.skills, skill)
+		v.cartKeys = append(v.cartKeys, skill.cartKey)
+		commands = append(commands, skill.install)
+	}
+	v.commands = strings.Join(commands, "\n")
+	return v
+}
+
+// newSkillView describes the skill s of the library page shows.
+func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) skillView {
+	v := skillView{
+		library: lib, name: s.Name, id: s.ID, title: s.Title, href: skillHref(lib.href, s.Name),
+		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: s.HTML, markdown: s.Markdown,
+		install: domain.SkillInstallCommand(lib.fullName(), s.ID), cartKey: domain.SkillCartKey(lib.fullName(), s.Name),
+	}
+	if s.Stack != "" {
+		title := s.Stack
+		if st, ok := page.Stack(s.Stack); ok {
+			title = st.Title
+		}
+		v.stack = &stackRef{name: s.Stack, title: title, href: stackHref(lib.href, s.Stack)}
+	}
+	if s.SourcePath != "" {
+		tree := domain.TreeURL(lib.fullName(), lib.latestTag) + "/"
+		v.sourceURL, v.builtURL = tree+domain.EscapePath(s.SourcePath), tree+domain.EscapePath(s.BuiltPath)
+	}
+	if s.Fork != nil {
+		v.fork = newOriginView(*s.Fork)
+	}
+	if s.Upstream != nil {
+		v.upstream = newOriginView(*s.Upstream)
+	}
+	for _, id := range s.Uses {
+		v.uses = append(v.uses, newSkillLink(lib, page, id))
+	}
+	for _, user := range page.UsedBy(s.ID) {
+		v.usedBy = append(v.usedBy, newSkillLink(lib, page, user.ID))
+	}
+	for _, id := range s.Rules {
+		link := skillRuleLink{id: id}
+		if title, ok := page.RuleTitles[id]; ok {
+			link.title, link.href = title, ruleHref(lib.href, id)
+		}
+		v.rules = append(v.rules, link)
+	}
+	for _, h := range s.History {
+		tag := domain.ReleaseTag(h.Release)
+		v.history = append(v.history, skillVersionView{
+			version: h.Version, change: h.Change, tag: tag, tagHref: releaseHref(lib, h.Release), summaries: h.Summaries,
+		})
+	}
+	return v
+}
+
+// newSkillLink describes the skill with ID id, which a skill of the library page shows uses or is used by: the
+// library's own or curated skill when it publishes one with that ID, or else the ID alone.
+func newSkillLink(lib libraryView, page views.LibrarySkills, id string) skillLink {
+	s, ok := page.SkillByID(id)
+	if !ok {
+		return skillLink{title: id, name: id}
+	}
+	link := skillLink{title: s.Title, name: s.Name, href: skillHref(lib.href, s.Name), curated: s.IsCurated()}
+	if s.Upstream != nil {
+		link.external = newOriginView(*s.Upstream).url
+	}
+	return link
+}
+
+// newOriginView describes the skill in another repository that o names.
+func newOriginView(o domain.SkillOrigin) *originView {
+	v := &originView{source: o.Source, id: o.ID, repository: o.Repository, ref: shortRef(o.Ref), reason: o.Reason}
+	if repo, ok := gitHubRepository(o.Repository); ok {
+		ref := cmp.Or(o.Ref, "HEAD")
+		v.url = domain.RepositoryURL(repo) + "/tree/" + domain.EscapePath(ref) + "/" + domain.EscapePath(o.ID)
+	}
+	return v
+}
+
+// repositoryName returns the origin's repository as owner/name on GitHub, or as written.
+func (o originView) repositoryName() string {
+	if repo, ok := gitHubRepository(o.repository); ok {
+		return repo
+	}
+	return o.repository
+}
+
+// gitHubRepository returns the owner/name of a repository URL on GitHub, such as https://github.com/cursor/plugins.git,
+// or false for one elsewhere.
+func gitHubRepository(repository string) (string, bool) {
+	rest, ok := strings.CutPrefix(repository, "https://github.com/")
+	if !ok {
+		return "", false
+	}
+	rest = strings.TrimSuffix(strings.TrimSuffix(rest, "/"), ".git")
+	if owner, name, ok := strings.Cut(rest, "/"); ok && owner != "" && name != "" && !strings.Contains(name, "/") {
+		return rest, true
+	}
+	return "", false
+}
+
+// shortRef returns a commit ID shortened to 12 characters, as trailguide prints it, or another ref as it is.
+func shortRef(ref string) string {
+	if len(ref) == 40 && strings.Trim(ref, "0123456789abcdef") == "" {
+		return ref[:12]
+	}
+	return ref
+}
+
+// skillLibraryView is one library's skills in the list across libraries: its stacks with their skills, then its own
+// skills outside them, then the ones it curates.
+type skillLibraryView struct {
+	href, owner, name, avatar string
+	vetted                    bool
+	stacks                    []skillStackGroup
+	standalone, curated       []skillCardView
+	count                     int
+}
+
+// skillStackGroup is a stack and its skills in the list across libraries.
+type skillStackGroup struct {
+	title, href string
+	skills      []skillCardView
+}
+
+// skillCardView is a skill in the list across libraries.
+type skillCardView struct {
+	title, name, href, description, level, version string
+	forkedFrom, curatedFrom                        string
+}
+
+// newSkillLibraries groups cards, in their order, by library and then stack.
+func newSkillLibraries(cards []views.SkillCard) []skillLibraryView {
+	var libraries []skillLibraryView
+	for _, c := range cards {
+		href := libraryHref(c.Library.Owner, c.Library.Name)
+		if len(libraries) == 0 || libraries[len(libraries)-1].href != href {
+			libraries = append(libraries, skillLibraryView{
+				href: href, owner: c.Library.Owner, name: c.Library.Name, avatar: c.Library.OwnerAvatarURL, vetted: c.Vetted,
+			})
+		}
+		lib := &libraries[len(libraries)-1]
+		lib.count++
+		s := c.Skill
+		card := skillCardView{
+			title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: s.Description, level: s.Level,
+			version: s.Version,
+		}
+		if s.Fork != nil {
+			card.forkedFrom = s.Fork.Source
+		}
+		switch {
+		case s.Upstream != nil:
+			card.curatedFrom = s.Upstream.Source
+			lib.curated = append(lib.curated, card)
+		case s.Stack != "":
+			stackLink := stackHref(href, s.Stack)
+			i := slices.IndexFunc(lib.stacks, func(g skillStackGroup) bool { return g.href == stackLink })
+			if i < 0 {
+				i = len(lib.stacks)
+				lib.stacks = append(lib.stacks, skillStackGroup{title: cmp.Or(c.StackTitle, s.Stack), href: stackLink})
+			}
+			lib.stacks[i].skills = append(lib.stacks[i].skills, card)
+		default:
+			lib.standalone = append(lib.standalone, card)
+		}
+	}
+	for i := range libraries {
+		slices.SortStableFunc(libraries[i].curated, func(x, y skillCardView) int {
+			return boolOrder(x.level == domain.LevelDependency) - boolOrder(y.level == domain.LevelDependency)
+		})
+	}
+	return libraries
+}
+
+func boolOrder(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// skills lists the skills of the vetted libraries, and of listed ones too when the address asks, by library and stack.
+func (s *server) skills(w http.ResponseWriter, r *http.Request) {
+	choices, ok := s.listChoices(w, r, domain.LibraryListPage, skillsHref)
+	if !ok {
+		return
+	}
+	cards, err := s.catalog.AllSkills(r.Context(), choices.Unvetted)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	s.render(w, r, http.StatusOK, skillsPage(s.pageChrome(skillsHref), newSkillLibraries(cards), choices.Unvetted))
+}
+
+// librarySkills shows a library's Skills tab, and reports false when it publishes no skills, so its page shows its
+// groups instead.
+func (s *server) librarySkills(w http.ResponseWriter, r *http.Request, owner, name string, asked bool) bool {
+	page, err := s.catalog.LibrarySkills(r.Context(), owner, name)
+	if !s.found(w, r, page.Library, "", err) {
+		return true
+	}
+	if len(page.Skills) == 0 && !asked {
+		return false
+	}
+	view := newLibraryView(page.Library)
+	s.render(w, r, http.StatusOK, librarySkillsPage(s.pageChrome(view.href), newLibrarySkillsView(view, page)))
+	return true
+}
+
+// skill shows a skill's page: its README, or its SKILL.md or versions when the tab parameter names them.
+func (s *server) skill(w http.ResponseWriter, r *http.Request) {
+	page, ok := s.skillsOf(w, r)
+	if !ok {
+		return
+	}
+	found, ok := page.Skill(r.PathValue("skill"))
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	lib := newLibraryView(page.Library)
+	if found.Name != r.PathValue("skill") {
+		redirect(w, r, withQuery(skillHref(lib.href, found.Name), r))
+		return
+	}
+	tab := skillTab(r.URL.Query().Get("tab"))
+	if tab != skillFileTab && tab != skillVersionsTab {
+		tab = skillReadmeTab
+	}
+	s.render(w, r, http.StatusOK, skillPage(s.pageChrome(lib.href), newSkillView(lib, page, found), tab))
+}
+
+// stack shows a stack's page: its README and its skills.
+func (s *server) stack(w http.ResponseWriter, r *http.Request) {
+	page, ok := s.skillsOf(w, r)
+	if !ok {
+		return
+	}
+	found, ok := page.Stack(r.PathValue("stack"))
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	lib := newLibraryView(page.Library)
+	if found.Name != r.PathValue("stack") {
+		redirect(w, r, withQuery(stackHref(lib.href, found.Name), r))
+		return
+	}
+	s.render(w, r, http.StatusOK, stackPage(s.pageChrome(lib.href), newStackView(lib, page, found)))
+}
+
+// skillsOf reads the skills of the library a skill's or stack's page is in, redirecting to the page at the library's
+// spelling, or answering that it's missing, and reports false when it answered.
+func (s *server) skillsOf(w http.ResponseWriter, r *http.Request) (views.LibrarySkills, bool) {
+	page, err := s.catalog.LibrarySkills(r.Context(), r.PathValue("owner"), r.PathValue("repo"))
+	if err != nil {
+		s.found(w, r, page.Library, "", err)
+		return views.LibrarySkills{}, false
+	}
+	if page.Library.Owner != r.PathValue("owner") || page.Library.Name != r.PathValue("repo") {
+		rest := strings.TrimPrefix(r.URL.EscapedPath(), "/"+url.PathEscape(r.PathValue("owner"))+"/"+url.PathEscape(r.PathValue("repo")))
+		redirect(w, r, withQuery(libraryHref(page.Library.Owner, page.Library.Name)+rest, r))
+		return views.LibrarySkills{}, false
+	}
+	return page, true
+}
+
+// skillTab names a tab of a skill's page.
+type skillTab string
+
+const (
+	skillReadmeTab   skillTab = "readme"
+	skillFileTab     skillTab = "skill"
+	skillVersionsTab skillTab = "versions"
+)
+
+// forkSource returns the source a forked skill came from, or empty.
+func forkSource(s skillView) string {
+	if s.fork == nil {
+		return ""
+	}
+	return s.fork.source
+}
+
+// curatedSource returns the source a curated skill is in, or empty.
+func curatedSource(s skillView) string {
+	if s.upstream == nil {
+		return ""
+	}
+	return s.upstream.source
+}
+
+// pathBase returns the last part of a slash-separated ID.
+func pathBase(id string) string { return id[strings.LastIndex(id, "/")+1:] }
+
+// maxFeaturedSkills is how many skills the home page features.
+const maxFeaturedSkills = 8
+
+// featuredSkill is a skill the home page features: its title, description, library, stack, and page.
+type featuredSkill struct {
+	title, description, href, library, stack string
+}
+
+// featuredSkills returns the skills the home page features, from cards: the libraries' own skills, the ones they
+// require or recommend first, at most maxFeaturedSkills.
+func featuredSkills(cards []views.SkillCard) []featuredSkill {
+	own := slices.DeleteFunc(slices.Clone(cards), func(c views.SkillCard) bool { return c.Skill.IsCurated() })
+	slices.SortStableFunc(own, func(x, y views.SkillCard) int {
+		return boolOrder(x.Skill.Level == domain.LevelOffered) - boolOrder(y.Skill.Level == domain.LevelOffered)
+	})
+	var featured []featuredSkill
+	for _, c := range own[:min(len(own), maxFeaturedSkills)] {
+		featured = append(featured, featuredSkill{
+			title: c.Skill.Title, description: c.Skill.Description, library: c.Library.Name, stack: c.StackTitle,
+			href: skillHref(libraryHref(c.Library.Owner, c.Library.Name), c.Skill.Name),
+		})
+	}
+	return featured
+}

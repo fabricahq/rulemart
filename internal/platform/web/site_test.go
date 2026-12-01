@@ -42,6 +42,10 @@ type catalog struct {
 	// pages and releases are keyed by lowercase owner/name, and rules by lowercase owner/name, then /<rule path>. A
 	// page of releases after the first adds " release=<n>" to its key, once for each release it holds.
 	pages    map[string]views.LibraryPage
+	// skills are keyed by lowercase owner/name, and allSkills are what AllSkills answers. A library pages holds without
+	// skills has none.
+	skills    map[string]views.LibrarySkills
+	allSkills []views.SkillCard
 	releases map[string]views.ReleasesPage
 	rules    map[string]views.RulePage
 	// releaseComparisons are keyed by lowercase owner/name, then " <from>...<to>", and ruleComparisons by the rule's
@@ -196,6 +200,20 @@ func (c catalog) LibraryPage(_ context.Context, owner, name string) (views.Libra
 	}
 	return page, c.err
 }
+
+func (c catalog) LibrarySkills(_ context.Context, owner, name string) (views.LibrarySkills, error) {
+	key := strings.ToLower(owner + "/" + name)
+	if page, ok := c.skills[key]; ok || c.err != nil {
+		return page, c.err
+	}
+	page, ok := c.pages[key]
+	if !ok {
+		return views.LibrarySkills{}, fmt.Errorf("load skills %s/%s: %w", owner, name, app.ErrNotFound)
+	}
+	return views.LibrarySkills{Library: page.Library}, nil
+}
+
+func (c catalog) AllSkills(context.Context, bool) ([]views.SkillCard, error) { return c.allSkills, c.err }
 
 // RulePage matches the rule's ID without regard to case, as the store does.
 func (c catalog) RulePage(_ context.Context, owner, name, rulePath string) (views.RulePage, error) {

@@ -217,8 +217,8 @@ matters.
 ### Library pages
 
 - **A library's page is titled by its repository's name**, beside its owner's avatar with the vetted check mark, since
-  Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Groups (N), All rules (N),
-  and Library releases (N). The About panel lists Owner, Repository, License, Latest library release, Updated, On
+  Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Skills (N), for a library with
+  skills, Groups (N), All rules (N), and Library releases (N). The About panel lists Owner, Repository, License, Latest library release, Updated, On
   Rulemart since, Added by, and Report this library. Owner leads to the owner's page, or, for an unvetted library,
   which has none, to the owner on GitHub; "Latest library release" leads to the Library releases tab.
 - **"Published by" names Fabrica for a library of Fabrica's, and otherwise the owner's login**, on a rule's About
@@ -235,6 +235,28 @@ matters.
 - **A library's group page exists at `/{owner}/{repo}/{kind}/{group}`**, with crumbs, the group's rules, a Whole group
   panel that adds the group to the cart, and, for a canonical group, "See <Group> rules from every library". It flags
   a group that isn't canonical beside its ID.
+
+### Skills and stacks
+
+- **Skills come first.** The header leads with Skills, the home page shows a Skills band before Technologies, and a
+  library with skills opens on its Skills tab, with Groups one tab over at `?tab=groups`. A library without skills
+  opens on Groups, as before. Only a library in schema 3 has skills on Rulemart.
+- **A library's Skills tab lists its stacks, then its standalone skills, then the skills it curates from other
+  repositories.** A stack is a folder of skills in `skills/src/stacks/<stack>/`, whose `README.md` is its page at
+  `/{owner}/{repo}/stacks/{stack}`. A skill's page is `/{owner}/{repo}/skills/{name}`, where the name is the one
+  trailguide installs it under: its folder's name, or the alias the library gives a curated skill. `/skills` lists
+  every vetted library's skills.
+- **A skill's page shows its `README.md`, falling back to `SKILL.md`, with tabs for `SKILL.md` and its versions.**
+  The aside has the install command and Add to cart, its level, type, and version, and links to the skills it uses,
+  the skills of the library that use it, and the rules it applies, each to its page on Rulemart.
+- **A fork says where it came from and why**, linking to the upstream skill on GitHub at the commit it's based on.
+- **A curated skill isn't rendered.** Rulemart shows its name, level, where it comes from, and the library skills
+  that use it, and links to its source on GitHub at the commit the library pins, rather than ingesting another
+  repository. Curated skills nothing recommends, which install only because a skill uses them, read
+  "Installs with others" and come last.
+- **Installing is one command, `trailguide add skill owner/repo:<skill ID>`**, which adds the library, installs the
+  skill, and installs the skills it uses. A stack's page installs all its skills at once, and adds them all to the
+  cart.
 
 ### Rule pages
 
@@ -380,6 +402,10 @@ matters.
   block never imports rules nobody read. Its items say "Pinned to the reviewed commit", and its rules can't be forked
   yet, since `add rule --from` finds the release in the repository's tags, which a publisher could move after the
   review. A cart of vetted libraries keeps one block.
+- **A cart holds skills too**, keyed `skill::owner/repo::<name>`. Checkout installs them first, one
+  `trailguide add skill` each, before the rules' commands, and the prompt then needs trailguide 0.11.0 or later.
+  An unvetted library's skills are left out even once confirmed: `trailguide add skill` can't pin a library to the
+  commit a review read.
 - **The checkout request is the site's one request with a body, so it sends the body's SHA-256 in
   `x-amz-content-sha256`.** CloudFront's origin access control signs a request's body only when the viewer sends
   that header, and the function URL refuses an unsigned body with 403; every other write is a POST with an empty

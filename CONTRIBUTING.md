@@ -118,6 +118,13 @@ Set `GITHUB_TOKEN` if GitHub's rate limit for anonymous requests gets in the way
 trailguide's `github.com/fabricahq/trailguide/trailguide` package at the version `go.mod` pins, so it reads only
 libraries released with a trailguide version that writes a format that version reads.
 
+To try a library that isn't on GitHub yet, such as one you just released into a local repository, pass `FROM`, a Git
+URL or a directory: `make ingest URL=https://github.com/fabricahq/public-library FROM=/path/to/library`. Rulemart still
+looks the repository up on GitHub by `URL`, which names it, then fetches the release tags from `FROM` instead.
+A library in schema 3 keeps its rules in `rules/` at the repository root and its skills in `skills/`. Ingestion
+reads each skill's `SKILL.md` from `skills/dist/`, its page from the `README.md` beside it in `skills/src/`, its
+versions from the release records, and its fork and curated skills from the library's configuration.
+
 `make worker` runs what the deployed worker does every hour, once: for each library `catalog/vetted.yaml`
 lists, and each listing to check, it lists the release tags without fetching them, and ingests the library when they
 aren't the ones the catalog stored, or when a release before every rule version kept its content, or before rules'

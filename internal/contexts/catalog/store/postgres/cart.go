@@ -16,7 +16,7 @@ import (
 
 var _ store.Carts = (*Store)(nil)
 
-// CartLibraries returns the libraries items name, with the rules of the groups they name, from one snapshot, as
+// CartLibraries returns the libraries items name, with the rules of the groups they name and their skills, from one snapshot, as
 // store.Carts describes.
 func (s *Store) CartLibraries(ctx context.Context, vetted []domain.LibraryKey, items []domain.CartItem) ([]views.CartLibrary, error) {
 	var libraries []views.CartLibrary
@@ -51,6 +51,16 @@ func (s *Store) CartLibraries(ctx context.Context, vetted []domain.LibraryKey, i
 				RetiredIn: int(row.RetiredIn),
 			})
 		}
+		skills, err := q.ListCartSkills(ctx, catalogdb.ListCartSkillsParams{LibraryIds: ids, TitleRunes: views.MaxCartTitleRunes + 1})
+		if err != nil {
+			return fmt.Errorf("list skills: %v", err)
+		}
+		for _, row := range skills {
+			lib := byID[row.LibraryID]
+			lib.Skills = append(lib.Skills, views.CartSkill{
+				Name: row.Name, ID: row.SkillID, Title: cartTitle(row.Title), Version: row.Version, Curated: row.Curated,
+			})
+		}
 		return nil
 	})
 	if err != nil {
@@ -83,7 +93,7 @@ func cartFullNames(items []domain.CartItem) []string {
 func cartGroups(id int64, fullName string, items []domain.CartItem) []string {
 	var groups []string
 	for _, item := range items {
-		if strings.EqualFold(item.FullName(), fullName) {
+		if item.Kind != domain.CartSkill && strings.EqualFold(item.FullName(), fullName) {
 			groups = append(groups, strconv.FormatInt(id, 10)+"/"+strings.ToLower(item.Group()))
 		}
 	}
