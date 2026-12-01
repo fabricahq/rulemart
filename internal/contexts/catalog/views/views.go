@@ -611,6 +611,8 @@ type CartSkill struct {
 	// Version is the skill's newest version, or empty for a skill the library curates from another repository.
 	Version string
 	Curated bool
+	// UsesSkills is true for a skill that uses other skills, which install with it.
+	UsesSkills bool
 }
 
 // MaxCartTitleRunes bounds a rule's title as a cart shows it. A library may write a title of any length, up to its whole
@@ -694,6 +696,8 @@ type ResolvedItem struct {
 	// SkillID is a skill's trailguide ID, which installs it, and SkillVersion its newest version; they're empty for a
 	// group or a rule.
 	SkillID, SkillVersion string
+	// UsesSkills is true for a skill that uses other skills, which install with it.
+	UsesSkills bool
 }
 
 // CartItemState says whether checkout imports a cart's item, or why it leaves it out.

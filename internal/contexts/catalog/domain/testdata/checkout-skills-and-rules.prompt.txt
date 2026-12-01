@@ -1,7 +1,7 @@
-Add these skills and engineering rules to this project with the trailguide CLI (0.11.0 or later). If it has neither a .trailguide/ directory nor a .code-rules/ one, from before Code Rules was renamed trailguide, install the CLI and run trailguide project init first.
+Add these skills and engineering rules to this project with the trailguide CLI (0.11.0 or later). If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide project init first.
 
 From fabricahq/public-library:
-- The skill skills/build, with the skills it uses
+- The skill skills/build, with any skills it uses
 - The whole Go group (techs/go), including rules the library adds to it later
 
 Run:

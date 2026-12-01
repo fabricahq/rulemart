@@ -191,7 +191,7 @@ func (c Carts) resolveItem(item domain.CartItem, key string, lib *views.CartLibr
 			it.State = views.CartItemMissing
 			break
 		}
-		it.Item.Path, it.Title, it.SkillID, it.SkillVersion = sk.Name, sk.Title, sk.ID, sk.Version
+		it.Item.Path, it.Title, it.SkillID, it.SkillVersion, it.UsesSkills = sk.Name, sk.Title, sk.ID, sk.Version, sk.UsesSkills
 	}
 	// trailguide add skill can't pin a library to the commit a review read, so an unvetted library's skills wait until
 	// Rulemart vets it, confirmed or not.

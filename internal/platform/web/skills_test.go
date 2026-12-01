@@ -49,7 +49,7 @@ func TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs(t *testing.T) {
 	handler := newSite(t, skillsCatalog())
 
 	stacks := get(t, handler, library).Body.String()
-	assertShows(t, stacks, "Stacks , 1 Skills , 3 Rules , 2 Releases , 3", "Verification 1 skill Prove the work on the real app.")
+	assertShows(t, stacks, "Stacks 1 Skills 3 Rules 2 Releases 3", "Verification 1 skill Prove the work on the real app.")
 	if !strings.Contains(stacks, `href="/example/rules/stacks/verification"`) || strings.Contains(stacks, "acme-correct") {
 		t.Errorf("the Stacks tab should lead to the stack and list no single skills")
 	}

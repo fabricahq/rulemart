@@ -711,7 +711,7 @@ func TestStarredRulesListTheVisitorsRules(t *testing.T) {
 		t.Fatalf("got %d, cached as %q", resp.StatusCode, resp.Header.Get("Cache-Control"))
 	}
 	page := body(t, resp)
-	assertShows(t, page, "My libraries , 0 Starred rules , 2 Account",
+	assertShows(t, page, "My libraries 0 Starred rules 2 Account",
 		"Return errors with context HIGH E example/rules · Go 1,234 1,234 stars "+
 			"Verify retry limits HIGH You starred practices/testing/check-retry-backoff , which this rule replaced. "+
 			"E example/rules · Testing 1 1 star")

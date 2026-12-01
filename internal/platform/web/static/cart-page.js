@@ -190,7 +190,7 @@
       mode, removeButton(item));
   }
 
-  /** Return a skill's row: its icon, title, trailguide ID and version, that it installs with the skills it uses, and
+  /** Return a skill's row: its icon, title, trailguide ID and version, that it installs with the skills it uses when it uses any, and
    * Remove. */
   function skillRow(item) {
     const note = leftOutNote(item);
@@ -200,7 +200,7 @@
     return h('li', 'grid grid-cols-[36px_minmax(0,1fr)_auto_28px] items-center gap-[14px] px-4 py-3 max-narrow:grid-cols-[36px_minmax(0,1fr)_28px] max-narrow:[&>:nth-child(3)]:col-start-2 max-narrow:[&>:nth-child(3)]:row-start-2 max-narrow:[&>:nth-child(3)]:justify-self-start max-narrow:[&>:nth-child(4)]:col-start-3 max-narrow:[&>:nth-child(4)]:row-start-1', {},
       h('span', 'grid size-9 place-items-center rounded-[9px] border border-border-subtle bg-paper text-muted', {}, skillIcon()),
       h('div', 'min-w-0', {}, title, h('div', 'mt-[3px] flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-faint', {}, ...meta)),
-      h('span', 'text-[13px] whitespace-nowrap text-faint', {}, item.state === 'ready' ? 'Installs with the skills it uses' : ''),
+      h('span', 'text-[13px] whitespace-nowrap text-faint', {}, item.state === 'ready' && item.usesSkills ? 'Installs with the skills it uses' : ''),
       removeButton(item));
   }
 

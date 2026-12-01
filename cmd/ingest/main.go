@@ -68,7 +68,7 @@ func main() {
 // maintainer can see its pages before pushing a release; the catalog then records from as where the library is
 // fetched, so use it only on a local database.
 func run(ctx context.Context, repositoryURL, from string) (app.Result, error) {
-	token, err := secret.FromEnv(ctx, os.Getenv, "GITHUB_TOKEN")
+	token, err := gitHubToken(ctx, os.Getenv)
 	if err != nil {
 		return app.Result{}, err
 	}
@@ -97,4 +97,14 @@ func run(ctx context.Context, repositoryURL, from string) (app.Result, error) {
 	defer db.Close()
 	ingester.Store = postgres.New(db)
 	return ingester.IngestRepository(ctx, repo)
+}
+
+// gitHubToken returns the token GITHUB_TOKEN or GITHUB_TOKEN_PARAMETER holds, or nil when neither is set, so lookups go
+// without one. A nil *secret.Secret in the interface would be a token that panics, so none stays a nil interface.
+func gitHubToken(ctx context.Context, getenv func(string) string) (github.Token, error) {
+	token, err := secret.FromEnv(ctx, getenv, "GITHUB_TOKEN")
+	if err != nil || token == nil {
+		return nil, err
+	}
+	return token, nil
 }

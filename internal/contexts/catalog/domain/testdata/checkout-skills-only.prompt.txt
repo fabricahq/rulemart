@@ -1,8 +1,8 @@
 Set up trailguide (0.11.0 or later) in the acme/api repository, which doesn't use it yet, then add these skills.
 
 From fabricahq/public-library:
-- The skill skills/build, with the skills it uses
-- The skill skills/verify, with the skills it uses
+- The skill skills/build, with any skills it uses
+- The skill skills/verify, with any skills it uses
 
 Run:
 # From the root of acme/api

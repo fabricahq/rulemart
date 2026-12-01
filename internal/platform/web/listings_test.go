@@ -601,7 +601,7 @@ func TestMyLibrariesShowsEachListingsState(t *testing.T) {
 		t.Fatalf("got %d, cached as %q", resp.StatusCode, resp.Header.Get("Cache-Control"))
 	}
 	page := body(t, resp)
-	assertShows(t, page, "My libraries , 4", "Listed by you · 4",
+	assertShows(t, page, "My libraries 4", "Listed by you · 4",
 		"new Checking someone/new · Rulemart is checking it on GitHub. You asked 1 minute ago.",
 		"broken Failed someone/broken · The repository has no release/<number> tags · Try again · Remove",
 		"rules Unvetted stranger/rules · Listed 2 Sep 2026 · Remove",

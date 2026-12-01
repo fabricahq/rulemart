@@ -436,7 +436,7 @@ func TestLibraryPageShowsGroupsAndLatestRelease(t *testing.T) {
 	}
 	assertShows(t, resp.Body.String(),
 		"rules Vetted by Rulemart Example rules for tests. View on GitHub",
-		"Rules , 2", "Releases , 3", "By group All rules",
+		"Rules 2", "Releases 3", "By group All rules",
 		// Technologies' names say what they are, so only practices show what belongs in them.
 		"Technologies · 1 Go techs/go 1 rule ›",
 		"Practices · 1 Testing practices/testing What to test and how. 1 rule ›",
@@ -473,7 +473,7 @@ func TestRulePageShowsTheCurrentVersion(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Full rule Versions , 2",
+		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Full rule Versions 2",
 		"When to apply When changing return errors with context.", "Wrap every returned error.",
 		"Updated 3 Sep 2026", "Source return-errors.md",
 	)
@@ -1038,9 +1038,12 @@ func accessibleNames(t *testing.T, body, prefix string) []string {
 	return names
 }
 
-// accessibleName returns the name a screen reader gives the link or button n: its text nodes joined as they are,
-// outside anything hidden from screen readers, with whitespace collapsed.
+// accessibleName returns the name a screen reader gives the link or button n: its aria-label, or its text nodes joined
+// as they are, outside anything hidden from screen readers, with whitespace collapsed.
 func accessibleName(n *html.Node) string {
+	if label := attribute(n, "aria-label"); label != "" {
+		return label
+	}
 	var text strings.Builder
 	var walk func(*html.Node)
 	walk = func(n *html.Node) {
@@ -1176,7 +1179,7 @@ func TestRulePageShowsNoDiscussionYetNorAnEmptyEngageRow(t *testing.T) {
 
 	body := get(t, newSite(t, c), errorsRule).Body.String()
 
-	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Overview Full rule Versions , 2") {
+	if text := visibleText(t, body); strings.Contains(text, "Discuss") || !strings.Contains(text, "Overview Full rule Versions 2") {
 		t.Errorf("the page shows Discuss, or tabs other than Overview, Full rule, and Versions:\n%s", text)
 	}
 	if engage := find(parsePage(t, body), withAttribute("data-engage")); engage != nil {

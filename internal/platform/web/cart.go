@@ -135,6 +135,8 @@ type checkoutItemJSON struct {
 	RetiredIn string `json:"retiredIn,omitempty"`
 	// SkillID is a skill's trailguide ID, which installs it.
 	SkillID string `json:"skillId,omitempty"`
+	// UsesSkills is true for a skill that installs with the skills it uses.
+	UsesSkills bool `json:"usesSkills,omitempty"`
 	// Rules are the first previewRules of the current rules a whole group brings, and RuleCount how many it brings.
 	Rules     []ruleLinkJSON `json:"rules,omitempty"`
 	RuleCount int            `json:"ruleCount,omitempty"`
@@ -412,7 +414,7 @@ func newCheckoutItemJSON(it views.ResolvedItem, libraryHref string, gone bool, i
 			item.RetiredIn = domain.ReleaseTag(it.RetiredIn)
 		}
 	case domain.CartSkill:
-		item.Title, item.Version, item.SkillID = titleOrID(it.Title, it.Item.Path), it.SkillVersion, it.SkillID
+		item.Title, item.Version, item.SkillID, item.UsesSkills = titleOrID(it.Title, it.Item.Path), it.SkillVersion, it.SkillID, it.UsesSkills
 		if it.State != views.CartItemMissing && !gone {
 			item.Href = skillHref(libraryHref, it.Item.Path)
 		}

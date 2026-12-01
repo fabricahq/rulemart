@@ -162,6 +162,9 @@ templ tabs(items []tab) {
 					if t.on {
 						aria-current="page"
 					}
+					if t.count >= 0 {
+						aria-label={ t.name + ", " + strconv.Itoa(t.count) }
+					}
 				>
 					{ t.name }@tabCount(t.count)
 				</a>
@@ -170,11 +173,11 @@ templ tabs(items []tab) {
 	</nav>
 }
 
-// tabCount shows a tab's count right after its name, or nothing for a negative count. Screen readers hear a comma
-// between them, rather than the name and count run together.
+// tabCount shows a tab's count right after its name, or nothing for a negative count. The tab's aria-label names both,
+// with a comma between them: a hidden comma of its own would be read as a separate piece, "Skills , 14".
 templ tabCount(count int) {
 	if count >= 0 {
-		<span class="sr-only">, </span><span class="ml-[5px] text-faint">{ strconv.Itoa(count) }</span>
+		<span class="ml-[5px] text-faint">{ strconv.Itoa(count) }</span>
 	}
 }
 

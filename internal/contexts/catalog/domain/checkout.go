@@ -633,14 +633,14 @@ func (c Checkout) Prompt() string {
 		ProjectNew: "Set up trailguide (" + c.minVersion() + " or later) in " + where +
 			", which doesn't use it yet, then add these " + c.what() + ".",
 		ProjectUnknown: "Add " + c.these() + " to " + where + " with " + cli +
-			". If it has neither a .trailguide/ directory nor a .code-rules/ one, from before Code Rules was renamed " +
-			"trailguide, install the CLI and run trailguide project init first.",
+			". If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide " +
+			"project init first.",
 	}[c.Target.Mode], ""}
 	var unvetted []checkoutSource
 	for _, s := range c.sources {
 		lines = append(lines, "From "+s.FullName()+":")
 		for _, id := range s.Skills {
-			lines = append(lines, "- The skill "+id+", with the skills it uses")
+			lines = append(lines, "- The skill "+id+", with any skills it uses")
 		}
 		for _, g := range s.Groups {
 			lines = append(lines, "- The whole "+groupPhrase(g)+", including rules the library adds to it later")
