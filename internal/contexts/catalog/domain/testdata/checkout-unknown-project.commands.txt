@@ -12,7 +12,7 @@ d="$(mktemp -d)" && git -C "$d" init -q && git -C "$d" fetch -q --depth 1 https:
 
 # Only if it doesn't use trailguide yet
 command -v trailguide >/dev/null || curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
-[ -d .trailguide ] || [ -d .code-rules ] || trailguide project init
+[ -f .trailguide/config.yaml ] || [ -f .code-rules/config.yaml ] || trailguide project init
 
 # If the project uses trailguide already and its config.yaml has schemaVersion: 1,
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
@@ -33,7 +33,7 @@ trailguide project add source fabrica-code-rules-test-library \
 
 # If the project takes Stranger-HQ/Rules already, don't run this or add to that source:
 # Rulemart saw it at 3333333333333333333333333333333333333333, and the source may be at another commit.
-trailguide project add source stranger \
+trailguide project add source stranger-rules \
   --repository https://github.com/Stranger-HQ/Rules.git \
   --ref 3333333333333333333333333333333333333333 \
   --rules techs/go/use-go

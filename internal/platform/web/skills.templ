@@ -31,10 +31,21 @@ templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
 			for _, lib := range libraries {
 				<section class="mb-11" aria-labelledby={ "library-" + lib.owner + "-" + lib.name }>
 					<div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-						<a class="group flex items-center gap-2.5 text-ink no-underline" href={ templ.SafeURL(lib.href) }>
+						<a
+							class="group flex items-center gap-2.5 text-ink no-underline"
+							href={ templ.SafeURL(lib.href) }
+							if !lib.vetted {
+								rel="nofollow"
+							}
+						>
 							@libraryAvatar(lib.avatar, lib.owner, avatarMD, lib.vetted)
 							<span class="grid">
-								<h2 id={ "library-" + lib.owner + "-" + lib.name } class="text-[18px] leading-[1.3] font-semibold group-hover:underline">{ lib.name }</h2>
+								<h2 id={ "library-" + lib.owner + "-" + lib.name } class="flex flex-wrap items-center gap-2 text-[18px] leading-[1.3] font-semibold group-hover:underline">
+									{ lib.name }
+									if !lib.vetted {
+										@unvettedBadge()
+									}
+								</h2>
 								<span class="mono text-[12px] text-faint">{ lib.owner }/{ lib.name }</span>
 							</span>
 						</a>
@@ -44,7 +55,13 @@ templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
 						<div class="mb-6 grid grid-cols-2 gap-4 max-wide:grid-cols-1">
 							for _, st := range lib.stacks {
 								<div class="rounded-card border border-border bg-paper">
-									<a class="flex items-center justify-between gap-3 border-b border-border px-[18px] py-3 text-ink no-underline hover:bg-surface" href={ templ.SafeURL(st.href) }>
+									<a
+										class="flex items-center justify-between gap-3 border-b border-border px-[18px] py-3 text-ink no-underline hover:bg-surface"
+										href={ templ.SafeURL(st.href) }
+										if !lib.vetted {
+											rel="nofollow"
+										}
+									>
 										<span>
 											<span class={ labelStyle }>Stack</span>
 											<span class="block text-[16px] font-semibold">{ st.title }</span>
@@ -78,7 +95,7 @@ templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
 						@labelHeading("mb-1") {
 							Curated from other libraries · { strconv.Itoa(len(lib.curated)) }
 						}
-						<p class="mb-2 text-[13px] text-faint">{ lib.name } recommends these skills from other repositories. Projects install them from there, at the commit or branch { lib.name } names.</p>
+						<p class="mb-2 text-[13px] text-faint">{ lib.name } recommends these skills from other repositories. Projects install them from there, at the revision { lib.name } names.</p>
 						<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
 							for _, card := range lib.curated {
 								<li>
@@ -94,9 +111,15 @@ templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
 }
 
 // skillCardRow is a skill's row in the list across libraries: its title, name, description, and badges, leading to its
-// page.
+// page, which search engines aren't asked to follow for an unvetted library's skill.
 templ skillCardRow(card skillCardView) {
-	<a class="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-[18px] py-3 text-ink no-underline hover:bg-surface" href={ templ.SafeURL(card.href) }>
+	<a
+		class="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-[18px] py-3 text-ink no-underline hover:bg-surface"
+		href={ templ.SafeURL(card.href) }
+		if card.unvetted {
+			rel="nofollow"
+		}
+	>
 		<span class="min-w-0">
 			<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				<span class="font-semibold group-hover:underline">{ card.title }</span>
@@ -226,7 +249,7 @@ templ librarySkills(v librarySkillsView) {
 				@labelHeading("mb-1") {
 					<span id="curated-skills">Curated from other libraries · { strconv.Itoa(len(v.curated)) }</span>
 				}
-				<p class="mb-2.5 text-[13px] text-faint">{ v.library.name } recommends these skills from other repositories, or installs them because its own skills use them. Projects install each from its own repository, at the commit or branch { v.library.name } names.</p>
+				<p class="mb-2.5 text-[13px] text-faint">{ v.library.name } recommends these skills from other repositories, or installs them because its own skills use them. Projects install each from its own repository, at the revision { v.library.name } names.</p>
 				@skillList(v.curated)
 			</section>
 		}
@@ -757,14 +780,14 @@ templ copyLine(id, text, note string) {
 		<code class="min-w-0 flex-1 truncate text-[12px]" title={ text }>{ firstLine(text) }</code>
 		<button class="inline-flex flex-none cursor-pointer items-center rounded-full border border-border bg-paper px-2.5 py-0.5 text-[12px] text-muted hover:border-border-strong hover:text-ink" type="button" data-needs-script data-copy={ id }>Copy</button>
 	</div>
-	<pre id={ id } hidden>{ text }</pre>
+	<pre data-copy-text={ id } hidden>{ text }</pre>
 	<p class="mt-1.5 text-[12px] text-faint">{ note }</p>
 }
 
 // commandBox shows commands to copy, one a line, with a Copy button that cart.js wires.
 templ commandBox(id, commands string) {
 	<div class="relative">
-		<pre id={ id } class="overflow-x-auto rounded-card border border-border bg-paper py-2.5 pr-16 pl-3 text-[12px] leading-[1.6] whitespace-pre-wrap [overflow-wrap:anywhere]"><code>{ commands }</code></pre>
+		<pre data-copy-text={ id } class="overflow-x-auto rounded-card border border-border bg-paper py-2.5 pr-16 pl-3 text-[12px] leading-[1.6] whitespace-pre-wrap [overflow-wrap:anywhere]"><code>{ commands }</code></pre>
 		<button class="absolute top-1.5 right-1.5 inline-flex cursor-pointer items-center rounded-full border border-border bg-paper px-2.5 py-0.5 text-[12px] text-muted hover:border-border-strong hover:text-ink" type="button" data-needs-script data-copy={ id }>Copy</button>
 	</div>
 }

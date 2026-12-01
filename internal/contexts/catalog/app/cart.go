@@ -61,6 +61,10 @@ func (c Carts) Checkout(ctx context.Context, cart Cart, target domain.CheckoutTa
 	}
 	texts := domain.NewCheckout(target, imports)
 	checkout.Commands, checkout.Prompt = texts.Commands(), texts.Prompt()
+	leftOut := texts.LeftOut()
+	for i, lib := range checkout.Libraries {
+		checkout.Libraries[i].LeftOut = leftOut[strings.ToLower(lib.Library.FullName())]
+	}
 	if pin, ok := texts.PinExample(); ok {
 		checkout.PinExample = &pin
 	}

@@ -124,8 +124,8 @@ func checkFrom(from string, getenv func(string) string) error {
 	if from == "" {
 		return nil
 	}
-	if u, err := url.Parse(from); err == nil && (u.User != nil || u.RawQuery != "") {
-		return errors.New("-from holds credentials or a query, which the catalog would store; use a credential helper or a local clone")
+	if u, err := url.Parse(from); err != nil || u.User != nil || u.RawQuery != "" {
+		return errors.New("-from isn't a URL or path without credentials or a query, which the catalog would store; use a credential helper or a local clone")
 	}
 	local := errors.New("-from records where the worker fetches the library, so it only ingests into a database on this machine: set DATABASE_URL to one at 127.0.0.1, localhost, or a Unix socket")
 	if getenv("DATABASE_URL_PARAMETER") != "" {

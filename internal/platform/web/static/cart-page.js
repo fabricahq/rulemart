@@ -118,6 +118,7 @@
       case 'missing': return item.kind === 'skill' ? 'This library no longer has this skill, so checkout leaves it out.' : item.kind === 'rule' ? 'This library no longer has this rule, so checkout leaves it out.' : 'This library no longer has rules in this group, so checkout leaves it out.';
       case 'gone': return 'This library is no longer on Rulemart, so checkout leaves it out.';
       case 'unvetted': return item.kind === 'skill' ? 'Skills from a library Rulemart hasn’t vetted can’t be installed yet.' : 'Left out until you confirm its library above.';
+      case 'leftOut': return 'Checkout leaves it out, as its library says above.';
       default: return '';
     }
   }
@@ -248,6 +249,13 @@
       !lib.vetted && !lib.gone ? h('span', 'inline-flex items-center rounded-full border border-warn-border bg-warn-surface px-2 text-[11.5px] leading-[18px] font-medium text-warn-ink', {}, 'Unvetted') : null)];
     if (lib.gone) {
       parts.push(h('p', 'mb-2.5 text-[13px] text-muted', {}, 'This library is no longer on Rulemart, so checkout leaves its rules out. Remove them, or find another library.'));
+    } else if (lib.leftOut) {
+      // A confirmed unvetted library whose review can't cover all that syncing it would install.
+      parts.push(h('div', 'mb-2.5 flex gap-3 rounded-card border border-warn-border bg-warn-surface px-4 py-3.5', { role: 'note' }, warningIcon(),
+        h('div', 'min-w-0', {},
+          h('p', 'text-[14px] leading-[1.5] font-semibold text-warn-ink', {}, 'Checkout leaves this library out.'),
+          h('p', 'mt-1 text-[13px] text-ink', {}, `Rulemart hasn’t vetted it, and ${lib.leftOut}. Read it on GitHub before you take anything from it.`),
+          h('a', 'mt-1.5 inline-block text-[13px]', { href: `https://github.com/${lib.fullName}` }, 'Read it on GitHub'))));
     } else if (items.some((item) => item.state === 'unvetted' && item.kind !== 'skill')) {
       parts.push(h('div', 'mb-2.5 flex gap-3 rounded-card border border-warn-border bg-warn-surface px-4 py-3.5', { role: 'note' }, warningIcon(),
         h('div', 'min-w-0', {},

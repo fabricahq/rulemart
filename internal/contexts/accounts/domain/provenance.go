@@ -122,9 +122,16 @@ func ParseProvenance(data []byte) ([]Source, error) {
 }
 
 // gitHubLibrary returns the repository a source's address names on GitHub, as owner/name, such as fabricahq/public-rules
-// for https://github.com/fabricahq/public-rules.git, or empty for an address on another host or one it can't read.
+// for https://github.com/fabricahq/public-rules.git, or for its SSH address, git@github.com:fabricahq/public-rules.git
+// or ssh://git@github.com/fabricahq/public-rules.git, or empty for an address on another host or one it can't read.
 func gitHubLibrary(address string) string {
-	rest, ok := strings.CutPrefix(address, "https://github.com/")
+	var rest string
+	ok := false
+	for _, prefix := range []string{"https://github.com/", "git@github.com:", "ssh://git@github.com/"} {
+		if rest, ok = strings.CutPrefix(address, prefix); ok {
+			break
+		}
+	}
 	if !ok {
 		return ""
 	}

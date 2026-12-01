@@ -101,7 +101,7 @@ func TestCheckoutSyncsAnUnvettedLibrarysForkFromTheReviewedCommit(t *testing.T) 
 	if strings.Contains(commands, "add rule") || strings.Contains(prompt, "forked") {
 		t.Errorf("the texts fork an unvetted library's rule:\n%s\n\n%s", commands, prompt)
 	}
-	want := "trailguide project add source stranger \\\n  --repository https://github.com/stranger/rules.git \\\n" +
+	want := "trailguide project add source stranger-rules \\\n  --repository https://github.com/stranger/rules.git \\\n" +
 		"  --ref " + strings.Repeat("3", 40) + " \\\n  --rules 'practices/testing/*' \\\n  --rules techs/go/use-go\n\ntrailguide project sync"
 	if !strings.Contains(commands, want) {
 		t.Errorf("got\n%s\nwant the rule synced from the reviewed commit, and the one its group brings left out:\n%s", commands, want)
@@ -252,9 +252,9 @@ func TestCheckoutWithNothingToImportWritesNothing(t *testing.T) {
 	}
 }
 
-// Each library gets an alias trailguide accepts, its owner's name without a trailing hq, distinct from every other
-// source and from the known project's own: libraries of one owner add their repository's name, and a name trailguide
-// can't take starts with library-.
+// Each library gets an alias trailguide accepts, its owner's name without a trailing hq and its repository's name,
+// whatever else the cart holds, distinct from every other source and from the known project's own; a name trailguide
+// can't take starts with library-, and a name taken gets a number.
 func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 	library := func(owner, name string) CheckoutLibrary {
 		return CheckoutLibrary{Owner: owner, Name: name, Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup}}
@@ -275,9 +275,9 @@ func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 		names = append(names, source.FullName()+" "+source.Alias)
 	}
 	want := []string{
-		"fabricahq/public-rules fabrica-public-rules", "FabricaHQ/Code.Rules fabrica-code-rules", "Acme-Corp/rules acme-corp",
-		"2fa/rules library-2fa", "local/rules library-local", "hq/.trailguide library", "taken/rules taken-rules",
-		"x/y taken", "solo/a solo",
+		"fabricahq/public-rules fabrica-public-rules", "FabricaHQ/Code.Rules fabrica-code-rules", "Acme-Corp/rules acme-corp-rules",
+		"2fa/rules library-2fa-rules", "local/rules local-rules", "hq/.trailguide trailguide", "taken/rules taken-rules",
+		"x/y taken", "solo/a solo-a",
 	}
 	if !slices.Equal(names, want) {
 		t.Errorf("got sources\n%q\nwant\n%q", names, want)
@@ -318,8 +318,8 @@ func TestCheckoutNeverWritesASourceNameTrailGuideWouldNotTake(t *testing.T) {
 				t.Errorf("%q: the texts hold it:\n%s", name, text)
 			}
 		}
-		if !strings.Contains(commands, "trailguide project add source fabrica \\\n") || strings.Contains(commands, "already imports") {
-			t.Errorf("%q: got commands\n%s\nwant the library added as fabrica", name, commands)
+		if !strings.Contains(commands, "trailguide project add source fabrica-public-rules \\\n") || strings.Contains(commands, "already imports") {
+			t.Errorf("%q: got commands\n%s\nwant the library added as fabrica-public-rules", name, commands)
 		}
 	}
 }
@@ -400,11 +400,11 @@ func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
 	if !strings.Contains(commands, "add source fabrica") {
 		t.Errorf("the commands leave out the vetted library too:\n%s", commands)
 	}
-	if !strings.Contains(commands, "set its source's ref to that commit") {
-		t.Errorf("the commands don't say how to take the imported library at the reviewed commit:\n%s", commands)
+	if left := checkout.LeftOut(); len(left) != 3 || !strings.HasPrefix(left["stranger/imported"], "acme/api imports it already") {
+		t.Errorf("LeftOut = %q, want the three libraries with why", left)
 	}
-	if only := NewCheckout(target, []CheckoutLibrary{unread}); !strings.HasPrefix(only.Prompt(), "There's nothing to add.") || len(only.Commands()) != 1 {
-		t.Errorf("a checkout that leaves out every library says nothing of it:\n%s", only.Prompt())
+	if only := NewCheckout(target, []CheckoutLibrary{unread}); only.Prompt() != "" || only.Commands() != nil || len(only.LeftOut()) != 1 {
+		t.Errorf("a checkout that leaves out every library has texts:\n%s", only.Prompt())
 	}
 }
 
@@ -442,6 +442,13 @@ func TestCheckoutLeavesOutSkillIDsItCantNameSafely(t *testing.T) {
 	}
 	if !strings.Contains(text, "#   - pstack:skills/correct") {
 		t.Errorf("the texts leave out a curated skill they can name:\n%s", text)
+	}
+	fresh := NewCheckout(CheckoutTarget{Mode: ProjectNew}, []CheckoutLibrary{{
+		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup},
+		Required: []string{"skills/setup", "upstream:skills/x y"},
+	}})
+	if prompt := fresh.Prompt(); !strings.Contains(prompt, "install with anything taken from it: skills/setup\n") || strings.Contains(prompt, "x y") {
+		t.Errorf("a new source's required skills aren't filtered:\n%s", prompt)
 	}
 	if got := shellWord("a'b c"); got != `'a'"'"'b c'` {
 		t.Errorf("shellWord quotes a'b c as %s", got)

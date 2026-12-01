@@ -132,7 +132,8 @@ func TestSkillCartKey(t *testing.T) {
 }
 
 // A skill's folder name becomes its ID in the commands checkout writes, so a name the Agent Skills standard refuses
-// fails ingestion, as does a skill whose built SKILL.md is missing, which trailguide library check refuses.
+// fails ingestion, as does a skill whose built SKILL.md is missing, which trailguide library check refuses, and a
+// required skill with no source.
 func TestAssembleRefusesASkillItCantInstall(t *testing.T) {
 	for name, change := range map[string]func(files){
 		"a name with a space": func(f files) {
@@ -144,6 +145,11 @@ func TestAssembleRefusesASkillItCantInstall(t *testing.T) {
 			f["skills/dist/x'y/SKILL.md"] = skillFile("x'y", "Build.", "")
 		},
 		"no built SKILL.md": func(f files) { delete(f, "skills/dist/verify/SKILL.md") },
+		// trailguide would install it from skills/dist/, though Rulemart records no skill for checkout to review.
+		"a required skill built without its source": func(f files) {
+			f[".trailguide/library.yaml"] = strings.Replace(schemaThreeManifest, "skills:\n", "skills:\n  required:\n    - skills/hidden\n", 1)
+			f["skills/dist/hidden/SKILL.md"] = skillFile("hidden", "Hidden.", "")
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := Assemble(repo, []ReleaseSnapshot{schemaThreeReleaseWith(t, change)}, limits, markup{}); err == nil {

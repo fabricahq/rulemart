@@ -125,3 +125,21 @@ func TestParseProvenanceLeavesOutASourceWhoseNameTrailGuideWouldNotTake(t *testi
 		t.Errorf("got %+v, want team-2 alone, with its rule", sources)
 	}
 }
+
+// trailguide takes a source's address as written, so a project may name a GitHub library by its SSH address, and
+// Rulemart still knows which library that is; an address on another host names none.
+func TestGitHubLibraryReadsHTTPSAndSSHAddresses(t *testing.T) {
+	for address, want := range map[string]string{
+		"https://github.com/fabricahq/public-library":     "fabricahq/public-library",
+		"https://github.com/fabricahq/public-library.git": "fabricahq/public-library",
+		"git@github.com:fabricahq/public-library.git":     "fabricahq/public-library",
+		"ssh://git@github.com/fabricahq/public-library":   "fabricahq/public-library",
+		"git@gitlab.com:fabricahq/public-library.git":     "",
+		"https://github.com/fabricahq":                    "",
+		"git@github.com:fabricahq/a/b":                    "",
+	} {
+		if got := gitHubLibrary(address); got != want {
+			t.Errorf("gitHubLibrary(%q) = %q, want %q", address, got, want)
+		}
+	}
+}

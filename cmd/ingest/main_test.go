@@ -58,6 +58,7 @@ func TestFromIsOnlyForALocalPreview(t *testing.T) {
 		"a database parameter": {"/tmp/library", map[string]string{"DATABASE_URL_PARAMETER": "/rulemart/db"}, false},
 		"credentials":          {"https://user:token@github.com/acme/rules.git", local, false},
 		"a token in the query": {"https://github.com/acme/rules.git?access_token=x", local, false},
+		"not a URL":            {"https://user:p%zz@github.com/acme/rules.git", local, false},
 		"a Unix socket":        {"/tmp/library", map[string]string{"DATABASE_URL": "postgres:///rulemart?host=/var/run/postgresql"}, true},
 		"a remote host= under a local authority": {"/tmp/library",
 			map[string]string{"DATABASE_URL": "postgres://u:p@localhost/rulemart?host=db.example.com"}, false},

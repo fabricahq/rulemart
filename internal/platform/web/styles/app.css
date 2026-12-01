@@ -206,7 +206,7 @@
   /* A table's words wrap between words, and its code anywhere, so a long path shares the width with the words beside
      it rather than squeeze them to a letter a line; a table that still can't fit scrolls inside the text. */
   .prose :is(td, th) { overflow-wrap: break-word; min-width: 9ch; }
-  .prose td code { overflow-wrap: anywhere; }
+  .prose :is(td, th) code { overflow-wrap: anywhere; }
   .prose > :first-child { margin-top: 0; }
   /* One part of an ID that breakable shows, kept whole on a line when it fits. Its own box would hide a link's
      underline, so it draws the underline of the link it's in. */

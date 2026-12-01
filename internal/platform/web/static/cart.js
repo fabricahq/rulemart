@@ -407,8 +407,9 @@
       for (const button of box.querySelectorAll('[data-switch-tab]')) button.setAttribute('aria-pressed', String(button === target));
       for (const pane of box.querySelectorAll('[data-switch-pane]')) pane.hidden = pane.dataset.switchPane !== target.dataset.switchTab;
     } else if (target.matches('[data-copy]')) {
-      // A Copy button: copies all the text of the element it names, which may show only part of it.
-      const text = document.getElementById(target.dataset.copy)?.textContent ?? '';
+      // A Copy button: copies all the text of the element it names, which may show only part of it. It's found by its
+      // own attribute, never by id, which a heading in a library's text could take.
+      const text = document.querySelector(`[data-copy-text="${CSS.escape(target.dataset.copy)}"]`)?.textContent ?? '';
       navigator.clipboard?.writeText(text).then(() => toast('Copied'), () => toast('Copy failed: select the text instead'));
     } else if (target.matches('[data-cart-remove]')) {
       if (target.dataset.keys) {

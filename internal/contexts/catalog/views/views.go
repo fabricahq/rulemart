@@ -665,8 +665,11 @@ type ResolvedLibrary struct {
 	// Vetted is false for a library the release doesn't vet, and Confirmed true when the visitor confirmed adding its
 	// items anyway, without which checkout leaves them out.
 	Vetted, Confirmed bool
-	LatestRelease     int
-	Items             []ResolvedItem
+	// LeftOut is why checkout leaves out the library's ready items though the visitor confirmed it, in words that
+	// follow "since", as domain.Checkout's LeftOut says, or empty.
+	LeftOut       string
+	LatestRelease int
+	Items         []ResolvedItem
 	// RestOfGroups are the groups of the library's rules that stay in sync, other than groups the cart holds whole,
 	// whose other rules the visitor can add too. RestOfGroupsAdded is the visitor's choice to add them, and
 	// RestOfGroupsRules counts their current rules the cart doesn't hold, 0 once they're added.

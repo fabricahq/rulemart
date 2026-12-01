@@ -207,7 +207,7 @@ func TestCheckoutForksAndOffersTheRestOfTheGroup(t *testing.T) {
 	if len(lib.RestOfGroups) != 1 || lib.RestOfGroups[0].Path != "techs/go" || lib.RestOfGroupsRules != 0 || lib.RestOfGroupsAdded {
 		t.Errorf("got the offer %+v, %d more, added %t, want the Go group with none more", lib.RestOfGroups, lib.RestOfGroupsRules, lib.RestOfGroupsAdded)
 	}
-	if !lib.Items[1].Fork || !strings.Contains(commandsOf(checkout), "add rule techs/go/close-bodies \\\n  --from acme@1.2.0") {
+	if !lib.Items[1].Fork || !strings.Contains(commandsOf(checkout), "add rule techs/go/close-bodies \\\n  --from acme-rules@1.2.0") {
 		t.Errorf("the fork isn't copied at its version:\n%s", commandsOf(checkout))
 	}
 

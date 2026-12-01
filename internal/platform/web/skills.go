@@ -288,6 +288,8 @@ type skillStackGroup struct {
 type skillCardView struct {
 	title, name, href, description, level string
 	forkedFrom, curatedFrom, library      string
+	// unvetted marks a skill of a library Rulemart hasn't vetted, whose link search engines aren't asked to follow.
+	unvetted bool
 }
 
 // newSkillLibraries groups cards, in their order, by library and then stack.
@@ -305,7 +307,7 @@ func newSkillLibraries(cards []views.SkillCard) []skillLibraryView {
 		s := c.Skill
 		card := skillCardView{
 			title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: s.Description, level: s.Level,
-			library: c.Library.Name,
+			library: c.Library.Name, unvetted: !c.Vetted,
 		}
 		if s.Fork != nil {
 			card.forkedFrom = s.Fork.Source

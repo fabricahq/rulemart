@@ -167,6 +167,13 @@ func (a *assembly) readSkills() ([]Stack, []Skill, error) {
 	if err := uniqueSkillNames(skills); err != nil {
 		return nil, nil, fmt.Errorf("%s: %v", latest.Tag, err)
 	}
+	// trailguide installs a required skill from skills/dist/ whether or not skills/src/ holds it, and checkout decides
+	// what to review by the skills Rulemart records, so a required skill Rulemart couldn't record fails the release.
+	for _, id := range library.Skills.Required {
+		if !slices.ContainsFunc(skills, func(s Skill) bool { return s.ID == id }) {
+			return nil, nil, fmt.Errorf("%s: %s requires the skill %s, which %s/ doesn't hold", latest.Tag, manifestFile, id, skillcatalog.SourceFolder)
+		}
+	}
 	slices.SortFunc(skills, func(x, y Skill) int { return strings.Compare(x.Name, y.Name) })
 	return stacks, skills, nil
 }

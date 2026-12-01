@@ -282,8 +282,7 @@ func NewCheckout(target CheckoutTarget, libraries []CheckoutLibrary) Checkout {
 			return false
 		}
 		withheld = append(withheld, withheldLibrary{fullName: s.FullName(), reason: target.Repository +
-			" imports it already, at a commit you may not have reviewed. To take it at the commit Rulemart saw, " +
-			s.ref() + ", review it there, then set its source's ref to that commit in config.yaml"})
+			" imports it already, at a commit you may not have reviewed"})
 		return true
 	})
 	return Checkout{Target: target, sources: sources, withheld: withheld}
@@ -334,31 +333,25 @@ var sourceName = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 func validSourceName(name string) bool { return sourceName.MatchString(name) && name != "local" }
 
 // nameSources gives each source the name trailguide imports it under, distinct from every other and from the known
-// project's: the project's own name for a library it imports already, when trailguide would take it; otherwise ownerAlias, with the repository's
-// name added when other sources would share it, or a project's source has it. A name trailguide can't take, one that
-// doesn't start with a letter, or local, which it reserves, starts with library-, and a name still taken gets a
-// number.
+// project's: the project's own name for a library it imports already, when trailguide would take it; otherwise ownerAlias
+// with the repository's name, so a library gets the same name whatever else a cart holds, and two checkouts into one
+// project never give two libraries one name. A name trailguide can't take, one that doesn't start with a letter, or
+// local, which it reserves, starts with library-, and a name still taken gets a number.
 func nameSources(target CheckoutTarget, sources []checkoutSource) {
 	taken := map[string]bool{}
 	for _, name := range target.Sources {
 		taken[name] = true
 	}
-	uses := map[string]int{}
 	for i, s := range sources {
 		if name, ok := target.Sources[strings.ToLower(s.FullName())]; ok && target.Mode == ProjectKnown && validSourceName(name) {
 			sources[i].Alias, sources[i].Configured = name, true
-			continue
 		}
-		uses[ownerAlias(s.Owner)]++
 	}
 	for i, s := range sources {
 		if s.Configured {
 			continue
 		}
-		name := ownerAlias(s.Owner)
-		if uses[name] > 1 || taken[name] {
-			name = strings.Trim(name+"-"+sourceSlug(s.Name), "-")
-		}
+		name := strings.Trim(ownerAlias(s.Owner)+"-"+sourceSlug(s.Name), "-")
 		if !validSourceName(name) {
 			name = strings.TrimSuffix("library-"+name, "-")
 		}
@@ -394,13 +387,10 @@ const (
 // such a library, the commands that fetch it for review come first, in a step of their own that ends by saying to stop
 // if a rule is unsafe, so that no one pastes the import with the review and imports rules nobody read.
 //
-// A library the checkout leaves out gets a note at the end, or alone when it imports nothing else.
+// A library the checkout leaves out gets a note at the end, and there are no commands when it leaves out all it has.
 func (c Checkout) Commands() []CommandStep {
 	if len(c.sources) == 0 {
-		if len(c.withheld) == 0 {
-			return nil
-		}
-		return []CommandStep{{Commands: c.withheldNote()}}
+		return nil
 	}
 	imports := c.commands()
 	if c.importsRules() {
@@ -414,6 +404,16 @@ func (c Checkout) Commands() []CommandStep {
 		return []CommandStep{{Commands: imports}}
 	}
 	return []CommandStep{{Heading: reviewStepHeading, Commands: review}, {Heading: importStepHeading, Commands: imports}}
+}
+
+// LeftOut returns why the checkout leaves out each library Rulemart doesn't vet that it leaves out, in words that follow
+// "since", by the library's owner/name in lowercase.
+func (c Checkout) LeftOut() map[string]string {
+	reasons := map[string]string{}
+	for _, w := range c.withheld {
+		reasons[strings.ToLower(w.fullName)] = w.reason
+	}
+	return reasons
 }
 
 // withheldNote says, as comments, which libraries the checkout leaves out and why, and where to read each, or returns
@@ -563,7 +563,7 @@ func (c Checkout) setupBlock() string {
 	case ProjectUnknown:
 		// Guarded, since the commands are copied whole, and a project that uses trailguide already runs them too.
 		return "# Only if it doesn't use trailguide yet\ncommand -v trailguide >/dev/null || " + trailGuideInstall +
-			"\n[ -d " + trailGuideDirectory + " ] || [ -d " + legacyDirectory + " ] || trailguide project init"
+			"\n[ -f " + trailGuideDirectory + "/config.yaml ] || [ -f " + legacyDirectory + "/config.yaml ] || trailguide project init"
 	}
 	return ""
 }
@@ -593,6 +593,17 @@ func (c Checkout) sourceBlocks() []string {
 		blocks = append(blocks, block)
 	}
 	return blocks
+}
+
+// includeLists names the lists of a source's configuration that what the checkout adds goes in.
+func (c Checkout) includeLists() string {
+	switch {
+	case !c.selects():
+		return "skills.include"
+	case !c.installsSkills():
+		return "rules.include"
+	}
+	return "skills.include and rules.include"
 }
 
 // these names what the source adds, for a note on adding it to a source the project has: this when it's one skill or
@@ -740,10 +751,7 @@ const configurationVersion1Docs = "https://trailguide.fabricahq.com/reference/co
 // and Rulemart's own words, never a library's text, such as a rule's title, so no library can write into it.
 func (c Checkout) Prompt() string {
 	if len(c.sources) == 0 {
-		if len(c.withheld) == 0 {
-			return ""
-		}
-		return strings.Join(append([]string{"There's nothing to add."}, c.withheldLines()...), "\n")
+		return ""
 	}
 	where := "this project"
 	switch {
@@ -759,8 +767,8 @@ func (c Checkout) Prompt() string {
 			", which doesn't use it yet, then add " + c.these() + ".",
 		ProjectUnknown: "Add " + c.these() + " to " + where + " with " + cli +
 			". If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide " +
-			"project init first. If it takes a library below as a source already, add to that source's skills.include " +
-			"and rules.include in its config.yaml instead of adding the library again.",
+			"project init first. If it takes a library below as a source already, add to that source's " + c.includeLists() +
+			" in its config.yaml instead of adding the library again.",
 	}[c.Target.Mode], ""}
 	if c.Target.Mode == ProjectUnknown && slices.ContainsFunc(c.sources, func(s checkoutSource) bool { return !s.Vetted }) {
 		lines[0] += " But leave out a library Rulemart hasn't vetted if the project takes it already, since that source " +
