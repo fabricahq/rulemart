@@ -770,10 +770,10 @@ templ skillTile(sk featuredSkill) {
 templ tileFooter(avatarURL, owner, library, stack string) {
 	<span class="min-h-2 flex-1" aria-hidden="true"></span>
 	<span class="-mx-5 flex min-w-0 items-center gap-2 rounded-b-[inherit] border-t border-border-subtle bg-surface/60 px-5 py-2.5 text-[12px] text-faint">
-		<span class="opacity-75">
+		<span class="flex flex-none opacity-75">
 			@avatar(avatarURL, owner, avatarXS)
 		</span>
-		<span class="truncate">
+		<span class="truncate leading-4">
 			{ library }
 			if stack != "" {
 				· { stack } stack
