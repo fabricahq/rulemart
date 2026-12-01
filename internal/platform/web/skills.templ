@@ -134,7 +134,7 @@ templ skillBadges(level, forkedFrom, curatedFrom string) {
 // librarySkillsPage is a library's Skills tab: its stacks, each with its skills, its standalone skills, and the skills
 // it curates, beside its facts.
 templ librarySkillsPage(c chrome, v librarySkillsView, current libraryTab) {
-	@libraryFrame(c, head{title: v.library.owner + "/" + v.library.name + " " + string(current) + " · Rulemart", description: v.library.summary()}, v.library, current, librarySkillsAside(v.library)) {
+	@libraryFrame(c, head{title: v.library.owner + "/" + v.library.name + " " + string(current) + " · Rulemart", description: v.library.summary()}, v.library, current, librarySkillsAside(v.library, current)) {
 		if current == stacksTab {
 			@stackCards(v.stacks)
 		} else {
@@ -209,11 +209,17 @@ templ librarySkills(v librarySkillsView) {
 		}
 }
 
-// librarySkillsAside is what a library's Skills tab shows beside its skills: how to install one, then its facts.
-templ librarySkillsAside(lib libraryView) {
+// librarySkillsAside is what a library's Stacks and Skills tabs show beside them: how to install a stack or a skill, then
+// the library's facts.
+templ librarySkillsAside(lib libraryView, current libraryTab) {
 	<div class="rounded-panel border border-border bg-surface px-[18px] py-4">
-		<p class={ labelStyle }>Install a skill</p>
-		<p class="mt-2 text-[13px] text-muted">Open a skill to copy the command that installs it, with the skills it uses, or add skills to your cart to install several at once.</p>
+		if current == stacksTab {
+			<p class={ labelStyle }>Install a stack</p>
+			<p class="mt-2 text-[13px] text-muted">Open a stack to copy the commands that install all its skills, or add the whole stack to your cart.</p>
+		} else {
+			<p class={ labelStyle }>Install a skill</p>
+			<p class="mt-2 text-[13px] text-muted">Open a skill to copy the command that installs it, with the skills it uses, or add skills to your cart to install several at once.</p>
+		}
 	</div>
 	@libraryFacts(lib)
 }
