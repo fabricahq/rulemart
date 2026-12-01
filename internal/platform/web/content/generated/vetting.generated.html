@@ -1,5 +1,5 @@
 ---
-title: Library vetting · Rulemart
+title: Library vetting · Skillmart
 heading: Library vetting
 description: What vetting a trailguide library means, what an unvetted library is, and how to get a library vetted.
 eyebrow: About
@@ -10,12 +10,12 @@ eyebrow: About
 written by someone else and asking your agent to execute it.</p>
 <p>At worst, this guidance could be malicious and lead to destructive actions, exfiltration of data, or injection of known security
 vulnerabilities.</p>
-<p>That's why Rulemart manually vets each library submission.</p>
+<p>That's why Skillmart manually vets each library submission.</p>
 <h2 id="vetting">What changes when a library becomes vetted?</h2>
-<p>Rulemart's lists, groups, and search show only the libraries that <a href="https://fabricahq.com">Fabrica</a> has vetted, each marked with a check,
+<p>Skillmart's lists, groups, and search show only the libraries that <a href="https://fabricahq.com">Fabrica</a> has vetted, each marked with a check,
 unless you choose <em>{{.UnvettedOptInLabel}}</em> beside the list. That choice stays in the page's address, and its links keep it, so the default view never changes.</p>
 <h2 id="limitations">What are the limitations of vetting?</h2>
-<p>Vetting means only that a human at Fabrica has manually inspected a library and judged it worth publishing on Rulemart. Vetting does not
+<p>Vetting means only that a human at Fabrica has manually inspected a library and judged it worth publishing on Skillmart. Vetting does not
 cover ongoing updates, so a malicious user could present a legitimate library, have it vetted, and then publish malicious rules.</p>
 <p>If vetting becomes labor-intensive in the future, we can add automatic rule scanning, but we don't currently support that.</p>
 <h2 id="unvetted">Who can submit a library for review?</h2>
@@ -27,11 +27,11 @@ page containing the library says &quot;{{.UnvettedWarningText}}&quot;, and searc
 <ol>
 <li>Release the library with trailguide, which tags each release, as
 <a href="{{.TrailGuideLibrariesURL}}">trailguide's guide to libraries</a> explains.</li>
-<li>{{if .CanList}}<a href="{{.ListHref}}">List it on Rulemart</a>{{else}}List it on Rulemart{{end}}, so its pages show, under a
-warning, and Rulemart keeps them current.</li>
+<li>{{if .CanList}}<a href="{{.ListHref}}">List it on Skillmart</a>{{else}}List it on Skillmart{{end}}, so its pages show, under a
+warning, and Skillmart keeps them current.</li>
 <li><a href="{{.AskToVetURL}}">Ask to vet a library</a> on GitHub.</li>
-<li>Fabrica approves a library by updating <a href="{{.VettedFileURL}}">catalog/vetted.yaml</a> in Rulemart's repository, so the file's history shows when each library was
-vetted, and why. When Fabrica vets the library, the next Rulemart release shows it across the site.</li>
+<li>Fabrica approves a library by updating <a href="{{.VettedFileURL}}">catalog/vetted.yaml</a> in Skillmart's repository, so the file's history shows when each library was
+vetted, and why. When Fabrica vets the library, the next Skillmart release shows it across the site.</li>
 </ol>
 <h2 id="report">Report a problem</h2>
 <p>Each library's page has <strong>Report this library,</strong> for rules that are harmful, misleading, or not what they claim. For

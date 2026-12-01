@@ -10,9 +10,9 @@ package web
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-// gitHubStatus says how fresh Rulemart's read of the visitor's GitHub account is, for the page whose sections follow:
-// when Rulemart last read it, with Refresh, that the last read failed, that it's making the first read now, or that
-// the visitor must sign in again for Rulemart to read it. class places it on the page.
+// gitHubStatus says how fresh Skillmart's read of the visitor's GitHub account is, for the page whose sections follow:
+// when Skillmart last read it, with Refresh, that the last read failed, that it's making the first read now, or that
+// the visitor must sign in again for Skillmart to read it. class places it on the page.
 func gitHubStatus(g gitHubView, class string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -59,7 +59,7 @@ func gitHubStatus(g gitHubView, class string) templ.Component {
 			}
 			switch {
 			case g.signInAgain != "":
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<span class=\"text-ink\">Sign in again so Rulemart can read your repositories on GitHub.</span> ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<span class=\"text-ink\">Sign in again so Skillmart can read your repositories on GitHub.</span> ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -99,7 +99,7 @@ func gitHubStatus(g gitHubView, class string) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			case g.failed:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<span class=\"text-ink\" role=\"status\">Rulemart couldn't read your repositories on GitHub just now. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<span class=\"text-ink\" role=\"status\">Skillmart couldn't read your repositories on GitHub just now. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -131,7 +131,7 @@ func gitHubStatus(g gitHubView, class string) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			case g.reading:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<span class=\"text-ink\" role=\"status\">Rulemart is reading your repositories on GitHub. This page will update in a moment.</span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<span class=\"text-ink\" role=\"status\">Skillmart is reading your repositories on GitHub. This page will update in a moment.</span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -194,7 +194,7 @@ func truncatedRead(g gitHubView) templ.Component {
 		}
 		ctx = templ.ClearChildren(ctx)
 		if g.snapshot.Truncated {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<span class=\"basis-full\">Some of your repositories are left out: Rulemart reads the 200 most recently pushed of yours and your first 100 organizations'.</span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<span class=\"basis-full\">Some of your repositories are left out: Skillmart reads the 200 most recently pushed of yours and your first 100 organizations'.</span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -292,9 +292,9 @@ var (
 	repoWords = summaryWords{including: "Including private repos from the ones you selected", include: "Include private repos"}
 )
 
-// gitHubSummary ends a page that shows what Rulemart read of the visitor's GitHub account, in one line, class places
+// gitHubSummary ends a page that shows what Skillmart read of the visitor's GitHub account, in one line, class places
 // it below what it describes: whether the read includes private repositories, when it was, with Refresh, and the way
-// to include or manage private ones, in words. While Rulemart can't show a read, the line says why instead, as
+// to include or manage private ones, in words. While Skillmart can't show a read, the line says why instead, as
 // gitHubStatus does. Its children, such as a footnote, follow it.
 func gitHubSummary(g gitHubView, words summaryWords, class string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

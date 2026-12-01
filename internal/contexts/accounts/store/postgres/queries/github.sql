@@ -1,4 +1,4 @@
--- GitHub: what Rulemart read of an account's GitHub account, and the installations of the GitHub App it reads private
+-- GitHub: what Skillmart read of an account's GitHub account, and the installations of the GitHub App it reads private
 -- repositories through.
 
 -- name: GetSnapshot :one

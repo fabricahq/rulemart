@@ -8,7 +8,7 @@ package web
 import (
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // cartKey returns the key the browser's cart keeps the group or rule at path of lib by.
@@ -142,7 +142,7 @@ const dialogCloseStyle = "cursor-pointer rounded-sm px-1.5 py-0.5 text-[22px] le
 const choiceStyle = "mt-2.5 grid w-full cursor-pointer gap-1 rounded-[14px] border border-border bg-paper px-4 py-3.5 text-left transition-colors duration-[120ms] hover:border-ink hover:bg-surface"
 
 // addToCartDialog asks what to add from a rule's page, as the prototype's modal does: just the rule, which stays in
-// sync with its library, or its whole group, which brings the library's later rules of it too. For a library Rulemart
+// sync with its library, or its whole group, which brings the library's later rules of it too. For a library Skillmart
 // doesn't vet, it first warns, as the library's pages do, and asks the visitor to confirm, which the cart records, and
 // says checkout pins its rules to the reviewed commit and doesn't fork them.
 templ addToCartDialog(r ruleView) {
@@ -191,7 +191,7 @@ templ addToCartDialog(r ruleView) {
 }
 
 // groupUpdates says what a whole group of lib brings later: the rules the library adds to it, or, for a library
-// Rulemart doesn't vet, which checkout pins to the commit reviewed, nothing.
+// Skillmart doesn't vet, which checkout pins to the commit reviewed, nothing.
 templ groupUpdates(lib libraryView) {
 	if lib.vetted {
 		New rules the library adds to this group arrive when you update.
@@ -208,7 +208,7 @@ templ unvettedConfirmation(library string) {
 		@warningIcon("mt-[3px] size-[18px] shrink-0 text-warn-ink")
 		<div class="min-w-0">
 			<p class="text-[15px] leading-[1.5] font-semibold text-warn-ink">{ unvettedWarningText }</p>
-			<p class="mt-1 text-[14px] text-ink">A library's maintainers can list it on Rulemart, and Rulemart hasn't reviewed { library }. At checkout, the prompt asks your agent to review its rules before following them.</p>
+			<p class="mt-1 text-[14px] text-ink">A library's maintainers can list it on Skillmart, and Skillmart hasn't reviewed { library }. At checkout, the prompt asks your agent to review its rules before following them.</p>
 		</div>
 	</div>
 	<div class="mt-[18px] flex flex-wrap gap-2.5">
@@ -217,7 +217,7 @@ templ unvettedConfirmation(library string) {
 	</div>
 }
 
-// confirmDialog asks a visitor adding groups from a library Rulemart doesn't vet to confirm it first, on its pages
+// confirmDialog asks a visitor adding groups from a library Skillmart doesn't vet to confirm it first, on its pages
 // that add groups.
 templ confirmDialog(lib libraryView) {
 	if !lib.vetted {
@@ -312,7 +312,7 @@ templ checkIcon(class string) {
 // the three numbered cards: what you're adding, where it goes, and the finished prompt and commands. Without
 // JavaScript, the page says the cart needs it. projects is what Where it goes offers.
 templ cartPage(c chrome, projects projectsView) {
-	@layout(c, head{title: "Cart · Rulemart", description: "The skills and rules you picked on Rulemart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}) {
+	@layout(c, head{title: "Cart · Skillmart", description: "The skills and rules you picked on Skillmart, and the prompt and commands that add them to your project.", noindex: true, section: cartHref, cartPage: true}) {
 		<noscript>
 			@cartEmptyFrame("Your cart needs JavaScript", "Your cart lives in your browser, which keeps the skills and rules you add until you check out. Turn on JavaScript to add them and check out.")
 		</noscript>
@@ -408,7 +408,7 @@ templ checkoutStep(n, title, id string) {
 
 // projectSection is where the checkout's rules go, as the prototype's: signed out, signing in to pick a project, or
 // entering one; signed in, the visitor's projects as radios, each saying what it uses, with a way to use a project that
-// doesn't use trailguide yet, which opens the repository field; or, when Rulemart found none, that it didn't, and the
+// doesn't use trailguide yet, which opens the repository field; or, when Skillmart found none, that it didn't, and the
 // field. cart.js keeps the choice and the field, and cart-page.js shows them.
 templ projectSection(v projectsView) {
 	if v.signedIn && len(v.projects) > 0 {

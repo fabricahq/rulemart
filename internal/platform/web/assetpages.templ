@@ -2,13 +2,13 @@
 
 package web
 
-import "github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+import "github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 
 // assetPage shows one of the rule r's assets, a, as the prototype's asset page: where it is, its name, what it is to the
-// rule, its content, an image, rendered Markdown, or code, as html holds it, or a link to it on GitHub when Rulemart
+// rule, its content, an image, rendered Markdown, or code, as html holds it, or a link to it on GitHub when Skillmart
 // keeps none, and the list of the rule's assets, assets, with a marked.
 templ assetPage(c chrome, r ruleView, a assetView, assets []assetView, html string) {
-	@layout(c, libraryHead(head{title: a.fileName() + " · " + r.title + " · Rulemart", description: assetSummary(r, a)}, r.library)) {
+	@layout(c, libraryHead(head{title: a.fileName() + " · " + r.title + " · Skillmart", description: assetSummary(r, a)}, r.library)) {
 		<div class="page wrap">
 			if !r.library.vetted {
 				@unvettedWarning(false)
@@ -51,7 +51,7 @@ templ assetPage(c chrome, r ruleView, a assetView, assets []assetView, html stri
 							</div>
 						default:
 							<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
-								Rulemart doesn't keep a copy of this file. <a href={ templ.SafeURL(a.githubURL) }>View it on GitHub</a>.
+								Skillmart doesn't keep a copy of this file. <a href={ templ.SafeURL(a.githubURL) }>View it on GitHub</a>.
 							</div>
 					}
 					<a class="mt-[18px] inline-block text-[13px] text-muted underline-offset-4 hover:text-ink" href={ templ.SafeURL(r.href) }>← Back to { r.title }</a>
@@ -67,9 +67,9 @@ templ assetPage(c chrome, r ruleView, a assetView, assets []assetView, html stri
 // assetSummary returns what an asset's page says about it to search engines.
 func assetSummary(r ruleView, a assetView) string {
 	if a.shared {
-		return a.fileName() + ": a file " + r.library.fullName() + " shares, used by the rule " + r.title + ", on Rulemart."
+		return a.fileName() + ": a file " + r.library.fullName() + " shares, used by the rule " + r.title + ", on Skillmart."
 	}
-	return a.fileName() + ": a supporting file of the rule " + r.title + " in " + r.library.fullName() + ", on Rulemart."
+	return a.fileName() + ": a supporting file of the rule " + r.title + " in " + r.library.fullName() + ", on Skillmart."
 }
 
 // assetsPanel lists a rule's assets, as the prototype's Assets panel: its own files, which come with the rule, then

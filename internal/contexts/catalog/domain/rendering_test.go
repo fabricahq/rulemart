@@ -3,7 +3,7 @@ package domain
 import "testing"
 
 // verifyRetryLimits is the Markdown of a rule whose version release/2 published, in a library whose latest release is
-// release/5, with one asset Rulemart keeps as an image and one it shows only on a page.
+// release/5, with one asset Skillmart keeps as an image and one it shows only on a page.
 var verifyRetryLimits = MarkdownSource{
 	Repository: "example/rules", File: "practices/testing/verify-retry-limits.md", Rule: "practices/testing/verify-retry-limits",
 	Tag: "release/2", LatestTag: "release/5",
@@ -91,11 +91,11 @@ func TestLinkURLLeadsToFilesWhereEachReleasesLayoutKeepsThem(t *testing.T) {
 	}
 }
 
-func TestImageURLLoadsAKeptImageFromRulemartAndOthersFromGitHub(t *testing.T) {
+func TestImageURLLoadsAKeptImageFromSkillmartAndOthersFromGitHub(t *testing.T) {
 	const raw = "https://raw.githubusercontent.com/example/rules/refs/tags/"
 	for destination, want := range map[string]string{
 		"assets/verify-retry-limits/loop.svg": "/example/rules/practices/testing/verify-retry-limits/assets/loop.svg?raw=1",
-		// An asset Rulemart shows on a page but doesn't keep as an image, or a file it doesn't list, loads from GitHub.
+		// An asset Skillmart shows on a page but doesn't keep as an image, or a file it doesn't list, loads from GitHub.
 		"../../assets/glossary.md":           raw + "release/5/assets/glossary.md",
 		"assets/verify-retry-limits/big.png": raw + "release/2/practices/testing/assets/verify-retry-limits/big.png",
 		"../../assets/diagram.png":           raw + "release/5/assets/diagram.png",

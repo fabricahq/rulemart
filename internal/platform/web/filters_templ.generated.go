@@ -15,7 +15,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // listLayout is the prototype's search layout: the filter sidebar beside the results, or above them below the wide
@@ -859,7 +859,7 @@ func filterForm(v ruleListView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "\">Libraries their maintainers listed that Rulemart hasn't reviewed</a></p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "\">Libraries their maintainers listed that Skillmart hasn't reviewed</a></p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1296,7 +1296,7 @@ func resultsHead(v ruleListView, more string) templ.Component {
 	})
 }
 
-// myLibrariesStatus says how fresh Rulemart's read of the visitor's GitHub account is while My libraries is on, since
+// myLibrariesStatus says how fresh Skillmart's read of the visitor's GitHub account is while My libraries is on, since
 // that read decides which libraries it keeps.
 func myLibrariesStatus(v ruleListView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -1329,7 +1329,7 @@ func myLibrariesStatus(v ruleListView) templ.Component {
 	})
 }
 
-// noFilteredRules says no rule passes the list's filters, and leads to the list without them. While Rulemart holds
+// noFilteredRules says no rule passes the list's filters, and leads to the list without them. While Skillmart holds
 // no read of the visitor's GitHub account, My libraries knows only the visitor's own libraries, so it says that instead.
 func noFilteredRules(v ruleListView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -1358,12 +1358,12 @@ func noFilteredRules(v ruleListView) templ.Component {
 		}
 		switch {
 		case v.choices.Filters.Mine && v.mine.gitHub.reading:
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 102, "Rulemart is reading your repositories to find your libraries. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 102, "Skillmart is reading your repositories to find your libraries. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		case v.choices.Filters.Mine && v.mine.gitHub.unread():
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "Rulemart hasn't read your repositories yet, so My libraries can't find your libraries. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "Skillmart hasn't read your repositories yet, so My libraries can't find your libraries. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

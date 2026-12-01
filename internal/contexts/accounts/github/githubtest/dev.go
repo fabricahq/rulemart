@@ -5,8 +5,8 @@ package githubtest
 import (
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp/githubapptest"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp/githubapptest"
 )
 
 // DevToken returns the GitHub token a local build's test user login signs in with, which DevFake knows.
@@ -85,7 +85,7 @@ func DevFake(installedURL string) *Fake {
 		},
 		AppClientID:  "Iv1.devfake",
 		AppKey:       githubapptest.NewKey(),
-		AppSlug:      "rulemart-by-fabrica",
+		AppSlug:      "skillmart-by-fabrica",
 		InstalledURL: installedURL,
 		InstallAs:    DevInstallation,
 	}

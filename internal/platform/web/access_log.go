@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/platform/logging"
+	"github.com/fabricahq/skillmart/internal/platform/logging"
 )
 
 // logRequests logs one line for each request next serves: the route pattern it matched, the method, the status and

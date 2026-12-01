@@ -16,7 +16,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // avatarSize is an avatar's box: its size, corner radius, and initial's size.
@@ -126,7 +126,7 @@ const (
 	tileTitle tileSize = "size-12 rounded-[12px] text-[20px]"
 )
 
-// groupTile marks a group in a list: a canonical group with its icon, or with its name's initial when Rulemart has
+// groupTile marks a group in a list: a canonical group with its icon, or with its name's initial when Skillmart has
 // no icon for it, and any other group with an empty dashed tile, so names line up either way. Monochrome icons are
 // inverted in dark themes, colored icons drawn mostly in dark colors keep a light tile in dark themes, and narrow icons
 // fill more of the tile so they look as big as square logos.
@@ -1263,7 +1263,7 @@ func rowItem() templ.Component {
 }
 
 // libraryRow is a library's row in a list of libraries, the prototype's libLine: its owner's avatar, with the check
-// mark when Rulemart vets the library, the library icon and its name, the Unvetted chip on an unvetted library in a list of vetted ones,
+// mark when Skillmart vets the library, the library icon and its name, the Unvetted chip on an unvetted library in a list of vetted ones,
 // its description, and its repository with its rule count, leading to its page. The library's name is a heading of
 // level 2, or 3 when headed is true, under a heading of the page's own. A link to an unvetted library's page carries
 // nofollow.
@@ -1464,7 +1464,7 @@ func libraryRow(lib libraryCard, headed bool) templ.Component {
 }
 
 // vettedTitle is what the check mark on a vetted library says.
-const vettedTitle = "Vetted by Rulemart"
+const vettedTitle = "Vetted by Skillmart"
 
 // checkSize is the check mark's box for an avatar's size: its size, offset, and border.
 func checkSize(size avatarSize) string {
@@ -1478,7 +1478,7 @@ func checkSize(size avatarSize) string {
 }
 
 // libraryAvatar is a library's owner's avatar, carrying the prototype's check mark when vetted is true, which says
-// "Vetted by Rulemart" on hover. Screen readers hear it where the library's name says it, as libraryRow's does.
+// "Vetted by Skillmart" on hover. Screen readers hear it where the library's name says it, as libraryRow's does.
 func libraryAvatar(src, owner string, size avatarSize, vetted bool) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -2128,7 +2128,7 @@ func libraryMark(lib libraryRefView) templ.Component {
 	})
 }
 
-// unvettedBadge marks a library Rulemart doesn't vet, or one of its rules, in the one amber the palette has.
+// unvettedBadge marks a library Skillmart doesn't vet, or one of its rules, in the one amber the palette has.
 func unvettedBadge() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -2158,7 +2158,7 @@ func unvettedBadge() templ.Component {
 	})
 }
 
-// vettedBadge marks a library Rulemart vets, with the check mark a vetted library's avatar carries.
+// vettedBadge marks a library Skillmart vets, with the check mark a vetted library's avatar carries.
 func vettedBadge() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -2589,7 +2589,7 @@ func factLink(href, text, title string) templ.Component {
 }
 
 // libraryFacts is the facts every library page shows beside its content, as the prototype's: who owns it, where it
-// is, its license and latest release, when it came to Rulemart and who added it, and where to report it.
+// is, its license and latest release, when it came to Skillmart and who added it, and where to report it.
 func libraryFacts(lib libraryView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -2691,7 +2691,7 @@ func libraryFacts(lib libraryView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = kv("On Rulemart since").Render(templ.WithChildren(ctx, templ_7745c5c3_Var131), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = kv("On Skillmart since").Render(templ.WithChildren(ctx, templ_7745c5c3_Var131), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -2767,7 +2767,7 @@ func libraryFacts(lib libraryView) templ.Component {
 }
 
 // libraryOwnership is the facts of who owns a library, where it is: its repository, or, when repository is false
-// because a Source fact below links to GitHub already, its page on Rulemart, and its license, which its pages and its rules' list first, in a list of kv facts.
+// because a Source fact below links to GitHub already, its page on Skillmart, and its license, which its pages and its rules' list first, in a list of kv facts.
 func libraryOwnership(lib libraryView, repository bool) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -3078,7 +3078,7 @@ func license(lib libraryView) templ.Component {
 	})
 }
 
-// skillIcon, ruleIcon, and libraryIcon tell skills, rules, and libraries apart in the style of Rulemart's logo: each an
+// skillIcon, ruleIcon, and libraryIcon tell skills, rules, and libraries apart in the style of Skillmart's logo: each an
 // isometric solid on the same square footprint, its left face lightly shaded and its right face more, so it reads as a
 // solid even small. A skill is a thick slab, a rule a thin one, and a library three thin ones stacked.
 func skillIcon(class string) templ.Component {

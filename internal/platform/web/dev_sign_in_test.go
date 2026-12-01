@@ -1,4 +1,4 @@
-//go:build rulemartdev
+//go:build skillmartdev
 
 package web_test
 
@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // A local build signs in as a test user the way GitHub's callback signs in a GitHub user, so signed-in pages can be

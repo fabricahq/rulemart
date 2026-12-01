@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -154,7 +154,7 @@ func TestCheckoutAnswersWithTheResolvedCart(t *testing.T) {
 		t.Errorf("checked out %+v, want the cart posted", carts.cart)
 	}
 	if carts.target.Mode != domain.ProjectUnknown || carts.target.Repository != "acme/api" || answer.Repository != "acme/api" {
-		t.Errorf("target %+v, answer's repository %q, want acme/api, a project Rulemart doesn't know", carts.target, answer.Repository)
+		t.Errorf("target %+v, answer's repository %q, want acme/api, a project Skillmart doesn't know", carts.target, answer.Repository)
 	}
 	lib := answer.Libraries[0]
 	if lib.FullName != "example/rules" || lib.Href != "/example/rules" || !lib.Vetted ||
@@ -189,7 +189,7 @@ func TestCheckoutAnswersWithTheResolvedCart(t *testing.T) {
 }
 
 // A checkout's answer must fit a Lambda function's response, so one that wouldn't is refused, before anything of it is
-// written, with the failure cart-page.js shows as Rulemart being unable to show the cart.
+// written, with the failure cart-page.js shows as Skillmart being unable to show the cart.
 func TestCheckoutRefusesAnAnswerTooLargeToSend(t *testing.T) {
 	carts := &fakeCarts{checkout: views.Checkout{Prompt: strings.Repeat("x", 6<<20), Commands: []domain.CommandStep{{Commands: "the commands"}}}}
 	handler := newSiteWith(t, web.Options{Carts: carts})

@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
 )
 
 // Scope is what sign-in asks GitHub for: the organizations a visitor belongs to, including memberships they keep
@@ -35,7 +35,7 @@ const (
 // stalled one fails well within the web function's timeout.
 const requestTimeout = 5 * time.Second
 
-// maxResponseBytes bounds what Rulemart reads of each response. GitHub's are under a few KiB.
+// maxResponseBytes bounds what Skillmart reads of each response. GitHub's are under a few KiB.
 const maxResponseBytes = 64 << 10
 
 // ErrCodeRefused reports that GitHub refused the code a visitor came back with, such as one already used or
@@ -66,7 +66,7 @@ func New(clientID string, secret Secret) *Client {
 	}
 }
 
-// AuthorizationURL returns the GitHub page that asks the visitor to authorize Rulemart, and then sends them to
+// AuthorizationURL returns the GitHub page that asks the visitor to authorize Skillmart, and then sends them to
 // redirectURI with a code and state. challenge is the PKCE challenge of the verifier the browser keeps. The URL asks
 // for Scope.
 func (c *Client) AuthorizationURL(state, challenge, redirectURI string) string {
@@ -128,12 +128,12 @@ func (c *Client) exchange(ctx context.Context, code, verifier, redirectURI strin
 		c.secret.Forget()
 		return "", errors.New("GitHub refused the client ID or secret: incorrect_client_credentials")
 	case response.Error == "redirect_uri_mismatch":
-		// The OAuth app's callback URL isn't the one Rulemart sent: a configuration mistake, not the visitor's.
+		// The OAuth app's callback URL isn't the one Skillmart sent: a configuration mistake, not the visitor's.
 		return "", errors.New("GitHub refused the callback URL: redirect_uri_mismatch")
 	case response.Error != "":
 		return "", fmt.Errorf("%w: %s", ErrCodeRefused, safeCode(response.Error))
 	case response.AccessToken == "" || len(response.AccessToken) > domain.MaxGitHubTokenLength:
-		return "", errors.New("GitHub returned no token Rulemart can keep")
+		return "", errors.New("GitHub returned no token Skillmart can keep")
 	}
 	return response.AccessToken, nil
 }

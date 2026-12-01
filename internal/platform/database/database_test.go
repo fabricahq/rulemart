@@ -13,8 +13,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/database/migrate"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // parameter stands in for the SSM parameter that holds the connection string.
@@ -57,7 +57,7 @@ func (p *parameter) readCount() int {
 // sets its password and returns a connection string for it.
 func appRole(t *testing.T, connString string) func(password string) string {
 	t.Helper()
-	role := "rulemart_app_" + postgrestest.RandomHex(t, 6)
+	role := "skillmart_app_" + postgrestest.RandomHex(t, 6)
 	ident := pgx.Identifier{role}.Sanitize()
 	postgrestest.Exec(t, connString, "CREATE ROLE "+ident+" LOGIN")
 	postgrestest.Exec(t, connString, "GRANT SELECT ON ALL TABLES IN SCHEMA public TO "+ident)

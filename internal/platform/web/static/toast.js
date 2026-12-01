@@ -1,5 +1,5 @@
 /** @fileoverview Shows toasts: the page's notice, where the stylesheet draws it as one, a banner marked data-toast, and
- * those a script asks for with window.rulemartToast(text), such as the cart's, from the page's toast template. A toast
+ * those a script asks for with window.skillmartToast(text), such as the cart's, from the page's toast template. A toast
  * holds long enough to read, longer for an info toast, which has a link to follow, then fades, as the stylesheet's
  * --toast-hold says, pausing while hovered or focused, and leaves the page. An info toast's button closes it. Without
  * JavaScript the notice stays a banner in the page. */
@@ -22,7 +22,7 @@
   }
 
   /** Show text as a status toast, in place of any toast showing, after the page's main content. */
-  window.rulemartToast = (text) => {
+  window.skillmartToast = (text) => {
     const template = document.querySelector('template[data-toast-template]');
     if (!template) return;
     document.querySelectorAll('[data-toast]').forEach((toast) => toast.remove());

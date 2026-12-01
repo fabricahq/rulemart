@@ -10,10 +10,10 @@ import (
 
 	"golang.org/x/net/html"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // field is a form field as a test reads it: its name, value, and whether it's on.
@@ -200,11 +200,11 @@ func TestListsOfLibrariesOfferUnvettedOnesAndMarkVettedOnes(t *testing.T) {
 	if !strings.Contains(plain, `name="unvetted" value="1"`) || strings.Contains(plain, `name="unvetted" value="1" checked`) {
 		t.Error("the libraries page doesn't offer unvetted libraries, unchosen")
 	}
-	assertShows(t, plain, "rules Vetted by Rulemart Example rules for tests.")
+	assertShows(t, plain, "rules Vetted by Skillmart Example rules for tests.")
 	if strings.Contains(visibleText(t, plain), "stranger") {
 		t.Error("the libraries page lists an unvetted library without the choice")
 	}
-	assertShows(t, opted, "Every library on Rulemart", "rules Unvetted Stranger's rules. stranger/rules")
+	assertShows(t, opted, "Every library on Skillmart", "rules Unvetted Stranger's rules. stranger/rules")
 	if !strings.Contains(opted, `name="unvetted" value="1" checked`) {
 		t.Error("the choice doesn't show it's on")
 	}
@@ -219,7 +219,7 @@ func TestListsOfLibrariesOfferUnvettedOnesAndMarkVettedOnes(t *testing.T) {
 		t.Errorf("an unvetted group leads to %q", got)
 	}
 	for _, path := range []string{"/", "/example"} {
-		if page := get(t, handler, path).Body.String(); !strings.Contains(page, "data-vetted") || !strings.Contains(page, `title="Vetted by Rulemart"`) {
+		if page := get(t, handler, path).Body.String(); !strings.Contains(page, "data-vetted") || !strings.Contains(page, `title="Vetted by Skillmart"`) {
 			t.Errorf("%s doesn't mark the vetted library", path)
 		}
 	}
@@ -266,8 +266,8 @@ func TestFilterSidebarExplainsUnvettedLibraries(t *testing.T) {
 
 	for _, path := range []string{"/g/techs/go", "/search"} {
 		page := get(t, handler, path).Body.String()
-		assertShows(t, page, "Include unvetted libraries Libraries their maintainers listed that Rulemart hasn't reviewed")
-		if got := links(t, page, "Libraries their maintainers listed that Rulemart hasn't reviewed"); !slices.Equal(got, []string{"/about/vetting#vetting"}) {
+		assertShows(t, page, "Include unvetted libraries Libraries their maintainers listed that Skillmart hasn't reviewed")
+		if got := links(t, page, "Libraries their maintainers listed that Skillmart hasn't reviewed"); !slices.Equal(got, []string{"/about/vetting#vetting"}) {
 			t.Errorf("%s: the hint leads to %q", path, got)
 		}
 	}
@@ -288,7 +288,7 @@ func TestFilterSidebarNamesLibrariesByRepository(t *testing.T) {
 		if n.Type == html.ElementNode && n.Data == "label" && find(n, func(c *html.Node) bool { return attribute(c, "name") == "libs" }) != nil {
 			names = append(names, nodeText(n))
 			if named := find(n, func(c *html.Node) bool {
-				return c.Data == "span" && attribute(c, "title") != "" && attribute(c, "title") != "Vetted by Rulemart"
+				return c.Data == "span" && attribute(c, "title") != "" && attribute(c, "title") != "Vetted by Skillmart"
 			}); named != nil {
 				titles = append(titles, attribute(named, "title"))
 			}
@@ -449,7 +449,7 @@ func TestMyLibrariesKeepsTheLibrariesTheVisitorsProjectsUse(t *testing.T) {
 	}
 }
 
-// While another request makes the visitor's first read of GitHub, My libraries says Rulemart is reading their
+// While another request makes the visitor's first read of GitHub, My libraries says Skillmart is reading their
 // repositories and loads the page again shortly, rather than saying no rule matches the filters.
 func TestMyLibrariesSaysItsReadingGitHubAndRefreshesWhileAFirstReadIsUnderWay(t *testing.T) {
 	site := newDashboardSite(t, accounts.Snapshot{}, newBrowsingCatalog())
@@ -462,10 +462,10 @@ func TestMyLibrariesSaysItsReadingGitHubAndRefreshesWhileAFirstReadIsUnderWay(t 
 		if resp.StatusCode != http.StatusOK || resp.Header.Get("Refresh") != "3" {
 			t.Errorf("%s answered %d with Refresh %q, want 200 with Refresh 3", path, resp.StatusCode, resp.Header.Get("Refresh"))
 		}
-		assertShows(t, page, "Rulemart is reading your repositories on GitHub. This page will update in a moment.",
-			"Rulemart is reading your repositories to find your libraries. Clear filters")
+		assertShows(t, page, "Skillmart is reading your repositories on GitHub. This page will update in a moment.",
+			"Skillmart is reading your repositories to find your libraries. Clear filters")
 		if strings.Contains(visibleText(t, page), "No rules match these filters") {
-			t.Errorf("%s says no rule matches the filters while Rulemart reads the visitor's libraries", path)
+			t.Errorf("%s says no rule matches the filters while Skillmart reads the visitor's libraries", path)
 		}
 	}
 	if resp := send(t, site.handler, request{method: http.MethodGet, target: "/g/techs/go", cookies: []*http.Cookie{site.session}}); resp.Header.Get("Refresh") != "" {
@@ -483,7 +483,7 @@ func TestMyLibrariesSaysWhenItsReadOfGitHubFailed(t *testing.T) {
 
 	page := site.get(t, "/g/techs/go?mine=1")
 
-	assertShows(t, page, "Rulemart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago. Try again",
+	assertShows(t, page, "Skillmart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago. Try again",
 		"1 rule in 1 library", "Return errors with context HIGH example/rules")
 	if !strings.Contains(page, `action="/me/refresh?return=%2Fg%2Ftechs%2Fgo%3Fmine%3D1"`) {
 		t.Error("Try again doesn't return to the list")
@@ -498,10 +498,10 @@ func TestMyLibrariesSaysWhenItsReadOfGitHubFailed(t *testing.T) {
 	for _, path := range []string{"/g/techs/go?mine=1", "/search?mine=1"} {
 		page := never.get(t, path)
 
-		assertShows(t, page, "Rulemart couldn't read your repositories on GitHub just now. Try again",
-			"Rulemart hasn't read your repositories yet, so My libraries can't find your libraries. Clear filters")
+		assertShows(t, page, "Skillmart couldn't read your repositories on GitHub just now. Try again",
+			"Skillmart hasn't read your repositories yet, so My libraries can't find your libraries. Clear filters")
 		if strings.Contains(visibleText(t, page), "No rules match these filters") {
-			t.Errorf("%s says no rule matches the filters when Rulemart never read the visitor's libraries", path)
+			t.Errorf("%s says no rule matches the filters when Skillmart never read the visitor's libraries", path)
 		}
 	}
 }
@@ -513,18 +513,18 @@ func TestMyLibrariesAsksAVisitorWithoutATokenToSignInAgain(t *testing.T) {
 
 	page := site.get(t, "/search?mine=1&q=errors")
 
-	assertShows(t, page, "Sign in again so Rulemart can read your repositories on GitHub. Sign in again")
+	assertShows(t, page, "Sign in again so Skillmart can read your repositories on GitHub. Sign in again")
 	if got := links(t, page, "Sign in again"); !slices.Equal(got, []string{"/signin?again=1&return=%2Fsearch%3Fmine%3D1%26q%3Derrors"}) {
 		t.Errorf("Sign in again leads to %q", got)
 	}
 }
 
 // A list says how fresh My libraries is only while it's on.
-func TestMyLibrariesSaysWhenRulemartReadGitHub(t *testing.T) {
+func TestMyLibrariesSaysWhenSkillmartReadGitHub(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), newBrowsingCatalog())
 
 	assertShows(t, site.get(t, "/g/techs/go?mine=1"), "Read from GitHub 3 minutes ago. Refresh")
 	if strings.Contains(visibleText(t, site.get(t, "/g/techs/go")), "Read from GitHub") {
-		t.Error("without My libraries, the list says when Rulemart read GitHub")
+		t.Error("without My libraries, the list says when Skillmart read GitHub")
 	}
 }

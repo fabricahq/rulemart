@@ -12,9 +12,9 @@ import (
 	"regexp"
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/github"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp"
-	"github.com/fabricahq/rulemart/internal/platform/secret"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/github"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp"
+	"github.com/fabricahq/skillmart/internal/platform/secret"
 )
 
 // defaultInstallationAccount is the account whose installation of the GitHub App the worker uses unless

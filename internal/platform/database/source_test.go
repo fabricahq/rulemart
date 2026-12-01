@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/database/migrate"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 func env(vars map[string]string) func(string) string {
@@ -40,7 +40,7 @@ func TestSourceFromEnvConnectsWithDatabaseURL(t *testing.T) {
 func TestSourceFromEnvRequiresExactlyOneSource(t *testing.T) {
 	for name, vars := range map[string]map[string]string{
 		"neither": {},
-		"both":    {"DATABASE_URL": "postgres://localhost/rulemart", "DATABASE_URL_PARAMETER": "/rulemart/database-url"},
+		"both":    {"DATABASE_URL": "postgres://localhost/skillmart", "DATABASE_URL_PARAMETER": "/skillmart/database-url"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := SourceFromEnv(context.Background(), env(vars)); err == nil {

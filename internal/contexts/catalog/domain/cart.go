@@ -71,7 +71,7 @@ func (i CartItem) Key() string {
 // ErrNotCartItem reports a key that names no item a cart can hold.
 var ErrNotCartItem = errors.New("not a cart item")
 
-// idPart matches one part of a group's or rule's ID as pages spell it: trailguide's IDs are lowercase, and Rulemart
+// idPart matches one part of a group's or rule's ID as pages spell it: trailguide's IDs are lowercase, and Skillmart
 // matches them without regard to case.
 var idPart = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 

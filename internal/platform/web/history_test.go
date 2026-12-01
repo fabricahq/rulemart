@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -209,7 +209,7 @@ func TestReleasesAnswerNotFoundWithinTheLibrary(t *testing.T) {
 			if resp.Code != http.StatusNotFound {
 				t.Fatalf("got %d", resp.Code)
 			}
-			assertShows(t, resp.Body.String(), "rules Vetted by Rulemart Example rules for tests.", "Releases 3", "Compare",
+			assertShows(t, resp.Body.String(), "rules Vetted by Skillmart Example rules for tests.", "Releases 3", "Compare",
 				"Not found This library has no such release to show or compare. See all of this library's releases")
 			if !strings.Contains(resp.Body.String(), `<meta name="robots" content="noindex">`) {
 				t.Error("the page is indexed")
@@ -423,7 +423,7 @@ func TestRuleComparisonSaysWhenItCantShowTheText(t *testing.T) {
 	missing := get(t, handler, retryRule+"?tab=versions&from=1.0.0&to=1.1.0").Body.String()
 	same := get(t, handler, errorsRule+"?tab=versions&from=2.0.0&to=2.0.0").Body.String()
 
-	assertShows(t, missing, "Rulemart doesn't have the text of these versions yet. It reads them the next time it updates the library.")
+	assertShows(t, missing, "Skillmart doesn't have the text of these versions yet. It reads them the next time it updates the library.")
 	assertShows(t, same, "Choose two different versions to compare.")
 }
 
@@ -439,7 +439,7 @@ func TestRuleComparisonDoesNotCountAFileItCouldNotCompare(t *testing.T) {
 		text views.ComparedText
 		want string
 	}{
-		"missing text":     {views.ComparedText{State: views.TextMissing, OldRelease: 1, NewRelease: 3}, "Rulemart doesn't have the text of these versions yet."},
+		"missing text":     {views.ComparedText{State: views.TextMissing, OldRelease: 1, NewRelease: 3}, "Skillmart doesn't have the text of these versions yet."},
 		"too large text":   {views.ComparedText{State: views.TextTooLarge, OldRelease: 1, NewRelease: 3}, "These changes are too large to show here."},
 		"too large a diff": {views.ComparedText{Old: lines.String(), New: strings.ReplaceAll(lines.String(), "a", "b"), OldRelease: 1, NewRelease: 3}, "These changes are too large to show here."},
 	} {
@@ -451,7 +451,7 @@ func TestRuleComparisonDoesNotCountAFileItCouldNotCompare(t *testing.T) {
 
 			page := get(t, newSite(t, c), errorsRule+"?tab=versions&from=1.0.0&to=2.0.0&view=lines").Body.String()
 
-			assertShows(t, page, "Rulemart can't compare this rule's file between release/1 and release/3. techs/go/return-errors.md", tc.want)
+			assertShows(t, page, "Skillmart can't compare this rule's file between release/1 and release/3. techs/go/return-errors.md", tc.want)
 			if strings.Contains(visibleText(t, page), "changed between") {
 				t.Error("the page counts a file it couldn't compare as changed")
 			}

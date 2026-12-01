@@ -45,7 +45,7 @@ func TestFromEnvReadsTheValueOrNothing(t *testing.T) {
 	if s, err := FromEnv(ctx, env(nil), "GITHUB_CLIENT_SECRET"); s != nil || err != nil {
 		t.Errorf("with neither variable: got %v, %v; want nil", s, err)
 	}
-	both := map[string]string{"GITHUB_CLIENT_SECRET": "local-secret", "GITHUB_CLIENT_SECRET_PARAMETER": "/rulemart/x"}
+	both := map[string]string{"GITHUB_CLIENT_SECRET": "local-secret", "GITHUB_CLIENT_SECRET_PARAMETER": "/skillmart/x"}
 	if _, err := FromEnv(ctx, env(both), "GITHUB_CLIENT_SECRET"); err == nil || strings.Contains(err.Error(), "local-secret") {
 		t.Errorf("with both variables: got %v, want an error without the value", err)
 	}
@@ -54,7 +54,7 @@ func TestFromEnvReadsTheValueOrNothing(t *testing.T) {
 func TestAParameterIsReadOnceUntilForgotten(t *testing.T) {
 	ctx := context.Background()
 	p := &parameter{value: "first"}
-	s := FromParameter(p, "/rulemart/test/secret")
+	s := FromParameter(p, "/skillmart/test/secret")
 	for range 3 {
 		if value, err := s.Value(ctx); err != nil || value != "first" {
 			t.Fatalf("got %q, %v", value, err)
@@ -76,8 +76,8 @@ func TestAParameterWithoutASecretYetFailsAndIsReadAgain(t *testing.T) {
 	ctx := context.Background()
 	for _, value := range []string{"", "REPLACE_IN_AWS_CONSOLE"} {
 		p := &parameter{value: value}
-		s := FromParameter(p, "/rulemart/test/secret")
-		if _, err := s.Value(ctx); err == nil || !strings.Contains(err.Error(), "/rulemart/test/secret") {
+		s := FromParameter(p, "/skillmart/test/secret")
+		if _, err := s.Value(ctx); err == nil || !strings.Contains(err.Error(), "/skillmart/test/secret") {
 			t.Errorf("with %q: got %v, want an error naming the parameter", value, err)
 		}
 		p.value = "set"

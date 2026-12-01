@@ -20,7 +20,7 @@ import (
 const ProjectDirectory = ".trailguide"
 
 // LegacyProjectDirectory is where a project kept its files when trailguide was named Code Rules. trailguide still reads a
-// project's files there while its repository has no ProjectDirectory, so Rulemart does too.
+// project's files there while its repository has no ProjectDirectory, so Skillmart does too.
 const LegacyProjectDirectory = ".code-rules"
 
 // ProvenancePath returns where a project whose files are in directory, ProjectDirectory or LegacyProjectDirectory,

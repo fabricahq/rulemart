@@ -1,4 +1,4 @@
-//go:build !rulemartdev
+//go:build !skillmartdev
 
 package web_test
 
@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // A release build has no dev sign-in: no route signs in a test user, and the sign-in page offers none.
@@ -18,7 +18,7 @@ func TestAReleaseBuildHasNoDevSignIn(t *testing.T) {
 	page := body(t, send(t, site.handler, request{method: http.MethodGet, target: "/signin"}))
 
 	if web.DevSignIn {
-		t.Error("a build without the rulemartdev tag reports a dev sign-in")
+		t.Error("a build without the skillmartdev tag reports a dev sign-in")
 	}
 	if resp.StatusCode != http.StatusNotFound || cookie(resp, sessionCookie) != nil {
 		t.Errorf("POST /account/dev-sign-in answered %d", resp.StatusCode)

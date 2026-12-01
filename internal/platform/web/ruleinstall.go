@@ -4,11 +4,11 @@ import (
 	"cmp"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // ruleInstall returns the prompt and commands that add the rule r shows, alone and staying in sync with its library,
-// to a project Rulemart knows nothing of, as a checkout of a cart holding just the rule writes them, naming the skills
+// to a project Skillmart knows nothing of, as a checkout of a cart holding just the rule writes them, naming the skills
 // the library requires as the cart does.
 func ruleInstall(r ruleView) (prompt, commands string) {
 	group := domain.CheckoutGroup{ID: r.group.id, Name: cmp.Or(r.group.name, r.group.id)}
@@ -21,7 +21,7 @@ func ruleInstall(r ruleView) (prompt, commands string) {
 }
 
 // skillsInstall returns the prompt and commands that install the skills ids of lib, with the skills they use, into a
-// project Rulemart knows nothing of, as a checkout of a cart holding just those skills writes them; both are empty for
+// project Skillmart knows nothing of, as a checkout of a cart holding just those skills writes them; both are empty for
 // an unvetted library, whose skills checkout leaves out.
 func skillsInstall(lib libraryView, ids []string) (prompt, commands string) {
 	checkout := domain.NewCheckout(domain.CheckoutTarget{Mode: domain.ProjectUnknown}, []domain.CheckoutLibrary{{

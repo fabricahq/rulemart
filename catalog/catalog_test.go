@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // The shipped list must parse, or the web function couldn't start.

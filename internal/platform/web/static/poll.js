@@ -29,7 +29,7 @@
   function retry() {
     failures++;
     if (failures >= maxFailures) {
-      stop("Rulemart couldn't reach the check, so this page stopped following it.", 'Refresh status', location.href);
+      stop("Skillmart couldn't reach the check, so this page stopped following it.", 'Refresh status', location.href);
       return;
     }
     setTimeout(poll, interval * failures);
@@ -48,7 +48,7 @@
         return;
       }
       if (response.status === 404 || response.status === 410) {
-        stop('Rulemart no longer has this listing, so this page stopped following it. It may have been removed in another tab.', 'Back to Dashboard', '/me');
+        stop('Skillmart no longer has this listing, so this page stopped following it. It may have been removed in another tab.', 'Back to Dashboard', '/me');
         return;
       }
       if (!response.ok) throw new Error(`status ${response.status}`);

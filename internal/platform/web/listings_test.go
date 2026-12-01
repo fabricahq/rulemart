@@ -17,11 +17,11 @@ import (
 
 	"golang.org/x/net/html"
 
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 const (
@@ -135,7 +135,7 @@ func rels(t *testing.T, body, href string) []string {
 // Every page about an unvetted library warns that it isn't vetted, asks search engines neither to index it nor to
 // follow its links, and names no canonical address, even with a base URL.
 func TestEveryUnvettedPageWarnsAndKeepsSearchEnginesAway(t *testing.T) {
-	handler := newSiteAt(t, unvettedCatalog(), "https://rulemart.example")
+	handler := newSiteAt(t, unvettedCatalog(), "https://skillmart.example")
 
 	for path, status := range unvettedPages {
 		t.Run(path, func(t *testing.T) {
@@ -155,7 +155,7 @@ func TestEveryUnvettedPageWarnsAndKeepsSearchEnginesAway(t *testing.T) {
 
 // The same pages for a vetted library don't warn, and those search engines index name their canonical address.
 func TestVettedPagesDontWarn(t *testing.T) {
-	handler := newSiteAt(t, unvettedCatalog(), "https://rulemart.example")
+	handler := newSiteAt(t, unvettedCatalog(), "https://skillmart.example")
 
 	for path, status := range unvettedPages {
 		path = library + strings.TrimPrefix(path, unvettedLibrary)
@@ -468,15 +468,15 @@ func TestAddPageSaysWhyARepositoryCantBeAdded(t *testing.T) {
 		"added by the visitor, not checked yet": {"someone/new", &app.ListingConflict{Own: true},
 			"You added someone/new already. See how it went", "/me/add/run?repo=someone%2Fnew", []string{""}},
 		"added by someone else a moment ago": {"someone/new", &app.ListingConflict{Checking: true, RequestedAt: time.Now()},
-			"Someone added someone/new a moment ago, and Rulemart is checking it.", "", nil},
+			"Someone added someone/new a moment ago, and Skillmart is checking it.", "", nil},
 		"added by someone else, checked for long": {"someone/new", &app.ListingConflict{Checking: true, RequestedAt: time.Now().Add(-10 * time.Minute)},
-			"Someone added someone/new, and Rulemart's check of it is taking longer than usual. Rulemart checks it again within the hour.", "", nil},
+			"Someone added someone/new, and Skillmart's check of it is taking longer than usual. Skillmart checks it again within the hour.", "", nil},
 		"at the account's limit": {"someone/new", app.ErrAccountListingLimit,
-			"You have 5 libraries Rulemart hasn't vetted, as many as an account may add. Remove one, such as one that failed, to add another. My libraries",
+			"You have 5 libraries Skillmart hasn't vetted, as many as an account may add. Remove one, such as one that failed, to add another. My libraries",
 			"", nil},
-		"full":      {"someone/new", app.ErrListingsFull, "Rulemart isn't taking new libraries right now.", "", nil},
+		"full":      {"someone/new", app.ErrListingsFull, "Skillmart isn't taking new libraries right now.", "", nil},
 		"too often": {"someone/new", app.ErrListingTooOften, "You've listed or retried 20 times in the last day", "", nil},
-		"busy":      {"someone/new", app.ErrListingsBusy, "Rulemart is checking many listings right now. Try again in an hour.", "", nil},
+		"busy":      {"someone/new", app.ErrListingsBusy, "Skillmart is checking many listings right now. Try again in an hour.", "", nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			site := newListingSite(t)
@@ -503,9 +503,9 @@ func TestAddPageSaysWhyARepositoryCantBeAdded(t *testing.T) {
 	}
 }
 
-// A repository Rulemart has already leads to its library's page, which says so in a status toast, as the prototype's
+// A repository Skillmart has already leads to its library's page, which says so in a status toast, as the prototype's
 // form does.
-func TestAddingALibraryRulemartHasLeadsToItsPage(t *testing.T) {
+func TestAddingALibrarySkillmartHasLeadsToItsPage(t *testing.T) {
 	for name, conflict := range map[string]*app.ListingConflict{
 		"vetted": {Vetted: true, Library: views.LibraryRef{Owner: "example", Name: "rules"}},
 		"listed": {Library: views.LibraryRef{Owner: "example", Name: "rules"}},
@@ -519,7 +519,7 @@ func TestAddingALibraryRulemartHasLeadsToItsPage(t *testing.T) {
 					t.Fatalf("answered %d to %q, want the library's page", resp.StatusCode, resp.Header.Get("Location"))
 				}
 				page := body(t, send(t, site.handler, request{method: http.MethodGet, target: "/example/rules", cookies: []*http.Cookie{cookie(resp, noticeCookie)}}))
-				if got, kind := toastText(t, page), noticeToast(t, page); got != "example/rules is already on Rulemart" || kind != "status" {
+				if got, kind := toastText(t, page), noticeToast(t, page); got != "example/rules is already on Skillmart" || kind != "status" {
 					t.Errorf("the library's page toasts %q as a %q toast, want a status toast", got, kind)
 				}
 			}
@@ -602,7 +602,7 @@ func TestMyLibrariesShowsEachListingsState(t *testing.T) {
 	}
 	page := body(t, resp)
 	assertShows(t, page, "My libraries 4", "Listed by you · 4",
-		"new Checking someone/new · Rulemart is checking it on GitHub. You asked 1 minute ago.",
+		"new Checking someone/new · Skillmart is checking it on GitHub. You asked 1 minute ago.",
 		"broken Failed someone/broken · The repository has no release/<number> tags · Try again · Remove",
 		"rules Unvetted stranger/rules · Listed 2 Sep 2026 · Remove",
 		"rules Vetted example/rules · Listed 1 Sep 2026 · Remove")
@@ -644,7 +644,7 @@ func TestMyLibrariesSaysWhenACheckIsTakingLonger(t *testing.T) {
 	listingsFor(site, time.Now().Add(-5*time.Minute))
 
 	assertShows(t, body(t, site.signedInGet(t, "/me")),
-		"new Checking someone/new · Taking longer than usual: Rulemart checks it again within the hour. You asked 5 minutes ago.")
+		"new Checking someone/new · Taking longer than usual: Skillmart checks it again within the hour. You asked 5 minutes ago.")
 }
 
 // At the account's limit, the add page leads to My libraries, where the visitor removes a listing.
@@ -699,10 +699,10 @@ func TestRemovingAListingAsksFirstAndSaysWhatItDoes(t *testing.T) {
 	listingsFor(site, time.Now())
 
 	for id, want := range map[string]string{
-		"2": "Its library leaves Rulemart: its pages stop showing, and links to them stop working.",
-		"1": "Rulemart has vetted its library, so the library stays on Rulemart. Only your listing goes.",
-		"3": "Rulemart forgets it, and it stops taking one of your places.",
-		"4": "Rulemart stops checking it, so its library won't show on Rulemart",
+		"2": "Its library leaves Skillmart: its pages stop showing, and links to them stop working.",
+		"1": "Skillmart has vetted its library, so the library stays on Skillmart. Only your listing goes.",
+		"3": "Skillmart forgets it, and it stops taking one of your places.",
+		"4": "Skillmart stops checking it, so its library won't show on Skillmart",
 	} {
 		resp := site.signedInGet(t, "/me/listings/remove?listing="+id)
 		if resp.StatusCode != http.StatusOK {
@@ -788,7 +788,7 @@ func TestListingIsOfferedOnlyWhereItsAvailable(t *testing.T) {
 	if got := links(t, page, "Add a library"); !slices.Equal(got, []string{"/me/add"}) {
 		t.Errorf("the menu links adding a library at %q", got)
 	}
-	if got := links(t, page, "list it on Rulemart"); !slices.Equal(got, []string{"/me/add"}) {
+	if got := links(t, page, "list it on Skillmart"); !slices.Equal(got, []string{"/me/add"}) {
 		t.Errorf("the libraries page links listing at %q", got)
 	}
 
@@ -800,7 +800,7 @@ func TestListingIsOfferedOnlyWhereItsAvailable(t *testing.T) {
 		token := without.accounts.signedIn(t, accounts.Identity{GitHubUserID: 2, Login: "hubot"})
 		cookies := []*http.Cookie{{Name: sessionCookie, Value: string(token)}}
 		page = body(t, send(t, without.handler, request{method: http.MethodGet, target: "/libraries", cookies: cookies}))
-		if strings.Contains(page, "Add a library") || len(links(t, page, "list it on Rulemart")) > 0 {
+		if strings.Contains(page, "Add a library") || len(links(t, page, "list it on Skillmart")) > 0 {
 			t.Errorf("a site without %s offers listing", name)
 		}
 		for _, method := range []string{http.MethodGet, http.MethodPost} {

@@ -12,9 +12,9 @@ import (
 	"sync"
 	"testing"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // fakeGitHubAccounts keeps each account's snapshot and installations in memory, as accounts/app.GitHubAccounts does in
@@ -98,7 +98,7 @@ func (f *fakeGitHubAccounts) Installations(_ context.Context, accountID int64) (
 
 func (f *fakeGitHubAccounts) PrivateRepositories() bool { return f.app }
 func (f *fakeGitHubAccounts) InstallURL() string {
-	return "https://github.com/apps/rulemart-by-fabrica/installations/new"
+	return "https://github.com/apps/skillmart-by-fabrica/installations/new"
 }
 
 func (f *fakeGitHubAccounts) Install(_ context.Context, account accounts.Account, _ accounts.SessionToken, id int64) (accounts.Snapshot, error) {
@@ -149,7 +149,7 @@ func newGitHubSite(t *testing.T, gitHub *fakeGitHubAccounts) (accountsSite, *htt
 	return site, session
 }
 
-// GitHub returns a visitor who installed the app with the installation's ID, which Rulemart records once it's theirs,
+// GitHub returns a visitor who installed the app with the installation's ID, which Skillmart records once it's theirs,
 // and the dashboard then says it sees their private repos. Anyone else's installation is refused, and a visitor who
 // isn't signed in signs in and comes back to finish.
 func TestReturningFromInstallingTheAppRecordsTheVisitorsInstallation(t *testing.T) {
@@ -180,7 +180,7 @@ func TestReturningFromInstallingTheAppRecordsTheVisitorsInstallation(t *testing.
 	}
 }
 
-// A signed-in visitor whose session keeps no GitHub token Rulemart can use, returning from installing the app, is asked
+// A signed-in visitor whose session keeps no GitHub token Skillmart can use, returning from installing the app, is asked
 // to sign in again, coming back to finish: the sign-in page shows its form rather than sending them back to the
 // callback, which would send them to it again.
 func TestReturningFromInstallingTheAppWithoutAGitHubTokenAsksToSignInAgain(t *testing.T) {
@@ -201,7 +201,7 @@ func TestReturningFromInstallingTheAppWithoutAGitHubTokenAsksToSignInAgain(t *te
 	if signIn.StatusCode != http.StatusOK {
 		t.Fatalf("the sign-in page answered %d to %q, want its form", signIn.StatusCode, signIn.Header.Get("Location"))
 	}
-	if page := body(t, signIn); !strings.Contains(page, "Sign in again so Rulemart can read your repositories") || !strings.Contains(page, "Continue with GitHub") {
+	if page := body(t, signIn); !strings.Contains(page, "Sign in again so Skillmart can read your repositories") || !strings.Contains(page, "Continue with GitHub") {
 		t.Errorf("the sign-in page lacks its form:\n%s", page)
 	}
 }
@@ -217,7 +217,7 @@ func TestReturningFromRequestingTheAppSaysTheOwnersMustApprove(t *testing.T) {
 }
 
 // GitHub's deliveries carry a body and no browser's headers: a signed one is acted on, an unsigned one refused, one
-// Rulemart has nothing to do for answered, so GitHub doesn't send it again, and one it already acted on answered as
+// Skillmart has nothing to do for answered, so GitHub doesn't send it again, and one it already acted on answered as
 // done, without acting again.
 func TestTheWebhookActsOnlyOnDeliveriesGitHubSigned(t *testing.T) {
 	gitHub := newFakeGitHubAccounts(accounts.Snapshot{})
@@ -303,7 +303,7 @@ func TestAWebhookThatPanicsAnswersAPlain503(t *testing.T) {
 				t.Errorf("answered %d, %q, %q, setting %v; want a plain 503 that sets no cookie and can't be cached",
 					resp.StatusCode, resp.Header.Get("Content-Type"), resp.Header.Get("Cache-Control"), resp.Cookies())
 			}
-			if got := body(t, resp); !strings.Contains(got, "Rulemart can't take this delivery right now") {
+			if got := body(t, resp); !strings.Contains(got, "Skillmart can't take this delivery right now") {
 				t.Errorf("answered %q", got)
 			}
 		})

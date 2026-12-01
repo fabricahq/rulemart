@@ -10,14 +10,14 @@ import (
 
 	"golang.org/x/net/html"
 
-	shipped "github.com/fabricahq/rulemart/catalog"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
+	shipped "github.com/fabricahq/skillmart/catalog"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
 )
 
 // hostileHTML is raw HTML in the current version of a rule, which a library could publish to attack visitors.
@@ -50,7 +50,7 @@ changes: {techs/go/return-errors: {change: new, summaries: [Add the rule.]}}
 }
 
 // ingest ingests lib into a new database, and returns the pages' handler, reading as the web function's role, so a
-// table the migrations don't grant it fails these tests, and naming groups by the canonical group list Rulemart
+// table the migrations don't grant it fails these tests, and naming groups by the canonical group list Skillmart
 // ships.
 func ingest(t *testing.T, lib *gittest.Library) http.Handler {
 	t.Helper()
@@ -104,7 +104,7 @@ func TestRulePageShowsRawHTMLAsText(t *testing.T) {
 }
 
 // assertRunsNothingFromRules fails when an HTML body has an event handler, a javascript: URL, a script that isn't
-// Rulemart's own, or an image that isn't Rulemart's own, one of its static files or an asset it serves, or from an
+// Skillmart's own, or an image that isn't Skillmart's own, one of its static files or an asset it serves, or from an
 // https host the policy allows, any of which a rule's text could add.
 func assertRunsNothingFromRules(t *testing.T, body string) {
 	t.Helper()
@@ -122,7 +122,7 @@ func assertRunsNothingFromRules(t *testing.T, body string) {
 			}
 		}
 		if n.Data == "script" && !strings.HasPrefix(attribute(n, "src"), "/_static/") {
-			t.Errorf("a script that isn't Rulemart's own: src=%q", attribute(n, "src"))
+			t.Errorf("a script that isn't Skillmart's own: src=%q", attribute(n, "src"))
 		}
 		if src := attribute(n, "src"); n.Data == "img" && !strings.HasPrefix(src, "https://") && !strings.HasPrefix(src, "/_static/") &&
 			!(strings.HasPrefix(src, library+"/") && strings.Contains(src, "/assets/") && strings.HasSuffix(src, "?raw=1")) {
@@ -222,7 +222,7 @@ func (r byName) RepositoryByID(_ context.Context, id string) (domain.Repository,
 
 // newTwoLibrarySite ingests two vetted libraries, example/rules and acme/go-rules, which both hold techs/go, into a
 // new database, and returns the pages' handler, reading as the web function's role and naming groups by the
-// canonical group list Rulemart ships.
+// canonical group list Skillmart ships.
 func newTwoLibrarySite(t *testing.T) http.Handler {
 	t.Helper()
 	example := gittest.NewLibrary(t)

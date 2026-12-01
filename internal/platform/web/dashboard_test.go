@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 	"github.com/fabricahq/trailguide/trailguide"
 	"golang.org/x/net/html"
 )
@@ -34,8 +34,8 @@ type dashboardSite struct {
 	logs     *bytes.Buffer
 }
 
-// octocatsGitHub is what Rulemart reads of octocat's GitHub account: a member of octo-org, with a library to add, one
-// on Rulemart, a private one, a public one of octo-org's that octocat may only read, and two projects, one private, that
+// octocatsGitHub is what Skillmart reads of octocat's GitHub account: a member of octo-org, with a library to add, one
+// on Skillmart, a private one, a public one of octo-org's that octocat may only read, and two projects, one private, that
 // import example/rules, one behind it.
 func octocatsGitHub() accounts.Snapshot {
 	behind := []accounts.PinnedRule{{Path: "techs/go/return-errors", Version: trailguide.RuleVersion{Major: 1}}}
@@ -257,7 +257,7 @@ func TestTheDashboardsListsComeBeforeTheirPrompts(t *testing.T) {
 
 // Each of the dashboard's tabs, My libraries, Projects, Starred rules, and Account, shows its own content and none of
 // the others', under the tab bar, which counts each tab's rows and marks the tab shown; My libraries and Projects,
-// which both show what Rulemart read of GitHub, say how fresh the read is, and their Refresh returns to the same tab.
+// which both show what Skillmart read of GitHub, say how fresh the read is, and their Refresh returns to the same tab.
 // A tab the page doesn't know shows My libraries.
 func TestEachDashboardTabShowsOnlyItsOwnContent(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
@@ -311,7 +311,7 @@ func TestEachDashboardTabShowsOnlyItsOwnContent(t *testing.T) {
 	}
 }
 
-// Where Rulemart can't read visitors' GitHub accounts, the dashboard has no Projects tab, and its address shows My
+// Where Skillmart can't read visitors' GitHub accounts, the dashboard has no Projects tab, and its address shows My
 // libraries.
 func TestTheDashboardHasNoProjectsTabWithoutGitHub(t *testing.T) {
 	site := newDashboardSiteWith(t, accounts.Snapshot{}, octocatsCatalog(), func(o *web.Options) { o.GitHubAccounts = nil })
@@ -364,7 +364,7 @@ func TestMyLibrariesShowsTheVisitorsListingsInPlace(t *testing.T) {
 	assertShows(t, page, "My libraries 5",
 		"Published by you and your orgs · 4 rules ★ 1,235 1,235 stars in all Vetted example/rules · 2 rules · Remove "+
 			"new ★ 0 0 stars in all New Unvetted octo-org/new · 1 rule "+
-			"new-rules Checking octocat/new-rules · Rulemart is checking it on GitHub. You asked 1 minute ago. · Remove "+
+			"new-rules Checking octocat/new-rules · Skillmart is checking it on GitHub. You asked 1 minute ago. · Remove "+
 			"broken Failed Octocat/broken · The repository has no release/<number> tags · Try again · Remove",
 		"+ Add a library Listed by you · 1 rules Unvetted stranger/rules · Listed 2 Sep 2026 · Remove")
 	if got := links(t, page, "Remove"); !slices.Equal(got, []string{
@@ -394,7 +394,7 @@ func TestMyLibrariesShowsTheVisitorsListingsInPlace(t *testing.T) {
 	}
 }
 
-// New marks a library that came to Rulemart within the last day, and only such a library.
+// New marks a library that came to Skillmart within the last day, and only such a library.
 func TestTheDashboardMarksALibraryNewOnlyWithinADayOfItsListing(t *testing.T) {
 	c := newCatalog()
 	c.dashboard = views.Dashboard{Owned: []views.OwnedLibrary{
@@ -415,11 +415,11 @@ func TestTheDashboardSaysWhenTheVisitorHasNothingYet(t *testing.T) {
 	page := site.get(t, "/me")
 
 	assertShows(t, page, "The Octocat @octocat My libraries 0 Projects 0",
-		"Libraries you and your organizations publish No library of yours or your organizations' is on Rulemart yet.")
+		"Libraries you and your organizations publish No library of yours or your organizations' is on Skillmart yet.")
 	if strings.Contains(visibleText(t, page), "member of") {
 		t.Error("the head names organizations the visitor isn't in")
 	}
-	assertShows(t, site.get(t, "/me?tab=projects"), "Libraries your projects use None of your projects imports a library that's on Rulemart.")
+	assertShows(t, site.get(t, "/me?tab=projects"), "Libraries your projects use None of your projects imports a library that's on Skillmart.")
 }
 
 // Once the visitor installed the GitHub App, the line on the read says private projects are included, and leads to
@@ -444,7 +444,7 @@ func TestTheDashboardSaysHowItsReadOfGitHubWent(t *testing.T) {
 	site := newDashboardSite(t, failed, octocatsCatalog())
 	site.gitHub.err = fmt.Errorf("read GitHub: %w: GitHub answered 502", accountsapp.ErrGitHubRead)
 	site.gitHub.snapshot = failed
-	assertShows(t, site.get(t, "/me?tab=projects"), "Rulemart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago. Try again",
+	assertShows(t, site.get(t, "/me?tab=projects"), "Skillmart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago. Try again",
 		"octocat/api · 1 rule update")
 	if !strings.Contains(site.logs.String(), "GitHub answered 502") {
 		t.Errorf("didn't log the failed read: %s", site.logs)
@@ -453,17 +453,17 @@ func TestTheDashboardSaysHowItsReadOfGitHubWent(t *testing.T) {
 	tokenless := newDashboardSite(t, accounts.Snapshot{}, octocatsCatalog())
 	tokenless.gitHub.err = accountsapp.ErrNoGitHubToken
 	page := tokenless.get(t, "/me?tab=projects")
-	assertShows(t, page, "Sign in again so Rulemart can read your repositories on GitHub. Sign in again", "Rulemart hasn't read your projects yet.")
+	assertShows(t, page, "Sign in again so Skillmart can read your repositories on GitHub. Sign in again", "Skillmart hasn't read your projects yet.")
 	if got := links(t, page, "Sign in again"); !slices.Equal(got, []string{"/signin?again=1&return=%2Fme%3Ftab%3Dprojects"}) {
 		t.Errorf("Sign in again leads to %q", got)
 	}
 	again := body(t, send(t, tokenless.handler, request{method: http.MethodGet, target: "/signin?again=1&return=%2Fme", cookies: []*http.Cookie{tokenless.session}}))
-	assertShows(t, again, "Sign in again so Rulemart can read your repositories on GitHub.", "Continue with GitHub")
+	assertShows(t, again, "Sign in again so Skillmart can read your repositories on GitHub.", "Continue with GitHub")
 
 	truncated := octocatsGitHub()
 	truncated.Truncated = true
 	assertShows(t, newDashboardSite(t, truncated, octocatsCatalog()).get(t, "/me"),
-		"Some of your repositories are left out: Rulemart reads the 200 most recently pushed of yours and your first 100 organizations'.")
+		"Some of your repositories are left out: Skillmart reads the 200 most recently pushed of yours and your first 100 organizations'.")
 
 	broken := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
 	broken.gitHub.err = errors.New("connection refused")
@@ -473,7 +473,7 @@ func TestTheDashboardSaysHowItsReadOfGitHubWent(t *testing.T) {
 	}
 }
 
-// While another request reads the visitor's GitHub account for the first time, a page that shows it says Rulemart is
+// While another request reads the visitor's GitHub account for the first time, a page that shows it says Skillmart is
 // reading it, rather than that it has nothing, and refreshes itself shortly; once the read is kept, it doesn't.
 func TestTheDashboardSaysItsReadingGitHubAndRefreshesWhileAFirstReadIsUnderWay(t *testing.T) {
 	site := newDashboardSite(t, accounts.Snapshot{}, octocatsCatalog())
@@ -485,9 +485,9 @@ func TestTheDashboardSaysItsReadingGitHubAndRefreshesWhileAFirstReadIsUnderWay(t
 	if resp.StatusCode != http.StatusOK || resp.Header.Get("Refresh") != "3" {
 		t.Errorf("answered %d with Refresh %q, want 200 with Refresh 3", resp.StatusCode, resp.Header.Get("Refresh"))
 	}
-	assertShows(t, page, "Rulemart is reading your repositories on GitHub. This page will update in a moment.", "Rulemart is reading your projects.")
-	if strings.Contains(page, "Rulemart hasn't read your projects yet.") {
-		t.Error("the page says Rulemart hasn't read the projects, while it's reading them")
+	assertShows(t, page, "Skillmart is reading your repositories on GitHub. This page will update in a moment.", "Skillmart is reading your projects.")
+	if strings.Contains(page, "Skillmart hasn't read your projects yet.") {
+		t.Error("the page says Skillmart hasn't read the projects, while it's reading them")
 	}
 
 	read := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
@@ -517,7 +517,7 @@ func TestRefreshReadsGitHubAgainAndReturns(t *testing.T) {
 	if site.gitHub.reads != 6 {
 		t.Errorf("read GitHub %d times, want once for the page and once a refresh", site.gitHub.reads)
 	}
-	// A refresh says when Rulemart last read GitHub, which it does at most once a minute, so a second press within the
+	// A refresh says when Skillmart last read GitHub, which it does at most once a minute, so a second press within the
 	// minute isn't met with nothing.
 	site.gitHub.snapshot.ReadAt = time.Now().Add(-20 * time.Second)
 	refreshed := send(t, site.handler, request{method: http.MethodPost, target: "/me/refresh", cookies: []*http.Cookie{site.session}})
@@ -570,7 +570,7 @@ func TestTheAccountsOldAddressesRedirect(t *testing.T) {
 }
 
 // The page says what adding does and what a library is, then lists the repositories that publish a library in a card of rows
-// in their four kinds: one to add, one on Rulemart, by way of the visitor's organization, a public one the visitor may only
+// in their four kinds: one to add, one on Skillmart, by way of the visitor's organization, a public one the visitor may only
 // read, and a private one, both dimmed, that can't be added; a library being added leads to its check.
 func TestTheAddPageListsTheVisitorsLibrariesByWhatAddingDoes(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
@@ -581,10 +581,10 @@ func TestTheAddPageListsTheVisitorsLibrariesByWhatAddingDoes(t *testing.T) {
 		"from the list below or by its URL. A library is a repository with at least one release/<number> tag and a "+
 		"library manifest: a library section in its .trailguide/config.yaml file or a rule-library.yaml file.",
 		"octocat/new-rules on GitHub Public · release/2 Add this library",
-		"example/rules on GitHub Public · release/3 · via the example organization ✓ On Rulemart",
-		"octocat/team-rules on GitHub Private · release/1 Private libraries can't be published on Rulemart",
+		"example/rules on GitHub Public · release/3 · via the example organization ✓ On Skillmart",
+		"octocat/team-rules on GitHub Private · release/1 Private libraries can't be published on Skillmart",
 		"octo-org/readonly on GitHub Public · release/1 · via the octo-org organization Only someone with write access can add it",
-		"octo-org/new on GitHub Public · via the octo-org organization ✓ On Rulemart")
+		"octo-org/new on GitHub Public · via the octo-org organization ✓ On Skillmart")
 	text := visibleText(t, page)
 	for _, gone := range []string{"Only public libraries can be published", "Or add any public library by URL", "Read from GitHub"} {
 		if strings.Contains(text, gone) {
@@ -618,7 +618,7 @@ func TestTheAddPageListsTheVisitorsLibrariesByWhatAddingDoes(t *testing.T) {
 		}
 	}
 	private := site.get(t, "/me/add?url=octocat%2Fteam-rules")
-	assertShows(t, private, "octocat/team-rules is private. Private libraries can't be published on Rulemart.")
+	assertShows(t, private, "octocat/team-rules is private. Private libraries can't be published on Skillmart.")
 	if got := formActions(t, private); slices.Contains(got, "/me/add?repository=octocat%2Fteam-rules") || strings.Contains(private, "Public library on GitHub") {
 		t.Errorf("the refusal of a private library offers to add it, with forms posting to %q", got)
 	}
@@ -628,7 +628,7 @@ func TestTheAddPageListsTheVisitorsLibrariesByWhatAddingDoes(t *testing.T) {
 // push to the repository it names: one it may is offered to add, one it may only read is refused with why, and offers
 // nothing to add, and an address that isn't a repository's is told so without asking GitHub.
 func TestTheAddPageOffersARepositoryOnlyToSomeoneWhoMayPushToIt(t *testing.T) {
-	const refusal = "Only someone with write access to octo-org/readonly on GitHub can add it to Rulemart."
+	const refusal = "Only someone with write access to octo-org/readonly on GitHub can add it to Skillmart."
 	addForm := "/me/add?repository=octo-org%2Freadonly"
 
 	t.Run("a repository the token may push to", func(t *testing.T) {
@@ -664,7 +664,7 @@ func TestTheAddPageOffersARepositoryOnlyToSomeoneWhoMayPushToIt(t *testing.T) {
 		site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
 		site.gitHub.maintainsErr = errors.New("check write access: GitHub answered 502")
 		page := site.get(t, "/me/add?url=octo-org%2Freadonly")
-		assertShows(t, page, "Rulemart couldn't read octo-org/readonly from GitHub just now. Try again.")
+		assertShows(t, page, "Skillmart couldn't read octo-org/readonly from GitHub just now. Try again.")
 		if slices.Contains(formActions(t, page), addForm) || strings.Contains(page, "The library to add") {
 			t.Errorf("the page offers to add a repository whose access is unknown: %q", formActions(t, page))
 		}
@@ -702,7 +702,7 @@ func TestAddingARepositoryTheVisitorMayNotPushToIsRefusedBeforeItIsListed(t *tes
 				t.Fatalf("adding %s answered %d, cached as %q, want 403", spelling, resp.StatusCode, resp.Header.Get("Cache-Control"))
 			}
 			page := body(t, resp)
-			assertShows(t, page, "Only someone with write access to "+name+" on GitHub can add it to Rulemart.")
+			assertShows(t, page, "Only someone with write access to "+name+" on GitHub can add it to Skillmart.")
 			if slices.Contains(formActions(t, page), "/me/add?repository=octo-org%2Freadonly") {
 				t.Errorf("the refusal offers to add it: %q", formActions(t, page))
 			}
@@ -728,7 +728,7 @@ func TestAddingARepositoryTheVisitorMayNotPushToIsRefusedBeforeItIsListed(t *tes
 		if resp.StatusCode != http.StatusBadGateway {
 			t.Fatalf("answered %d, want 502", resp.StatusCode)
 		}
-		assertShows(t, body(t, resp), "Rulemart couldn't read octocat/new-rules from GitHub just now. Try again.")
+		assertShows(t, body(t, resp), "Skillmart couldn't read octocat/new-rules from GitHub just now. Try again.")
 		if len(site.listings.listed) != 0 {
 			t.Errorf("listed %q for a repository whose access is unknown", site.listings.listed)
 		}
@@ -799,10 +799,10 @@ func TestTheAddPagesRowsLinkToTheirRepositoriesOnGitHub(t *testing.T) {
 	}
 }
 
-// Under its card the page says what Rulemart read of GitHub in one line, as the dashboard does, with Refresh back to the
-// page and the way to include private repos, or, once the visitor selected some, to manage them; while Rulemart can't
+// Under its card the page says what Skillmart read of GitHub in one line, as the dashboard does, with Refresh back to the
+// page and the way to include private repos, or, once the visitor selected some, to manage them; while Skillmart can't
 // show a read, the line says why instead, and the card says it has nothing to list.
-func TestTheAddPageEndsItsListWithOneLineOnWhatRulemartRead(t *testing.T) {
+func TestTheAddPageEndsItsListWithOneLineOnWhatSkillmartRead(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
 
 	page := site.get(t, "/me/add")
@@ -828,23 +828,23 @@ func TestTheAddPageEndsItsListWithOneLineOnWhatRulemartRead(t *testing.T) {
 	broken.gitHub.err = fmt.Errorf("read GitHub: %w: GitHub answered 502", accountsapp.ErrGitHubRead)
 	broken.gitHub.snapshot = failed
 	assertShows(t, broken.get(t, "/me/add"), "octocat/new-rules on GitHub",
-		"Rulemart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago. Try again")
+		"Skillmart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago. Try again")
 
 	tokenless := newDashboardSite(t, accounts.Snapshot{}, octocatsCatalog())
 	tokenless.gitHub.err = accountsapp.ErrNoGitHubToken
 	signIn := tokenless.get(t, "/me/add")
-	assertShows(t, signIn, "Sign in again so Rulemart can read your repositories on GitHub. Sign in again", "Rulemart hasn't read your repositories yet.")
+	assertShows(t, signIn, "Sign in again so Skillmart can read your repositories on GitHub. Sign in again", "Skillmart hasn't read your repositories yet.")
 	if got := links(t, signIn, "Sign in again"); !slices.Equal(got, []string{"/signin?again=1&return=%2Fme%2Fadd"}) {
 		t.Errorf("Sign in again leads to %q", got)
 	}
 
 	reading := newDashboardSite(t, accounts.Snapshot{}, octocatsCatalog())
 	reading.gitHub.err = accountsapp.ErrGitHubReading
-	assertShows(t, reading.get(t, "/me/add"), "Rulemart is reading your repositories.",
-		"Rulemart is reading your repositories on GitHub. This page will update in a moment.")
+	assertShows(t, reading.get(t, "/me/add"), "Skillmart is reading your repositories.",
+		"Skillmart is reading your repositories on GitHub. This page will update in a moment.")
 }
 
-// The page that follows a listing's check shows it running, failed with why and what to do, or done with what Rulemart
+// The page that follows a listing's check shows it running, failed with why and what to do, or done with what Skillmart
 // found; a visitor who isn't adding the library is told so.
 func TestTheRunPageFollowsTheListingsCheck(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
@@ -869,7 +869,7 @@ func TestTheRunPageFollowsTheListingsCheck(t *testing.T) {
 	// which the worker's hourly poll picks up; Refresh status reloads it.
 	slow := site.get(t, "/me/add/run?repo=octocat%2Fslow")
 	assertShows(t, slow, "In progress: Looking for the library manifest in octocat/slow",
-		"This is taking longer than usual Rulemart checks it again within the hour. You asked 5 minutes ago. Refresh status")
+		"This is taking longer than usual Skillmart checks it again within the hour. You asked 5 minutes ago. Refresh status")
 	if strings.Contains(slow, "data-polling") || strings.Contains(slow, `http-equiv="refresh"`) {
 		t.Error("a slow check's page keeps following it every two seconds")
 	}
@@ -879,7 +879,7 @@ func TestTheRunPageFollowsTheListingsCheck(t *testing.T) {
 
 	failed := site.get(t, "/me/add/run?repo=octocat%2Fbroken")
 	assertShows(t, failed, "Failed: Looking for the library manifest in octocat/broken The repository has no release/<number> tags.",
-		"Rulemart couldn't add octocat/broken.", "Try again", "Remove", "Back to Dashboard")
+		"Skillmart couldn't add octocat/broken.", "Try again", "Remove", "Back to Dashboard")
 	retry := "/me/listings/retry?listing=4&return=%2Fme%2Fadd%2Frun%3Frepo%3Doctocat%252Fbroken"
 	if strings.Contains(failed, "data-polling") || !slices.Contains(formActions(t, failed), retry) {
 		t.Errorf("a failed check's page follows it, or offers no Try again that returns to it: %q", formActions(t, failed))
@@ -892,7 +892,7 @@ func TestTheRunPageFollowsTheListingsCheck(t *testing.T) {
 
 	done := site.get(t, "/me/add/run?repo=example%2Frules")
 	assertShows(t, done, "Done: Found rule-library.yaml in example/rules",
-		"Done: Read library release release/3 · 2 rules at their published versions", "example/rules is live on Rulemart.")
+		"Done: Read library release release/3 · 2 rules at their published versions", "example/rules is live on Skillmart.")
 	// What the check found is in stronger type, which leaves no space before the punctuation that follows it.
 	doc, err := html.Parse(strings.NewReader(done))
 	if err != nil {
@@ -923,7 +923,7 @@ func TestThePrivateProjectsPageOffersTheAppOrItsRemoval(t *testing.T) {
 	page := site.get(t, "/me/private")
 	assertShows(t, page, "Optional Include your private projects?", "Contents: read-only", "Metadata: read-only",
 		"We never", "Worth knowing", "Continue to GitHub", "Skip, public repos only", "You can change this anytime.")
-	if got := links(t, page, "Continue to GitHub"); !slices.Equal(got, []string{"https://github.com/apps/rulemart-by-fabrica/installations/new"}) {
+	if got := links(t, page, "Continue to GitHub"); !slices.Equal(got, []string{"https://github.com/apps/skillmart-by-fabrica/installations/new"}) {
 		t.Errorf("Continue to GitHub leads to %q", got)
 	}
 
@@ -948,7 +948,7 @@ func TestThePrivateProjectsPageOffersTheAppOrItsRemoval(t *testing.T) {
 }
 
 // Skip, public repos only, confirms the choice as the prototype does: it returns to the dashboard, which says, once, in
-// a status toast, that Rulemart only looks at public repos. Signed out, it asks to sign in first, and signing in never
+// a status toast, that Skillmart only looks at public repos. Signed out, it asks to sign in first, and signing in never
 // returns to it.
 func TestSkippingPrivateProjectsSaysSo(t *testing.T) {
 	site := newDashboardSite(t, octocatsGitHub(), octocatsCatalog())
@@ -966,7 +966,7 @@ func TestSkippingPrivateProjectsSaysSo(t *testing.T) {
 		t.Fatalf("skipping answered %d to %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	dashboard := body(t, send(t, site.handler, request{method: http.MethodGet, target: "/me", cookies: []*http.Cookie{site.session, cookie(resp, noticeCookie)}}))
-	if got, kind := toastText(t, dashboard), noticeToast(t, dashboard); got != "Okay. Rulemart will only look at your public repos." || kind != "status" {
+	if got, kind := toastText(t, dashboard), noticeToast(t, dashboard); got != "Okay. Skillmart will only look at your public repos." || kind != "status" {
 		t.Errorf("the dashboard toasts %q as a %q toast, want a status toast", got, kind)
 	}
 
@@ -998,7 +998,7 @@ func TestCheckoutOffersTheVisitorsProjects(t *testing.T) {
 }
 
 // Checkout says it found none of a signed-in visitor's projects only after a read that found none. Without a read to
-// show, it says why instead, as other pages do: the read failed, with Try again back to the cart; Rulemart is reading,
+// show, it says why instead, as other pages do: the read failed, with Try again back to the cart; Skillmart is reading,
 // and the page refreshes itself; or the visitor must sign in again. Each still lets them enter a project.
 func TestCheckoutSaysHowItsReadOfGitHubWentWhenItHasNoProjects(t *testing.T) {
 	const noneFound = "We didn't find any of your projects using trailguide"
@@ -1011,15 +1011,15 @@ func TestCheckoutSaysHowItsReadOfGitHubWentWhenItHasNoProjects(t *testing.T) {
 	}{
 		"a failed read": {
 			err: fmt.Errorf("read GitHub: %w: GitHub answered 502", accountsapp.ErrGitHubRead), failed: true,
-			shows: "Rulemart couldn't read your repositories on GitHub just now.",
+			shows: "Skillmart couldn't read your repositories on GitHub just now.",
 		},
 		"a read under way": {
 			err: accountsapp.ErrGitHubReading, refresh: "3",
-			shows: "Rulemart is reading your repositories on GitHub. This page will update in a moment.",
+			shows: "Skillmart is reading your repositories on GitHub. This page will update in a moment.",
 		},
 		"a token GitHub refuses": {
 			err:   accountsapp.ErrNoGitHubToken,
-			shows: "Sign in again so Rulemart can read your repositories on GitHub.", link: "/signin?again=1&return=%2Fcart",
+			shows: "Sign in again so Skillmart can read your repositories on GitHub.", link: "/signin?again=1&return=%2Fcart",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -1037,7 +1037,7 @@ func TestCheckoutSaysHowItsReadOfGitHubWentWhenItHasNoProjects(t *testing.T) {
 				}
 			}
 			if strings.Contains(markup, noneFound) {
-				t.Error("the page says Rulemart found no projects, without a read that found none")
+				t.Error("the page says Skillmart found no projects, without a read that found none")
 			}
 			if tc.failed && !strings.Contains(page, `action="/me/refresh?return=%2Fcart"`) {
 				t.Error("Try again doesn't read GitHub again and return to the cart")
@@ -1071,7 +1071,7 @@ func TestCheckoutSaysItsReadFailedWhileItOffersTheProjectsAnEarlierReadFound(t *
 	page := strings.Join(strings.Fields(site.get(t, "/cart")), " ")
 
 	for _, want := range []string{
-		`value="octocat/api" data-cart-project`, "Rulemart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago.",
+		`value="octocat/api" data-cart-project`, "Skillmart couldn't read your repositories on GitHub just now. Showing what it read 3 minutes ago.",
 		`action="/me/refresh?return=%2Fcart"`,
 	} {
 		if !strings.Contains(page, want) {
@@ -1150,7 +1150,7 @@ func TestCheckoutWithoutAReadOfGitHubIsForTheRepositoryEntered(t *testing.T) {
 
 // A project's provenance file is written by anyone who can push to it, and a checkout for the project copies its
 // source names into commands, so a source name holding a newline or shell syntax never reaches them: the parser leaves
-// the source out, and the library is added under a name of Rulemart's.
+// the source out, and the library is added under a name of Skillmart's.
 func TestCheckoutNeverCopiesAnUnsafeSourceNameFromAProjectsProvenance(t *testing.T) {
 	sources, err := accounts.ParseProvenance([]byte(`{"sources": [
 		{"name": "example\nprintf injected\n#", "repository": "https://github.com/example/rules"},

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
 )
 
 // Releases share most of their trees, and assembly reads the same paths from many of them, so a large directory

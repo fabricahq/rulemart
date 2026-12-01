@@ -1,6 +1,6 @@
 # Opened from "Report this library" on a library's page, which fills in the library field and the title.
 name: Report a library
-description: A library on Rulemart whose rules are harmful, misleading, or not what they claim.
+description: A library on Skillmart whose rules are harmful, misleading, or not what they claim.
 title: "Report: "
 body:
   - type: markdown

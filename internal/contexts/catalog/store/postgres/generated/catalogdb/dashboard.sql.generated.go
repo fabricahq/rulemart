@@ -128,7 +128,7 @@ type ListOwnedLibrariesRow struct {
 // The dashboard: the libraries a visitor and their organizations publish, and the current versions of the libraries
 // their projects import, which update counts compare with.
 // ListOwnedLibraries returns the libraries vetted holds or a listing names whose owner is one of owners, in lowercase,
-// each with whether vetted holds it, how many current rules it holds, and when it came to Rulemart: when its listing
+// each with whether vetted holds it, how many current rules it holds, and when it came to Skillmart: when its listing
 // was made, or without one, when it was first ingested.
 func (q *Queries) ListOwnedLibraries(ctx context.Context, arg ListOwnedLibrariesParams) ([]ListOwnedLibrariesRow, error) {
 	rows, err := q.db.Query(ctx, listOwnedLibraries, arg.Vetted, arg.Owners)

@@ -20,7 +20,7 @@ func TestDirectConnStringNamesUnreadableParameter(t *testing.T) {
 	t.Setenv("AWS_MAX_ATTEMPTS", "1")
 	t.Setenv("AWS_ENDPOINT_URL_SSM", "http://127.0.0.1:1")
 
-	const name = "/rulemart/test/database-url"
+	const name = "/skillmart/test/database-url"
 	_, err := directConnString(context.Background(), env(map[string]string{"DATABASE_URL_PARAMETER": name}))
 	if err == nil {
 		t.Fatal("directConnString succeeded with an unreachable SSM endpoint")

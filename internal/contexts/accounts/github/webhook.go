@@ -1,4 +1,4 @@
-// Check and read the deliveries of the GitHub App's webhook: GitHub signs each with the webhook's secret, and Rulemart
+// Check and read the deliveries of the GitHub App's webhook: GitHub signs each with the webhook's secret, and Skillmart
 // acts on the ones that say an installation was removed, suspended, or unsuspended, or that the repositories it reads
 // changed, by asking GitHub what the installation's state is now.
 
@@ -14,13 +14,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
 )
 
 // WebhookInstallation returns the ID of the installation a delivery of the app's webhook says changed, after checking
 // that signature, its X-Hub-Signature-256 header, is the HMAC-SHA256 of body with the webhook's secret. event is its
 // X-GitHub-Event header. It fails with domain.ErrBadSignature for a delivery GitHub didn't sign, and
-// domain.ErrIgnoredEvent for one that changes nothing Rulemart keeps.
+// domain.ErrIgnoredEvent for one that changes nothing Skillmart keeps.
 func (a *App) WebhookInstallation(ctx context.Context, event string, body []byte, signature string) (int64, error) {
 	secret, err := a.config.WebhookSecret.Value(ctx)
 	if err != nil {

@@ -45,24 +45,24 @@ func TestGitHubTokenReadsTheVariable(t *testing.T) {
 // -from records where the worker fetches the library, so it ingests only into a database on this machine, and never
 // a URL with credentials, which the catalog and the logs would keep.
 func TestFromIsOnlyForALocalPreview(t *testing.T) {
-	local := map[string]string{"DATABASE_URL": "postgres://u:p@127.0.0.1:55432/rulemart"}
+	local := map[string]string{"DATABASE_URL": "postgres://u:p@127.0.0.1:55432/skillmart"}
 	for name, tc := range map[string]struct {
 		from string
 		env  map[string]string
 		ok   bool
 	}{
-		"no -from":             {"", map[string]string{"DATABASE_URL_PARAMETER": "/rulemart/db"}, true},
+		"no -from":             {"", map[string]string{"DATABASE_URL_PARAMETER": "/skillmart/db"}, true},
 		"a local database":     {"/tmp/library", local, true},
-		"localhost":            {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://localhost/rulemart"}, true},
-		"a remote database":    {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://u:p@db.example.com/rulemart"}, false},
-		"a database parameter": {"/tmp/library", map[string]string{"DATABASE_URL_PARAMETER": "/rulemart/db"}, false},
+		"localhost":            {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://localhost/skillmart"}, true},
+		"a remote database":    {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://u:p@db.example.com/skillmart"}, false},
+		"a database parameter": {"/tmp/library", map[string]string{"DATABASE_URL_PARAMETER": "/skillmart/db"}, false},
 		"credentials":          {"https://user:token@github.com/acme/rules.git", local, false},
 		"a token in the query": {"https://github.com/acme/rules.git?access_token=x", local, false},
 		"not a URL":            {"https://user:p%zz@github.com/acme/rules.git", local, false},
-		"a Unix socket":        {"/tmp/library", map[string]string{"DATABASE_URL": "postgres:///rulemart?host=/var/run/postgresql"}, true},
+		"a Unix socket":        {"/tmp/library", map[string]string{"DATABASE_URL": "postgres:///skillmart?host=/var/run/postgresql"}, true},
 		"a remote host= under a local authority": {"/tmp/library",
-			map[string]string{"DATABASE_URL": "postgres://u:p@localhost/rulemart?host=db.example.com"}, false},
-		"a remote fallback": {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://u:p@127.0.0.1,db.example.com/rulemart"}, false},
+			map[string]string{"DATABASE_URL": "postgres://u:p@localhost/skillmart?host=db.example.com"}, false},
+		"a remote fallback": {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://u:p@127.0.0.1,db.example.com/skillmart"}, false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := checkFrom(tc.from, func(name string) string { return tc.env[name] })

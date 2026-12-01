@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/lib/githubapp/githubapptest"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp/githubapptest"
 )
 
 // clock is a test's clock, which the app and the fake share.

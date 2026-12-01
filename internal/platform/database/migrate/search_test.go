@@ -11,8 +11,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/pressly/goose/v3"
 
-	"github.com/fabricahq/rulemart/db"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/db"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // migrationsThrough returns the embedded migrations up to and including version last, as a release that predates the

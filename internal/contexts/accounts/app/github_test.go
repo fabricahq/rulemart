@@ -19,14 +19,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github/githubtest"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp/githubapptest"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github/githubtest"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp/githubapptest"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -70,7 +70,7 @@ func newGitHubSite(t *testing.T, fake *githubtest.Fake, app bool) *gitHubSite {
 	if app {
 		fake.AppClientID, fake.AppKey = "Iv1.app", githubapptest.NewKey()
 		site.accounts.App = github.NewApp(github.AppConfig{
-			ID: appID, ClientID: fake.AppClientID, Slug: "rulemart-by-fabrica",
+			ID: appID, ClientID: fake.AppClientID, Slug: "skillmart-by-fabrica",
 			PrivateKey: staticSecret(githubapptest.KeyPEM(fake.AppKey)), WebhookSecret: staticSecret(webhookSecret),
 		}, api)
 	}
@@ -127,7 +127,7 @@ func readOnlyOrgRules() githubtest.Repository {
 
 // A read finds the visitor's organizations, the repositories of theirs and their organizations' that hold a
 // rule-library.yaml and a release tag, with the latest release, and the projects whose provenance names their sources,
-// and leaves out a manifest without a release, a provenance file Rulemart can't parse, and private repositories its
+// and leaves out a manifest without a release, a provenance file Skillmart can't parse, and private repositories its
 // token can't see. It marks each library the visitor may push to, which is the ones they own or their organization gives
 // them, and not one of the organization's that they may only read.
 func TestSnapshotReadsTheVisitorsLibrariesAndProjects(t *testing.T) {
@@ -475,7 +475,7 @@ func TestASnapshotOfAnEarlierFormatReadWithinTheMinuteWaitsForItToPass(t *testin
 	}
 }
 
-// When GitHub fails while Rulemart reads it again in place of a snapshot of an earlier format, the snapshot kept says
+// When GitHub fails while Skillmart reads it again in place of a snapshot of an earlier format, the snapshot kept says
 // the read failed and holds no libraries, rather than the old ones, which don't say whether the visitor may push to
 // them. The next read once GitHub answers restores them.
 func TestAFailedReadOverAnOutdatedSnapshotKeepsNoLibrariesUntilTheNextRead(t *testing.T) {
@@ -509,7 +509,7 @@ func TestAFailedReadOverAnOutdatedSnapshotKeepsNoLibrariesUntilTheNextRead(t *te
 	}
 }
 
-// A visitor who revoked Rulemart on GitHub, or whose session keeps no token, is asked to sign in again, and nothing is
+// A visitor who revoked Skillmart on GitHub, or whose session keeps no token, is asked to sign in again, and nothing is
 // kept for them.
 func TestAReadWithATokenGitHubRefusesNeedsASignIn(t *testing.T) {
 	fake := monasGitHub()
@@ -746,13 +746,13 @@ func TestWebhookDeliveriesForgetRemovedInstallationsAndDiscardChangedSnapshots(t
 				t.Fatalf("got %v, want %v", err, tc.want)
 			}
 			if count(site, "github_installations") != 1 || count(site, "github_snapshots") != 1 {
-				t.Error("an ignored delivery changed what Rulemart keeps")
+				t.Error("an ignored delivery changed what Skillmart keeps")
 			}
 		})
 	}
-	// GitHub always sends a delivery's ID, which Rulemart records to recognize the delivery sent again, but checks the
+	// GitHub always sends a delivery's ID, which Skillmart records to recognize the delivery sent again, but checks the
 	// signature first, so a delivery GitHub didn't sign learns nothing more, and the ID next, so a signed one without
-	// it is refused even when Rulemart would do nothing for it, such as a ping.
+	// it is refused even when Skillmart would do nothing for it, such as a ping.
 	created := `{"action":"created","installation":{"id":5,"app_id":42}}`
 	ping := `{"zen":"Keep it logically awesome.","hook_id":1,"installation":{"id":5,"app_id":42}}`
 	for name, tc := range map[string]struct {
@@ -774,7 +774,7 @@ func TestWebhookDeliveriesForgetRemovedInstallationsAndDiscardChangedSnapshots(t
 				t.Fatalf("got %v, want %v", err, tc.want)
 			}
 			if count(site, "github_installations") != 1 || count(site, "github_snapshots") != 1 {
-				t.Error("a delivery without an ID changed what Rulemart keeps")
+				t.Error("a delivery without an ID changed what Skillmart keeps")
 			}
 		})
 	}
@@ -807,7 +807,7 @@ func suspendable(t *testing.T) (site *gitHubSite, deliver func(id, action string
 	return site, deliver, suspended
 }
 
-// A delivery Rulemart acted on changes nothing when it arrives again: by its ID, as GitHub redelivers it, or by its
+// A delivery Skillmart acted on changes nothing when it arrives again: by its ID, as GitHub redelivers it, or by its
 // body, since only the body is signed, so a copy of an old suspension can't suspend the app again under a new ID.
 func TestARepeatedDeliveryChangesNothing(t *testing.T) {
 	ctx := context.Background()
@@ -837,8 +837,8 @@ func TestARepeatedDeliveryChangesNothing(t *testing.T) {
 	}
 }
 
-// Rulemart applies what GitHub says of the installation when a delivery arrives, not what the delivery says happened,
-// so a copy of an old suspension can't undo the unsuspension that followed it, even once Rulemart has forgotten the
+// Skillmart applies what GitHub says of the installation when a delivery arrives, not what the delivery says happened,
+// so a copy of an old suspension can't undo the unsuspension that followed it, even once Skillmart has forgotten the
 // delivery after domain.DeliveryMemory.
 func TestAnOldSuspensionCantUndoANewerUnsuspension(t *testing.T) {
 	site, deliver, suspended := suspendable(t)
@@ -867,7 +867,7 @@ func TestAnOldSuspensionCantUndoANewerUnsuspension(t *testing.T) {
 	}
 }
 
-// A delivery only says which installation changed: Rulemart applies what GitHub says of it now, whatever the delivery
+// A delivery only says which installation changed: Skillmart applies what GitHub says of it now, whatever the delivery
 // says happened, and discards the snapshots of the accounts that read through it, so their next page reads GitHub.
 func TestADeliveryAppliesWhatGitHubSaysOfTheInstallationNow(t *testing.T) {
 	for name, tc := range map[string]struct {
@@ -985,7 +985,7 @@ func TestAnInstallationGitHubRefusesToDescribeIsntTakenForRemoved(t *testing.T) 
 // installationRoute is the fake GitHub's route that says what GitHub says of an installation now.
 const installationRoute = "GET /app/installations/{id}"
 
-// A delivery Rulemart already acted on is answered as a repeat without asking GitHub, even while GitHub fails, so a
+// A delivery Skillmart already acted on is answered as a repeat without asking GitHub, even while GitHub fails, so a
 // copy sent again costs GitHub nothing; but one whose read of GitHub failed is recorded nowhere, so GitHub's
 // redelivery of it is acted on, not taken for a repeat.
 func TestARepeatedDeliveryDoesntAskGitHub(t *testing.T) {

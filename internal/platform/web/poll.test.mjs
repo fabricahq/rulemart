@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 
 const script = readFileSync(new URL('./static/poll.js', import.meta.url), 'utf8');
-const here = 'https://rulemart.test/me/add/run?repo=octocat%2Frules';
+const here = 'https://skillmart.test/me/add/run?repo=octocat%2Frules';
 
 /** An element of the page: its text, whether it's hidden, and where a link leads. */
 function element() {
@@ -110,7 +110,7 @@ test('should stop, and say the listing is gone, when the page answers 410', asyn
 });
 
 test('should stop, and offer to sign in again, when the request is redirected to sign in', async () => {
-  const signIn = 'https://rulemart.test/signin?return=%2Fme%2Fadd%2Frun%3Frepo%3Doctocat%252Frules';
+  const signIn = 'https://skillmart.test/signin?return=%2Fme%2Fadd%2Frun%3Frepo%3Doctocat%252Frules';
 
   const { message, waiting, requests } = await follow([{ status: 200, redirected: true, url: signIn }]);
 

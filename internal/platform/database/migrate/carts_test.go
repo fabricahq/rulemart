@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // No published release created the cart_items 00014 drops, so a database that holds a cart item came from an

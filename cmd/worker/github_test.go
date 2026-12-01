@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/lib/githubapp/githubapptest"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp/githubapptest"
 )
 
 // appGitHub serves a fake GitHub for the app 123, installed on fabricahq as installation 9 and on octo-org as 10,
@@ -91,9 +91,9 @@ func TestTheWorkerRefusesHalfOfTheAppsVariables(t *testing.T) {
 		"the key alone":             {map[string]string{"GITHUB_APP_PRIVATE_KEY": key}, "together"},
 		"the key's parameter alone": {map[string]string{"GITHUB_APP_PRIVATE_KEY_PARAMETER": "/rulemart/prod/github-app-key"}, "together"},
 		"the account alone":         {map[string]string{"GITHUB_APP_INSTALLATION_ACCOUNT": "fabricahq", "GITHUB_TOKEN": "github_pat_x"}, "together"},
-		"an ID that isn't a number": {map[string]string{"GITHUB_APP_ID": "rulemart", "GITHUB_APP_PRIVATE_KEY": key}, "GITHUB_APP_ID"},
+		"an ID that isn't a number": {map[string]string{"GITHUB_APP_ID": "skillmart", "GITHUB_APP_PRIVATE_KEY": key}, "GITHUB_APP_ID"},
 		"an ID of zero":             {map[string]string{"GITHUB_APP_ID": "0", "GITHUB_APP_PRIVATE_KEY": key}, "GITHUB_APP_ID"},
-		"an account with a slash":   {map[string]string{"GITHUB_APP_ID": "123", "GITHUB_APP_PRIVATE_KEY": key, "GITHUB_APP_INSTALLATION_ACCOUNT": "fabricahq/rulemart"}, "GITHUB_APP_INSTALLATION_ACCOUNT"},
+		"an account with a slash":   {map[string]string{"GITHUB_APP_ID": "123", "GITHUB_APP_PRIVATE_KEY": key, "GITHUB_APP_INSTALLATION_ACCOUNT": "fabricahq/skillmart"}, "GITHUB_APP_INSTALLATION_ACCOUNT"},
 		"the key and its parameter": {map[string]string{"GITHUB_APP_ID": "123", "GITHUB_APP_PRIVATE_KEY": key, "GITHUB_APP_PRIVATE_KEY_PARAMETER": "/rulemart/prod/github-app-key"}, "not both"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -117,7 +117,7 @@ func TestStartupLogsTheWorkersGitHubAuthenticationWithoutSecrets(t *testing.T) {
 	lines, _ := runMain(t, "AWS_LAMBDA_RUNTIME_API=127.0.0.1:1",
 		"QUEUE_URL=https://sqs.us-west-2.amazonaws.com/123456789012/jobs", "AWS_REGION=us-west-2",
 		"AWS_CONFIG_FILE=/dev/null", "AWS_SHARED_CREDENTIALS_FILE=/dev/null",
-		"DATABASE_URL=postgres://rulemart@db.example/rulemart", "DATABASE_URL_PARAMETER=",
+		"DATABASE_URL=postgres://skillmart@db.example/skillmart", "DATABASE_URL_PARAMETER=",
 		"GITHUB_APP_ID=123", "GITHUB_APP_PRIVATE_KEY="+key, "GITHUB_APP_PRIVATE_KEY_PARAMETER=",
 		"GITHUB_APP_INSTALLATION_ACCOUNT=", "GITHUB_TOKEN=github_pat_secret", "GITHUB_TOKEN_PARAMETER=")
 
@@ -142,7 +142,7 @@ func TestStartupLogsTheWorkersGitHubAuthenticationWithoutSecrets(t *testing.T) {
 
 // Half of the app's variables stops the worker before it's ready.
 func TestStartupRefusesHalfOfTheAppsVariables(t *testing.T) {
-	lines, code := runMain(t, "DATABASE_URL=postgres://rulemart@db.example/rulemart", "DATABASE_URL_PARAMETER=",
+	lines, code := runMain(t, "DATABASE_URL=postgres://skillmart@db.example/skillmart", "DATABASE_URL_PARAMETER=",
 		"GITHUB_APP_ID=123", "GITHUB_APP_PRIVATE_KEY=", "GITHUB_APP_PRIVATE_KEY_PARAMETER=")
 
 	if code != 1 || len(lines) != 1 || lines[0]["msg"] != "startup failed" || !strings.Contains(lines[0]["error"].(string), "GITHUB_APP_ID") {

@@ -9,8 +9,8 @@ says which group each icon belongs to. Only the icons it names are copied here, 
 | `community/` | A project's own logo where Devicon's doesn't read at a tile's size; see [community/NOTICE.md](community/NOTICE.md) | Per icon, in its notice | Per icon, in its notice |
 | `lucide/` | [Lucide](https://github.com/lucide-icons/lucide), `icons/<file>.svg` | [1.49.0](https://github.com/lucide-icons/lucide/tree/1.49.0), commit `5a92b9ba262de5bf10e864219883267672c05db8` | ISC, in [lucide/LICENSE](lucide/LICENSE), which also holds the MIT license of the icons Lucide derives from Feather, such as `life-buoy` and `triangle-alert` |
 
-Devicon's logos are the trademarks of their owners. Rulemart shows each only to identify the technology a group's
-rules are about, which doesn't imply that the owner endorses Rulemart or the rules.
+Devicon's logos are the trademarks of their owners. Skillmart shows each only to identify the technology a group's
+rules are about, which doesn't imply that the owner endorses Skillmart or the rules.
 
 To add or change an icon, copy its file from the pinned version, or from a newer one after updating the pin for its
 whole set here, and name it in `catalog/group-icons.yaml`. Never edit a Devicon or Lucide icon; a `community/` icon

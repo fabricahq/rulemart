@@ -1,4 +1,4 @@
-// Store what Rulemart read of each account's GitHub account, and the installations of the GitHub App it reads private
+// Store what Skillmart read of each account's GitHub account, and the installations of the GitHub App it reads private
 // repositories through.
 
 package postgres
@@ -16,9 +16,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres/generated/accountsdb"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres/generated/accountsdb"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -289,7 +289,7 @@ type libraryRecord struct {
 
 type projectRecord struct {
 	repositoryRecord
-	// Directory is empty for a snapshot saved before Rulemart read projects in domain.ProjectDirectory, when every
+	// Directory is empty for a snapshot saved before Skillmart read projects in domain.ProjectDirectory, when every
 	// project it found kept its files in domain.LegacyProjectDirectory.
 	Directory string         `json:"directory,omitempty"`
 	Sources   []sourceRecord `json:"sources"`

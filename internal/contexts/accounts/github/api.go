@@ -16,18 +16,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/lib/githubapp"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/lib/githubapp"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
 // APIURL is GitHub's REST API.
 const APIURL = "https://api.github.com"
 
-// perPage is how many items Rulemart asks for in each page of a list: GitHub's most.
+// perPage is how many items Skillmart asks for in each page of a list: GitHub's most.
 const perPage = 100
 
-// maxListBytes bounds what Rulemart reads of a page of a list. A page of 100 repositories is about 600 KiB.
+// maxListBytes bounds what Skillmart reads of a page of a list. A page of 100 repositories is about 600 KiB.
 const maxListBytes = 4 << 20
 
 // API reads GitHub's REST API, at APIURL or a test's server, with whichever token each call names.
@@ -137,7 +137,7 @@ type repositoryJSON struct {
 	} `json:"permissions"`
 }
 
-// repository returns r as Rulemart reads it, or false when it isn't a repository GitHub would describe.
+// repository returns r as Skillmart reads it, or false when it isn't a repository GitHub would describe.
 func (r repositoryJSON) repository() (domain.GitHubRepository, bool) {
 	if r.Name == "" || r.Owner.Login == "" || strings.ContainsAny(r.Name+r.Owner.Login, "/?#") {
 		return domain.GitHubRepository{}, false
@@ -323,7 +323,7 @@ func setHeaders(request *http.Request, token, accept string) {
 	}
 	request.Header.Set("Accept", accept)
 	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	request.Header.Set("User-Agent", "Rulemart")
+	request.Header.Set("User-Agent", "Skillmart")
 	if token != "" {
 		request.Header.Set("Authorization", "Bearer "+token)
 	}

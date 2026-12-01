@@ -13,8 +13,8 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -147,8 +147,8 @@ func assertSearchForm(t *testing.T, page, id, value string) {
 	}
 }
 
-// The search form submits to Rulemart itself, which the security policy must allow, and nowhere else.
-func TestPagesLetFormsSubmitOnlyToRulemart(t *testing.T) {
+// The search form submits to Skillmart itself, which the security policy must allow, and nowhere else.
+func TestPagesLetFormsSubmitOnlyToSkillmart(t *testing.T) {
 	resp := get(t, newSite(t, newBrowsingCatalog()), "/")
 
 	policy := resp.Header().Get("Content-Security-Policy")
@@ -205,7 +205,7 @@ func TestBrowsePagesListEachKindsCanonicalGroupsAcrossLibraries(t *testing.T) {
 	if got := links(t, page, "View other technology groups"); !slices.Equal(got, []string{"/browse/techs/other"}) {
 		t.Errorf("the other groups link %q", got)
 	}
-	if !strings.Contains(page, "<title>Technologies · Rulemart</title>") {
+	if !strings.Contains(page, "<title>Technologies · Skillmart</title>") {
 		t.Error("the title doesn't name the kind")
 	}
 
@@ -244,7 +244,7 @@ func TestOtherGroupsPageListsEachLibrarysOwnGroups(t *testing.T) {
 	page := resp.Body.String()
 	assertShows(t, page,
 		"Technologies › Other groups Other technology groups",
-		"Rulemart defines canonical “rule groups” like techs/go",
+		"Skillmart defines canonical “rule groups” like techs/go",
 		"techs/golang other/go-rules 1 rule",
 	)
 	if strings.Contains(visibleText(t, page), "techs/go 3 rules") {
@@ -256,7 +256,7 @@ func TestOtherGroupsPageListsEachLibrarysOwnGroups(t *testing.T) {
 	if got := links(t, page, "Technologies"); !slices.Contains(got, "/browse/techs") {
 		t.Errorf("the crumb links %q", got)
 	}
-	if !strings.Contains(page, "<title>Other technology groups · Rulemart</title>") {
+	if !strings.Contains(page, "<title>Other technology groups · Skillmart</title>") {
 		t.Error("the title doesn't name the page")
 	}
 }
@@ -283,7 +283,7 @@ func TestOldGroupAddressesRedirectToTheNewOnes(t *testing.T) {
 }
 
 func TestBrowsePagesNameTheirAddressAsCanonical(t *testing.T) {
-	base, err := web.ParseBaseURL("https://rulemart.example")
+	base, err := web.ParseBaseURL("https://skillmart.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,11 +293,11 @@ func TestBrowsePagesNameTheirAddressAsCanonical(t *testing.T) {
 	}
 
 	for path, want := range map[string]string{
-		"/browse/techs":       "https://rulemart.example/browse/techs",
-		"/browse/practices":   "https://rulemart.example/browse/practices",
-		"/browse/techs/other": "https://rulemart.example/browse/techs/other",
-		"/g/techs/go":         "https://rulemart.example/g/techs/go",
-		"/g/%74echs/go":       "https://rulemart.example/g/techs/go",
+		"/browse/techs":       "https://skillmart.example/browse/techs",
+		"/browse/practices":   "https://skillmart.example/browse/practices",
+		"/browse/techs/other": "https://skillmart.example/browse/techs/other",
+		"/g/techs/go":         "https://skillmart.example/g/techs/go",
+		"/g/%74echs/go":       "https://skillmart.example/g/techs/go",
 	} {
 		if got := canonicalLinks(t, get(t, handler, path).Body.String()); !slices.Equal(got, []string{want}) {
 			t.Errorf("%s names %q, want %s", path, got, want)
@@ -411,7 +411,7 @@ func TestHeaderMenuComesBetweenTheLinksAndTheSearchIconInFocusOrder(t *testing.T
 	site := newAccountsSite(t, nil)
 	token := site.accounts.signedIn(t, octocat)
 	sections := []string{"Skills", "Techs", "Practices", "Libraries", "FAQ"}
-	start := slices.Concat([]string{"Fabrica", "Rulemart home", "Search skills and rules"}, sections, []string{"Menu"}, sections, []string{"Search skills and rules", "Cart"})
+	start := slices.Concat([]string{"Fabrica", "Skillmart home", "Search skills and rules"}, sections, []string{"Menu"}, sections, []string{"Search skills and rules", "Cart"})
 
 	for name, test := range map[string]struct {
 		cookies []*http.Cookie
@@ -440,7 +440,7 @@ func TestHeaderMenuComesBetweenTheLinksAndTheSearchIconInFocusOrder(t *testing.T
 
 // The libraries page lists every vetted library, as the home page does, under its own address.
 func TestLibrariesPageListsTheVettedLibraries(t *testing.T) {
-	base, err := web.ParseBaseURL("https://rulemart.example")
+	base, err := web.ParseBaseURL("https://skillmart.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -455,11 +455,11 @@ func TestLibrariesPageListsTheVettedLibraries(t *testing.T) {
 		t.Fatalf("got %d", resp.Code)
 	}
 	page := resp.Body.String()
-	assertShows(t, page, "Libraries Libraries Rulemart has vetted A library's maintainers can list it on Rulemart. It shows, with a warning, under unvetted libraries", "rules Vetted by Rulemart Example rules for tests. example/rules · 2 rules")
+	assertShows(t, page, "Libraries Libraries Skillmart has vetted A library's maintainers can list it on Skillmart. It shows, with a warning, under unvetted libraries", "rules Vetted by Skillmart Example rules for tests. example/rules · 2 rules")
 	if got := links(t, page, "Example rules for tests."); !slices.Equal(got, []string{library}) {
 		t.Errorf("the library links %q", got)
 	}
-	if got := canonicalLinks(t, page); !slices.Equal(got, []string{"https://rulemart.example/libraries"}) {
+	if got := canonicalLinks(t, page); !slices.Equal(got, []string{"https://skillmart.example/libraries"}) {
 		t.Errorf("the page names %q as its address", got)
 	}
 	// Each library heads its row, as on the home page, where they're under the Libraries heading.

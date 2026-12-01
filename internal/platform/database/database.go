@@ -1,4 +1,4 @@
-// Package database gives each Rulemart function one long-lived Postgres pool whose connection string lives in an
+// Package database gives each Skillmart function one long-lived Postgres pool whose connection string lives in an
 // SSM SecureString parameter.
 //
 // The pool opens on first use and is never closed while callers use it. Each new connection takes its target and

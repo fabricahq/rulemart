@@ -20,31 +20,31 @@ const githubtestPackage = "accounts/github/githubtest"
 
 // The release builds the web function as lambda-build.toml says, and its binary must not hold the dev sign-in or the
 // fake GitHub: a binary that did would let anyone sign in as a test user. This builds the web function with the
-// release's own command line, and with the rulemartdev tag added, and checks that only the second holds the dev
+// release's own command line, and with the skillmartdev tag added, and checks that only the second holds the dev
 // sign-in's route and the fake's package, so the check would see them if the release build had them.
 func TestTheReleaseBuildOfTheWebFunctionHasNoDevSignIn(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds the web function twice")
 	}
 	tags := releaseBuildTags(t)
-	if slices.Contains(tags, "rulemartdev") {
-		t.Fatalf("lambda-build.toml builds with the rulemartdev tag: %v", tags)
+	if slices.Contains(tags, "skillmartdev") {
+		t.Fatalf("lambda-build.toml builds with the skillmartdev tag: %v", tags)
 	}
 
 	release := buildWebFunction(t, tags)
-	dev := buildWebFunction(t, append(slices.Clone(tags), "rulemartdev"))
+	dev := buildWebFunction(t, append(slices.Clone(tags), "skillmartdev"))
 
 	if bytes.Contains(release, []byte(devSignInRoute)) {
 		t.Error("the release build of the web function holds the dev sign-in")
 	}
 	if !bytes.Contains(dev, []byte(devSignInRoute)) {
-		t.Error("a rulemartdev build doesn't hold the dev sign-in's route, so this check can't see it")
+		t.Error("a skillmartdev build doesn't hold the dev sign-in's route, so this check can't see it")
 	}
 	if bytes.Contains(release, []byte(githubtestPackage)) {
 		t.Error("the release build of the web function holds the fake GitHub")
 	}
 	if !bytes.Contains(dev, []byte(githubtestPackage)) {
-		t.Error("a rulemartdev build doesn't hold the fake GitHub's package, so this check can't see it")
+		t.Error("a skillmartdev build doesn't hold the fake GitHub's package, so this check can't see it")
 	}
 }
 

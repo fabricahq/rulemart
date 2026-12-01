@@ -9,8 +9,8 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // parsePage parses an HTML body, failing t if it can't.
@@ -94,7 +94,7 @@ func TestARulesPageOffersTheRuleOrItsGroup(t *testing.T) {
 		"Just this rule Adds only “Return errors with context.” It stays in sync with example/rules, and nothing else from the group is added.",
 		"The whole Go group Adds this rule and the 1 other Go rule from example/rules.",
 		"At checkout, you'll pick which project these go into, and you can fork a rule instead of staying in sync.")
-	if strings.Contains(visibleText(t, body), unvettedWarning+" A library's maintainers can list it on Rulemart, and Rulemart hasn't reviewed example/rules") {
+	if strings.Contains(visibleText(t, body), unvettedWarning+" A library's maintainers can list it on Skillmart, and Skillmart hasn't reviewed example/rules") {
 		t.Error("a vetted library's dialog warns that it isn't vetted")
 	}
 }
@@ -114,7 +114,7 @@ func TestAnUnvettedRulesDialogWarnsFirst(t *testing.T) {
 	if confirm == nil || find(confirm, withAttribute("data-cart-confirm")) == nil {
 		t.Fatal("the dialog doesn't ask to confirm first")
 	}
-	assertShows(t, body, "Rulemart hasn't reviewed stranger/rules. At checkout, the prompt asks your agent to review its rules before following them. Add from it anyway Cancel")
+	assertShows(t, body, "Skillmart hasn't reviewed stranger/rules. At checkout, the prompt asks your agent to review its rules before following them. Add from it anyway Cancel")
 	// The choices, which show once the visitor confirms, say checkout pins the library rather than keeping it in sync,
 	// and that it can't be forked from yet.
 	choices := strings.Join(strings.Fields(body), " ")
@@ -276,7 +276,7 @@ func TestOldCartAddressesRedirectToTheCart(t *testing.T) {
 // The cart's page is a shell cart-page.js fills, the same for every visitor who isn't signed in: the empty state and
 // the three cards, each hidden until the script shows the one the cart needs, and, without JavaScript, a message that
 // the cart needs it. Signed out, where the rules go offers to sign in or to enter a repository; signed in, it says
-// Rulemart found no projects, since it reads none yet. Search engines don't index it.
+// Skillmart found no projects, since it reads none yet. Search engines don't index it.
 func TestTheCartsPageIsAShellForTheScript(t *testing.T) {
 	site := newAccountsSite(t, nil)
 	token := site.accounts.signedIn(t, octocat)

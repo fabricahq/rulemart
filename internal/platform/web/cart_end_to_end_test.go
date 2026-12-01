@@ -11,20 +11,20 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	shipped "github.com/fabricahq/rulemart/catalog"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	shipped "github.com/fabricahq/skillmart/catalog"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // A browser's cart checks out against an ingested library, read as the web function's role, so a missing grant fails
-// this test: a whole group, a rule of another group, a rule the library doesn't have, a library Rulemart doesn't have,
+// this test: a whole group, a rule of another group, a rule the library doesn't have, a library Skillmart doesn't have,
 // and a key that names nothing. The answer says what became of each, and the commands import the group and the rule.
 func TestABrowsersCartChecksOutAgainstTheCatalog(t *testing.T) {
 	lib := gittest.NewLibrary(t)
@@ -81,7 +81,7 @@ changes:
 	}
 }
 
-// newCheckoutSite ingests lib, as GitHub repository 7, which Rulemart vets, and returns the site, reading the catalog as
+// newCheckoutSite ingests lib, as GitHub repository 7, which Skillmart vets, and returns the site, reading the catalog as
 // the web function's role.
 func newCheckoutSite(t *testing.T, lib *gittest.Library) http.Handler {
 	t.Helper()

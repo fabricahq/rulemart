@@ -11,9 +11,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres/generated/catalogdb"
-	"github.com/fabricahq/rulemart/internal/platform/database"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres/generated/catalogdb"
+	"github.com/fabricahq/skillmart/internal/platform/database"
 )
 
 // Store is the catalog in Postgres.

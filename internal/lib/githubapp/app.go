@@ -190,7 +190,7 @@ func (a *App) asApp(ctx context.Context, method, path string, v any) (bool, erro
 	}
 	request.Header.Set("Accept", "application/vnd.github+json")
 	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	request.Header.Set("User-Agent", "Rulemart")
+	request.Header.Set("User-Agent", "Skillmart")
 	request.Header.Set("Authorization", "Bearer "+jwt)
 	response, err := a.config.HTTP.Do(request)
 	if err != nil {

@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // Listings lists libraries for signed-in visitors. catalog/app.Listings implements it.
@@ -79,7 +79,7 @@ func tooOften(err error) string {
 		return "You've listed or retried " + strconv.Itoa(domain.MaxAccountListingRequests) +
 			" times in the last day, as often as an account may. Try again tomorrow."
 	}
-	return "Rulemart is checking many listings right now. Try again in an hour."
+	return "Skillmart is checking many listings right now. Try again in an hour."
 }
 
 // legacyListings redirects the listings page's addresses, now and before, to My libraries, which holds the visitor's

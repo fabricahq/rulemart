@@ -3,13 +3,13 @@
 package web
 
 // privatePage is the prototype's page about private projects: the permissions the GitHub App asks for and why, what
-// Rulemart never does, and what's worth knowing, then Continue to GitHub, or once installed, Done and the way to stop.
+// Skillmart never does, and what's worth knowing, then Continue to GitHub, or once installed, Done and the way to stop.
 templ privatePage(c chrome, v privateView) {
-	@layout(c, head{title: "Include private projects · Rulemart", noindex: true}) {
+	@layout(c, head{title: "Include private projects · Skillmart", noindex: true}) {
 		<div class="page wrap max-w-[820px]">
 			<span class={ quietChipStyle }>Optional</span>
 			<h1 class="title-xl mt-3 mb-2">Include your private projects?</h1>
-			<p class="mb-[22px] text-muted">Rulemart already sees your public repos. To also list private projects that use trailguide, install the Rulemart GitHub App on the repos you choose. GitHub will ask you to approve these permissions:</p>
+			<p class="mb-[22px] text-muted">Skillmart already sees your public repos. To also list private projects that use trailguide, install the Skillmart GitHub App on the repos you choose. GitHub will ask you to approve these permissions:</p>
 			<div>
 				<table class="w-full border-collapse text-[13.5px]">
 					<thead>
@@ -44,7 +44,7 @@ templ privatePage(c chrome, v privateView) {
 				</div>
 				<div class="min-w-0 rounded-card border border-border bg-paper p-4">
 					<b class="font-semibold">Worth knowing</b>
-					<p class="mt-2 text-[13px] text-muted">GitHub can't limit an app to one folder, so “Contents” technically covers each repo you select. Rulemart only reads the files above. Choose <b class="font-semibold text-ink">Only select repositories</b> on GitHub to keep the scope small.</p>
+					<p class="mt-2 text-[13px] text-muted">GitHub can't limit an app to one folder, so “Contents” technically covers each repo you select. Skillmart only reads the files above. Choose <b class="font-semibold text-ink">Only select repositories</b> on GitHub to keep the scope small.</p>
 				</div>
 			</div>
 			<div class="mt-[26px] flex flex-wrap items-center gap-2.5">
@@ -66,11 +66,11 @@ templ privatePage(c chrome, v privateView) {
 			</div>
 			if v.installed {
 				<p class="mt-5 text-[13px] text-muted">
-					Choose which repos Rulemart reads, or uninstall the app, in its settings on GitHub:
+					Choose which repos Skillmart reads, or uninstall the app, in its settings on GitHub:
 					for i, in := range v.settings {
 						<a href={ templ.SafeURL(in.href) }>{ in.account }</a>{ listSeparator(i, len(v.settings)) }
 					}
-					Removing access here only stops Rulemart reading them.
+					Removing access here only stops Skillmart reading them.
 				</p>
 			}
 		</div>

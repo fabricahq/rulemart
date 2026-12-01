@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // listingCatalog is a catalog of acme, beta, and stranger, where acme and beta are vetted, read and listed as the web
@@ -286,8 +286,8 @@ func TestCreateListingKeepsAnAccountWithinItsLimit(t *testing.T) {
 	c.list(t, account, "someone", "another")
 }
 
-// Rulemart holds at most domain.MaxUnvettedListings unvetted listings, from every account.
-func TestCreateListingKeepsRulemartWithinItsLimit(t *testing.T) {
+// Skillmart holds at most domain.MaxUnvettedListings unvetted listings, from every account.
+func TestCreateListingKeepsSkillmartWithinItsLimit(t *testing.T) {
 	c := newListingCatalog(t)
 	others := c.account(t, 2)
 	postgrestest.Exec(t, c.connString, `INSERT INTO listings (account_id, host, owner, name)
@@ -408,7 +408,7 @@ func TestRemoveAndRetryActOnlyOnTheAccountsOwnListings(t *testing.T) {
 	}
 }
 
-// Deleting an account removes its listings, so they stop counting toward Rulemart's limit, and an unvetted library it
+// Deleting an account removes its listings, so they stop counting toward Skillmart's limit, and an unvetted library it
 // listed leaves the site, while its requests stay, unlinked, in the hour's count.
 func TestDeletingAnAccountRemovesItsListings(t *testing.T) {
 	c := newListingCatalog(t)

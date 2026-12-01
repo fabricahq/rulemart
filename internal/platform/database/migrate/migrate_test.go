@@ -12,8 +12,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/fabricahq/rulemart/db"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/db"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // The web function connects as the web role, which may read the catalog, its listings and rules' stars, and the
@@ -341,7 +341,7 @@ func TestMigrationsRefuseAGroupRoleThatIsMissingOrPrivileged(t *testing.T) {
 			} {
 				t.Run(name, func(t *testing.T) {
 					ctx := context.Background()
-					role := "rulemart_group_" + postgrestest.RandomHex(t, 6)
+					role := "skillmart_group_" + postgrestest.RandomHex(t, 6)
 					// Registered before the database, so it runs after the database, and the grants in it, are dropped.
 					t.Cleanup(func() { postgrestest.Exec(t, server, "DROP ROLE IF EXISTS "+role) })
 					for _, statement := range tc.create {
@@ -366,7 +366,7 @@ func TestMigrationsRefuseAGroupRoleThatIsMissingOrPrivileged(t *testing.T) {
 
 			// The same migrations accept a plain NOLOGIN role, so the refusals above come from the role's shape.
 			t.Run("a plain NOLOGIN role", func(t *testing.T) {
-				role := "rulemart_group_" + postgrestest.RandomHex(t, 6)
+				role := "skillmart_group_" + postgrestest.RandomHex(t, 6)
 				t.Cleanup(func() { postgrestest.Exec(t, server, "DROP ROLE IF EXISTS "+role) })
 				postgrestest.Exec(t, server, "CREATE ROLE "+role+" NOLOGIN")
 				if _, err := up(context.Background(), postgrestest.New(t), migrationsGrantingTo(t, group.role, role)); err != nil {

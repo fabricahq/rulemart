@@ -10,10 +10,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/jobs"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/jobs"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // What can keep an account from listing a repository.
@@ -22,7 +22,7 @@ var (
 	ErrInvalidRepository = domain.ErrInvalidRepository
 	// ErrAccountListingLimit reports an account that holds domain.MaxAccountListings unvetted listings.
 	ErrAccountListingLimit = store.ErrAccountListingLimit
-	// ErrListingsFull reports that Rulemart holds domain.MaxUnvettedListings unvetted listings.
+	// ErrListingsFull reports that Skillmart holds domain.MaxUnvettedListings unvetted listings.
 	ErrListingsFull = store.ErrListingsFull
 	// ErrListingNotFailed reports a retry of a listing whose last check didn't fail.
 	ErrListingNotFailed = store.ErrListingNotFailed
@@ -154,7 +154,7 @@ type ListingCheck struct {
 }
 
 // LibraryError is an ingestion's failure that the library's repository caused, such as a missing release tag, an
-// invalid record, or more content than ingestion's limits allow, rather than Rulemart or its database.
+// invalid record, or more content than ingestion's limits allow, rather than Skillmart or its database.
 type LibraryError struct {
 	Err error
 	// Reason says what went wrong in words the listing's lister can act on: Err's text without where it happened, or a

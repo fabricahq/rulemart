@@ -1,4 +1,4 @@
-// Package db holds Rulemart's Postgres schema as goose migrations, embedded so the release binaries can apply and
+// Package db holds Skillmart's Postgres schema as goose migrations, embedded so the release binaries can apply and
 // check it.
 package db
 

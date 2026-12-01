@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // No published release created the library stars 00013 drops, so a database that holds one came from an unreleased

@@ -3,8 +3,8 @@ package jobs_test
 import (
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/jobs"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/jobs"
 )
 
 func TestJobsReadBackAsTheyWereWritten(t *testing.T) {

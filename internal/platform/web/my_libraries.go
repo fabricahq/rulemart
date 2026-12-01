@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // libraryState is the state a row of My libraries shows, as a chip.
@@ -24,10 +24,10 @@ const (
 	libraryFailed
 )
 
-// myLibraryView is a row of My libraries: a library on Rulemart, or one the visitor's listing is still adding.
+// myLibraryView is a row of My libraries: a library on Skillmart, or one the visitor's listing is still adding.
 type myLibraryView struct {
 	// href is the library's page, or, while the visitor's listing is checked or after its check failed, the page that
-	// follows the check. nofollow is true for a library Rulemart doesn't vet.
+	// follows the check. nofollow is true for a library Skillmart doesn't vet.
 	href, owner, name string
 	nofollow, isNew   bool
 	state             libraryState
@@ -119,9 +119,9 @@ func newListingRow(l views.AccountListing, now time.Time) myLibraryView {
 	default:
 		row.href, row.state = runPageHref(row.fullName()), libraryChecking
 		if now.Sub(l.RequestedAt) > checkingLonger {
-			row.detail = "Taking longer than usual: Rulemart checks it again within the hour. You asked " + moment(l.RequestedAt, now) + "."
+			row.detail = "Taking longer than usual: Skillmart checks it again within the hour. You asked " + moment(l.RequestedAt, now) + "."
 		} else {
-			row.detail = "Rulemart is checking it on GitHub. You asked " + moment(l.RequestedAt, now) + "."
+			row.detail = "Skillmart is checking it on GitHub. You asked " + moment(l.RequestedAt, now) + "."
 		}
 	}
 	return row

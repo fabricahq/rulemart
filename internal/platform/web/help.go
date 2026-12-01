@@ -31,11 +31,11 @@ type feedbackGroup struct {
 	topics []feedbackTopic
 }
 
-// feedbackGroups are the feedback page's topics, in its order. Rulemart topics open issues in Rulemart's repository,
+// feedbackGroups are the feedback page's topics, in its order. Skillmart topics open issues in Skillmart's repository,
 // and trailguide topics in trailguide's repository.
 var feedbackGroups = []feedbackGroup{
-	{name: "Rulemart", topics: []feedbackTopic{
-		{key: "hub", label: "Using Rulemart", example: "Finding rules, library and rule pages, checking out, and anything missing.", repository: repositoryURL},
+	{name: "Skillmart", topics: []feedbackTopic{
+		{key: "hub", label: "Using Skillmart", example: "Finding rules, library and rule pages, checking out, and anything missing.", repository: repositoryURL},
 	}},
 	{name: "trailguide", topics: []feedbackTopic{
 		{key: "cli", label: "The tool", example: "The trailguide CLI: commands, syncing, error messages, and config.", repository: trailGuideRepositoryURL},
@@ -51,7 +51,7 @@ var feedbackGroups = []feedbackGroup{
 // label as a prefix, since GitHub drops labels for people who can't set them, with the labels feedback and
 // topic:<key>, and a body that asks what happened and why it matters.
 func (t feedbackTopic) issueURL() string {
-	body := "**Topic:** " + t.label + "\n\n**What happened, or what would you change?**\n\n\n**Why it matters to you:**\n\n\n---\nOpened from Rulemart"
+	body := "**Topic:** " + t.label + "\n\n**What happened, or what would you change?**\n\n\n**Why it matters to you:**\n\n\n---\nOpened from Skillmart"
 	q := url.Values{"title": {"[" + t.label + "] "}, "body": {body}, "labels": {"feedback,topic:" + t.key}}
 	return t.repository + "/issues/new?" + q.Encode()
 }

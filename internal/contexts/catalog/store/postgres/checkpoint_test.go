@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // withTags returns exampleRules fetched from cloneURL, with release/<n>'s tag object ID tagIDs[n-1].

@@ -1,17 +1,17 @@
 # Linked from "Report a problem" in every page's footer, beside the other forms.
 name: Report a problem
-description: Something on Rulemart that's broken, wrong, or confusing.
+description: Something on Skillmart that's broken, wrong, or confusing.
 body:
   - type: markdown
     attributes:
       value: |
-        Issues are public, so leave out anything private. To report a security vulnerability in Rulemart, write to security@fabricahq.com instead.
+        Issues are public, so leave out anything private. To report a security vulnerability in Skillmart, write to security@fabricahq.com instead.
   - type: input
     id: page
     attributes:
       label: Page
       description: The address of the page, if the problem is on one.
-      placeholder: https://rulemart.fabricahq.com/...
+      placeholder: https://skillmart.fabricahq.com/...
   - type: textarea
     id: problem
     attributes:

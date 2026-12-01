@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // withLibraryAt returns c with newCatalog's library and its rules also vetted as owner/name.
@@ -64,18 +64,18 @@ func follow(t *testing.T, handler http.Handler, path string) (*httptest.Response
 func TestLibrariesOwnedByASectionsNameKeepTheirPages(t *testing.T) {
 	for owner, sectionPages := range map[string]map[string]string{
 		"browse": {
-			"/browse/techs":           "Technologies · Rulemart",
-			"/browse/practices/other": "Other practice groups · Rulemart",
+			"/browse/techs":           "Technologies · Skillmart",
+			"/browse/practices/other": "Other practice groups · Skillmart",
 		},
-		"g": {"/g/techs/go": "Go rules · Rulemart"},
+		"g": {"/g/techs/go": "Go rules · Skillmart"},
 	} {
 		t.Run(owner, func(t *testing.T) {
 			handler := newSite(t, withLibraryAt(newBrowsingCatalog(), owner, "rules"))
 
 			for path, title := range map[string]string{
-				"/" + owner + "/rules":                        owner + "/rules · Rulemart",
-				"/" + owner + "/rules?tab=rules":              owner + "/rules · Rulemart",
-				"/" + owner + "/rules/techs/go/return-errors": "Return errors with context · " + owner + "/rules · Rulemart",
+				"/" + owner + "/rules":                        owner + "/rules · Skillmart",
+				"/" + owner + "/rules?tab=rules":              owner + "/rules · Skillmart",
+				"/" + owner + "/rules/techs/go/return-errors": "Return errors with context · " + owner + "/rules · Skillmart",
 			} {
 				resp := get(t, handler, path)
 				if resp.Code != http.StatusOK || titleOf(t, resp.Body.String()) != title {

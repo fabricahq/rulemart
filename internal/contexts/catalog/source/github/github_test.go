@@ -13,9 +13,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/ssm/types"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/github"
-	"github.com/fabricahq/rulemart/internal/platform/secret"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/github"
+	"github.com/fabricahq/skillmart/internal/platform/secret"
 )
 
 func TestGitHubRepositoryReturnsTheRepositoryAsGitHubSpellsIt(t *testing.T) {
@@ -36,8 +36,8 @@ func TestGitHubRepositoryReturnsTheRepositoryAsGitHubSpellsIt(t *testing.T) {
 }
 
 // A missing or private repository is one GitHub has no public repository for, which a listing's lister can act on;
-// any other refusal, such as a rate limit, is GitHub's or Rulemart's.
-func TestGitHubRepositoryRejectsRepositoriesRulemartCantList(t *testing.T) {
+// any other refusal, such as a rate limit, is GitHub's or Skillmart's.
+func TestGitHubRepositoryRejectsRepositoriesSkillmartCantList(t *testing.T) {
 	for name, tc := range map[string]struct {
 		status       int
 		body         string

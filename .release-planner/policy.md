@@ -1,6 +1,6 @@
 # Release policy
 
-Release Planner's agent reads this file before every release. Rulemart is a website, so a release is the pair of Lambda functions that serve it, not a library anyone imports. Treat the contract below as what deployments and visitors depend on, and flag uncertainty instead of inventing compatibility guarantees.
+Release Planner's agent reads this file before every release. Skillmart is a website, so a release is the pair of Lambda functions that serve it, not a library anyone imports. Treat the contract below as what deployments and visitors depend on, and flag uncertainty instead of inventing compatibility guarantees.
 
 ## Breaking changes
 
@@ -36,7 +36,7 @@ From 1.0.0:
 ## Who reads the release notes
 
 - Fabrica's operators, who decide whether to deploy a release by pinning it in the infrastructure repository
-- People following Rulemart's development
+- People following Skillmart's development
 
 ## Order of the release notes
 

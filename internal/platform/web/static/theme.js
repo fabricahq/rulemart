@@ -3,7 +3,7 @@
  * in this browser only. System leaves the page to the prefers-color-scheme rules in the stylesheet. menus.js closes
  * the menu when focus or a click leaves it. */
 (() => {
-  const key = 'rulemart-theme';
+  const key = 'skillmart-theme';
   /** Return light, dark, or system; treat an absent or unrecognized value as system. */
   const normalize = (value) => (['light', 'dark', 'system'].includes(value) ? value : 'system');
   let preference = 'system';

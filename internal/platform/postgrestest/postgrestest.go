@@ -1,5 +1,5 @@
 // Package postgrestest gives each integration test its own Postgres database, created on the server that
-// RULEMART_TEST_DATABASE_URL names and dropped when the test ends.
+// SKILLMART_TEST_DATABASE_URL names and dropped when the test ends.
 package postgrestest
 
 import (
@@ -20,7 +20,7 @@ import (
 )
 
 // ServerEnv names the variable holding a connection string for a Postgres server where tests may create databases.
-const ServerEnv = "RULEMART_TEST_DATABASE_URL"
+const ServerEnv = "SKILLMART_TEST_DATABASE_URL"
 
 // Server returns the connection string in ServerEnv. Without one, it skips t locally and fails t in CI, where the
 // workflow provides a server.
@@ -53,7 +53,7 @@ const WebRole = "rulemart_web"
 
 // webRolePassword is the role's local password, the Makefile's LOCAL_WEB_ROLE_PASSWORD, so tests and make db agree
 // on the role they create.
-const webRolePassword = "rulemart-web-local"
+const webRolePassword = "skillmart-web-local"
 
 // CatalogWriterRole is the group role migrations grant what ingestion writes. It can't log in; WorkerRole is its
 // member. Infrastructure creates it in production; tests and local development create it too.
@@ -65,7 +65,7 @@ const CatalogWriterRole = "rulemart_catalog_writer"
 const WorkerRole = "rulemart_worker"
 
 // workerRolePassword is the role's local password, the Makefile's LOCAL_WORKER_ROLE_PASSWORD.
-const workerRolePassword = "rulemart-worker-local"
+const workerRolePassword = "skillmart-worker-local"
 
 // login is a login role infrastructure creates, with its local password and the group roles it's a member of.
 type login struct {
@@ -86,7 +86,7 @@ func New(t *testing.T) string {
 	t.Helper()
 	server := Server(t)
 	createRoles(t, server)
-	name := "rulemart_test_" + RandomHex(t, 8)
+	name := "skillmart_test_" + RandomHex(t, 8)
 	exec(t, server, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize())
 	t.Cleanup(func() { exec(t, server, "DROP DATABASE IF EXISTS "+pgx.Identifier{name}.Sanitize()+" WITH (FORCE)") })
 	return withDatabase(t, server, name)

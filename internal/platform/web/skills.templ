@@ -6,13 +6,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // skillsPage lists the skills of the vetted libraries, and of listed ones too when unvetted is true: each library's
 // stacks with their skills, then its standalone skills, then the skills it curates from other repositories.
 templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
-	@layout(c, head{title: "Skills · Rulemart", description: "Agent skills from trailguide libraries, organized by library and stack, each with its version, where it came from, and one command that installs it.", section: skillsHref, noindex: unvetted, filters: true}) {
+	@layout(c, head{title: "Skills · Skillmart", description: "Agent skills from trailguide libraries, organized by library and stack, each with its version, where it came from, and one command that installs it.", section: skillsHref, noindex: unvetted, filters: true}) {
 		<div class="page wrap">
 			@label("") {
 				Skills
@@ -186,7 +186,7 @@ templ forkBadge(forkedFrom string) {
 // librarySkillsPage is a library's Skills tab: its stacks, each with its skills, its standalone skills, and the skills
 // it curates, beside its facts.
 templ librarySkillsPage(c chrome, v librarySkillsView, current libraryTab) {
-	@libraryFrame(c, head{title: v.library.owner + "/" + v.library.name + " " + string(current) + " · Rulemart", description: v.library.summary()}, v.library, current, librarySkillsAside(v.library, current)) {
+	@libraryFrame(c, head{title: v.library.owner + "/" + v.library.name + " " + string(current) + " · Skillmart", description: v.library.summary()}, v.library, current, librarySkillsAside(v.library, current)) {
 		if current == stacksTab {
 			@stackCards(v.stacks)
 		} else {
@@ -318,7 +318,7 @@ templ skillList(skills []skillView) {
 
 // stackPage is a stack's page: where it is, its README, and its skills, beside the box that installs them all.
 templ stackPage(c chrome, v stackView) {
-	@layout(c, libraryHead(head{title: v.title + " stack · " + v.library.fullName() + " · Rulemart", description: v.summary}, v.library)) {
+	@layout(c, libraryHead(head{title: v.title + " stack · " + v.library.fullName() + " · Skillmart", description: v.summary}, v.library)) {
 		<div class="page wrap">
 			if !v.library.vetted {
 				@unvettedWarning(false)
@@ -365,7 +365,7 @@ templ stackPage(c chrome, v stackView) {
 // skillPage is a skill's page: where it is, its title and badges, and the tab current names, beside the box that
 // installs it and its facts.
 templ skillPage(c chrome, v skillView, current skillTab) {
-	@layout(c, libraryHead(head{title: v.title + " · " + v.library.fullName() + " · Rulemart", description: v.summary()}, v.library)) {
+	@layout(c, libraryHead(head{title: v.title + " · " + v.library.fullName() + " · Skillmart", description: v.summary()}, v.library)) {
 		<div class="page wrap">
 			if !v.library.vetted {
 				@unvettedWarning(false)
@@ -685,13 +685,13 @@ templ forkPanel(v skillView) {
 
 // installOptions offers the three ways to install skills, as alternatives: adding them to the cart, the primary way,
 // or installing them now with a prompt for the visitor's agent or the commands, each shown as one line whose Copy copies
-// all of it. cart.js switches between the prompt and the commands. Rulemart offers no way to install the skills of a
+// all of it. cart.js switches between the prompt and the commands. Skillmart offers no way to install the skills of a
 // library it hasn't vetted, as checkout leaves them out: it says so instead, and links to their source, at sourceURL
 // when they have one, for the visitor to read and install themselves.
 templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands, sourceURL string) {
 	if !lib.vetted {
 		<div class="grid gap-2 text-[13px]">
-			<p class="text-muted">Rulemart hasn't reviewed this library's skills, so it doesn't install them. Read them on GitHub, and install them yourself if you trust them.</p>
+			<p class="text-muted">Skillmart hasn't reviewed this library's skills, so it doesn't install them. Read them on GitHub, and install them yourself if you trust them.</p>
 			if sourceURL != "" {
 				@githubLink(sourceURL, "Read the source", "Read the source on GitHub")
 			}

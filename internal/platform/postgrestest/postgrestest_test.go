@@ -35,11 +35,11 @@ func TestWithUserReplacesTheCredentialsPgxUses(t *testing.T) {
 // stop the tests rather than make them pass with access rulemart_web won't have.
 func TestCheckRoleAcceptsOnlyRolesShapedLikeProductions(t *testing.T) {
 	server := Server(t)
-	group := "rulemart_check_" + RandomHex(t, 6)
-	member := "rulemart_check_" + RandomHex(t, 6)
-	powerful := "rulemart_check_" + RandomHex(t, 6)
-	loner := "rulemart_check_" + RandomHex(t, 6)
-	loginGroup := "rulemart_check_" + RandomHex(t, 6)
+	group := "skillmart_check_" + RandomHex(t, 6)
+	member := "skillmart_check_" + RandomHex(t, 6)
+	powerful := "skillmart_check_" + RandomHex(t, 6)
+	loner := "skillmart_check_" + RandomHex(t, 6)
+	loginGroup := "skillmart_check_" + RandomHex(t, 6)
 	exec(t, server, "CREATE ROLE "+group+" NOLOGIN")
 	exec(t, server, "CREATE ROLE "+member+" LOGIN IN ROLE "+group)
 	exec(t, server, "CREATE ROLE "+powerful+" LOGIN CREATEDB CREATEROLE IN ROLE "+group)

@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // skillsPage lists the skills of the vetted libraries, and of listed ones too when unvetted is true: each library's
@@ -485,7 +485,7 @@ func skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) templ.Com
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, head{title: "Skills · Rulemart", description: "Agent skills from trailguide libraries, organized by library and stack, each with its version, where it came from, and one command that installs it.", section: skillsHref, noindex: unvetted, filters: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, head{title: "Skills · Skillmart", description: "Agent skills from trailguide libraries, organized by library and stack, each with its version, where it came from, and one command that installs it.", section: skillsHref, noindex: unvetted, filters: true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -956,7 +956,7 @@ func librarySkillsPage(c chrome, v librarySkillsView, current libraryTab) templ.
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = libraryFrame(c, head{title: v.library.owner + "/" + v.library.name + " " + string(current) + " · Rulemart", description: v.library.summary()}, v.library, current, librarySkillsAside(v.library, current)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var46), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = libraryFrame(c, head{title: v.library.owner + "/" + v.library.name + " " + string(current) + " · Skillmart", description: v.library.summary()}, v.library, current, librarySkillsAside(v.library, current)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var46), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -1907,7 +1907,7 @@ func stackPage(c chrome, v stackView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, libraryHead(head{title: v.title + " stack · " + v.library.fullName() + " · Rulemart", description: v.summary}, v.library)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var82), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, libraryHead(head{title: v.title + " stack · " + v.library.fullName() + " · Skillmart", description: v.summary}, v.library)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var82), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -2310,7 +2310,7 @@ func skillPage(c chrome, v skillView, current skillTab) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, libraryHead(head{title: v.title + " · " + v.library.fullName() + " · Rulemart", description: v.summary()}, v.library)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var94), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, libraryHead(head{title: v.title + " · " + v.library.fullName() + " · Skillmart", description: v.summary()}, v.library)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var94), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -3515,7 +3515,7 @@ func forkPanel(v skillView) templ.Component {
 
 // installOptions offers the three ways to install skills, as alternatives: adding them to the cart, the primary way,
 // or installing them now with a prompt for the visitor's agent or the commands, each shown as one line whose Copy copies
-// all of it. cart.js switches between the prompt and the commands. Rulemart offers no way to install the skills of a
+// all of it. cart.js switches between the prompt and the commands. Skillmart offers no way to install the skills of a
 // library it hasn't vetted, as checkout leaves them out: it says so instead, and links to their source, at sourceURL
 // when they have one, for the visitor to read and install themselves.
 func installOptions(id string, lib libraryView, keys []string, label, prompt, commands, sourceURL string) templ.Component {
@@ -3540,7 +3540,7 @@ func installOptions(id string, lib libraryView, keys []string, label, prompt, co
 		}
 		ctx = templ.ClearChildren(ctx)
 		if !lib.vetted {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 283, "<div class=\"grid gap-2 text-[13px]\"><p class=\"text-muted\">Rulemart hasn't reviewed this library's skills, so it doesn't install them. Read them on GitHub, and install them yourself if you trust them.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 283, "<div class=\"grid gap-2 text-[13px]\"><p class=\"text-muted\">Skillmart hasn't reviewed this library's skills, so it doesn't install them. Read them on GitHub, and install them yourself if you trust them.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

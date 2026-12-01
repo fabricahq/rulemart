@@ -8,17 +8,17 @@ import (
 	"net/url"
 	"testing"
 
-	shipped "github.com/fabricahq/rulemart/catalog"
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accountspostgres "github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	shipped "github.com/fabricahq/skillmart/catalog"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accountspostgres "github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 // newPostgresSite ingests a vetted library, example/rules, whose rule has a file of its own and a shared one, into a

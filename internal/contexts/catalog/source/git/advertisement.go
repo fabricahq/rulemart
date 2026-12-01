@@ -15,7 +15,7 @@ import (
 )
 
 // go-git chooses a transport by URL scheme from one registry, so Fetch and ListReleaseTags reach remotes over HTTP and
-// HTTPS through boundedAdvertisements. Nothing else in Rulemart uses go-git.
+// HTTPS through boundedAdvertisements. Nothing else in Skillmart uses go-git.
 func init() {
 	transport := githttp.NewClient(&http.Client{Transport: boundedAdvertisements{base: http.DefaultTransport}})
 	client.InstallProtocol("https", transport)

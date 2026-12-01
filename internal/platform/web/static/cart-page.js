@@ -1,15 +1,15 @@
 /** @fileoverview The cart's page, /cart, which the server renders as a shell and this script fills from the cart that
  * cart.js keeps: the empty state, or the items by library, with their choices, and the prompt and commands that check
- * them out, which it asks Rulemart for each time the cart changes, keeping what it knows of them as cart-checkout.js
- * says. It reads and changes the cart only through window.rulemartCart, and shows each change, here or in another
- * tab, when cart.js sends the rulemart:cart event. */
+ * them out, which it asks Skillmart for each time the cart changes, keeping what it knows of them as cart-checkout.js
+ * says. It reads and changes the cart only through window.skillmartCart, and shows each change, here or in another
+ * tab, when cart.js sends the skillmart:cart event. */
 (() => {
-  const store = window.rulemartCart;
-  const checkouts = window.rulemartCheckout;
+  const store = window.skillmartCart;
+  const checkouts = window.skillmartCheckout;
   const page = document.querySelector('[data-cart-page]');
   if (!store || !checkouts || !page) return;
 
-  const toast = (text) => window.rulemartToast?.(text);
+  const toast = (text) => window.skillmartToast?.(text);
 
   /** Return the plural of word for n, with n: 1 rule, 2 rules. */
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -47,7 +47,7 @@
     return svg;
   }
 
-  /** Return one of Rulemart's isometric solids, as parts.templ draws them: its shaded faces, then its outline. */
+  /** Return one of Skillmart's isometric solids, as parts.templ draws them: its shaded faces, then its outline. */
   function solid(cls, faces, outline) {
     const svg = icon(cls, outline);
     svg.setAttribute('stroke-width', '1.5');
@@ -63,7 +63,7 @@
     return svg;
   }
 
-  // Rulemart's icons for a skill, a thick isometric slab, and a rule, a thin one, as parts.templ draws them, and the
+  // Skillmart's icons for a skill, a thick isometric slab, and a rule, a thin one, as parts.templ draws them, and the
   // warning triangle unvetted libraries show.
   const skillIcon = () => solid('size-[18px]', [['M3 9.25 12 14.44 12 19.94 3 14.75Z', '.28'], ['M12 14.44 21 9.25 21 14.75 12 19.94Z', '.55'], ['M12 4.05 21 9.25 12 14.44 3 9.25Z', '.06']], 'M3 9.25 L12 4.05 L21 9.25 L21 14.75 L12 19.94 L3 14.75 Z M3 9.25 L12 14.44 L21 9.25 M12 14.44 L12 19.94');
   const ruleIcon = () => solid('size-[18px]', [['M3 10.70 12 15.89 12 18.49 3 13.30Z', '.28'], ['M12 15.89 21 10.70 21 13.30 12 18.49Z', '.55'], ['M12 5.50 21 10.70 12 15.89 3 10.70Z', '.06']], 'M3 10.70 L12 5.50 L21 10.70 L21 13.30 L12 18.49 L3 13.30 Z M3 10.70 L12 15.89 L21 10.70 M12 15.89 L12 18.49');
@@ -76,7 +76,7 @@
   }
 
   /** Return a library's avatar, carrying the check mark the libraryAvatar part draws on a vetted library's, which says
-   * "Vetted by Rulemart" on hover; screen readers hear it beside the library's name. */
+   * "Vetted by Skillmart" on hover; screen readers hear it beside the library's name. */
   function libraryAvatar(lib) {
     if (!lib.vetted || lib.gone) return avatar(lib.avatar, lib.owner);
     const check = document.createElementNS(SVG, 'svg');
@@ -87,7 +87,7 @@
       path.setAttribute(name, value);
     }
     check.append(path);
-    return h('span', 'relative inline-flex flex-none', { title: 'Vetted by Rulemart' },
+    return h('span', 'relative inline-flex flex-none', { title: 'Vetted by Skillmart' },
       avatar(lib.avatar, lib.owner),
       h('span', 'absolute -right-[3px] -bottom-[3px] grid size-4 place-items-center rounded-full border-2 border-paper bg-vetted [&>svg]:size-2.5', { 'data-vetted': true }, check));
   }
@@ -116,8 +116,8 @@
     switch (item.state) {
       case 'retired': return `Retired in ${item.retiredIn}, so checkout leaves it out.`;
       case 'missing': return item.kind === 'skill' ? 'This library no longer has this skill, so checkout leaves it out.' : item.kind === 'rule' ? 'This library no longer has this rule, so checkout leaves it out.' : 'This library no longer has rules in this group, so checkout leaves it out.';
-      case 'gone': return 'This library is no longer on Rulemart, so checkout leaves it out.';
-      case 'unvetted': return item.kind === 'skill' ? 'Skills from a library Rulemart hasn’t vetted can’t be installed yet.' : 'Left out until you confirm its library above.';
+      case 'gone': return 'This library is no longer on Skillmart, so checkout leaves it out.';
+      case 'unvetted': return item.kind === 'skill' ? 'Skills from a library Skillmart hasn’t vetted can’t be installed yet.' : 'Left out until you confirm its library above.';
       case 'leftOut': return 'Checkout leaves it out, as its library says above.';
       default: return '';
     }
@@ -244,17 +244,17 @@
   function libraryBlock(lib, items) {
     const name = lib.href ? h('a', 'font-semibold text-ink no-underline hover:underline', { href: lib.href }, lib.name) : h('b', 'font-semibold', {}, lib.name);
     const parts = [h('div', 'mb-2.5 flex flex-wrap items-center gap-2.5', {},
-      libraryAvatar(lib), name, lib.vetted && !lib.gone ? h('span', 'sr-only', {}, 'Vetted by Rulemart') : null,
+      libraryAvatar(lib), name, lib.vetted && !lib.gone ? h('span', 'sr-only', {}, 'Vetted by Skillmart') : null,
       h('span', 'font-mono text-[12px] break-all text-faint', {}, lib.fullName),
       !lib.vetted && !lib.gone ? h('span', 'inline-flex items-center rounded-full border border-warn-border bg-warn-surface px-2 text-[11.5px] leading-[18px] font-medium text-warn-ink', {}, 'Unvetted') : null)];
     if (lib.gone) {
-      parts.push(h('p', 'mb-2.5 text-[13px] text-muted', {}, 'This library is no longer on Rulemart, so checkout leaves its rules out. Remove them, or find another library.'));
+      parts.push(h('p', 'mb-2.5 text-[13px] text-muted', {}, 'This library is no longer on Skillmart, so checkout leaves its rules out. Remove them, or find another library.'));
     } else if (lib.leftOut) {
       // A confirmed unvetted library whose review can't cover all that syncing it would install.
       parts.push(h('div', 'mb-2.5 flex gap-3 rounded-card border border-warn-border bg-warn-surface px-4 py-3.5', { role: 'note' }, warningIcon(),
         h('div', 'min-w-0', {},
           h('p', 'text-[14px] leading-[1.5] font-semibold text-warn-ink', {}, 'Checkout leaves this library out.'),
-          h('p', 'mt-1 text-[13px] text-ink', {}, `Rulemart hasn’t vetted it, and ${lib.leftOut}. Read it on GitHub before you take anything from it.`),
+          h('p', 'mt-1 text-[13px] text-ink', {}, `Skillmart hasn’t vetted it, and ${lib.leftOut}. Read it on GitHub before you take anything from it.`),
           h('a', 'mt-1.5 inline-block text-[13px]', { href: `https://github.com/${lib.fullName}` }, 'Read it on GitHub'))));
     } else if (items.some((item) => item.state === 'unvetted' && item.kind !== 'skill')) {
       parts.push(h('div', 'mb-2.5 flex gap-3 rounded-card border border-warn-border bg-warn-surface px-4 py-3.5', { role: 'note' }, warningIcon(),
@@ -285,7 +285,7 @@
     const repo = $('[data-cart-repo]');
     const repoNote = $('[data-cart-repo-note]');
     // The signed-in visitor's projects, as radios, and the box that names a project that doesn't use trailguide yet,
-    // where the repository field is then; neither is there for a visitor Rulemart knows no project of.
+    // where the repository field is then; neither is there for a visitor Skillmart knows no project of.
     const projects = [...root.querySelectorAll('[data-cart-project]')];
     const newProject = $('[data-cart-new-project]');
     const newBox = $('[data-cart-new-box]');
@@ -312,7 +312,7 @@
       request();
     }
 
-    /** Ask Rulemart to resolve the cart as it is now and write its texts, keeping the answer only while the cart stays
+    /** Ask Skillmart to resolve the cart as it is now and write its texts, keeping the answer only while the cart stays
      * so. */
     async function ask() {
       const { cart, fork, restOfGroups, confirmed, repo: repository, project } = store.state();
@@ -353,7 +353,7 @@
       if (answer) {
         list.replaceChildren(...libraries.map(({ lib, items: held }) => libraryBlock(lib, held)));
       } else if (checkout.failed) {
-        list.replaceChildren(h('p', 'text-[14px] text-muted', {}, 'Rulemart can’t show your cart right now.'));
+        list.replaceChildren(h('p', 'text-[14px] text-muted', {}, 'Skillmart can’t show your cart right now.'));
       }
       if (focused) root.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
       showProject();
@@ -376,7 +376,7 @@
     /** Say which repository the texts name, or that what the visitor wrote names none. */
     function showRepository() {
       const { answer } = checkout;
-      // A known project names its own repository; the field is for one Rulemart doesn't know.
+      // A known project names its own repository; the field is for one Skillmart doesn't know.
       const written = store.state().repo.trim() !== '' && answer?.mode !== 'known';
       const invalid = !!answer?.repositoryInvalid && written;
       const named = answer?.repository && written;
@@ -534,7 +534,7 @@
     });
     repo.addEventListener('input', () => store.setRepo(repo.value));
     // Each change to the cart, here or in another tab, shows at once, out of date, and asks for the texts again.
-    window.addEventListener('rulemart:cart', () => {
+    window.addEventListener('skillmart:cart', () => {
       if (document.activeElement !== repo) repo.value = store.state().repo;
       changed();
     });

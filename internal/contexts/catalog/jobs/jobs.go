@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // Job is one job the worker runs: exactly one of Library and Listing is set.

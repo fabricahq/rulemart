@@ -1,4 +1,4 @@
-// Command contentgen renders the Markdown of Rulemart's content pages, each <page>.md in the directory it's given, as
+// Command contentgen renders the Markdown of Skillmart's content pages, each <page>.md in the directory it's given, as
 // the generated/<page>.generated.html the web package serves, so the web function links no Markdown renderer. Each generated
 // file keeps its page's front matter and template actions as written, and holds its body as HTML; the web package
 // reads the front matter and runs the actions when it starts.
@@ -59,7 +59,7 @@ func generate(dir string) error {
 }
 
 // markdown is the dialect of content pages: GitHub's, as the catalog renders rules, with headings named by their text
-// or by an {#id} after them, and raw HTML kept, since the pages are Rulemart's own.
+// or by an {#id} after them, and raw HTML kept, since the pages are Skillmart's own.
 var markdown = goldmark.New(
 	goldmark.WithExtensions(extension.GFM),
 	goldmark.WithParserOptions(parser.WithAutoHeadingID(), parser.WithAttribute()),
@@ -106,7 +106,7 @@ func render(page []byte, name string) ([]byte, error) {
 
 // placeholder stands for the template action numbered i while the body is Markdown.
 func placeholder(i int) string {
-	return fmt.Sprintf("RulemartTemplateAction%dEnd", i)
+	return fmt.Sprintf("SkillmartTemplateAction%dEnd", i)
 }
 
 // splitFrontMatter returns page's front matter, from its opening --- line through its closing one, and the body after.

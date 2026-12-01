@@ -1,25 +1,25 @@
-// Command web serves Rulemart's pages. On Lambda, CloudFront reaches it through its Function URL. Run anywhere else,
+// Command web serves Skillmart's pages. On Lambda, CloudFront reaches it through its Function URL. Run anywhere else,
 // it serves HTTP at ADDR, 127.0.0.1:8080 by default.
 //
 // Set DATABASE_URL to a connection string, or DATABASE_URL_PARAMETER to the SSM parameter holding one, as on Lambda.
-// LOG_LEVEL and RULEMART_RELEASE configure its logs, as internal/platform/logging describes. RULEMART_BASE_URL, such
-// as https://rulemart.fabricahq.com, is the public origin each page names as its canonical address, and where
-// sign-in happens; unset, pages name none, except in a build with the rulemartdev tag, whose pages name the loopback
+// LOG_LEVEL and SKILLMART_RELEASE configure its logs, as internal/platform/logging describes. SKILLMART_BASE_URL, such
+// as https://skillmart.fabricahq.com, is the public origin each page names as its canonical address, and where
+// sign-in happens; unset, pages name none, except in a build with the skillmartdev tag, whose pages name the loopback
 // address it serves at.
 //
 // GITHUB_CLIENT_ID names the GitHub OAuth app visitors sign in with, and GITHUB_CLIENT_SECRET holds its client
 // secret, or GITHUB_CLIENT_SECRET_PARAMETER names the SSM parameter holding it, as on Lambda. Each session keeps the
 // visitor's GitHub token sealed with the key TOKEN_KEY holds, 32 random bytes in base64, or TOKEN_KEY_PARAMETER names
 // the SSM parameter holding it; GitHub sign-in needs it. Unset, visitors can't sign in with GitHub, and pages offer no
-// sign-in, except in a build with the rulemartdev tag, which offers test users instead; such a build refuses to start
+// sign-in, except in a build with the skillmartdev tag, which offers test users instead; such a build refuses to start
 // on Lambda.
 //
 // With GitHub sign-in, the dashboard reads each visitor's organizations and repositories with their token. The GitHub
-// App "Rulemart by Fabrica" reads the private repositories visitors install it on: GITHUB_APP_ID, GITHUB_APP_CLIENT_ID,
+// App "Skillmart by Fabrica" reads the private repositories visitors install it on: GITHUB_APP_ID, GITHUB_APP_CLIENT_ID,
 // and GITHUB_APP_SLUG name it, GITHUB_APP_PRIVATE_KEY holds its private key, in PEM, or GITHUB_APP_PRIVATE_KEY_PARAMETER
 // names the SSM parameter holding it, and GITHUB_APP_WEBHOOK_SECRET or GITHUB_APP_WEBHOOK_SECRET_PARAMETER holds its
 // webhook's secret. Set all of them or none; unset, the dashboard reads public repositories only. A build with the
-// rulemartdev tag and no GitHub sign-in reads a fake GitHub in memory instead, with an app of its own.
+// skillmartdev tag and no GitHub sign-in reads a fake GitHub in memory instead, with an app of its own.
 //
 // GITHUB_APP_WEBHOOK_ALIAS names the Lambda alias whose Function URL takes the app's webhook deliveries from anyone,
 // since GitHub can't sign them as CloudFront's origin access control asks, and the privacy page then says what a
@@ -54,19 +54,19 @@ import (
 	"github.com/awslabs/aws-lambda-go-api-proxy/core"
 	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
 
-	"github.com/fabricahq/rulemart/catalog"
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github"
-	accountspostgres "github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database"
-	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
-	"github.com/fabricahq/rulemart/internal/platform/logging"
-	"github.com/fabricahq/rulemart/internal/platform/queue"
-	"github.com/fabricahq/rulemart/internal/platform/secret"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/catalog"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github"
+	accountspostgres "github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database"
+	"github.com/fabricahq/skillmart/internal/platform/database/migrate"
+	"github.com/fabricahq/skillmart/internal/platform/logging"
+	"github.com/fabricahq/skillmart/internal/platform/queue"
+	"github.com/fabricahq/skillmart/internal/platform/secret"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 func main() {
@@ -96,7 +96,7 @@ func main() {
 	}
 	addr := listenAddr(os.Getenv)
 	server := &http.Server{Addr: addr, Handler: site, ReadHeaderTimeout: 10 * time.Second}
-	logger.Info("serving Rulemart", "url", "http://"+addr)
+	logger.Info("serving Skillmart", "url", "http://"+addr)
 	err = server.ListenAndServe()
 	logger.Error("server stopped", "error", err.Error())
 	os.Exit(1)
@@ -119,7 +119,7 @@ func newSite(ctx context.Context, logger *slog.Logger, schemaVersion int64, webh
 	}
 	onLambda := os.Getenv("AWS_LAMBDA_RUNTIME_API") != ""
 	if web.DevSignIn && onLambda {
-		return nil, errors.New("this build has the dev sign-in, which only local builds may have: build without the rulemartdev tag")
+		return nil, errors.New("this build has the dev sign-in, which only local builds may have: build without the skillmartdev tag")
 	}
 	gitHub, err := newGitHub(ctx, os.Getenv)
 	if err != nil {
@@ -137,7 +137,7 @@ func newSite(ctx context.Context, logger *slog.Logger, schemaVersion int64, webh
 		reader, gitHubApp, keys = devGitHub(keys)
 	}
 	if gitHub != nil && baseURL == nil && onLambda {
-		return nil, errors.New("set RULEMART_BASE_URL for GitHub sign-in: GitHub sends visitors back to it")
+		return nil, errors.New("set SKILLMART_BASE_URL for GitHub sign-in: GitHub sends visitors back to it")
 	}
 	source, err := database.SourceFromEnv(ctx, os.Getenv)
 	if err != nil {
@@ -197,11 +197,11 @@ func listenAddr(getenv func(string) string) string {
 	return cmp.Or(getenv("ADDR"), "127.0.0.1:8080")
 }
 
-// newBaseURL returns the public origin RULEMART_BASE_URL names. Unset, a build with the rulemartdev tag names the
+// newBaseURL returns the public origin SKILLMART_BASE_URL names. Unset, a build with the skillmartdev tag names the
 // address it listens at, when that's a loopback one, such as http://127.0.0.1:8080, so a local build serves the sitemap
 // and robots.txt names it, as in production.
 func newBaseURL(getenv func(string) string) (*url.URL, error) {
-	text := getenv("RULEMART_BASE_URL")
+	text := getenv("SKILLMART_BASE_URL")
 	if text == "" && web.DevSignIn {
 		if local, err := web.ParseBaseURL("http://" + listenAddr(getenv)); err == nil {
 			return local, nil
@@ -209,7 +209,7 @@ func newBaseURL(getenv func(string) string) (*url.URL, error) {
 	}
 	baseURL, err := web.ParseBaseURL(text)
 	if err != nil {
-		return nil, fmt.Errorf("read RULEMART_BASE_URL: %v", err)
+		return nil, fmt.Errorf("read SKILLMART_BASE_URL: %v", err)
 	}
 	return baseURL, nil
 }
@@ -270,7 +270,7 @@ func newGitHubReaders(ctx context.Context, getenv func(string) string, gitHubSig
 		return nil, nil, fmt.Errorf("read GITHUB_APP_ID: want the app's numeric ID, got %q", id)
 	}
 	if !validSlug.MatchString(slug) {
-		return nil, nil, fmt.Errorf("read GITHUB_APP_SLUG: want the app's name in its URLs, such as rulemart-by-fabrica, got %q", slug)
+		return nil, nil, fmt.Errorf("read GITHUB_APP_SLUG: want the app's name in its URLs, such as skillmart-by-fabrica, got %q", slug)
 	}
 	app := github.NewApp(github.AppConfig{ID: appID, ClientID: clientID, Slug: slug, PrivateKey: key, WebhookSecret: webhookSecret}, api)
 	return api, app, nil

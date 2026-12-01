@@ -5,7 +5,7 @@ package web
 import (
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // The dashboard's pieces: a dashed note; the heading of one of a tab's groups, when it has more than one, in sentence
@@ -30,7 +30,7 @@ const (
 // dashboardPage is the signed-in visitor's dashboard, as the prototype's: under the Dashboard eyebrow, their avatar,
 // centered beside their name, login, and organizations, then the tab shown, each with only its own content.
 templ dashboardPage(c chrome, d dashboardView) {
-	@layout(c, head{title: "Dashboard · Rulemart", noindex: true, deleteAccount: d.tab == accountTab}) {
+	@layout(c, head{title: "Dashboard · Skillmart", noindex: true, deleteAccount: d.tab == accountTab}) {
 		<div class="page wrap">
 			@label("") {
 				Dashboard
@@ -71,7 +71,7 @@ func nameOrLogin(a accountView) string {
 }
 
 // dashboardTabs are the dashboard's tabs, each but Account with the count of its rows: My libraries; Projects, where
-// Rulemart can read visitors' GitHub accounts; Starred rules, where visitors can star; and Account.
+// Skillmart can read visitors' GitHub accounts; Starred rules, where visitors can star; and Account.
 func dashboardTabs(d dashboardView) []tab {
 	tabs := []tab{{name: "My libraries", href: dashboardHref, count: len(d.mine) + len(d.listedByYou), on: d.tab == ""}}
 	if d.gitHub.available {
@@ -84,7 +84,7 @@ func dashboardTabs(d dashboardView) []tab {
 }
 
 // librariesContent is My libraries: the libraries the visitor and their organizations publish, then how to add one,
-// then what Rulemart read of GitHub.
+// then what Skillmart read of GitHub.
 templ librariesContent(d dashboardView) {
 	<section aria-labelledby="published">
 		if len(d.listedByYou) > 0 {
@@ -94,7 +94,7 @@ templ librariesContent(d dashboardView) {
 		}
 		<div class={ listCardStyle }>
 			if len(d.mine) == 0 {
-				<p class={ cardRowStyle, "text-[13.5px] text-muted" }>No library of yours or your organizations' is on Rulemart yet.</p>
+				<p class={ cardRowStyle, "text-[13.5px] text-muted" }>No library of yours or your organizations' is on Skillmart yet.</p>
 			} else {
 				<ul class="divide-y divide-border-subtle">
 					for _, m := range d.mine {
@@ -128,7 +128,7 @@ templ groupHeading(id, name string, count int) {
 }
 
 // myLibraryRow is a row of My libraries: the library's name, leading to its page or to the check that adds it, its
-// stars, where Rulemart counts them, New, and its state; then its repository and what its state says of it; and, for a
+// stars, where Skillmart counts them, New, and its state; then its repository and what its state says of it; and, for a
 // listing of the visitor's, Try again when its check failed, and Remove, after what its state says, as small text
 // actions.
 templ myLibraryRow(m myLibraryView) {
@@ -186,18 +186,18 @@ templ libraryStateBadge(state libraryState) {
 }
 
 // projectsContent is Projects: the libraries the visitor's projects use, with the updates waiting for each project,
-// then what Rulemart read of GitHub, and where it read the projects' libraries.
+// then what Skillmart read of GitHub, and where it read the projects' libraries.
 templ projectsContent(d dashboardView) {
 	<section aria-labelledby="used">
 		<h2 id="used" class="sr-only">Libraries your projects use</h2>
 		if len(d.used) == 0 {
 			<p class={ listCardStyle, cardRowStyle, "text-[13.5px] text-muted" }>
 				if d.gitHub.reading {
-					Rulemart is reading your projects.
+					Skillmart is reading your projects.
 				} else if d.gitHub.readAt == "" {
-					Rulemart hasn't read your projects yet.
+					Skillmart hasn't read your projects yet.
 				} else {
-					None of your projects imports a library that's on Rulemart.
+					None of your projects imports a library that's on Skillmart.
 				}
 			</p>
 		}
@@ -262,7 +262,7 @@ templ starredContent(d dashboardView) {
 	if len(d.uncounted) > 0 {
 		<section class="mt-9" aria-labelledby="uncounted">
 			<h2 id="uncounted" class={ subHeadStyle }>No longer counted<span class="font-normal text-faint">{ " · " + strconv.Itoa(len(d.uncounted)) }</span></h2>
-			<p class="mt-1.5 mb-2.5 text-[13px] text-muted">These stars count toward no rule Rulemart shows now. Rulemart keeps them, in case their library comes back; unstar them to let them go.</p>
+			<p class="mt-1.5 mb-2.5 text-[13px] text-muted">These stars count toward no rule Skillmart shows now. Skillmart keeps them, in case their library comes back; unstar them to let them go.</p>
 			for _, u := range d.uncounted {
 				<div class={ listRowStyle }>
 					<div class="min-w-0">

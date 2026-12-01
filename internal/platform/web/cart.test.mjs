@@ -1,4 +1,4 @@
-// Tests of static/cart.js's store, window.rulemartCart, which keeps the cart in localStorage. make check runs them with
+// Tests of static/cart.js's store, window.skillmartCart, which keeps the cart in localStorage. make check runs them with
 // node --test when Node is installed. They live outside static/, which the site embeds and serves.
 
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-const STORE = 'rulemart-cart';
+const STORE = 'skillmart-cart';
 
 /** Return a localStorage that starts with entries. */
 function fakeStorage(entries = {}) {
@@ -17,7 +17,7 @@ function fakeStorage(entries = {}) {
   };
 }
 
-/** Return window.rulemartCart, as static/cart.js defines it on a page with the header's cart link and no other cart
+/** Return window.skillmartCart, as static/cart.js defines it on a page with the header's cart link and no other cart
  * control, keeping the cart in storage. */
 function loadCart(storage) {
   const link = { dataset: { cartMaxItems: '100', cartMaxKeyLength: '400' } };
@@ -29,7 +29,7 @@ function loadCart(storage) {
   const window = { addEventListener: () => {}, dispatchEvent: () => {} };
   vm.runInNewContext(readFileSync(new URL('./static/cart.js', import.meta.url), 'utf8'),
     { window, document, localStorage: storage, CustomEvent, structuredClone });
-  return window.rulemartCart;
+  return window.skillmartCart;
 }
 
 /** Return the cart storage keeps. */
@@ -245,7 +245,7 @@ function clickAddSkills(maxItems, held, skills) {
     addEventListener: (type, listener) => type === 'click' && clicks.push(listener),
   };
   const toasts = [];
-  const window = { addEventListener: () => {}, dispatchEvent: () => {}, rulemartToast: (text) => toasts.push(text) };
+  const window = { addEventListener: () => {}, dispatchEvent: () => {}, skillmartToast: (text) => toasts.push(text) };
   vm.runInNewContext(readFileSync(new URL('./static/cart.js', import.meta.url), 'utf8'),
     { window, document, localStorage: storage, CustomEvent, structuredClone });
   const control = { dataset: { cartSkills: skills.join(' ') }, querySelector: () => null };

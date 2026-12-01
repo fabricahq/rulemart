@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // Search lists its rules under their groups, each heading leading to the group's page and counting its rules, the
@@ -67,7 +67,7 @@ func TestSearchPageListsEveryRuleAndSaysWhenNoneMatch(t *testing.T) {
 	none := get(t, handler, "/search?q=nothing").Body.String()
 
 	assertShows(t, all, "Search All rules", "4 rules in 2 libraries", "Go techs/go 3 Return errors with context")
-	if !strings.Contains(all, "<title>All rules · Search · Rulemart</title>") {
+	if !strings.Contains(all, "<title>All rules · Search · Skillmart</title>") {
 		t.Error("the title doesn't say it lists every rule")
 	}
 	assertShows(t, none, "Results for “nothing”", "No rules match. Try a broader word, or tell us what you were looking for .")

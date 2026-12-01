@@ -11,10 +11,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres/generated/accountsdb"
-	"github.com/fabricahq/rulemart/internal/platform/database"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres/generated/accountsdb"
+	"github.com/fabricahq/skillmart/internal/platform/database"
 )
 
 // Store is accounts in Postgres.

@@ -12,14 +12,14 @@ import (
 
 	"github.com/aws/aws-lambda-go/events"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 var (
@@ -258,7 +258,7 @@ func TestHandleQueuesEachListingToCheckAfterTheVettedLibraries(t *testing.T) {
 
 // A listing's check that the repository refused is the lister's to see, so the job succeeds; only a failure that isn't
 // the repository's reaches SQS.
-func TestHandleChecksEachListingAndReportsOnlyRulemartsFailures(t *testing.T) {
+func TestHandleChecksEachListingAndReportsOnlySkillmartsFailures(t *testing.T) {
 	w := newTestWorker(&fakeUpdater{}, nil)
 	listed := &fakeListings{
 		checks: map[int64]app.ListingCheck{

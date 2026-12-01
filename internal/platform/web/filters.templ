@@ -6,7 +6,7 @@ package web
 import (
 	"strconv"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // listLayout is the prototype's search layout: the filter sidebar beside the results, or above them below the wide
@@ -112,7 +112,7 @@ templ filterForm(v ruleListView) {
 		@filterGroup("Unvetted", "max-wide:col-span-full") {
 			@optInCheckbox(domain.UnvettedParam, unvettedOptInLabel, v.choices.Unvetted)
 			<p class="mt-0.5 pl-[28px] text-[12px] leading-[1.45] text-faint">
-				<a class="text-faint underline-offset-2 hover:text-ink" href={ templ.SafeURL(vettingHref + "#vetting") }>Libraries their maintainers listed that Rulemart hasn't reviewed</a>
+				<a class="text-faint underline-offset-2 hover:text-ink" href={ templ.SafeURL(vettingHref + "#vetting") }>Libraries their maintainers listed that Skillmart hasn't reviewed</a>
 			</p>
 		}
 		<div class="flex flex-wrap items-center gap-2 max-wide:col-span-full">
@@ -181,7 +181,7 @@ templ resultsHead(v ruleListView, more string) {
 	}
 }
 
-// myLibrariesStatus says how fresh Rulemart's read of the visitor's GitHub account is while My libraries is on, since
+// myLibrariesStatus says how fresh Skillmart's read of the visitor's GitHub account is while My libraries is on, since
 // that read decides which libraries it keeps.
 templ myLibrariesStatus(v ruleListView) {
 	if v.choices.Filters.Mine {
@@ -189,15 +189,15 @@ templ myLibrariesStatus(v ruleListView) {
 	}
 }
 
-// noFilteredRules says no rule passes the list's filters, and leads to the list without them. While Rulemart holds
+// noFilteredRules says no rule passes the list's filters, and leads to the list without them. While Skillmart holds
 // no read of the visitor's GitHub account, My libraries knows only the visitor's own libraries, so it says that instead.
 templ noFilteredRules(v ruleListView) {
 	<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
 		switch {
 			case v.choices.Filters.Mine && v.mine.gitHub.reading:
-				Rulemart is reading your repositories to find your libraries.
+				Skillmart is reading your repositories to find your libraries.
 			case v.choices.Filters.Mine && v.mine.gitHub.unread():
-				Rulemart hasn't read your repositories yet, so My libraries can't find your libraries.
+				Skillmart hasn't read your repositories yet, so My libraries can't find your libraries.
 			default:
 				No rules match these filters.
 		}

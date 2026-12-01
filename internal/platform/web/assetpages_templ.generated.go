@@ -10,10 +10,10 @@ package web
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+import "github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 
 // assetPage shows one of the rule r's assets, a, as the prototype's asset page: where it is, its name, what it is to the
-// rule, its content, an image, rendered Markdown, or code, as html holds it, or a link to it on GitHub when Rulemart
+// rule, its content, an image, rendered Markdown, or code, as html holds it, or a link to it on GitHub when Skillmart
 // keeps none, and the list of the rule's assets, assets, with a marked.
 func assetPage(c chrome, r ruleView, a assetView, assets []assetView, html string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -306,14 +306,14 @@ func assetPage(c chrome, r ruleView, a assetView, assets []assetView, html strin
 					return templ_7745c5c3_Err
 				}
 			default:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<div class=\"rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted\">Rulemart doesn't keep a copy of this file. <a href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<div class=\"rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted\">Skillmart doesn't keep a copy of this file. <a href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var17 templ.SafeURL
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(a.githubURL))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `assetpages.templ`, Line: 54, Col: 87}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `assetpages.templ`, Line: 54, Col: 88}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -364,7 +364,7 @@ func assetPage(c chrome, r ruleView, a assetView, assets []assetView, html strin
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(c, libraryHead(head{title: a.fileName() + " · " + r.title + " · Rulemart", description: assetSummary(r, a)}, r.library)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(c, libraryHead(head{title: a.fileName() + " · " + r.title + " · Skillmart", description: assetSummary(r, a)}, r.library)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -375,9 +375,9 @@ func assetPage(c chrome, r ruleView, a assetView, assets []assetView, html strin
 // assetSummary returns what an asset's page says about it to search engines.
 func assetSummary(r ruleView, a assetView) string {
 	if a.shared {
-		return a.fileName() + ": a file " + r.library.fullName() + " shares, used by the rule " + r.title + ", on Rulemart."
+		return a.fileName() + ": a file " + r.library.fullName() + " shares, used by the rule " + r.title + ", on Skillmart."
 	}
-	return a.fileName() + ": a supporting file of the rule " + r.title + " in " + r.library.fullName() + ", on Rulemart."
+	return a.fileName() + ": a supporting file of the rule " + r.title + " in " + r.library.fullName() + ", on Skillmart."
 }
 
 // assetsPanel lists a rule's assets, as the prototype's Assets panel: its own files, which come with the rule, then

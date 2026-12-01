@@ -18,8 +18,8 @@ import (
 	"github.com/a-h/templ"
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -31,7 +31,7 @@ type libraryView struct {
 	href, owner, name, description, avatar string
 	// githubURL is the repository on GitHub.
 	githubURL string
-	// ownerHref leads to the library's owner: their page on Rulemart for a vetted library, or, since an owner has a
+	// ownerHref leads to the library's owner: their page on Skillmart for a vetted library, or, since an owner has a
 	// page only with a vetted library, their profile on GitHub for any other.
 	ownerHref string
 	// license is the declared SPDX expression, and licenseFile the declared license file, which licenseURL links;
@@ -42,8 +42,8 @@ type libraryView struct {
 	// groups counts the groups that hold current rules, rules the current rules, releases the releases, and skills
 	// the skills the latest release publishes.
 	groups, rules, releases, skills, stacks int
-	// addedBy is the login of the account whose listing named the library, or empty for a library Rulemart vetted
-	// without one, and addedOn when the library came to Rulemart.
+	// addedBy is the login of the account whose listing named the library, or empty for a library Skillmart vetted
+	// without one, and addedOn when the library came to Skillmart.
 	addedBy, addedOn string
 	// layouts says where each release keeps the library's files, which links to them on GitHub follow.
 	layouts domain.ReleaseLayouts
@@ -157,7 +157,7 @@ func (l libraryView) summary() string {
 	if l.description != "" {
 		return l.description
 	}
-	return l.fullName() + ": " + plural(l.rules, "rule", "rules") + " for coding agents, in a trailguide library on Rulemart."
+	return l.fullName() + ": " + plural(l.rules, "rule", "rules") + " for coding agents, in a trailguide library on Skillmart."
 }
 
 // newLibraryView describes lib.
@@ -268,7 +268,7 @@ type groupIcon struct {
 	monochrome, narrow, lightTile bool
 }
 
-// newGroupIcon returns the icon pages show beside a group: a canonical group's when Rulemart has one, and otherwise
+// newGroupIcon returns the icon pages show beside a group: a canonical group's when Skillmart has one, and otherwise
 // none. iconURL returns where the site serves an icon file.
 func newGroupIcon(canonical *views.CanonicalGroup, iconURL func(file string) string) groupIcon {
 	if canonical == nil || canonical.Icon.File == "" {
@@ -588,7 +588,7 @@ func (r ruleView) summary() string {
 	if r.whenToRead != "" {
 		return r.whenToRead
 	}
-	return r.title + ": a rule for coding agents in " + r.library.fullName() + ", a trailguide library on Rulemart."
+	return r.title + ": a rule for coding agents in " + r.library.fullName() + ", a trailguide library on Skillmart."
 }
 
 // newRuleView describes the rule on page, a rule of lib.
@@ -784,7 +784,7 @@ func pageHTML(stored string, lib libraryView, rulePath string) string {
 	// A shared asset's page shows it as this rule's.
 	html = ruleContext(html, lib, rulePath)
 	if !lib.vetted {
-		// A library that isn't vetted wrote its links; they lend it none of Rulemart's standing with search engines.
+		// A library that isn't vetted wrote its links; they lend it none of Skillmart's standing with search engines.
 		html = untrustedLinks(html)
 	}
 	return html

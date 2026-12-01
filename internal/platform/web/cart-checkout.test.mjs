@@ -7,11 +7,11 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-/** Return window.rulemartCheckout, as static/cart-checkout.js defines it in a browser whose other globals are globals. */
+/** Return window.skillmartCheckout, as static/cart-checkout.js defines it in a browser whose other globals are globals. */
 function loadCheckout(globals = {}) {
   const window = {};
   vm.runInNewContext(readFileSync(new URL('./static/cart-checkout.js', import.meta.url), 'utf8'), { ...globals, window });
-  return window.rulemartCheckout;
+  return window.skillmartCheckout;
 }
 
 const { start, change, accept, fail, isCurrent, isPending, blocks: blocksIn } = loadCheckout();

@@ -12,12 +12,12 @@ const (
 	removePrivateHref = dashboardHref + "/github/remove"
 )
 
-// privateAvailable reports whether visitors can let Rulemart read their private repositories.
+// privateAvailable reports whether visitors can let Skillmart read their private repositories.
 func (s *server) privateAvailable() bool {
 	return s.GitHubAccounts != nil && s.GitHubAccounts.PrivateRepositories()
 }
 
-// privatePage shows the signed-in visitor what installing the GitHub App lets Rulemart read, with the way to install
+// privatePage shows the signed-in visitor what installing the GitHub App lets Skillmart read, with the way to install
 // it, or once they have, the way to stop, or sends anyone else to sign in first.
 func (s *server) privatePage(w http.ResponseWriter, r *http.Request) {
 	account, ok := s.signedIn(w, r, privateHref)

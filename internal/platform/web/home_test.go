@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 func TestHomeListsTheLibraries(t *testing.T) {
@@ -19,12 +19,12 @@ func TestHomeListsTheLibraries(t *testing.T) {
 	if resp.Code != http.StatusOK {
 		t.Fatalf("got %d", resp.Code)
 	}
-	assertShows(t, resp.Body.String(), "Libraries", "rules Vetted by Rulemart Example rules for tests.", "example/rules · 2 rules")
+	assertShows(t, resp.Body.String(), "Libraries", "rules Vetted by Skillmart Example rules for tests.", "example/rules · 2 rules")
 }
 
-// The hero opens with Rulemart's horizontal logo, in place of an eyebrow, as trailguide's home page does: one image for
-// each theme, both named Rulemart, both served.
-func TestHomeHeroOpensWithRulemartsLogo(t *testing.T) {
+// The hero opens with Skillmart's horizontal logo, in place of an eyebrow, as trailguide's home page does: one image for
+// each theme, both named Skillmart, both served.
+func TestHomeHeroOpensWithSkillmartsLogo(t *testing.T) {
 	handler := newSite(t, newBrowsingCatalog())
 	doc, err := html.Parse(get(t, handler, "/").Body)
 	if err != nil {
@@ -45,7 +45,7 @@ func TestHomeHeroOpensWithRulemartsLogo(t *testing.T) {
 		t.Fatalf("the hero has %d images, want the logo for each theme", len(logos))
 	}
 	for _, logo := range logos {
-		if attribute(logo, "alt") != "Rulemart" || attribute(logo, "width") == "" || attribute(logo, "height") == "" {
+		if attribute(logo, "alt") != "Skillmart" || attribute(logo, "width") == "" || attribute(logo, "height") == "" {
 			t.Errorf("a logo has alt %q and size %qx%q", attribute(logo, "alt"), attribute(logo, "width"), attribute(logo, "height"))
 		}
 		if resp := get(t, handler, attribute(logo, "src")); resp.Code != http.StatusOK || resp.Header().Get("Content-Type") != "image/svg+xml" {
@@ -55,7 +55,7 @@ func TestHomeHeroOpensWithRulemartsLogo(t *testing.T) {
 	if attribute(logos[0], "src") == attribute(logos[1], "src") {
 		t.Error("both themes show the same logo")
 	}
-	if text := strings.Join(strings.Fields(visibleTextOf(hero)), " "); strings.Contains(text, "Fabrica / Rulemart") {
+	if text := strings.Join(strings.Fields(visibleTextOf(hero)), " "); strings.Contains(text, "Fabrica / Skillmart") {
 		t.Errorf("the hero still has its eyebrow: %q", text)
 	}
 }
@@ -118,7 +118,7 @@ func TestHomeShowsTheFirstFourLibraries(t *testing.T) {
 func TestHomeLeadsToGettingVettedWhenListingIsntAvailable(t *testing.T) {
 	page := get(t, newSite(t, newBrowsingCatalog()), "/").Body.String()
 
-	assertShows(t, page, "Stock the shelves Have a public trailguide library? List it on Rulemart in a minute.")
+	assertShows(t, page, "Stock the shelves Have a public trailguide library? List it on Skillmart in a minute.")
 	if got := links(t, page, "List your library"); !slices.Equal(got, []string{"/about/vetting#get-vetted"}) {
 		t.Errorf("List your library leads to %q", got)
 	}

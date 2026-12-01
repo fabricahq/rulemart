@@ -12,11 +12,11 @@ import (
 	"net/http"
 	"strings"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -42,12 +42,12 @@ const (
 // characters, twice, as the cart and its forks, and the rest of the choices.
 const maxCheckoutBytes = 4 * domain.MaxCartItems * domain.MaxCartKeyLength
 
-// checkoutRequest is what the cart's page posts: the cart as the browser keeps it, in localStorage's rulemart-cart.
+// checkoutRequest is what the cart's page posts: the cart as the browser keeps it, in localStorage's skillmart-cart.
 type checkoutRequest struct {
 	// Cart is the cart's keys, in order, as domain.CartItem's Key writes them.
 	Cart []string `json:"cart"`
 	// Fork marks the keys of the rules the visitor forks. RestOfGroups marks the libraries, as owner/name, whose rules'
-	// groups the visitor adds the rest of, and Confirmed the libraries the visitor confirmed adding from though Rulemart
+	// groups the visitor adds the rest of, and Confirmed the libraries the visitor confirmed adding from though Skillmart
 	// doesn't vet them; each names at most domain.MaxCartItems libraries, as many as a cart's items can, each in at
 	// most domain.MaxCartKeyLength characters, since checkout looks each library up in them.
 	Fork         map[string]bool `json:"fork"`
@@ -70,7 +70,7 @@ type checkoutResponse struct {
 	Repository        string `json:"repository"`
 	RepositoryInvalid bool   `json:"repositoryInvalid"`
 	// Mode is known for one of the visitor's projects, new for one that doesn't use trailguide yet, and unknown for one
-	// Rulemart knows nothing of.
+	// Skillmart knows nothing of.
 	Mode string `json:"mode"`
 	// Prompt and Commands import every ready item, and are empty when none is. Commands are steps the Commands tab
 	// shows apart, each with its own Copy, as domain.Checkout's Commands says.
@@ -99,14 +99,14 @@ type pinJSON struct {
 type checkoutLibraryJSON struct {
 	// Owner and Name are spelled as GitHub spells them now, or as the cart does when Gone, and FullName is both as
 	// owner/name. Href is the library's page, and Avatar its owner's, both empty when Gone: the library is neither
-	// vetted nor listed, so Rulemart has no page for it.
+	// vetted nor listed, so Skillmart has no page for it.
 	Owner    string `json:"owner"`
 	Name     string `json:"name"`
 	FullName string `json:"fullName"`
 	Href     string `json:"href"`
 	Avatar   string `json:"avatar"`
 	Gone     bool   `json:"gone"`
-	// Vetted is false for a library Rulemart doesn't vet, whose items checkout leaves out until Confirmed, and LeftOut
+	// Vetted is false for a library Skillmart doesn't vet, whose items checkout leaves out until Confirmed, and LeftOut
 	// why it leaves them out even then, or empty.
 	Vetted    bool               `json:"vetted"`
 	Confirmed bool               `json:"confirmed"`
@@ -179,7 +179,7 @@ type restOfGroupsJSON struct {
 
 // cartPage shows the cart's page, which cart-page.js fills from the cart the browser keeps. It's the same for every
 // visitor but in where the cart's rules go, which offers to sign in to anyone who isn't, and offers a signed-in
-// visitor their projects, from what Rulemart read of their GitHub account.
+// visitor their projects, from what Skillmart read of their GitHub account.
 func (s *server) cartPage(w http.ResponseWriter, r *http.Request) {
 	v := visitorOf(r.Context())
 	view := projectsView{signIn: v.signIn, withGitHub: v.withGitHub, signedIn: v.account != nil}
@@ -202,7 +202,7 @@ type projectsView struct {
 	// GitHub. signedIn is true for a signed-in visitor.
 	signIn               string
 	withGitHub, signedIn bool
-	// gitHub is what Rulemart read of a signed-in visitor's GitHub account, and projects their projects in it.
+	// gitHub is what Skillmart read of a signed-in visitor's GitHub account, and projects their projects in it.
 	gitHub   gitHubView
 	projects []projectOption
 }
@@ -245,7 +245,7 @@ func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 	var req checkoutRequest
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxCheckoutBytes))
 	if err := decoder.Decode(&req); err != nil || !boundedLibraries(req.RestOfGroups) || !boundedLibraries(req.Confirmed) {
-		s.writeJSON(w, r, http.StatusBadRequest, map[string]string{"error": "the cart isn't one Rulemart can read"})
+		s.writeJSON(w, r, http.StatusBadRequest, map[string]string{"error": "the cart isn't one Skillmart can read"})
 		return
 	}
 	target, repositoryInvalid, ok := s.checkoutTarget(w, r, req)
@@ -279,13 +279,13 @@ func boundedLibraries(libraries map[string]bool) bool {
 	return true
 }
 
-// checkoutUnavailable answers a checkout Rulemart can't give, which cart-page.js shows as being unable to show the cart.
-var checkoutUnavailable = map[string]string{"error": "Rulemart can't check out right now"}
+// checkoutUnavailable answers a checkout Skillmart can't give, which cart-page.js shows as being unable to show the cart.
+var checkoutUnavailable = map[string]string{"error": "Skillmart can't check out right now"}
 
 // checkoutTarget returns the project req's checkout is for, and whether what the visitor wrote as its repository names
 // none though it isn't empty: for a signed-in visitor with projects, the one req names, or the first, whose sources the
-// texts add to, unless req says it's a new project; otherwise the repository the visitor wrote, which Rulemart knows
-// nothing of, as it is when Rulemart has no read of their projects to offer: the read failed, another is under way, or
+// texts add to, unless req says it's a new project; otherwise the repository the visitor wrote, which Skillmart knows
+// nothing of, as it is when Skillmart has no read of their projects to offer: the read failed, another is under way, or
 // the visitor must sign in again, where the page offers to enter a repository instead. It answers the request with a
 // failure, and returns false, when reading the visitor's projects fails otherwise.
 func (s *server) checkoutTarget(w http.ResponseWriter, r *http.Request, req checkoutRequest) (domain.CheckoutTarget, bool, bool) {
@@ -433,7 +433,7 @@ func newCheckoutItemJSON(it views.ResolvedItem, libraryHref string, gone bool, i
 
 // writeJSON answers r with status and value as JSON, which no cache keeps. It encodes the whole answer before writing,
 // so an answer larger than maxPageBytes, which the bounds on what a checkout lists keep it from reaching, is refused,
-// before anything of it is written, as a checkout Rulemart can't give.
+// before anything of it is written, as a checkout Skillmart can't give.
 func (s *server) writeJSON(w http.ResponseWriter, r *http.Request, status int, value any) {
 	body, err := json.Marshal(value)
 	switch {

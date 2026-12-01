@@ -1,6 +1,6 @@
-# Rulemart decisions
+# Skillmart decisions
 
-The product and technical decisions that shape Rulemart, and why. Update an entry when a decision changes, rather
+The product and technical decisions that shape Skillmart, and why. Update an entry when a decision changes, rather
 than adding history. "Decided (Josh)" with a date marks a decision made in the week of the launch, where the date
 matters.
 
@@ -15,14 +15,14 @@ matters.
   checks that the input names a GitHub repository, as `owner/name` or an address, including a page inside the
   repository, with one trailing `.git` dropped and owner names GitHub refuses, or keeps for its own pages, refused; that
   it's within the limits below; that no listing or visible library has that name; and, by asking GitHub with the
-  visitor's own token, that they may push to it. That is the one call it makes to GitHub, never as Rulemart itself,
+  visitor's own token, that they may push to it. That is the one call it makes to GitHub, never as Skillmart itself,
   whose unauthenticated limit of 60 API requests an hour Lambda functions share. The worker looks the repository up,
   which catches a missing or private one, and ingests it, which catches one that isn't a trailguide library. The web
   function queues the listing's job at once; if that fails, the failure is logged and alarmed, and the hourly poll
   queues it again.
 - **A listed library's failure is the lister's to see, not an alarm.** A job for a listing records why its check
   failed on the listing and succeeds, so SQS doesn't retry it or move it to the dead-letter queue, whose alarm is for
-  Rulemart's own failures. A failure Rulemart caused, such as the database being unreachable or GitHub's API
+  Skillmart's own failures. A failure Skillmart caused, such as the database being unreachable or GitHub's API
   refusing a request, still fails the job, as a vetted library's failure does.
 - **A listing is keyed by the repository's ID once the worker resolves it**, as vetting is, and is unique by the name
   the lister gave, without regard to case, so a renamed repository can't be listed twice under two names.
@@ -31,7 +31,7 @@ matters.
   listing a name early, can't keep everyone else out. A refusal says whose listing stands in the way: the visitor's
   own, another's being checked, or another's that's listed, linked with `nofollow`.
 - **A lister sees where each listing stands**: Checking while the worker hasn't finished, saying when it was asked for
-  and, after three minutes, that it's taking longer than usual and Rulemart checks again within the hour; Listed once
+  and, after three minutes, that it's taking longer than usual and Skillmart checks again within the hour; Listed once
   ingested; Vetted once the release's `vetted.yaml` names it; Failed, with the reason, when it never ingested; and
   Listed with the last check's failure when a later check failed, while its pages keep the last release ingested. A
   reason says what the repository got wrong, as a sentence, never where it happened or a database error, which only
@@ -43,20 +43,20 @@ matters.
   repository for, or that another listing names, isn't, since checking it costs an API call and the answer won't
   change. Its lister can try again at any time, within the request limits. A listing that ingested is checked every
   hour, failing or not, as a vetted library is, and its pages keep the last good release.
-- **An account holds at most 5 unvetted listings, and Rulemart at most 500.** Removing a listing frees its place, and
+- **An account holds at most 5 unvetted listings, and Skillmart at most 500.** Removing a listing frees its place, and
   a vetted one takes none. Both are checked in the transaction that lists, under an advisory lock, so two requests at
   once can't pass either. The cap bounds the unvetted area, the worker's hourly checks, and what someone with many
-  GitHub accounts can add; at it, the add page says Rulemart isn't taking new listings. Ingestion's size and memory
+  GitHub accounts can add; at it, the add page says Skillmart isn't taking new listings. Ingestion's size and memory
   limits apply to every library, and nothing runs a library's files.
-- **A listing records who listed it, and the library's facts say "Added by" and "On Rulemart since"**: the login the
+- **A listing records who listed it, and the library's facts say "Added by" and "On Skillmart since"**: the login the
   lister last signed in with, linked to their GitHub profile with `nofollow`, and when they listed it; a library
   vetted without a listing reads "Fabrica", unlinked, and the date it was first ingested. For a library stored before
   listings existed, the date is the migration's, since nothing recorded its first ingestion. The lister can remove
-  the listing at any time, after a page that says what removing does, by its state: a listed library leaves Rulemart;
+  the listing at any time, after a page that says what removing does, by its state: a listed library leaves Skillmart;
   a vetted one stays, and only the listing goes; a failed or unchecked one is forgotten. Removing it hides the library
   again, its catalog rows stay since neither function can delete a library, and a later listing reuses them without
   ingesting again. Deleting an account removes its listings, so a deleted account's listings can't
-  fill the cap, one GitHub user can't list, delete, and repeat until nobody can list, and "Rulemart deletes
+  fill the cap, one GitHub user can't list, delete, and repeat until nobody can list, and "Skillmart deletes
   everything it keeps about you" stays true.
 - **An account lists or retries at most 20 times a day, and every account together at most 100 times an hour**,
   since each one makes the worker check a repository, and may cost a GitHub API call. `listing_requests` keeps each
@@ -77,7 +77,7 @@ matters.
   show vetted libraries only, and each carries a control that includes unvetted ones, as a query parameter, so the
   default view never changes and unvetted rows in an opted-in list carry an Unvetted tag. The dashboard and the cart
   show whatever the visitor chose, tagged. `/unvetted`, linked from the libraries page, lists only unvetted libraries
-  under the warning. A vetted library shows a check mark, "Vetted by Rulemart". Every unvetted page shows "This
+  under the warning. A vetted library shows a check mark, "Vetted by Skillmart". Every unvetted page shows "This
   library has not been vetted. Be sure to review its skills and rules carefully." Rules are instructions that coding agents
   follow, so an unvetted rule is untrusted input for an agent. The warning is a band under the library's name, in
   the one amber the palette has, which means caution and nothing else.
@@ -88,14 +88,14 @@ matters.
 - **Unvetted rules can go in the cart only after an explicit confirmation**, which the cart records, and the checkout
   prompt names their library to the agent, and asks it to review the rules before following them. An item whose
   library loses its vetting needs confirming again.
-- **Unvetted pages carry `noindex`**, and links to them `nofollow`, so listing a repository can't borrow Rulemart's
+- **Unvetted pages carry `noindex`**, and links to them `nofollow`, so listing a repository can't borrow Skillmart's
   reputation in search engines. Their robots tag says `noindex, nofollow`, which covers every link on them, the
   repository's own included, and they name no canonical address. Links an unvetted library's author wrote in its
   rules also carry `rel="nofollow ugc"`.
 
 ## Browsing and search
 
-- **Search is Postgres full-text search, in the Neon database Rulemart already uses.** It needs no other service,
+- **Search is Postgres full-text search, in the Neon database Skillmart already uses.** It needs no other service,
   and each search reads one state of the catalog, as pages do, so a result can't name a rule its library's page
   doesn't show. Each current rule version stores a generated `tsvector` of its title, its reading guidance and
   impact description, and its body, weighted in that order, each part cut to a fixed length so a huge rule can't fail
@@ -153,7 +153,7 @@ matters.
   they come from, even while retired ones show.
 - **Libraries are listed by owner and name wherever several appear**, so no library can buy its place. A trailguide
   library declares no display name, so pages name it by its repository, such as `public-rules`, or `owner/name`
-  beside rules. The libraries page is titled "Libraries Rulemart has vetted", and "Every library on Rulemart" while
+  beside rules. The libraries page is titled "Libraries Skillmart has vetted", and "Every library on Skillmart" while
   it includes unvetted ones.
 - **Pages live at the addresses a visitor would guess**: `/browse/techs`, `/browse/practices`, `/browse/{kind}/other`,
   `/g/{kind}/{name}`, `/skills`, `/{owner}`, `/{owner}/{repo}`, `/{owner}/{repo}/stacks/{stack}`,
@@ -174,7 +174,7 @@ matters.
   pages: a library owned by `faq` stays at `/faq/{repo}`. The sitemap leaves out a library whose page one of the
   site's own takes, and a route test checks that every route under a segment a login could spell takes only these.
 - **An owner page exists for an owner with a vetted library**, and answers 404 otherwise, even for an owner with a
-  listed, unvetted library, so listing a repository can't create a page under Rulemart's address. It shows the login,
+  listed, unvetted library, so listing a repository can't create a page under Skillmart's address. It shows the login,
   the avatar the catalog stores, and the owner's vetted libraries; the display name, kind, verified domain, and bio
   wait for a change that stores them.
 - **The home page leads with a search field, then skills, then the groups people look for**, as "Stacks and skills
@@ -189,8 +189,8 @@ matters.
 
 ## Groups
 
-- **trailguide owns the canonical group list; Rulemart pins and reads it.** `catalog/canonical-groups.yaml` is
-  trailguide's file at a pinned release, copied unchanged, and trailguide's `trailguide` Go package reads it, so Rulemart and trailguide can't disagree about which IDs are canonical. Rulemart updates the pin deliberately,
+- **trailguide owns the canonical group list; Skillmart pins and reads it.** `catalog/canonical-groups.yaml` is
+  trailguide's file at a pinned release, copied unchanged, and trailguide's `trailguide` Go package reads it, so Skillmart and trailguide can't disagree about which IDs are canonical. Skillmart updates the pin deliberately,
   in its own pull request.
 - **A group is canonical only when its ID is on the list exactly. The list has no aliases**: a library's
   `techs/golang` is a group of its own, never `techs/go`.
@@ -203,7 +203,7 @@ matters.
   Storing it would need a migration and a reingestion of every library whenever the pin moves, and a stored flag
   could disagree with the list the running release ships. A later query across libraries, such as browsing one
   canonical group, can pass the list's IDs as a parameter, as the page reads pass the vetted libraries.
-- **Rulemart owns the groups' icons**, in `catalog/group-icons.yaml`: Devicon logos (MIT) for technologies and
+- **Skillmart owns the groups' icons**, in `catalog/group-icons.yaml`: Devicon logos (MIT) for technologies and
   Lucide icons (ISC) for practices, vendored with their licenses, only for canonical groups, and only the files it
   names. Where Devicon's logo doesn't read at a tile's size, a project's own one-color logo, vendored under
   `community/` with its source, takes its place. Zustand's tile shows the bear cicero-mello contributed in
@@ -218,13 +218,13 @@ matters.
 ### Library pages
 
 - **A library's page is titled by its repository's name**, beside its owner's avatar with the vetted check mark, since
-  Rulemart keeps no display name, with its description and "View on GitHub". Its tabs are Stacks (N) and Skills (N), for a
+  Skillmart keeps no display name, with its description and "View on GitHub". Its tabs are Stacks (N) and Skills (N), for a
   library that publishes them, Rules (N), and Releases (N). The facts beside its tabs list Owner, Repository, License,
-  Latest library release, Updated, On Rulemart since, Added by, and Report this library. Owner leads to the owner's
+  Latest library release, Updated, On Skillmart since, Added by, and Report this library. Owner leads to the owner's
   page, or, for an unvetted library, which has none, to the owner on GitHub; "Latest library release" leads to the
   Releases tab.
 - **"Published by" names Fabrica for a library of Fabrica's, and otherwise the owner's login**, on a rule's
-  facts and every row's library mark alike, since Rulemart keeps no display name. "Added by" stays the lister's
+  facts and every row's library mark alike, since Skillmart keeps no display name. "Added by" stays the lister's
   `@login`, or "Fabrica" for a library vetted without a listing.
 - **The Rules tab's groups view selects whole groups to add to the cart.** Its ticked groups live in `?sel=`, so they survive a
   visit to a group's page and back, and adding the groups clears them. Its controls need JavaScript, as every cart
@@ -244,7 +244,7 @@ matters.
   with Skills, and the home page features stacks, then standalone skills, before a Rules band that holds
   Technologies and Practices. A library opens on its Stacks tab, which lists only its stacks, each leading to its
   page; or on its Skills tab when it has skills but no stacks; or, without skills, on its rules' groups. Only a
-  library in schema 3 has skills on Rulemart.
+  library in schema 3 has skills on Skillmart.
 - **The Rules tab has two views**: by group, `?tab=groups`, where groups are picked for the cart, and every rule
   under its group, `?tab=rules`, which keeps the retired-rules control. A library without skills shows its groups at
   its page's own address.
@@ -256,12 +256,12 @@ matters.
 - **A skill's page shows its `README.md`, falling back to `SKILL.md`, with tabs for `SKILL.md` and its versions.**
   The aside has Add to cart and the prompt and commands that install it now, and its level and version; the page
   links to the skills it uses, the skills of the library that use it, and the rules it applies, each to its page on
-  Rulemart.
+  Skillmart.
 - **An unvetted library's skill and stack pages offer no install.** Checkout leaves their skills out, so the install
-  box says Rulemart hasn't reviewed the library's skills and links to their source on GitHub instead. Search tags
+  box says Skillmart hasn't reviewed the library's skills and links to their source on GitHub instead. Search tags
   their cards Unvetted and doesn't ask search engines to follow them, as it does unvetted rules.
 - **A fork says where it came from and why**, linking to the upstream skill on GitHub at the commit it's based on.
-- **A curated skill isn't rendered.** Rulemart shows its name, level, where it comes from, and the library skills
+- **A curated skill isn't rendered.** Skillmart shows its name, level, where it comes from, and the library skills
   that use it, and links to its source on GitHub at the commit the library pins, rather than ingesting another
   repository. A curated skill taken at a branch or tag says that it moves when the project updates, rather than that
   the library reviewed a commit. Curated skills nothing recommends, which install only because a skill uses them, read
@@ -279,7 +279,7 @@ matters.
   The impact label leads to trailguide's explanation of the levels, named by what its level means, so touch and
   keyboard visitors reach it too. A rule's reading guidance can hold inline Markdown, so ingestion renders it with the
   body's renderer, and pages that show text, such as results and descriptions, show its text without the syntax.
-- **Discussion and Discuss launch later**, tracked in [rulemart#27](https://github.com/fabricahq/rulemart/issues/27).
+- **Discussion and Discuss launch later**, tracked in [skillmart#27](https://github.com/fabricahq/skillmart/issues/27).
   The tab bar and the engage row reserve their place and render nothing, the engage row showing only when it holds the
   Star control, so the layout doesn't shift later. Until then "Questions or suggestions?" leads to the library's issues
   on GitHub, a specific rule's feedback goes to the library's repository, and the FAQ's answers that mention Discuss
@@ -297,15 +297,15 @@ matters.
   counting as one more rule, out of the content budget, renders Markdown with raw HTML escaped and text as
   highlighted code, and lists any other file with its size, linked on GitHub. A retired rule shows no assets. A
   library may list at most 10,000 assets and its rules 50,000 links to them, past which ingestion refuses it.
-- **A rule's links to its assets lead to their pages, its images load from Rulemart, and any other relative link
+- **A rule's links to its assets lead to their pages, its images load from Skillmart, and any other relative link
   leads to GitHub** at the release that holds the file: the rule's release tag for its own file and asset directory,
   and the latest release for library-wide files. Links are written at ingestion with a placeholder for the library, so
   stored text names no library and a rule's text leads only within the library whose page shows it. A shared asset's
   page without a rule, or with one that doesn't list it, shows it with the first rule in path order that does, names
   its address without `rule` as canonical, and says how many other rules use it.
-- **Rulemart serves only images from a library, from its own origin**, at an asset's page address with `?raw=1`, as
+- **Skillmart serves only images from a library, from its own origin**, at an asset's page address with `?raw=1`, as
   the type ingestion recorded, with `nosniff`, cached a day, under a content security policy that loads and runs
-  nothing in a sandbox, so no library can serve a page, or a script, from Rulemart. An asset's page takes its
+  nothing in a sandbox, so no library can serve a page, or a script, from Skillmart. An asset's page takes its
   Markdown's headings a level down, and the Raw button leads to GitHub's raw file. Sizes read in bytes below 1 KB,
   then KB and MB of 1,024. The Assets panel puts "These files come with the rule" under the rule's own files and the
   release note under the shared ones, so neither speaks for the other's.
@@ -323,14 +323,14 @@ matters.
   `retired_html`. The worker ingests again a library stored before this, so production fills in older versions by
   itself, and a comparison says it doesn't have the text yet until then.
 - **A library's releases are built from their stored release records**, laid out as trailguide's generated release
-  notes are, rather than from the tags' Markdown notes, which a library could fill with text Rulemart can't check.
+  notes are, rather than from the tags' Markdown notes, which a library could fill with text Skillmart can't check.
   They're paged, newest first, at most 2,000 rows a page, since each release lists every rule's version again, and a
   release of more than 1,000 rules leaves out its table of every rule's version and links its GitHub Release page.
   A release is marked Major when it includes a major change, names each rule by the title it published then, lists
   rules in code point order of their IDs, folds a section of more than 20 rules behind a count, and links its
   comparison with the release before it.
 - **A rename shows once, as a rename, and a retirement's replacement is followed to a current rule.** When the release
-  that retired a rule added its replacement under the retired rule's last title, Rulemart shows one change, under
+  that retired a rule added its replacement under the retired rule's last title, Skillmart shows one change, under
   Renamed rules, comparing the old text with the new. A chain of replacements is followed to the rule current now,
   stopping at a rule already named and after 20, and naming only its first two and last when it's longer than three.
 - **Comparisons are the Releases and Versions tabs with `from` and `to` parameters**, chosen with a GET form
@@ -369,18 +369,18 @@ matters.
   the feedback; a first star shows an info toast, "You starred your first rule!", that links Starred rules.
 - **The dashboard's Starred rules tab lists a visitor's stars**, newest first, as the same rule rows, and apart, under
   No longer counted, any star that counts toward no current rule of a vetted library, saying why: the library is no
-  longer on Rulemart or isn't vetted, or the rule was retired without a replacement or its replacements end at a rule
+  longer on Skillmart or isn't vetted, or the rule was retired without a replacement or its replacements end at a rule
   that isn't current. Unstar removes it, and such a star stays stored, uncounted, until then.
 - **Deleting an account removes its stars**, so they stop counting.
 
 ## Cart and checkout
 
-- **Anyone collects rules in a cart that lives in their browser**, in `localStorage` under `rulemart-cart`: one rule,
+- **Anyone collects rules in a cart that lives in their browser**, in `localStorage` under `skillmart-cart`: one rule,
   or a whole group of one library, at most 100 items, the header's badge counting a whole group as one. Nothing asks
   for sign-in to add, and the cart outlasts signing out, since it's the browser's, not the account's. A script paints
   the header's badge and each page's In cart state from the stored keys, so public pages stay identical and cached for
   everyone. `cart.js` owns the cart and the page script changes it only through its API. A key the browser holds
-  that names nothing is dropped, and an item whose rule is retired or gone, or whose library left Rulemart, stays
+  that names nothing is dropped, and an item whose rule is retired or gone, or whose library left Skillmart, stays
   and says so, and checkout leaves it out. Clear cart empties it at once, without asking.
 - **Adding opens a modal on the rule page** that offers just the rule or its whole group, and asks for a confirmation
   when the library is unvetted, which the cart records for the library. Items are named by library, group, and rule
@@ -423,9 +423,9 @@ matters.
   its rules.
 - **Checkout leaves out an unvetted library whose review can't cover all that syncing it installs** (Josh's call
   pending; this is the fail-closed default): one that requires skills, which sync installs with its rules along with
-  the skills they use, from wherever they live; one in a library schema before version 3, whose skills Rulemart doesn't
+  the skills they use, from wherever they live; one in a library schema before version 3, whose skills Skillmart doesn't
   read; and one the known project imports already, at a commit the visitor may not have reviewed. Both texts say which
-  library they left out, why, and where to read it. For a project Rulemart doesn't know, the commands say not to add
+  library they left out, why, and where to read it. For a project Skillmart doesn't know, the commands say not to add
   an unvetted library's rules to a source the project has already.
 - **The checkout request is the site's one request with a body, so it sends the body's SHA-256 in
   `x-amz-content-sha256`.** CloudFront's origin access control signs a request's body only when the viewer sends
@@ -442,16 +442,16 @@ matters.
 
 ### Sign-in and sessions
 
-- **GitHub is the only sign-in provider, through the OAuth app "Rulemart", which asks for `read:org`.** Rulemart
+- **GitHub is the only sign-in provider, through the OAuth app "Skillmart", which asks for `read:org`.** Skillmart
   reads the user's ID, login, name, avatar, and organizations, and keeps the token encrypted in the session row, with
   AES-GCM under a key from SSM, so the dashboard can read the visitor's repositories again, until sign-out deletes
   it. An account is keyed by GitHub's numeric user ID, since logins change, and keeps that, the login, the profile's
   name, and the avatar's address, refreshed at each sign-in, plus when it was made and last signed in. Private
-  repositories need the GitHub App "Rulemart by Fabrica" (Contents read, Metadata read, installable on any account),
+  repositories need the GitHub App "Skillmart by Fabrica" (Contents read, Metadata read, installable on any account),
   which the visitor installs from the dashboard; a GitHub App's user token sees only organizations it's installed on,
   so it can't replace the OAuth app for the first view. The flow uses state and PKCE, kept in a ten-minute `__Host-`
   cookie, happens on the public origin, and only the sign-in page's content security policy lets a form lead to GitHub.
-- **Sessions live in Postgres, by the SHA-256 of a random token** the `__Host-rulemart-session` cookie holds: Secure,
+- **Sessions live in Postgres, by the SHA-256 of a random token** the `__Host-skillmart-session` cookie holds: Secure,
   HttpOnly, SameSite=Lax. A session lasts 30 days and is never extended, so no page view writes to Neon; each sign-in
   replaces the browser's session and deletes every expired one, and an account keeps at most 20. Sessions and stars
   are never updated, so no one can extend a session or backdate a star. A failure to read the session fails the page
@@ -460,7 +460,7 @@ matters.
 - **Return paths are paths on this site only**: one `/`, no backslash or control character, no scheme or host, within
   2,000 bytes, and not a sign-in page or under `/account/`; anything else returns to `/`. After signing out, signing
   out everywhere, or deleting an account, the next page says so once, from a one-time notice cookie that names one of
-  Rulemart's own notices, never text to show.
+  Skillmart's own notices, never text to show.
 - **Public pages are `public, max-age=0, s-maxage=60`**: CloudFront keeps them a minute, and browsers ask it again
   each time, so a browser that signs in or out never shows a page it kept from before.
 - **A page for a signed-in visitor is never cached.** Any response to a request with the session cookie, or that sets
@@ -472,7 +472,7 @@ matters.
   action's query string, and there's no CSRF token. The function applies no rate limit to sign-in: each needs a real
   GitHub authorization, an account keeps 20 sessions, and Lambda's concurrency bounds the load on Neon.
 - **Without `GITHUB_CLIENT_ID`, pages offer no sign-in.** GitHub sign-in refuses to start without a token key, and the
-  GitHub App's five variables are all or nothing. Local builds with the `rulemartdev` tag sign in test users instead,
+  GitHub App's five variables are all or nothing. Local builds with the `skillmartdev` tag sign in test users instead,
   and serve a fake GitHub; release builds can't include that, a test checks the release binary, and a dev build
   refuses to start on Lambda.
 - **Signed out, the dashboard's pages redirect to `/signin?return=`**, which says what for, such as "Sign in to add a
@@ -494,7 +494,7 @@ matters.
   Try again when its check failed, after the status, as small text actions; a listing of someone else's library goes
   under "Listed by you", shown only when there are any. + Add a library ends the list. `/me/listings` redirects to
   `/me`, since there is one place for a visitor's libraries.
-- **Projects lists the visitor's repositories that use Rulemart libraries**, read from each repository's
+- **Projects lists the visitor's repositories that use Skillmart libraries**, read from each repository's
   `.trailguide/generated/provenance.json`: per library, each repository that imports it, with "(private)", and "N rule
   updates" or "up to date". An update is a rule the library has since published a newer version of, or retired. Rules
   a library added to a group the project imports aren't counted, since the project's configuration may exclude them,
@@ -509,7 +509,7 @@ matters.
   the name and the login line; section headings are sentence case, never tracked uppercase, since the tab names already
   say what a list is, and a second group, No longer counted, is a plain heading with its count inline.
 - **The Account tab shows the account's facts and its actions**: the facts in a two-column card capped at 36rem, a line
-  pointing to the privacy page for what Rulemart keeps, Sign out, with Sign out everywhere beside it as a secondary text action, and Delete
+  pointing to the privacy page for what Skillmart keeps, Sign out, with Sign out everywhere beside it as a secondary text action, and Delete
   your account, a disclosure rather than a link. Deleting asks for the account's login, typed exactly, which the server checks and
   refuses with 400 otherwise, deleting nothing; with a script, a dialog says what goes, that nothing on GitHub changes,
   and enables Delete my account only once the field holds the login. The login travels in the POST's query, never its
@@ -524,7 +524,7 @@ matters.
   minute, shown with when it was read, and update counts compare it with the catalog as pages read. Only its account
   sees it. GitHub returns a visitor who installed the app to `/me/github/installed`, which records the installation
   once GitHub says it's on their account or an organization they own, and the app's webhook, signed with its secret,
-  forgets an uninstalled one, once infrastructure gives the webhook a path to the function, which rulemart#41 and
+  forgets an uninstalled one, once infrastructure gives the webhook a path to the function, which skillmart#41 and
   infra-catalog#29 do; until then the visitor's next read notices.
 - **A read uses GitHub's REST API, not its search, and is bounded.** Code search finds a repository only once GitHub
   has indexed it, allows 10 requests a minute, and can't see what an installation reads. The read costs one request
@@ -536,7 +536,7 @@ matters.
 - **A failed read keeps the last snapshot and says so.** GitHub failing, rate limiting, or timing out leaves the
   snapshot that was, with when it was read and Try again, and the next read waits a minute. A token GitHub refuses, a
   session without one, or one sealed under a key since rotated asks the visitor to sign in again, at `/signin?again=1`.
-- **Provenance is parsed by Rulemart, in `accounts/domain`, from the fields trailguide writes**, taking each source's
+- **Provenance is parsed by Skillmart, in `accounts/domain`, from the fields trailguide writes**, taking each source's
   name, repository, release, and groups, and each rule's ID, origin, and version, and skipping a local or forked rule.
   A file it can't parse makes no project rather than failing the read. Replace it with trailguide's parser once one
   ships.
@@ -546,17 +546,17 @@ matters.
   doesn't, and records which. Checkout names that directory for a known project, in its configuration note and the
   reminder about `RULES.md`, and `.trailguide/` otherwise. A snapshot saved before projects recorded it reads them as in
   `.code-rules/`, the only directory reads looked in then.
-- **An installation is the visitor's only when GitHub says they own the account or organization.** Rulemart checks the
+- **An installation is the visitor's only when GitHub says they own the account or organization.** Skillmart checks the
   installation's account with the app's JWT and, for an organization, the visitor's membership role: only an owner can
   install an app there and see every repository it may read. The webhook, at `/account/github/webhook`, acts on
   removals and changes, not new installations, which are recorded when GitHub returns the installer; `account` is
   reserved and the OAuth callback stays at `/account/github/callback`. Remove access forgets the installations and
   says how to uninstall the app on GitHub, since redirecting a POST there breaks `form-action 'self'`; Skip, public
-  repos only, is a POST that returns to the dashboard with the toast "Okay. Rulemart will only look at your public
+  repos only, is a POST that returns to the dashboard with the toast "Okay. Skillmart will only look at your public
   repos.", changing nothing.
 - **`/me/add` lists publishable repositories from the snapshot**, and "Add this library" posts the same listing flow. A
   row shows the repository's latest release, "Public · release/3", not its group count, since counting groups costs more
-  requests than the number is worth. Rows order as what the visitor can add, what Rulemart is adding, what Rulemart has,
+  requests than the number is worth. Rows order as what the visitor can add, what Skillmart is adding, what Skillmart has,
   then the ones that show but can't be added: a public library the visitor may only read, then private ones. The URL
   form keeps the listing's checks and the write-access check, and shows an address it accepts as a row to add, since a
   GET form can't post.
@@ -565,7 +565,7 @@ matters.
   can be added by its URL. The repositories are a bordered card of rows, with no header: each name links to it on
   GitHub, in the same tab as the site's other links to GitHub, with a small arrow and the accessible name "… on GitHub",
   above "Public · release/6 · via the X organization", with the action at the row's right, Add this library, "✓ On
-  Rulemart", or, for a private repository or a public one the visitor can't write to, the dimmed row saying why it can't
+  Skillmart", or, for a private repository or a public one the visitor can't write to, the dimmed row saying why it can't
   be added. One status line under the card, in the dashboard's pattern and with its parts ("Public repos only · read
   from GitHub … · Refresh · Include private repos", or "Including private repos from the ones you selected · … ·
   Manage"), replaces the dashed note and the separate line on the read. "Add a library by URL" is a sentence-case
@@ -576,7 +576,7 @@ matters.
   the people who can fix or remove a listing are the people who own the code. A public library in the picker that the
   visitor can't write to shows dimmed, saying only someone with write access can add it. Discovery of libraries nobody
   listed is a later worker job, not a URL form.
-- **`/me/add/run` follows a listing's check.** Its checklist ticks every step at once when Rulemart has the library,
+- **`/me/add/run` follows a listing's check.** Its checklist ticks every step at once when Skillmart has the library,
   since the worker's check isn't observable step by step, and a failed check shows the reason with Try again, Remove,
   and Back to Dashboard. `poll.js` swaps the checklist every two seconds, and without it a `<noscript>` reload does the
   same. A check queued more than three minutes ago says it's taking longer than usual, with Refresh status, and the page
@@ -584,21 +584,21 @@ matters.
 
 ## Content pages
 
-- **`/about`, `/about/vetting`, and `/privacy` say what Rulemart is, what vetting means, and what it keeps.**
-  Decided (Josh), 2026-10-05: `/about` stays one screen about Rulemart and trailguide, and what vetting means, unvetted
+- **`/about`, `/about/vetting`, and `/privacy` say what Skillmart is, what vetting means, and what it keeps.**
+  Decided (Josh), 2026-10-05: `/about` stays one screen about Skillmart and trailguide, and what vetting means, unvetted
   libraries, getting a library vetted, and reporting a problem live on the vetting page. Getting a library vetted is:
   release it with trailguide, list it, then ask on GitHub. About, vetting, privacy, and FAQ share one layout under an
   About label. The privacy notice states only what the code and infrastructure do, makes no legal claim, names
-  `legal@fabricahq.com` for questions, and changes with them: a change to what Rulemart keeps, logs, or shares updates
+  `legal@fabricahq.com` for questions, and changes with them: a change to what Skillmart keeps, logs, or shares updates
   it in the same pull request.
-- **The FAQ's answers describe Rulemart as it is**, naming real rules from fabricahq/public-rules and groups that hold
+- **The FAQ's answers describe Skillmart as it is**, naming real rules from fabricahq/public-rules and groups that hold
   rules today. "Still have a question? Ask us." leads to feedback.
-- **Feedback topics open prefilled GitHub issues**: Rulemart topics, and "Anything else", in fabricahq/rulemart, and
+- **Feedback topics open prefilled GitHub issues**: Skillmart topics, and "Anything else", in fabricahq/skillmart, and
   trailguide topics in fabricahq/trailguide, with a title prefix naming the topic and the labels `feedback` and
-  `topic:<key>`. "Something broken on Rulemart" leads to the Report a problem issue form.
+  `topic:<key>`. "Something broken on Skillmart" leads to the Report a problem issue form.
 - **The sitemap lists what search engines may index, and `robots.txt` keeps them out of the rest.** `/sitemap.xml`
   lists the site's own pages, the page of each group a vetted library holds, canonical or not, each owner's page, and
-  each vetted library with its groups and current rules, by their canonical addresses on `RULEMART_BASE_URL`, in one
+  each vetted library with its groups and current rules, by their canonical addresses on `SKILLMART_BASE_URL`, in one
   file of at most 45,000 groups, library groups, and rules, and at most 5 MiB; past either it lists what fits and logs
   `sitemap truncated`, which alarms, and the next step is a sitemap index. Without a base URL there's none. It leaves
   out rules' assets' pages, which belong to their rule's, and retired rules' pages.
@@ -606,14 +606,14 @@ matters.
   unvetted area, and comparisons, which also say `noindex`, and leaves owners' `/o/` addresses open. Each one-segment
   page is disallowed alone and with a query, so `/list` doesn't keep crawlers off a library such as `listr/rules`.
 - **A page with a canonical address describes itself to social sites**, with Open Graph tags and one image of
-  Rulemart's; a page without one, such as an unvetted library's, a search, or a comparison, shows no card. A page's
+  Skillmart's; a page without one, such as an unvetted library's, a search, or a comparison, shows no card. A page's
   description falls back to what it holds and is cut at a word to 200 characters. There is no structured data.
-- **Reports and requests to vet a library are GitHub issues** in Rulemart's public repository, through issue forms
-  (Report a library, Ask to vet a library, Report a problem), so Rulemart stores nothing new. Each library's page links
+- **Reports and requests to vet a library are GitHub issues** in Skillmart's public repository, through issue forms
+  (Report a library, Ask to vet a library, Report a problem), so Skillmart stores nothing new. Each library's page links
   a report with the library filled in; the forms ask reporters to leave out anything private, and to send security
   vulnerabilities to `hello@fabricahq.com`.
-- **The README is primary tier**: Rulemart is a product people adopt for its own sake, so its README presents it as
-  one. Its logo is its title, and it has no "What Rulemart doesn't do" section; the limits stay in `/about` and the FAQ.
+- **The README is primary tier**: Skillmart is a product people adopt for its own sake, so its README presents it as
+  one. Its logo is its title, and it has no "What Skillmart doesn't do" section; the limits stay in `/about` and the FAQ.
 
 ## Design system
 
@@ -631,12 +631,12 @@ matters.
   as the first star's, is a soft light blue note with dark text and a close button, held at least 6 seconds. A notice
   that asks the visitor to act stays a banner in the page's flow. Without JavaScript every notice stays a banner.
 - **The header is brand text, search, links, the cart, and the account.** It reads Fabrica's cube and name, a slash,
-  and Rulemart in text, followed by the search field, Techs, Practices, Libraries, FAQ, the cart, and Sign in or the
+  and Skillmart in text, followed by the search field, Techs, Practices, Libraries, FAQ, the cart, and Sign in or the
   visitor's avatar. It's opaque and stays put, marks a link current only on its own pages, and `/` focuses its search
-  field. Below 960 pixels, a menu button stands in for the links; below 27rem it shows Rulemart's name without
+  field. Below 960 pixels, a menu button stands in for the links; below 27rem it shows Skillmart's name without
   Fabrica's, and below 384 pixels Sign in becomes a labeled person icon, down to 320 pixels. The account slot keeps its
   width, so signing in or out never moves the links.
-- **The footer is one line at every width**: "Fabrica / Rulemart", the running release's tag linked to its GitHub
+- **The footer is one line at every width**: "Fabrica / Skillmart", the running release's tag linked to its GitHub
   release, or "dev" for a local build, About, Feedback, and Privacy, then icon links to the source on GitHub and the
   theme menu, as 44-pixel tap targets, 32 on the narrowest phones. It doesn't repeat the header's sections. Below 720 pixels the release and
   Fabrica's name drop out so the line fits.
@@ -667,7 +667,7 @@ matters.
   at start, refusing to start on a missing value. The FAQ and feedback pages stay templ: their structure is markup.
 - **Ingestion reads library repositories with go-git over HTTPS**, the way trailguide reads them, and parses
   libraries with trailguide's own parser, its public `github.com/fabricahq/trailguide/trailguide` package, at the
-  release `go.mod` pins, never a copy. Discovery and ingestion read manifests with it alike, and Rulemart updates the
+  release `go.mod` pins, never a copy. Discovery and ingestion read manifests with it alike, and Skillmart updates the
   pin when the library schema version changes. It replaces a library's rows in one transaction, so running it again changes nothing, and
   it parses every version's file at the release that published it, failing the library, naming the release and file,
   when it can't. The operator's `cmd/ingest` stays for local development and backfills, including libraries not yet
@@ -683,7 +683,7 @@ matters.
   release keeps it. The license's file is stored as its path in the repository, as the manifest declares it.
 - **The web function connects as `rulemart_web`, a login that can only read what the pages show, through its
   membership in `rulemart_catalog_reader`, and sign visitors in and out, through its membership in
-  `rulemart_accounts_writer`, which writes only accounts, sessions, what Rulemart read of visitors' GitHub accounts,
+  `rulemart_accounts_writer`, which writes only accounts, sessions, what Skillmart read of visitors' GitHub accounts,
   the GitHub App's installations, listings, and stars.** Carts live in browsers, so
   checkout writes nothing. Infrastructure owns the roles: it creates each group role with SQL, as a NOLOGIN role,
   creates the login, and makes the login a member, because a role made through Neon's API or console joins
@@ -713,7 +713,7 @@ matters.
 - **The worker may authenticate to GitHub's API with a token from SSM**, which raises its limit from 60 requests an
   hour, shared with other Lambda functions on the same address. It calls the API once per new listing, and once per
   library whose tags changed; listing tags uses Git.
-- **After launch, the worker reads GitHub as the GitHub App "Rulemart by Fabrica" instead of with a personal token**,
+- **After launch, the worker reads GitHub as the GitHub App "Skillmart by Fabrica" instead of with a personal token**,
   decided by Josh on 2026-10-05. A fine-grained personal token expires within a year and can't be rotated through
   GitHub's API, while the app's installation tokens are minted hourly from its private key, which SSM already holds
   for the web function. The worker uses the app's installation on fabricahq, since an installation token reads any
@@ -733,7 +733,7 @@ matters.
   acts as a GitHub App: it signs the app's JWT and mints and keeps installation tokens, for accounts' adapter, which
   reads private repositories, and for the worker, which `cmd/worker` composes, since the catalog can't import
   accounts.
-  `internal/contexts/accounts` owns accounts, sessions, and what Rulemart read of visitors' GitHub accounts, with the
+  `internal/contexts/accounts` owns accounts, sessions, and what Skillmart read of visitors' GitHub accounts, with the
   same layout, plus `github`, its adapter for GitHub: the OAuth app that signs visitors in, the REST API reads of a
   visitor's organizations and repositories, and the GitHub App that reads private repositories, with its webhook.
   `github/githubtest` is a fake GitHub for tests and the local build's dev sign-in; release builds never link it.
@@ -753,13 +753,18 @@ matters.
 
 ## Infrastructure and delivery
 
-- **One environment until launch**, at `rulemart.fabricahq.com`, with Neon branches for trying migrations on real
+- **Skillmart was named Rulemart until December 2026.** Decided (Josh, 2026-12-01): it's Skillmart everywhere.
+  `rulemart.fabricahq.com` stays on the same CloudFront distribution and
+  redirects permanently to `skillmart.fabricahq.com`, keeping the path, so old links keep working. Applied database
+  migrations and earlier release notes keep the old name, and some AWS and Neon resource names keep it until each is
+  renamed.
+- **One environment until launch**, at `skillmart.fabricahq.com`, with Neon branches for trying migrations on real
   data. `rulemart.ai` and `www.rulemart.ai` redirect there temporarily, with a 302, keeping the path, through a
   Cloudflare Single Redirect that infra-live manages in code with its DNS records, so the redirect is reviewed and
   can't drift from the domain it points at. It stays temporary while the main domain may still change, because
   browsers cache a permanent redirect indefinitely.
 - **The web function sends every response's security headers**: the content security policy, HSTS for a year without
-  `preload`, a permissions policy that denies features Rulemart never uses, `Cross-Origin-Opener-Policy`,
+  `preload`, a permissions policy that denies features Skillmart never uses, `Cross-Origin-Opener-Policy`,
   `nosniff`, and the referrer policy. Sending them from the function, rather than a CloudFront response headers
   policy, keeps them in one place that tests cover.
 - **Cloudflare Web Analytics counts page views on every page, signed in or not, only once its site token is set**, as
@@ -780,7 +785,7 @@ matters.
   before the visitor and cross-origin checks, which are for browsers, and a plain, cookie-free, uncacheable 404 to
   anything else there, a wrong method included, since through the alias it's the only resource.
 - **A delivery says which installation changed; GitHub says how.** HMAC proves GitHub signed a body, not that it's
-  fresh, so Rulemart doesn't apply what a delivery says happened: it asks GitHub for the installation's state, gone,
+  fresh, so Skillmart doesn't apply what a delivery says happened: it asks GitHub for the installation's state, gone,
   suspended, or active, applies that, and discards the snapshots of the accounts that read through it. Only GitHub's
   404 means gone; a 403 refuses to say, so the delivery fails and GitHub sends it again. A captured suspension sent
   again after a newer unsuspension, even once its record has expired, then changes nothing. The webhook also records
@@ -788,14 +793,14 @@ matters.
   a repeat for a week. One transaction takes a Postgres advisory lock on the installation, records the delivery, then
   asks GitHub and applies the answer, so deliveries for one installation, across Lambda instances, act one at a time,
   each reading GitHub after the last committed and none undoing a newer one; a repeat returns before asking GitHub,
-  which a replayed body can't make Rulemart spend requests on; and a failed read or application leaves no record.
+  which a replayed body can't make Skillmart spend requests on; and a failed read or application leaves no record.
   The transaction holds a database connection while GitHub answers, within the GitHub client's five-second timeout.
 - **An AWS WAF rate rule on POSTs is ready but off**, at about $6 a month, since the function bounds each kind of
   write itself. Infrastructure turns it on if abuse appears.
 - **There is no synthetic check yet.** The 5xx alarm already sees any failure a visitor meets; a check would add only
   failures before the function, such as DNS or the certificate, which the checks after each deploy cover, and its
   alarm would need a second SNS topic in us-east-1.
-- **Pages name their address on `RULEMART_BASE_URL` as canonical.** CloudFront's own `cloudfront.net` domain serves
+- **Pages name their address on `SKILLMART_BASE_URL` as canonical.** CloudFront's own `cloudfront.net` domain serves
   the same pages, so each page links its address on the public origin, without a tab's query string, and search
   engines index that one. Infrastructure sets the variable. Unset, the production build names none, so it has no
   sitemap, while the dev build, which `make web-dev` runs, names the address it serves at when that's a loopback one,
@@ -822,7 +827,7 @@ matters.
   rotation, the GitHub apps' settings, deploying and rolling back a release, and the checks after a deploy. They
   describe private infrastructure, so this public repository keeps only what the code needs from it.
 
-## What Rulemart logs
+## What Skillmart logs
 
 - **Two sources record traffic.** CloudFront's standard access logs hold one row for every request it serves, cache
   hits included, with the visitor's IP address, country, user agent, referrer, path, and query string. The web
@@ -844,9 +849,9 @@ matters.
   queue, and a sitemap that left out rules.
 - **CloudFront's logs are kept for 6 months, and the functions' for 30 days.** S3 deletes each access log file 180
   days after delivery, and CloudWatch Logs deletes function lines after 30 days. IP addresses are personal data, so
-  `/privacy` says what CloudFront logs, why, and for how long, and lowering the retention is how Rulemart keeps less.
+  `/privacy` says what CloudFront logs, why, and for how long, and lowering the retention is how Skillmart keeps less.
 - **Every command logs JSON lines through `internal/platform/logging`**, at the level `LOG_LEVEL` names, info by
-  default, and each line names the release that wrote it, from `RULEMART_RELEASE`. An unknown level stops the command
+  default, and each line names the release that wrote it, from `SKILLMART_RELEASE`. An unknown level stops the command
   at start, rather than logging at a level nobody chose. The worker logs one line per job with its `outcome`, one per
   SQS batch, and one per scheduled poll, under snake_case keys that mean the same on every line, and never a
   connection string or a token.

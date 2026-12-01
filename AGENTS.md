@@ -1,12 +1,12 @@
-# Rulemart agent guide
+# Skillmart agent guide
 
-Rulemart is a catalog of public [trailguide](https://trailguide.fabricahq.com)
+Skillmart is a catalog of public [trailguide](https://trailguide.fabricahq.com)
 libraries. See [CONTRIBUTING.md](CONTRIBUTING.md) to build, test, migrate, and
 release it, and [_internal/decisions.md](_internal/decisions.md), the one
 document of the decisions that shape it, for what the product does and why.
 Run `make db`, then `make check`, to vet and test the code.
 
-README tier: primary, Josh's decision on 2026-10-02: Rulemart is a product
+README tier: primary, Josh's decision on 2026-10-02: Skillmart is a product
 people adopt for its own sake, so its README presents it as one.
 
 ## Engineering rules

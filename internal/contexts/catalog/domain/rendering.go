@@ -14,7 +14,7 @@ import (
 // MarkdownSource is where a Markdown file came from, which its relative links and images resolve against: a rule's
 // file, or one of the Markdown files among its assets.
 type MarkdownSource struct {
-	// Repository is the library's GitHub repository, as owner/name, which links to its pages on Rulemart and its files
+	// Repository is the library's GitHub repository, as owner/name, which links to its pages on Skillmart and its files
 	// on GitHub name. Assembly renders with LibraryPlaceholder in its place.
 	Repository string
 	// File is the Markdown file's library path, such as practices/testing/verify-retry-limits.md.
@@ -31,16 +31,16 @@ type MarkdownSource struct {
 	// Layout is where the release Tag keeps the library's files, which File's links resolve in, and LatestLayout
 	// where LatestTag does, which links to library-wide files lead to. Both are RootLayout when they're zero.
 	Layout, LatestLayout Layout
-	// Assets are the files Rulemart shows on pages of their own, by their library paths: a link to one leads to its
-	// page, and an image of one loads from Rulemart when Rulemart keeps its bytes.
+	// Assets are the files Skillmart shows on pages of their own, by their library paths: a link to one leads to its
+	// page, and an image of one loads from Skillmart when Skillmart keeps its bytes.
 	Assets map[string]AssetAddress
 }
 
-// AssetAddress is where Rulemart shows an asset.
+// AssetAddress is where Skillmart shows an asset.
 type AssetAddress struct {
 	// Page is the asset's page.
 	Page string
-	// Image is where Rulemart serves the asset's bytes as an image, or empty when it doesn't: the file isn't an
+	// Image is where Skillmart serves the asset's bytes as an image, or empty when it doesn't: the file isn't an
 	// image, or is past what ingestion keeps.
 	Image string
 }
@@ -94,7 +94,7 @@ func resolveLink(from, destination string) (target, suffix string, rooted, ok bo
 	return target, suffix, rooted, true
 }
 
-// LinkURL returns where a link in the file leads: a relative destination opens an asset's page on Rulemart, keeping its
+// LinkURL returns where a link in the file leads: a relative destination opens an asset's page on Skillmart, keeping its
 // fragment, or the file on GitHub at the release that holds it, and anything else, such as an absolute URL or a
 // fragment, stays as written.
 func (s MarkdownSource) LinkURL(destination string) string {
@@ -126,7 +126,7 @@ func (s MarkdownSource) LinkURL(destination string) string {
 	return BlobURL(s.Repository, tag, file) + suffix
 }
 
-// ImageURL returns where an image in the file loads from: an asset Rulemart keeps loads from Rulemart, another relative
+// ImageURL returns where an image in the file loads from: an asset Skillmart keeps loads from Skillmart, another relative
 // source from GitHub at the release that holds it, and an absolute one stays as written.
 func (s MarkdownSource) ImageURL(destination string) string {
 	target, suffix, ok := s.Layout.ResolveLink(s.File, destination)
@@ -163,7 +163,7 @@ func (s MarkdownSource) locate(target string) (tag, file string) {
 // page shows it. No GitHub login holds an underscore, so no library's address holds it.
 const LibraryPlaceholder = "_owner_/_name_"
 
-// placeholderLink matches the start of a link or image's address that names LibraryPlaceholder: a page of Rulemart's,
+// placeholderLink matches the start of a link or image's address that names LibraryPlaceholder: a page of Skillmart's,
 // a file on GitHub, or a raw file there. Rendering escapes every < in text, so only its own attributes match.
 var placeholderLink = regexp.MustCompile(`((?:href|src)="(?:https://github\.com|https://raw\.githubusercontent\.com)?/)` +
 	regexp.QuoteMeta(LibraryPlaceholder) + `/`)

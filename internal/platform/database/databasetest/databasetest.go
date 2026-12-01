@@ -6,9 +6,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/platform/database"
-	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/platform/database"
+	"github.com/fabricahq/skillmart/internal/platform/database/migrate"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // New returns a DB for a new, migrated test database, and its connection string. It closes the DB when the test

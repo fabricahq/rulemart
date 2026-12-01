@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs control-skillmart, building it first when its source changed. Run it from anywhere inside the Skillmart checkout:
+#   .claude/skills/verify-skillmart/scripts/control-skillmart --help
+set -eu
+src="$(cd "$(dirname "$0")/../control-skillmart" && pwd)"
+repo="${SKILLMART_REPO:-$(git -C "$src" rev-parse --show-toplevel)}"
+bin="${SKILLMART_VERIFY_DIR:-$repo/.verify-skillmart}/tool/control-skillmart"
+if [ ! -x "$bin" ] || [ -n "$(find "$src" -newer "$bin" \( -name '*.go' -o -name 'go.mod' -o -name 'go.sum' \) -print -quit)" ]; then
+  mkdir -p "$(dirname "$bin")"
+  (cd "$src" && go build -o "$bin" .) >&2
+fi
+SKILLMART_REPO="$repo" exec "$bin" "$@"

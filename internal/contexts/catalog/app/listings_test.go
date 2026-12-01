@@ -8,14 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/render"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/source/git/gittest"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/postgrestest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/render"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/source/git/gittest"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/postgrestest"
 )
 
 // listingKey is the key of the repository these tests list: GitHub repository 42, example/rules.
@@ -275,8 +275,8 @@ func TestCheckListingKeepsTheLastReleaseWhenALaterOneFails(t *testing.T) {
 	}
 }
 
-// A listed library whose new release declares a library schema version this Rulemart doesn't read keeps showing the
-// last release it ingested, and its lister sees which version Rulemart reads.
+// A listed library whose new release declares a library schema version this Skillmart doesn't read keeps showing the
+// last release it ingested, and its lister sees which version Skillmart reads.
 func TestCheckListingKeepsTheLastReleaseWhenALaterOneUsesANewerLibrarySchema(t *testing.T) {
 	lib := firstRelease(t)
 	l := newListing(t, lib)
@@ -290,7 +290,7 @@ func TestCheckListingKeepsTheLastReleaseWhenALaterOneUsesANewerLibrarySchema(t *
 
 	check, err := l.check(t, id)
 
-	want := "declares library schema version 4, which Rulemart doesn't read yet"
+	want := "declares library schema version 4, which Skillmart doesn't read yet"
 	if err != nil || check.Outcome != app.ListingRefused || !strings.Contains(check.Failure, want) {
 		t.Fatalf("got %+v, %v; want refused for %q", check, err, want)
 	}

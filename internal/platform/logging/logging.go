@@ -1,4 +1,4 @@
-// Package logging builds the logger every Rulemart command writes with: JSON lines, at the level LOG_LEVEL names,
+// Package logging builds the logger every Skillmart command writes with: JSON lines, at the level LOG_LEVEL names,
 // each naming the release that wrote it. Lambda sends a function's standard output to CloudWatch Logs, which bills
 // by the byte, so commands log one line per event worth keeping and nothing at debug level by default.
 package logging
@@ -16,7 +16,7 @@ const (
 	LevelEnv = "LOG_LEVEL"
 	// ReleaseEnv names the variable that holds the release, such as v0.0.3, that every line names. Unset means
 	// dev, a local build.
-	ReleaseEnv = "RULEMART_RELEASE"
+	ReleaseEnv = "SKILLMART_RELEASE"
 )
 
 // New returns a logger that writes JSON lines to w at the level getenv(LevelEnv) names, with a release attribute

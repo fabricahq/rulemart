@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
 )
 
 type fixedSecret string
@@ -21,7 +21,7 @@ func (fixedSecret) Forget()                                 {}
 type failingSecret struct{}
 
 func (failingSecret) Value(context.Context) (string, error) {
-	return "", errors.New("parameter /rulemart/test/github-client-secret not found")
+	return "", errors.New("parameter /skillmart/test/github-client-secret not found")
 }
 func (failingSecret) Forget() {}
 
@@ -35,7 +35,7 @@ const (
 	testCode     = "code-from-github"
 	testVerifier = "verifier-the-browser-kept"
 	testToken    = "gho_token-github-issued"
-	testRedirect = "https://rulemart.example/account/github/callback"
+	testRedirect = "https://skillmart.example/account/github/callback"
 )
 
 // fakeGitHub answers as GitHub's token endpoint and user API do for one authorization: tokenBody and userBody are
@@ -64,7 +64,7 @@ func fakeGitHub(t *testing.T, tokenBody, userBody string) *Client {
 		if got := r.Header.Get("Authorization"); got != "Bearer "+testToken {
 			t.Errorf("the user request authorizes with %q", got)
 		}
-		if got := r.Header.Get("User-Agent"); got != "Rulemart" {
+		if got := r.Header.Get("User-Agent"); got != "Skillmart" {
 			t.Errorf("the user request names its client %q", got)
 		}
 		if userBody == "" {
@@ -152,7 +152,7 @@ func TestIdentifyFailsWithoutLeakingTheCodeVerifierOrToken(t *testing.T) {
 
 // GitHub refusing the code, such as one already used or expired, is the visitor's to retry by signing in again; a
 // misconfigured app or an unreachable GitHub isn't.
-func TestIdentifyTellsARefusedCodeFromAFailureOfGitHubOrRulemart(t *testing.T) {
+func TestIdentifyTellsARefusedCodeFromAFailureOfGitHubOrSkillmart(t *testing.T) {
 	for name, tc := range map[string]struct {
 		tokenBody string
 		refused   bool
@@ -202,7 +202,7 @@ func TestIdentifyFailsWhenItCantReadTheClientSecret(t *testing.T) {
 	}
 }
 
-// The authorization asks for read:org, and nothing more, so GitHub shows the visitor that Rulemart reads their
+// The authorization asks for read:org, and nothing more, so GitHub shows the visitor that Skillmart reads their
 // organizations and public information, and it carries the state and the PKCE challenge, with S256 named, so GitHub
 // won't accept the code without the verifier.
 func TestAuthorizationURLAsksForReadOrgAndCarriesStateAndChallenge(t *testing.T) {

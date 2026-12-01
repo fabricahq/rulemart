@@ -5,7 +5,7 @@ package app
 import (
 	"context"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // MaxSitemapURLs is how many addresses one sitemap file may list, by the sitemap protocol.

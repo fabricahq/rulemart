@@ -6,9 +6,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/store/postgres/generated/catalogdb"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/store/postgres/generated/catalogdb"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // Rules returns one page of the list of rules list describes, as store.Reader's Rules does, matching groups by the

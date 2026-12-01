@@ -159,7 +159,7 @@ const getSnapshot = `-- name: GetSnapshot :one
 SELECT snapshot FROM github_snapshots WHERE account_id = $1
 `
 
-// GitHub: what Rulemart read of an account's GitHub account, and the installations of the GitHub App it reads private
+// GitHub: what Skillmart read of an account's GitHub account, and the installations of the GitHub App it reads private
 // repositories through.
 func (q *Queries) GetSnapshot(ctx context.Context, accountID int64) ([]byte, error) {
 	row := q.db.QueryRow(ctx, getSnapshot, accountID)

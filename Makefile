@@ -3,31 +3,31 @@
 .PHONY: dist check check-js check-verifier generate check-generated db db-stop migrate ingest worker web web-dev web-watch clean
 
 # Local Postgres for integration tests and development, matching Neon's major version. make db also creates the
-# rulemart database and the roles infrastructure creates in production: the NOLOGIN group roles that migrations grant
+# skillmart database and the roles infrastructure creates in production: the NOLOGIN group roles that migrations grant
 # access to, rulemart_catalog_reader, rulemart_accounts_writer, and rulemart_catalog_writer, and the functions' login
 # roles that are their members, rulemart_web, of the first two, and rulemart_worker, of the third.
 LOCAL_DB_IMAGE := postgres:18
-LOCAL_DB_CONTAINER := rulemart-postgres
+LOCAL_DB_CONTAINER := skillmart-postgres
 # IPv4, because make db publishes the port only on IPv4 loopback; localhost can resolve to ::1 first on macOS.
 LOCAL_DB_HOST := 127.0.0.1
 LOCAL_DB_PORT := 55432
-# The rulemart database as its owner, which migrates it.
-LOCAL_DATABASE_URL ?= postgres://postgres:postgres@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/rulemart?sslmode=disable
+# The skillmart database as its owner, which migrates it.
+LOCAL_DATABASE_URL ?= postgres://postgres:postgres@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/skillmart?sslmode=disable
 # The web function's login role, which may only read the catalog, through its membership in rulemart_catalog_reader,
 # and sign visitors in and out, through its membership in rulemart_accounts_writer.
 # Infrastructure creates it in production; locally its password is a test value, which internal/platform/postgrestest also uses.
-LOCAL_WEB_ROLE_PASSWORD := rulemart-web-local
-# The rulemart database as rulemart_web, as the deployed web function connects.
-LOCAL_WEB_DATABASE_URL ?= postgres://rulemart_web:$(LOCAL_WEB_ROLE_PASSWORD)@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/rulemart?sslmode=disable
+LOCAL_WEB_ROLE_PASSWORD := skillmart-web-local
+# The skillmart database as rulemart_web, as the deployed web function connects.
+LOCAL_WEB_DATABASE_URL ?= postgres://rulemart_web:$(LOCAL_WEB_ROLE_PASSWORD)@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/skillmart?sslmode=disable
 # The worker function's login role, which may only write the catalog, through its membership in
 # rulemart_catalog_writer. Infrastructure creates it in production; locally its password is a test value, which
 # internal/platform/postgrestest also uses.
-LOCAL_WORKER_ROLE_PASSWORD := rulemart-worker-local
-# The rulemart database as rulemart_worker, as the deployed worker function connects, and as make ingest and make
+LOCAL_WORKER_ROLE_PASSWORD := skillmart-worker-local
+# The skillmart database as rulemart_worker, as the deployed worker function connects, and as make ingest and make
 # worker connect.
-LOCAL_WORKER_DATABASE_URL ?= postgres://rulemart_worker:$(LOCAL_WORKER_ROLE_PASSWORD)@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/rulemart?sslmode=disable
+LOCAL_WORKER_DATABASE_URL ?= postgres://rulemart_worker:$(LOCAL_WORKER_ROLE_PASSWORD)@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/skillmart?sslmode=disable
 # The server where tests create their own databases. The Go tests and CI read this name.
-export RULEMART_TEST_DATABASE_URL ?= postgres://postgres:postgres@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/postgres?sslmode=disable
+export SKILLMART_TEST_DATABASE_URL ?= postgres://postgres:postgres@$(LOCAL_DB_HOST):$(LOCAL_DB_PORT)/postgres?sslmode=disable
 # Set DATABASE_URL to the local database, as its owner or as rulemart_worker, for a command, unless the environment
 # already names a database with DATABASE_URL or DATABASE_URL_PARAMETER, so a command meant for Neon never falls back
 # to the local one, or the other way round.
@@ -70,9 +70,9 @@ dist: $(LAMBDA_BUILD)
 	rm -rf dist
 	python3 $(LAMBDA_BUILD) package --output dist
 
-# Local builds may add the rulemartdev tag, which compiles in the dev sign-in, so check runs the packages that tag
+# Local builds may add the skillmartdev tag, which compiles in the dev sign-in, so check runs the packages that tag
 # changes with it too. Release builds never set it.
-DEV_TAG := rulemartdev
+DEV_TAG := skillmartdev
 
 check: check-js check-verifier
 	go vet ./...
@@ -80,9 +80,9 @@ check: check-js check-verifier
 	go test -race ./...
 	go test -race -tags $(DEV_TAG) ./internal/platform/web/... ./cmd/web/...
 
-# Vets and tests control-rulemart, the verify-rulemart skill's tool, a Go module of its own that ./... doesn't reach, so
+# Vets and tests control-skillmart, the verify-skillmart skill's tool, a Go module of its own that ./... doesn't reach, so
 # the tool doesn't break unnoticed as the site changes.
-VERIFIER := .claude/skills/verify-rulemart/control-rulemart
+VERIFIER := .claude/skills/verify-skillmart/control-skillmart
 check-verifier:
 	cd $(VERIFIER) && go vet ./... && go test ./...
 
@@ -126,8 +126,8 @@ db:
 	@docker start $(LOCAL_DB_CONTAINER) >/dev/null 2>&1 || docker run -d --name $(LOCAL_DB_CONTAINER) \
 		-e POSTGRES_PASSWORD=postgres -p $(LOCAL_DB_HOST):$(LOCAL_DB_PORT):5432 $(LOCAL_DB_IMAGE) >/dev/null
 	@until docker exec $(LOCAL_DB_CONTAINER) pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
-	@docker exec $(LOCAL_DB_CONTAINER) psql -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'rulemart'" | grep -q 1 \
-		|| docker exec $(LOCAL_DB_CONTAINER) createdb -U postgres rulemart
+	@docker exec $(LOCAL_DB_CONTAINER) psql -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'skillmart'" | grep -q 1 \
+		|| docker exec $(LOCAL_DB_CONTAINER) createdb -U postgres skillmart
 	@$(call local_role,rulemart_catalog_reader,NOLOGIN)
 	@$(call local_role,rulemart_accounts_writer,NOLOGIN)
 	@$(call local_role,rulemart_web,LOGIN PASSWORD '$(LOCAL_WEB_ROLE_PASSWORD)')
@@ -137,7 +137,7 @@ db:
 	@docker exec -e PGOPTIONS='-c client_min_messages=warning' $(LOCAL_DB_CONTAINER) psql -U postgres -qc "GRANT rulemart_catalog_reader TO rulemart_web"
 	@docker exec -e PGOPTIONS='-c client_min_messages=warning' $(LOCAL_DB_CONTAINER) psql -U postgres -qc "GRANT rulemart_accounts_writer TO rulemart_web"
 	@docker exec -e PGOPTIONS='-c client_min_messages=warning' $(LOCAL_DB_CONTAINER) psql -U postgres -qc "GRANT rulemart_catalog_writer TO rulemart_worker"
-	@echo "Postgres is ready at $(LOCAL_DB_HOST):$(LOCAL_DB_PORT), with a rulemart database, rulemart_web as a member of rulemart_catalog_reader and rulemart_accounts_writer, and rulemart_worker as a member of rulemart_catalog_writer for local development"
+	@echo "Postgres is ready at $(LOCAL_DB_HOST):$(LOCAL_DB_PORT), with a skillmart database, rulemart_web as a member of rulemart_catalog_reader and rulemart_accounts_writer, and rulemart_worker as a member of rulemart_catalog_writer for local development"
 
 # Creates role $(1) in the local container with the attributes $(2), unless it exists.
 local_role = docker exec $(LOCAL_DB_CONTAINER) psql -U postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = '$(1)'" | grep -q 1 \
@@ -146,12 +146,12 @@ local_role = docker exec $(LOCAL_DB_CONTAINER) psql -U postgres -tAc "SELECT 1 F
 db-stop:
 	docker rm -f $(LOCAL_DB_CONTAINER)
 
-# Applies migrations to the local rulemart database, or to the one DATABASE_URL names, such as Neon's direct
+# Applies migrations to the local skillmart database, or to the one DATABASE_URL names, such as Neon's direct
 # connection string.
 migrate:
 	$(LOCAL_DATABASE_ENV) go run ./cmd/migrate-database
 
-# Ingests the library at URL, such as https://github.com/fabricahq/public-rules, into the local rulemart
+# Ingests the library at URL, such as https://github.com/fabricahq/public-rules, into the local skillmart
 # database as rulemart_worker, or into the one DATABASE_URL or DATABASE_URL_PARAMETER names. FROM, a Git URL or local
 # repository, fetches the release tags from there instead, to preview releases that aren't on GitHub yet, and works only
 # with a database on this machine, since the catalog records FROM as where the worker fetches the library.
@@ -164,12 +164,12 @@ ingest:
 	@$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest $${INGEST_FROM:+-from "$$INGEST_FROM"} "$$INGEST_URL"
 
 # Runs the worker's scheduled poll once: it checks every library catalog/vetted.yaml lists, and ingests the ones
-# whose release tags changed, through a queue in memory instead of SQS. It writes to the local rulemart database as
+# whose release tags changed, through a queue in memory instead of SQS. It writes to the local skillmart database as
 # rulemart_worker, or to the one DATABASE_URL or DATABASE_URL_PARAMETER names.
 worker:
 	$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/worker
 
-# Serves the pages at http://127.0.0.1:8080 from the local rulemart database, connecting as rulemart_web as the
+# Serves the pages at http://127.0.0.1:8080 from the local skillmart database, connecting as rulemart_web as the
 # deployed function does. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to sign in with a GitHub OAuth app.
 web:
 	DATABASE_URL='$(LOCAL_WEB_DATABASE_URL)' go run ./cmd/web

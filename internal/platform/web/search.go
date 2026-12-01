@@ -13,9 +13,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // searchView is what the search page shows.
@@ -171,9 +171,9 @@ func searchParams(query string) url.Values {
 // title is the search page's document title, which names the query.
 func (v searchView) title() string {
 	if v.query == "" {
-		return "All rules · Search · Rulemart"
+		return "All rules · Search · Skillmart"
 	}
-	return "“" + v.query + "” · Search · Rulemart"
+	return "“" + v.query + "” · Search · Skillmart"
 }
 
 // heading is the search page's heading.

@@ -18,10 +18,10 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
@@ -435,13 +435,13 @@ func TestLibraryPageShowsGroupsAndLatestRelease(t *testing.T) {
 		t.Fatalf("got %d", resp.Code)
 	}
 	assertShows(t, resp.Body.String(),
-		"rules Vetted by Rulemart Example rules for tests. View on GitHub",
+		"rules Vetted by Skillmart Example rules for tests. View on GitHub",
 		"Rules 2", "Releases 3", "By group All rules",
 		// Technologies' names say what they are, so only practices show what belongs in them.
 		"Technologies · 1 Go techs/go 1 rule ›",
 		"Practices · 1 Testing practices/testing What to test and how. 1 rule ›",
 		"Owner example Repository rules License MIT Latest library release release/3 Updated 3 Sep 2026 "+
-			"On Rulemart since 1 Sep 2026 Added by Fabrica Rules harmful, misleading, or not what they claim? Report this library",
+			"On Skillmart since 1 Sep 2026 Added by Fabrica Rules harmful, misleading, or not what they claim? Report this library",
 	)
 	if !strings.Contains(resp.Body.String(), `href="/example/rules?tab=releases#release-3"`) {
 		t.Fatal("the latest release doesn't link to it on the Releases tab")
@@ -632,10 +632,10 @@ func canonicalLinks(t *testing.T, body string) []string {
 	return hrefs
 }
 
-// The CDN's own domain serves the same pages as Rulemart's, so each page names its address on the base URL, and a
+// The CDN's own domain serves the same pages as Skillmart's, so each page names its address on the base URL, and a
 // tab, which shows the same page, adds nothing to it.
 func TestPagesNameTheirAddressOnTheBaseURLAsCanonical(t *testing.T) {
-	base, err := web.ParseBaseURL("https://rulemart.example")
+	base, err := web.ParseBaseURL("https://skillmart.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -644,12 +644,12 @@ func TestPagesNameTheirAddressOnTheBaseURLAsCanonical(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string]string{
-		"/":                          "https://rulemart.example/",
-		library + "?tab=rules":       "https://rulemart.example" + library,
-		errorsRule + "?tab=versions": "https://rulemart.example" + errorsRule,
+		"/":                          "https://skillmart.example/",
+		library + "?tab=rules":       "https://skillmart.example" + library,
+		errorsRule + "?tab=versions": "https://skillmart.example" + errorsRule,
 		// Percent-encoded spellings of the same page name the page's own address, not the request's spelling.
-		"/%65xample/rules":                        "https://rulemart.example" + library,
-		"/example/rules/techs/go/return-%65rrors": "https://rulemart.example" + errorsRule,
+		"/%65xample/rules":                        "https://skillmart.example" + library,
+		"/example/rules/techs/go/return-%65rrors": "https://skillmart.example" + errorsRule,
 	} {
 		t.Run(path, func(t *testing.T) {
 			resp := get(t, handler, path)
@@ -680,7 +680,7 @@ func TestPagesNameNoCanonicalAddressWithoutABaseURL(t *testing.T) {
 // plain http is only for a server on this machine, as a local build's.
 func TestParseBaseURLAcceptsAnHTTPSOriginOrALoopbackOne(t *testing.T) {
 	for _, text := range []string{
-		"https://rulemart.example", "http://127.0.0.1:8080", "http://localhost:8080", "http://[::1]:8080", "http://127.0.0.1",
+		"https://skillmart.example", "http://127.0.0.1:8080", "http://localhost:8080", "http://[::1]:8080", "http://127.0.0.1",
 	} {
 		if got, err := web.ParseBaseURL(text); err != nil || got.String() != text {
 			t.Errorf("parsed %q as %v, %v", text, got, err)
@@ -690,10 +690,10 @@ func TestParseBaseURLAcceptsAnHTTPSOriginOrALoopbackOne(t *testing.T) {
 		t.Fatalf("empty text gave %v, %v, want none", got, err)
 	}
 	for _, text := range []string{
-		"http://rulemart.example", "http://192.168.1.2:8080", "http://0.0.0.0:8080", "http://127.0.0.1:8080/",
-		"https://rulemart.example/", "https://rulemart.example/catalog",
-		"https://rulemart.example?q", "https://rulemart.example#top", "https://user@rulemart.example", "https://",
-		"rulemart.example", "https:rulemart.example",
+		"http://skillmart.example", "http://192.168.1.2:8080", "http://0.0.0.0:8080", "http://127.0.0.1:8080/",
+		"https://skillmart.example/", "https://skillmart.example/catalog",
+		"https://skillmart.example?q", "https://skillmart.example#top", "https://user@skillmart.example", "https://",
+		"skillmart.example", "https:skillmart.example",
 	} {
 		if got, err := web.ParseBaseURL(text); err == nil {
 			t.Errorf("accepted %q as %v", text, got)
@@ -703,7 +703,7 @@ func TestParseBaseURLAcceptsAnHTTPSOriginOrALoopbackOne(t *testing.T) {
 
 func TestNewRejectsABaseURLThatIsntAnOrigin(t *testing.T) {
 	_, err := web.New(newCatalog(), web.Options{
-		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), BaseURL: &url.URL{Scheme: "https", Host: "rulemart.example", Path: "/catalog"},
+		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), BaseURL: &url.URL{Scheme: "https", Host: "skillmart.example", Path: "/catalog"},
 	})
 	if err == nil {
 		t.Fatal("accepted a base URL with a path")
@@ -791,7 +791,7 @@ func TestStaticFilesAreCachedForAYearUnderTheirVersion(t *testing.T) {
 	}
 }
 
-const internalDetail = "AccessDeniedException: arn:aws:sts::123456789012:assumed-role/rulemart-web is not authorized to perform ssm:GetParameter on /rulemart/database-url"
+const internalDetail = "AccessDeniedException: arn:aws:sts::123456789012:assumed-role/skillmart-web is not authorized to perform ssm:GetParameter on /skillmart/database-url"
 
 // A catalog failure is logged with the request's route pattern, as the access log records it, and ID, and visitors
 // get a fixed message that can't be cached.
@@ -810,12 +810,12 @@ func TestPagesLogFailuresAndKeepThemOutOfResponses(t *testing.T) {
 	if resp.Code != http.StatusServiceUnavailable || resp.Header().Get("Cache-Control") != "no-store" {
 		t.Fatalf("got %d with Cache-Control %q", resp.Code, resp.Header().Get("Cache-Control"))
 	}
-	for _, leak := range []string{"arn:", "AccessDenied", "GetParameter", "/rulemart/database-url"} {
+	for _, leak := range []string{"arn:", "AccessDenied", "GetParameter", "/skillmart/database-url"} {
 		if strings.Contains(resp.Body.String(), leak) {
 			t.Fatalf("the response exposes %q", leak)
 		}
 	}
-	assertShows(t, resp.Body.String(), "Rulemart can't show this page right now.")
+	assertShows(t, resp.Body.String(), "Skillmart can't show this page right now.")
 	for _, want := range []string{internalDetail, `"route":"/{owner}/{repo}"`, `"requestID":"request-123"`} {
 		if !strings.Contains(logs.String(), want) {
 			t.Fatalf("the logs %s don't include %s", logs.String(), want)
@@ -914,7 +914,7 @@ func assertFlagsExplainThemselves(t *testing.T, page string, want int) {
 	}
 }
 
-// A canonical group goes by the list's name, with its icon when Rulemart has one, and any other group by its ID,
+// A canonical group goes by the list's name, with its icon when Skillmart has one, and any other group by its ID,
 // flagged, so a library can't pass off its own group as one that every library shares.
 func TestLibraryPageShowsCanonicalGroupsByNameAndOtherGroupsByIDFlagged(t *testing.T) {
 	handler := newSite(t, newMixedCatalog())
@@ -1006,7 +1006,7 @@ func TestLibraryPageCarriesItsTickedGroups(t *testing.T) {
 	}
 }
 
-// A library that came to Rulemart through a listing names who listed it, on their GitHub profile.
+// A library that came to Skillmart through a listing names who listed it, on their GitHub profile.
 func TestLibraryPageNamesWhoListedIt(t *testing.T) {
 	c := newCatalog()
 	lib := c.pages["example/rules"]
@@ -1015,7 +1015,7 @@ func TestLibraryPageNamesWhoListedIt(t *testing.T) {
 
 	page := get(t, newSite(t, c), library).Body.String()
 
-	assertShows(t, page, "On Rulemart since 2 Sep 2026 Added by @lister")
+	assertShows(t, page, "On Skillmart since 2 Sep 2026 Added by @lister")
 	if got := links(t, page, "@lister"); !slices.Equal(got, []string{"https://github.com/lister"}) {
 		t.Errorf("Added by links %q", got)
 	}
@@ -1168,8 +1168,8 @@ func TestAssetsPanelSpeaksOfOneFileAsOne(t *testing.T) {
 	assertShows(t, get(t, newSite(t, c), errorsRule).Body.String(), "Assets 1 file notes.txt 12 B This file comes with the rule when you add it.")
 }
 
-// Discuss and the Discussion tab come with rulemart#27, so a rule's page shows neither yet, and its engage row goes
-// when it has nothing to show, such as in a library Rulemart doesn't vet, where no one can star a rule, rather than
+// Discuss and the Discussion tab come with skillmart#27, so a rule's page shows neither yet, and its engage row goes
+// when it has nothing to show, such as in a library Skillmart doesn't vet, where no one can star a rule, rather than
 // leave a gap under the rule's title.
 func TestRulePageShowsNoDiscussionYetNorAnEmptyEngageRow(t *testing.T) {
 	c := newCatalog()
@@ -1187,11 +1187,11 @@ func TestRulePageShowsNoDiscussionYetNorAnEmptyEngageRow(t *testing.T) {
 	}
 }
 
-// Every page's footer names the release serving it, after Rulemart's name, linking a release's tag to its page on
+// Every page's footer names the release serving it, after Skillmart's name, linking a release's tag to its page on
 // GitHub; a build without a release tag, such as a local one, says dev, or names what it was given, without a link.
 func TestTheFooterNamesTheRunningRelease(t *testing.T) {
 	for release, want := range map[string]struct{ text, href string }{
-		"v0.2.1":   {"v0.2.1", "https://github.com/fabricahq/rulemart/releases/tag/v0.2.1"},
+		"v0.2.1":   {"v0.2.1", "https://github.com/fabricahq/skillmart/releases/tag/v0.2.1"},
 		"":         {"dev", ""},
 		"dev":      {"dev", ""},
 		"abc1234":  {"abc1234", ""},
@@ -1207,8 +1207,8 @@ func TestTheFooterNamesTheRunningRelease(t *testing.T) {
 			t.Fatal(err)
 		}
 		footer := find(doc, func(n *html.Node) bool { return n.Data == "footer" })
-		if got := nodeText(footer); !strings.HasPrefix(got, "Fabrica / Rulemart "+want.text+" About") {
-			t.Errorf("release %q: the footer reads %q, want the release %q after Rulemart's name", release, got, want.text)
+		if got := nodeText(footer); !strings.HasPrefix(got, "Fabrica / Skillmart "+want.text+" About") {
+			t.Errorf("release %q: the footer reads %q, want the release %q after Skillmart's name", release, got, want.text)
 		}
 		link := find(footer, func(n *html.Node) bool { return n.Data == "a" && nodeText(n) == want.text })
 		switch {

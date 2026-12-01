@@ -63,10 +63,10 @@ func checkoutRule(group CheckoutGroup, slug string) CheckoutRule {
 	return CheckoutRule{ID: group.ID + "/" + slug, Group: group, Version: "1.0.0"}
 }
 
-// Two vetted libraries of one owner, whose aliases would collide, and an unvetted one, for a project Rulemart knows
+// Two vetted libraries of one owner, whose aliases would collide, and an unvetted one, for a project Skillmart knows
 // nothing of: a whole group with a fork of one of its rules, which needs a reason, single rules, one of them in the
-// whole group and so left out, and the unvetted library pinned to the commit Rulemart saw and named for review.
-func TestCheckoutForAProjectRulemartDoesNotKnow(t *testing.T) {
+// whole group and so left out, and the unvetted library pinned to the commit Skillmart saw and named for review.
+func TestCheckoutForAProjectSkillmartDoesNotKnow(t *testing.T) {
 	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown, Repository: "acme/api"}, []CheckoutLibrary{
 		{
 			Owner: "fabricahq", Name: "public-rules", Vetted: true, Release: 1,
@@ -218,7 +218,7 @@ func TestCheckoutOfForksAloneBuildsWithoutSyncing(t *testing.T) {
 }
 
 // trailguide 0.11.0 refuses a configuration of schema version 2 for every project command but sync, so a project that
-// may have one, whether Rulemart knows nothing of it or knows it and only forks, moves it before the first project
+// may have one, whether Skillmart knows nothing of it or knows it and only forks, moves it before the first project
 // command that reads it, apart from setting up; a new project's init writes version 3.
 func TestCheckoutMovesAProjectThatMayUseTrailGuideToTheCurrentConfigurationFirst(t *testing.T) {
 	selects := CheckoutLibrary{Owner: "fabricahq", Name: "public-rules", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup}}
@@ -380,7 +380,7 @@ func TestCheckoutNamesTheSkillsALibraryRequires(t *testing.T) {
 
 // A checkout leaves out an unvetted library whose review can't cover all that syncing it installs: one that requires
 // skills, which install with its rules along with the skills they use, from wherever they live; one whose skills
-// Rulemart can't read, as in a library schema before version 3; and one the known project imports already, at a
+// Skillmart can't read, as in a library schema before version 3; and one the known project imports already, at a
 // commit the visitor may not have reviewed. Each text says so, and where to read it, and imports the rest.
 func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
 	vetted := CheckoutLibrary{Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup}}
@@ -398,7 +398,7 @@ func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
 
 	prompt, commands := checkout.Prompt(), stepsText(checkout.Commands())
 	for _, name := range []string{"requires", "unread", "imported", "curated"} {
-		for text, want := range map[string]string{prompt: "Rulemart left out stranger/" + name, commands: "# Left out: stranger/" + name} {
+		for text, want := range map[string]string{prompt: "Skillmart left out stranger/" + name, commands: "# Left out: stranger/" + name} {
 			if !strings.Contains(text, want) || !strings.Contains(text, "https://github.com/stranger/"+name) {
 				t.Errorf("a text doesn't say it left out stranger/%s, with where to read it:\n%s", name, text)
 			}
@@ -413,7 +413,7 @@ func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
 		t.Errorf("the commands leave out the vetted library too:\n%s", commands)
 	}
 	if left := checkout.LeftOut(); len(left) != 4 || !strings.HasPrefix(left["stranger/imported"], "acme/api imports it already") ||
-		!strings.HasPrefix(left["stranger/curated"], "a library Rulemart vets curates skills from it") {
+		!strings.HasPrefix(left["stranger/curated"], "a library Skillmart vets curates skills from it") {
 		t.Errorf("LeftOut = %q, want the four libraries with why", left)
 	}
 	if only := NewCheckout(target, []CheckoutLibrary{unread}); only.Prompt() != "" || only.Commands() != nil || len(only.LeftOut()) != 1 {
@@ -421,7 +421,7 @@ func TestCheckoutLeavesOutUnvettedLibrariesItCantReviewWhole(t *testing.T) {
 	}
 }
 
-// A project Rulemart doesn't know may take an unvetted library already, at a commit nobody reviewed, so the texts say
+// A project Skillmart doesn't know may take an unvetted library already, at a commit nobody reviewed, so the texts say
 // to leave it out then, rather than add its rules to that source.
 func TestCheckoutTellsAnUnknownProjectNotToAddToAnUnvettedSourceItHas(t *testing.T) {
 	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, []CheckoutLibrary{{
@@ -432,7 +432,7 @@ func TestCheckoutTellsAnUnknownProjectNotToAddToAnUnvettedSourceItHas(t *testing
 	if commands := stepsText(checkout.Commands()); !strings.Contains(commands, "# If the project takes stranger/rules already, don't run this or add to that source:") {
 		t.Errorf("the commands don't say to leave the library out:\n%s", commands)
 	}
-	if prompt := checkout.Prompt(); !strings.Contains(prompt, "leave out a library Rulemart hasn't vetted if the project takes it already") {
+	if prompt := checkout.Prompt(); !strings.Contains(prompt, "leave out a library Skillmart hasn't vetted if the project takes it already") {
 		t.Errorf("the prompt doesn't say to leave the library out:\n%s", prompt)
 	}
 }

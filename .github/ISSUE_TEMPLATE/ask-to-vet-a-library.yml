@@ -1,12 +1,12 @@
-# Linked from Rulemart's about page, under "Get a library vetted".
+# Linked from Skillmart's about page, under "Get a library vetted".
 name: Ask to vet a library
-description: Ask Fabrica to vet a trailguide library, so Rulemart shows it across the site.
+description: Ask Fabrica to vet a trailguide library, so Skillmart shows it across the site.
 title: "Vet: "
 body:
   - type: markdown
     attributes:
       value: |
-        Vetting adds the library to [catalog/vetted.yaml](https://github.com/fabricahq/rulemart/blob/main/catalog/vetted.yaml). The library must be a public GitHub repository with trailguide release tags. Listing it on Rulemart first shows its pages, under a warning, while Fabrica reviews it.
+        Vetting adds the library to [catalog/vetted.yaml](https://github.com/fabricahq/skillmart/blob/main/catalog/vetted.yaml). The library must be a public GitHub repository with trailguide release tags. Listing it on Skillmart first shows its pages, under a warning, while Fabrica reviews it.
   - type: input
     id: library
     attributes:

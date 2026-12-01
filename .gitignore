@@ -1,6 +1,6 @@
 dist/
 bin/
-.verify-rulemart/
+.verify-skillmart/
 # What go build writes in a command's directory.
 /cmd/*/ingest
 /cmd/*/migrate-database

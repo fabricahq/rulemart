@@ -70,7 +70,7 @@ func (s *server) withSameOriginWrites(next http.Handler) http.Handler {
 		// The refusal has every page's header, with the visitor's account slot, so the header doesn't move.
 		r, ok := s.visit(w, r)
 		if ok {
-			s.renderPrivate(w, r, http.StatusForbidden, messagePage(s.chrome, "Refused", "Rulemart refused this request because another site sent it."))
+			s.renderPrivate(w, r, http.StatusForbidden, messagePage(s.chrome, "Refused", "Skillmart refused this request because another site sent it."))
 		}
 	}))
 	return protection.Handler(next)

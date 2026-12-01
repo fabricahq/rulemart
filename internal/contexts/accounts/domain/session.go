@@ -1,4 +1,4 @@
-// Sessions: the token a signed-in browser holds, what Rulemart stores of it, and how long it lasts.
+// Sessions: the token a signed-in browser holds, what Skillmart stores of it, and how long it lasts.
 
 package domain
 
@@ -10,7 +10,7 @@ import (
 )
 
 // SessionLifetime is how long a session lasts after sign-in. A session is never extended: signing in again with
-// GitHub takes one click once the visitor has authorized Rulemart, and a fixed lifetime means a page view never
+// GitHub takes one click once the visitor has authorized Skillmart, and a fixed lifetime means a page view never
 // writes to the database.
 const SessionLifetime = 30 * 24 * time.Hour
 
@@ -21,7 +21,7 @@ const MaxSessions = 20
 // tokenBytes is the size of a session token's randomness: 256 bits, beyond guessing.
 const tokenBytes = 32
 
-// SessionToken is the secret a signed-in browser's session cookie holds. Rulemart stores only its hash.
+// SessionToken is the secret a signed-in browser's session cookie holds. Skillmart stores only its hash.
 type SessionToken string
 
 // NewSessionToken returns a new random token.

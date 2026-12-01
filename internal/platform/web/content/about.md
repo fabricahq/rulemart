@@ -1,7 +1,7 @@
 ---
-title: About Rulemart
-heading: About Rulemart
-description: Why Rulemart exists, what trailguide is, and how Rulemart helps you pick the rules your project follows.
+title: About Skillmart
+heading: About Skillmart
+description: Why Skillmart exists, what trailguide is, and how Skillmart helps you pick the rules your project follows.
 eyebrow: About
 ---
 
@@ -38,14 +38,14 @@ inside an organization or with everyone.
 We wrote [trailguide]({{.TrailGuideURL}}), an MIT-licensed open source tool by [Fabrica](https://fabricahq.com) to implement
 this concept of rules. trailguide is a package manager for your agent rules.
 
-## Introducing Rulemart
+## Introducing Skillmart
 
-Rulemart is a way to visually browse the rules available from many trailguide libraries so you can pick and choose exactly the rules you want,
+Skillmart is a way to visually browse the rules available from many trailguide libraries so you can pick and choose exactly the rules you want,
 add them to your project, and get clean, versioned updates as their authors make changes (or you can fork the rules to maintain
 them yourself).
 
-Rulemart is free and open source [on GitHub]({{.RepositoryURL}}). Anyone is free to publish their own trailguide library on Rulemart so that 
+Skillmart is free and open source [on GitHub]({{.RepositoryURL}}). Anyone is free to publish their own trailguide library on Skillmart so that 
 we can all benefit from your insights about how best to guide agents. Note that all new libraries are [manually vetted]({{.VettingHref}}) to
-ensure that Rulemart users are embedding safe guidance in their projects.
+ensure that Skillmart users are embedding safe guidance in their projects.
 
-We hope you find Rulemart useful, we welcome thoughtful contributions, and we especially welcome [your feedback]({{.FeedbackHref}}) on how to make it more useful.
+We hope you find Skillmart useful, we welcome thoughtful contributions, and we especially welcome [your feedback]({{.FeedbackHref}}) on how to make it more useful.

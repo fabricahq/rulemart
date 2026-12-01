@@ -1,5 +1,5 @@
 // The signed-in visitor's dashboard, a tab for each of: the libraries they and their organizations publish, the
-// projects that use Rulemart's libraries and the updates waiting for them, their starred rules, and their account.
+// projects that use Skillmart's libraries and the updates waiting for them, their starred rules, and their account.
 
 package web
 
@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 )
 
 // The dashboard's tabs other than My libraries, as its tab parameter names them; without one, the dashboard shows My
@@ -29,7 +29,7 @@ const (
 	dashboardAccountHref = dashboardHref + "?tab=" + accountTab
 )
 
-// newWithin is how long after a library comes to Rulemart the dashboard marks it New.
+// newWithin is how long after a library comes to Skillmart the dashboard marks it New.
 const newWithin = 24 * time.Hour
 
 // dashboard shows the signed-in visitor's dashboard, on the tab the tab parameter names, or sends anyone else to sign
@@ -60,7 +60,7 @@ func (s *server) showDashboard(w http.ResponseWriter, r *http.Request, account a
 }
 
 // dashboardTab returns the dashboard's tab that name names, or "", My libraries, for none, or one the dashboard doesn't
-// offer: one it doesn't know, Projects where Rulemart can't read visitors' GitHub accounts, or Starred rules where no
+// offer: one it doesn't know, Projects where Skillmart can't read visitors' GitHub accounts, or Starred rules where no
 // one can star.
 func (s *server) dashboardTab(name string) string {
 	switch {
@@ -78,7 +78,7 @@ func dashboardTabHref(tab string) string {
 	return dashboardHref + "?tab=" + tab
 }
 
-// dashboardView returns what the dashboard shows the account on tab, beside what Rulemart read of its GitHub account:
+// dashboardView returns what the dashboard shows the account on tab, beside what Skillmart read of its GitHub account:
 // every tab's count, and the tab's own rows.
 func (s *server) dashboardView(ctx context.Context, account accounts.Account, gitHub gitHubView, tab string) (dashboardView, error) {
 	view := dashboardView{account: newAccountView(account), gitHub: gitHub, tab: tab, starsAvailable: s.starsAvailable()}
@@ -193,7 +193,7 @@ func newUsedViews(imported []views.ImportedLibrary, snapshot accounts.Snapshot) 
 // removes it.
 type uncountedView struct {
 	title, library, path, why, unstar string
-	// href is the rule's page, or empty when its library isn't on Rulemart now.
+	// href is the rule's page, or empty when its library isn't on Skillmart now.
 	href string
 }
 
@@ -210,7 +210,7 @@ func newUncountedViews(stars []views.UncountedStar, back string) []uncountedView
 		}
 		switch {
 		case !s.Vetted && !s.Listed:
-			row.why = "Its library is no longer on Rulemart."
+			row.why = "Its library is no longer on Skillmart."
 		case !s.Vetted:
 			row.why = "Its library isn't vetted now, so its rules show no stars."
 		case s.ReplacedBy == "":

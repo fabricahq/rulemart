@@ -11,7 +11,7 @@ import (
 )
 
 // runMainEnv makes the test binary run main instead of the tests, so a test can watch the command start.
-const runMainEnv = "RULEMART_TEST_RUN_MAIN"
+const runMainEnv = "SKILLMART_TEST_RUN_MAIN"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(runMainEnv) != "" {
@@ -50,7 +50,7 @@ func runMain(t *testing.T, env ...string) ([]map[string]any, int) {
 // A worker that can't start says why in a line the logs can search for, and exits, so Lambda reports the failed
 // start.
 func TestStartupFailureIsLoggedAndStopsTheCommand(t *testing.T) {
-	lines, code := runMain(t, "LOG_LEVEL=verbose", "RULEMART_RELEASE=v9.9.9")
+	lines, code := runMain(t, "LOG_LEVEL=verbose", "SKILLMART_RELEASE=v9.9.9")
 
 	if code != 1 {
 		t.Fatalf("exited %d, want 1", code)
@@ -64,10 +64,10 @@ func TestStartupFailureIsLoggedAndStopsTheCommand(t *testing.T) {
 // and never logs the connection string it was given. The runtime API here is unreachable, so the worker stops right
 // after it starts.
 func TestStartupLogsReadyWithoutTheConnectionString(t *testing.T) {
-	lines, _ := runMain(t, "RULEMART_RELEASE=v9.9.9", "AWS_LAMBDA_RUNTIME_API=127.0.0.1:1",
+	lines, _ := runMain(t, "SKILLMART_RELEASE=v9.9.9", "AWS_LAMBDA_RUNTIME_API=127.0.0.1:1",
 		"QUEUE_URL=https://sqs.us-west-2.amazonaws.com/123456789012/jobs", "AWS_REGION=us-west-2",
 		"AWS_CONFIG_FILE=/dev/null", "AWS_SHARED_CREDENTIALS_FILE=/dev/null",
-		"DATABASE_URL=postgres://rulemart:hunter2@db.example/rulemart", "DATABASE_URL_PARAMETER=")
+		"DATABASE_URL=postgres://skillmart:hunter2@db.example/skillmart", "DATABASE_URL_PARAMETER=")
 
 	if len(lines) == 0 || lines[0]["msg"] != "ready" || lines[0]["schema"] == nil || lines[0]["init_ms"] == nil || lines[0]["release"] != "v9.9.9" {
 		t.Fatalf("logged %v, want ready first", lines)

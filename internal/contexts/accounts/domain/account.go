@@ -79,9 +79,9 @@ func (i Identity) DisplayName() string {
 	return i.Login
 }
 
-// Account is a visitor who has signed in, as Rulemart stores them.
+// Account is a visitor who has signed in, as Skillmart stores them.
 type Account struct {
-	// ID is Rulemart's own ID for the account, which other tables reference.
+	// ID is Skillmart's own ID for the account, which other tables reference.
 	ID int64
 	Identity
 	// CreatedAt is when the account first signed in.

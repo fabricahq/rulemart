@@ -11,11 +11,11 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/ssm/types"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/store/postgres"
-	"github.com/fabricahq/rulemart/internal/platform/database/databasetest"
-	"github.com/fabricahq/rulemart/internal/platform/secret"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/store/postgres"
+	"github.com/fabricahq/skillmart/internal/platform/database/databasetest"
+	"github.com/fabricahq/skillmart/internal/platform/secret"
 )
 
 // parameterStore is one SSM parameter, which an operator may replace.
@@ -47,7 +47,7 @@ func TestAWarmInstanceOpensATokenSealedUnderAReplacedKey(t *testing.T) {
 	_, connString := databasetest.New(t)
 	store := postgres.New(databasetest.AsWebRole(t, connString))
 	instance := func() accountsapp.Sessions {
-		return accountsapp.Sessions{Store: store, TokenKeys: tokenKeys{secret: secret.FromParameter(parameter, "/rulemart/test/token-key")}}
+		return accountsapp.Sessions{Store: store, TokenKeys: tokenKeys{secret: secret.FromParameter(parameter, "/skillmart/test/token-key")}}
 	}
 	warm := instance()
 	if _, err := warm.TokenKeys.TokenKey(ctx); err != nil {

@@ -1,5 +1,5 @@
 // What a signed-in visitor's GitHub account holds, which the dashboard, the add-a-library picker, checkout's project
-// picker, and the lists' My libraries show; the GitHub App's return to Rulemart after a visitor installs it; and its
+// picker, and the lists' My libraries show; the GitHub App's return to Skillmart after a visitor installs it; and its
 // webhook.
 
 package web
@@ -13,21 +13,21 @@ import (
 	"strings"
 	"time"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // GitHubAccounts reads what signed-in visitors' GitHub accounts hold, and the GitHub App that reads their private
 // repositories. accounts/app.GitHubAccounts implements it.
 type GitHubAccounts interface {
-	// Snapshot returns the account's snapshot, reading GitHub with session's token when Rulemart has none, and Refresh
-	// reads it again unless Rulemart did within a minute. Both fail with accountsapp.ErrNoGitHubToken when the session
+	// Snapshot returns the account's snapshot, reading GitHub with session's token when Skillmart has none, and Refresh
+	// reads it again unless Skillmart did within a minute. Both fail with accountsapp.ErrNoGitHubToken when the session
 	// keeps no token GitHub takes, with an error wrapping accountsapp.ErrGitHubRead beside a snapshot that says why
 	// when the read failed, and with accountsapp.ErrGitHubReading while another request makes the account's first read.
 	Snapshot(ctx context.Context, account accounts.Account, session accounts.SessionToken) (accounts.Snapshot, error)
 	Refresh(ctx context.Context, account accounts.Account, session accounts.SessionToken) (accounts.Snapshot, error)
-	// Maintains reports whether GitHub says session's token may push to repo, so the visitor may add it to Rulemart,
+	// Maintains reports whether GitHub says session's token may push to repo, so the visitor may add it to Skillmart,
 	// asking GitHub now. It fails with accountsapp.ErrNoGitHubToken when the session keeps no token GitHub takes, and
 	// with another error when GitHub can't be read.
 	Maintains(ctx context.Context, session accounts.SessionToken, repo accounts.Repository) (bool, error)
@@ -64,9 +64,9 @@ const readingRefreshSeconds = 3
 
 // gitHubView is what a page that shows the visitor's GitHub account knows of it.
 type gitHubView struct {
-	// available is false when Rulemart can't read visitors' GitHub accounts, so pages leave them out.
+	// available is false when Skillmart can't read visitors' GitHub accounts, so pages leave them out.
 	available bool
-	// snapshot is what Rulemart last read, and readAt says when, or is empty when it never read it.
+	// snapshot is what Skillmart last read, and readAt says when, or is empty when it never read it.
 	snapshot accounts.Snapshot
 	readAt   string
 	// failed is true when the latest read failed, and reading when another request is making the account's first read,
@@ -81,7 +81,7 @@ type gitHubView struct {
 	installations             []accounts.Installation
 }
 
-// gitHubView returns what the page back knows of the signed-in account's GitHub account, reading it when Rulemart has
+// gitHubView returns what the page back knows of the signed-in account's GitHub account, reading it when Skillmart has
 // none. It answers the request itself with a failure, and returns false, when a read fails for a reason a page
 // can't show.
 func (s *server) gitHubView(w http.ResponseWriter, r *http.Request, account accounts.Account, back string) (gitHubView, bool) {
@@ -98,7 +98,7 @@ func (s *server) gitHubView(w http.ResponseWriter, r *http.Request, account acco
 	return view, true
 }
 
-// gitHubRead is gitHubView without the installations: how Rulemart's read of the account's GitHub account went, and
+// gitHubRead is gitHubView without the installations: how Skillmart's read of the account's GitHub account went, and
 // what it found. While another request makes the account's first read, it asks the page to load again shortly.
 func (s *server) gitHubRead(w http.ResponseWriter, r *http.Request, account accounts.Account, back string) (gitHubView, bool) {
 	if s.GitHubAccounts == nil {
@@ -127,12 +127,12 @@ func (s *server) gitHubRead(w http.ResponseWriter, r *http.Request, account acco
 	return view, true
 }
 
-// unread reports whether Rulemart can read visitors' GitHub accounts but holds no read of this one: it's making the
+// unread reports whether Skillmart can read visitors' GitHub accounts but holds no read of this one: it's making the
 // first read, the first read failed, or the session keeps no token GitHub takes.
 func (g gitHubView) unread() bool { return g.available && g.readAt == "" }
 
 // myLibraries returns choices as the visitor r comes from can make them, and the libraries their My libraries keeps,
-// those their dashboard lists, as Rulemart last read their GitHub account: the libraries they and their organizations
+// those their dashboard lists, as Skillmart last read their GitHub account: the libraries they and their organizations
 // publish, and those their projects use. Signed out, the choices leave out My libraries, which a list offers only to
 // a signed-in visitor. It reads the visitor's GitHub account only while My libraries is on, and then also returns how
 // that read went, for the list at back to say as the dashboard does; while the read fails or is under way, it keeps
@@ -172,7 +172,7 @@ func (s *server) refresh(w http.ResponseWriter, r *http.Request) {
 	snapshot, err := s.GitHubAccounts.Refresh(r.Context(), *v.account, v.token)
 	switch {
 	case err == nil && !snapshot.ReadFailed && time.Since(snapshot.ReadAt) < accounts.RefreshInterval:
-		// Rulemart reads GitHub at most once a minute, so a press within the minute says so rather than nothing.
+		// Skillmart reads GitHub at most once a minute, so a press within the minute says so rather than nothing.
 		setNotice(w, "refreshed")
 	case errors.Is(err, accountsapp.ErrGitHubRead):
 		s.logFailure(r, err)
@@ -210,7 +210,7 @@ func (s *server) installed(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := strconv.ParseInt(query.Get("installation_id"), 10, 64)
 	if err != nil || id <= 0 {
-		s.renderPrivate(w, r, http.StatusBadRequest, messagePage(s.chrome, "Not installed", "GitHub didn't say which installation of Rulemart by Fabrica to use. Try installing it again."))
+		s.renderPrivate(w, r, http.StatusBadRequest, messagePage(s.chrome, "Not installed", "GitHub didn't say which installation of Skillmart by Fabrica to use. Try installing it again."))
 		return
 	}
 	_, err = s.GitHubAccounts.Install(r.Context(), account, visitorOf(r.Context()).token, id)
@@ -218,7 +218,7 @@ func (s *server) installed(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, accountsapp.ErrNotYourInstallation):
 		s.Log.WarnContext(r.Context(), "installation refused", "route", s.route(r), "requestID", s.requestID(r), "accountID", account.ID)
 		s.renderPrivate(w, r, http.StatusForbidden, messagePage(s.chrome, "Not your installation",
-			"That installation of Rulemart by Fabrica isn't on your GitHub account or an organization you own, so Rulemart can't read through it for you."))
+			"That installation of Skillmart by Fabrica isn't on your GitHub account or an organization you own, so Skillmart can't read through it for you."))
 		return
 	case errors.Is(err, accountsapp.ErrNoGitHubToken):
 		// The visitor is signed in, so the plain sign-in page would send them straight back here.
@@ -270,7 +270,7 @@ func notWebhook(w http.ResponseWriter) {
 // notWebhookFailed answers a delivery the webhook failed on by panicking, as it does any it can't take right now.
 func notWebhookFailed(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	http.Error(w, "Rulemart can't take this delivery right now", http.StatusServiceUnavailable)
+	http.Error(w, "Skillmart can't take this delivery right now", http.StatusServiceUnavailable)
 }
 
 // webhook acts on a delivery of the GitHub App's webhook, which GitHub signs with the webhook's secret. It answers 204
@@ -301,6 +301,6 @@ func (s *server) webhook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "the signature isn't the webhook's", http.StatusUnauthorized)
 	default:
 		s.logFailure(r, err)
-		http.Error(w, "Rulemart can't take this delivery right now", http.StatusServiceUnavailable)
+		http.Error(w, "Skillmart can't take this delivery right now", http.StatusServiceUnavailable)
 	}
 }

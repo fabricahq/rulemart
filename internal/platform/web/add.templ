@@ -3,7 +3,7 @@
 
 package web
 
-import "github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
+import "github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 
 // The panel the checklist sits in, as the prototype draws it: a rounded box in the surface color, and its body; a row of
 // the picker, which its card divides; and the small filled button that adds a library.
@@ -15,10 +15,10 @@ const (
 )
 
 // addPage is the prototype's Add a library: what the page lists and how to add one, the visitor's and their
-// organizations' repositories that publish a library, each with what adding it does, what Rulemart read of GitHub, and
+// organizations' repositories that publish a library, each with what adding it does, what Skillmart read of GitHub, and
 // the form that adds a library by its address, with why it can't, or the repository to add.
 templ addPage(c chrome, v addView) {
-	@layout(c, head{title: "Add a library · Rulemart", noindex: true, caret: v.problem != ""}) {
+	@layout(c, head{title: "Add a library · Skillmart", noindex: true, caret: v.problem != ""}) {
 		<div class="page wrap max-w-[780px]">
 			@label("") {
 				Publish
@@ -31,9 +31,9 @@ templ addPage(c chrome, v addView) {
 					if len(v.picks) == 0 {
 						<p class={ cardRowStyle, "text-[13.5px] text-muted" }>
 							if v.gitHub.reading {
-								Rulemart is reading your repositories.
+								Skillmart is reading your repositories.
 							} else if v.gitHub.readAt == "" {
-								Rulemart hasn't read your repositories yet.
+								Skillmart hasn't read your repositories yet.
 							} else {
 								None of your repositories or your organizations' publishes a library.
 							}
@@ -93,7 +93,7 @@ templ addPage(c chrome, v addView) {
 						<ul>
 							@pickRow(*v.confirm)
 						</ul>
-						<p class="border-t border-border-subtle px-4 py-2.5 text-[12.5px] text-faint">Rulemart reads its release tags on GitHub, and shows it, unvetted, until Rulemart's maintainers vet it.</p>
+						<p class="border-t border-border-subtle px-4 py-2.5 text-[12.5px] text-faint">Skillmart reads its release tags on GitHub, and shows it, unvetted, until Skillmart's maintainers vet it.</p>
 					</div>
 				</section>
 			}
@@ -102,7 +102,7 @@ templ addPage(c chrome, v addView) {
 }
 
 // pickRow is a repository on the picker: its name, linking to it on GitHub, and what it is, then what adding it does:
-// Add this library, a link to its page once it's on Rulemart, to its check while Rulemart adds it, or, dimmed, why a
+// Add this library, a link to its page once it's on Skillmart, to its check while Skillmart adds it, or, dimmed, why a
 // private one, or one the visitor may only read, can't be added.
 templ pickRow(p pickView) {
 	<li class={ pickRowStyle }>
@@ -123,14 +123,14 @@ templ pickRow(p pickView) {
 		switch p.state {
 			case pickPrivate, pickReadOnly:
 				<span class="text-[13px] text-faint max-narrow:hidden">{ p.note }</span>
-			case pickOnRulemart:
+			case pickOnSkillmart:
 				<a
 					class={ chipOnStyle }
 					href={ templ.SafeURL(p.href) }
 					if !p.vetted {
 						rel="nofollow"
 					}
-				>✓ On Rulemart</a>
+				>✓ On Skillmart</a>
 			case pickAdding:
 				<a class={ quietChipStyle } href={ templ.SafeURL(p.href) }>
 					if p.failed {
@@ -152,11 +152,11 @@ templ externalLinkIcon() {
 	<svg class="size-3 flex-none self-center text-muted" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.2 2.8 2.8 9.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 }
 
-// runPage follows a listing's check, as the prototype's: the checklist ticks once Rulemart has the library, saying what
+// runPage follows a listing's check, as the prototype's: the checklist ticks once Skillmart has the library, saying what
 // it found, then says the library is live, with its page and the dashboard. A failed check shows why where the first
-// tick would be, with Try again and Remove. While Rulemart is checking, the page fetches itself again every two seconds.
+// tick would be, with Try again and Remove. While Skillmart is checking, the page fetches itself again every two seconds.
 templ runPage(c chrome, v runView) {
-	@layout(c, head{title: "Adding " + v.fullName + " · Rulemart", noindex: true, polling: v.following()}) {
+	@layout(c, head{title: "Adding " + v.fullName + " · Skillmart", noindex: true, polling: v.following()}) {
 		<div class="page wrap max-w-[640px]">
 			@label("") {
 				Publish
@@ -183,8 +183,8 @@ templ runPage(c chrome, v runView) {
 				</div>
 				if v.done() {
 					<div class="mt-5">
-						<p class="mb-1.5 text-[17px] font-medium [overflow-wrap:anywhere]">{ v.fullName } is live on Rulemart.</p>
-						<p class="text-[13px] text-muted">Publish a library release with <code>trailguide library release</code>, and Rulemart picks it up within the hour.</p>
+						<p class="mb-1.5 text-[17px] font-medium [overflow-wrap:anywhere]">{ v.fullName } is live on Skillmart.</p>
+						<p class="text-[13px] text-muted">Publish a library release with <code>trailguide library release</code>, and Skillmart picks it up within the hour.</p>
 						<div class="mt-3.5 flex flex-wrap gap-2.5">
 							<a
 								class={ cartPrimaryStyle, "no-underline" }
@@ -198,7 +198,7 @@ templ runPage(c chrome, v runView) {
 					</div>
 				} else if v.state == "failed" {
 					<div class="mt-5">
-						<p class="mb-1.5 text-[17px] font-medium [overflow-wrap:anywhere]">Rulemart couldn't add { v.fullName }.</p>
+						<p class="mb-1.5 text-[17px] font-medium [overflow-wrap:anywhere]">Skillmart couldn't add { v.fullName }.</p>
 						<p class="text-[13px] text-muted">Fix what the check found, then try again. Until it's added, another account can add this repository, which replaces yours.</p>
 						<div class="mt-3.5 flex flex-wrap gap-2.5">
 							<form method="post" action={ templ.SafeURL(v.retry) }>
@@ -211,11 +211,11 @@ templ runPage(c chrome, v runView) {
 				} else if v.longer {
 					<div class="mt-4 rounded-[10px] border border-border bg-surface px-3.5 py-2.5 text-[13.5px]">
 						<p class="font-medium text-ink">This is taking longer than usual</p>
-						<p class="mt-0.5 text-muted">Rulemart checks it again within the hour. You asked { v.requested }.</p>
+						<p class="mt-0.5 text-muted">Skillmart checks it again within the hour. You asked { v.requested }.</p>
 						<a class="mt-1 inline-flex min-h-9 items-center" href={ templ.SafeURL(v.here) }>Refresh status</a>
 					</div>
 				} else {
-					<p class="mt-4 text-[13px] text-muted">Rulemart is reading the repository on GitHub, which usually takes a few seconds. This page follows along.</p>
+					<p class="mt-4 text-[13px] text-muted">Skillmart is reading the repository on GitHub, which usually takes a few seconds. This page follows along.</p>
 				}
 				if v.following() {
 					// poll.js shows why it stopped following here: the listing is gone, the visitor is signed out, or the

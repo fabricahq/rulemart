@@ -18,16 +18,16 @@ import (
 
 	"golang.org/x/net/html"
 
-	accountsapp "github.com/fabricahq/rulemart/internal/contexts/accounts/app"
-	accounts "github.com/fabricahq/rulemart/internal/contexts/accounts/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/accounts/github"
-	"github.com/fabricahq/rulemart/internal/platform/web"
+	accountsapp "github.com/fabricahq/skillmart/internal/contexts/accounts/app"
+	accounts "github.com/fabricahq/skillmart/internal/contexts/accounts/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/accounts/github"
+	"github.com/fabricahq/skillmart/internal/platform/web"
 )
 
 const (
-	sessionCookie = "__Host-rulemart-session"
-	signInCookie  = "__Host-rulemart-sign-in"
-	noticeCookie  = "__Host-rulemart-notice"
+	sessionCookie = "__Host-skillmart-session"
+	signInCookie  = "__Host-skillmart-sign-in"
+	noticeCookie  = "__Host-skillmart-notice"
 	// accountSlotClass is a class only the header's account slot has.
 	accountSlotClass = "account-slot"
 	// gitHubMarkPath starts the outline of GitHub's mark.
@@ -276,7 +276,7 @@ func body(t *testing.T, resp *http.Response) string {
 	return string(b)
 }
 
-// assertCookieAttributes fails unless c is set the way every Rulemart cookie is: secure, for the whole site, out of
+// assertCookieAttributes fails unless c is set the way every Skillmart cookie is: secure, for the whole site, out of
 // scripts' reach, and sent across sites only with top-level navigations, for maxAge seconds.
 func assertCookieAttributes(t *testing.T, c *http.Cookie, maxAge int) {
 	t.Helper()
@@ -453,7 +453,7 @@ func TestSignInCallbackRefusesWhatThisBrowserDidNotStart(t *testing.T) {
 			query: func(state string) url.Values {
 				return url.Values{"error": {"access_denied"}, "error_description": {"The user has denied your application access."}, "state": {state}}
 			},
-			wantStatus: http.StatusOK, wantNotice: "You didn't authorize Rulemart",
+			wantStatus: http.StatusOK, wantNotice: "You didn't authorize Skillmart",
 		},
 		"GitHub returned no code": {
 			query:      func(state string) url.Values { return url.Values{"state": {state}} },
@@ -611,7 +611,7 @@ func TestSignOutEndsTheSessionAndClearsItsCookie(t *testing.T) {
 
 // Another site can't make a visitor's browser sign out or act as them: browsers say where a request came from.
 func TestStateChangingRequestsFromAnotherSiteAreRefused(t *testing.T) {
-	baseURL, err := web.ParseBaseURL("https://rulemart.example")
+	baseURL, err := web.ParseBaseURL("https://skillmart.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -624,7 +624,7 @@ func TestStateChangingRequestsFromAnotherSiteAreRefused(t *testing.T) {
 		"from another origin, by Origin alone": {http.Header{"Sec-Fetch-Site": nil, "Origin": {"https://evil.example"}}, http.StatusForbidden},
 		"from this site":                       {http.Header{"Sec-Fetch-Site": {"same-origin"}}, http.StatusSeeOther},
 		"typed in the address bar":             {http.Header{"Sec-Fetch-Site": {"none"}}, http.StatusSeeOther},
-		"from the public origin, by Origin":    {http.Header{"Sec-Fetch-Site": nil, "Origin": {"https://rulemart.example"}}, http.StatusSeeOther},
+		"from the public origin, by Origin":    {http.Header{"Sec-Fetch-Site": nil, "Origin": {"https://skillmart.example"}}, http.StatusSeeOther},
 		"from no browser":                      {http.Header{"Sec-Fetch-Site": nil}, http.StatusSeeOther},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -746,7 +746,7 @@ func TestTheHeaderOffersSignInReturningToThePage(t *testing.T) {
 
 // On CloudFront's own domain, sign-in still happens on the public origin, where GitHub sends visitors back.
 func TestSignInLinksAndGitHubsCallbackAreOnTheBaseURL(t *testing.T) {
-	baseURL, err := web.ParseBaseURL("https://rulemart.example")
+	baseURL, err := web.ParseBaseURL("https://skillmart.example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -755,10 +755,10 @@ func TestSignInLinksAndGitHubsCallbackAreOnTheBaseURL(t *testing.T) {
 	page := body(t, send(t, site.handler, request{method: http.MethodGet, target: "https://d111111abcdef8.cloudfront.net/browse/techs"}))
 	_, location := startSignIn(t, site, "/browse/techs")
 
-	if link := signInHref(t, page); link != "https://rulemart.example/signin?return=%2Fbrowse%2Ftechs" {
+	if link := signInHref(t, page); link != "https://skillmart.example/signin?return=%2Fbrowse%2Ftechs" {
 		t.Errorf("Sign in leads to %q", link)
 	}
-	if got := location.Query().Get("redirect_uri"); got != "https://rulemart.example/account/github/callback" {
+	if got := location.Query().Get("redirect_uri"); got != "https://skillmart.example/account/github/callback" {
 		t.Errorf("GitHub sends the visitor back to %q", got)
 	}
 }
@@ -789,7 +789,7 @@ func TestTheHeaderShowsTheSignedInVisitorsMenu(t *testing.T) {
 	}
 }
 
-func TestTheAccountPageShowsWhatRulemartKeepsOnlyToItsOwner(t *testing.T) {
+func TestTheAccountPageShowsWhatSkillmartKeepsOnlyToItsOwner(t *testing.T) {
 	site := newAccountsSite(t, nil)
 	token := site.accounts.signedIn(t, octocat)
 
@@ -801,7 +801,7 @@ func TestTheAccountPageShowsWhatRulemartKeepsOnlyToItsOwner(t *testing.T) {
 	}
 	page := body(t, signedIn)
 	assertShows(t, page, "octocat", "GitHub user ID 583231", "Username octocat", "Account created 2 Oct 2026",
-		"What Rulemart keeps about you, and for how long, is on the privacy page .", "Sign out everywhere", "Delete my account")
+		"What Skillmart keeps about you, and for how long, is on the privacy page .", "Sign out everywhere", "Delete my account")
 	if got := links(t, page, "privacy page"); !slices.Equal(got, []string{"/privacy"}) {
 		t.Errorf("the privacy page is at %q", got)
 	}
@@ -845,7 +845,7 @@ func TestDeleteAccountDeletesOnlyTheSignedInAccount(t *testing.T) {
 		t.Fatalf("answered %d to %q, deleting %v", resp.StatusCode, resp.Header.Get("Location"), site.accounts.deleted)
 	}
 	page := followNotice(t, site, resp, "/")
-	assertShows(t, page, "Rulemart deleted your account and signed you out everywhere.", "Sign in")
+	assertShows(t, page, "Skillmart deleted your account and signed you out everywhere.", "Sign in")
 	if strings.Contains(visibleText(t, page), "Signed in as") {
 		t.Error("the page still shows the deleted account signed in")
 	}
@@ -959,7 +959,7 @@ func TestDeleteAccountConfirmsOnAPageWithoutAScript(t *testing.T) {
 		t.Fatalf("answered %d, cached as %q", resp.StatusCode, resp.Header.Get("Cache-Control"))
 	}
 	page := body(t, resp)
-	assertShows(t, page, "Delete your account?", "This deletes your Rulemart account, @octocat,", "Delete my account", "Cancel")
+	assertShows(t, page, "Delete your account?", "This deletes your Skillmart account, @octocat,", "Delete my account", "Cancel")
 	if got := formActions(t, page); !slices.Contains(got, "/me/account/delete?login=octocat") {
 		t.Errorf("the page's forms post to %q, want one to /me/account/delete?login=octocat", got)
 	}
@@ -1023,7 +1023,7 @@ func TestSignOutSaysSoOnThePageItReturnsTo(t *testing.T) {
 }
 
 // A notice cookie only names a notice; anything else shows nothing, and is cleared.
-func TestANoticeCookieShowsOnlyRulemartsOwnNotices(t *testing.T) {
+func TestANoticeCookieShowsOnlySkillmartsOwnNotices(t *testing.T) {
 	site := newAccountsSite(t, nil)
 
 	resp := send(t, site.handler, request{method: http.MethodGet, target: "/browse/techs", cookies: []*http.Cookie{{Name: noticeCookie, Value: "<script>alert(1)</script>"}}})
@@ -1180,12 +1180,12 @@ func TestASignedInVisitorIsSentOnFromTheSignInPage(t *testing.T) {
 	}
 }
 
-func TestTheSignInPageSaysWhatRulemartReadsFromGitHub(t *testing.T) {
+func TestTheSignInPageSaysWhatSkillmartReadsFromGitHub(t *testing.T) {
 	site := newAccountsSite(t, nil)
 
 	page := body(t, send(t, site.handler, request{method: http.MethodGet, target: "/signin?return=%2Fbrowse%2Ftechs"}))
 
-	assertShows(t, page, "Sign in to Rulemart", "Continue with GitHub", "Rulemart reads your public profile and public repos, and never writes to GitHub.", "Star the rules you find useful")
+	assertShows(t, page, "Sign in to Skillmart", "Continue with GitHub", "Skillmart reads your public profile and public repos, and never writes to GitHub.", "Star the rules you find useful")
 	doc, err := html.Parse(strings.NewReader(page))
 	if err != nil {
 		t.Fatal(err)
@@ -1199,7 +1199,7 @@ func TestTheSignInPageSaysWhatRulemartReadsFromGitHub(t *testing.T) {
 }
 
 // With GitHub sign-in configured, the page reads as the prototype's: the perks, Continue with GitHub, and the footnote
-// about what Rulemart reads under it. A local build lists its test users after all of that, not in the button's place.
+// about what Skillmart reads under it. A local build lists its test users after all of that, not in the button's place.
 func TestTheSignInPageShowsContinueWithGitHubUnderThePerksWithTheFootnoteBelow(t *testing.T) {
 	site := newAccountsSite(t, nil)
 
@@ -1208,7 +1208,7 @@ func TestTheSignInPageShowsContinueWithGitHubUnderThePerksWithTheFootnoteBelow(t
 	order := []string{
 		"Publish your libraries and see who uses them",
 		"Continue with GitHub",
-		"Browsing needs no account. Rulemart reads your public profile and public repos, and never writes to GitHub.",
+		"Browsing needs no account. Skillmart reads your public profile and public repos, and never writes to GitHub.",
 	}
 	if web.DevSignIn {
 		order = append(order, "Local build", "Sign in as ")
@@ -1245,7 +1245,7 @@ func TestPagesOfferNoSignInThatIsNotAvailable(t *testing.T) {
 			// Without accounts there's no sign-in page at all; without GitHub, it says sign-in isn't available.
 			signIn := send(t, site.handler, request{method: http.MethodGet, target: "/signin"})
 			text := visibleText(t, body(t, signIn))
-			wantText := map[string]string{"accounts": "Rulemart has no page here", "GitHub": "Sign-in isn't available yet"}[name]
+			wantText := map[string]string{"accounts": "Skillmart has no page here", "GitHub": "Sign-in isn't available yet"}[name]
 			if signIn.StatusCode != http.StatusNotFound || !strings.Contains(text, wantText) || strings.Contains(text, "Continue with GitHub") {
 				t.Errorf("GET /signin answered %d: %s", signIn.StatusCode, text)
 			}

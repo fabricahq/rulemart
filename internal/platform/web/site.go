@@ -1,4 +1,4 @@
-// Package web serves Rulemart's pages: the vetted libraries, each library's groups, rules, and releases, each rule's
+// Package web serves Skillmart's pages: the vetted libraries, each library's groups, rules, and releases, each rule's
 // current version and version history, each rule's assets and the images among them, comparisons of two releases or two rule versions, the groups across libraries by
 // kind, each canonical group's rules in every library, search, the FAQ, and feedback; the unvetted libraries, whose
 // pages warn that they aren't vetted; signing in with GitHub, signing out, and the signed-in visitor's account; listing
@@ -24,14 +24,14 @@ import (
 
 	"github.com/a-h/templ"
 
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/domain"
-	"github.com/fabricahq/rulemart/internal/contexts/catalog/views"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/app"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/views"
 	"github.com/fabricahq/trailguide/trailguide"
 )
 
-// maxPageBytes bounds a page Rulemart sends, and a cart's checkout: a Lambda function's response holds at most 6 MB.
-// Pages bound what they show from a library, so only a library far past any Rulemart knows reaches it; such a page says
+// maxPageBytes bounds a page Skillmart sends, and a cart's checkout: a Lambda function's response holds at most 6 MB.
+// Pages bound what they show from a library, so only a library far past any Skillmart knows reaches it; such a page says
 // it's too large, and such a checkout fails.
 const maxPageBytes = 5 << 20
 
@@ -52,7 +52,7 @@ type Options struct {
 	// RequestID returns an identifier for a request that the logs record, such as the Lambda request ID. It may
 	// be nil.
 	RequestID func(*http.Request) string
-	// BaseURL is Rulemart's public origin, such as https://rulemart.fabricahq.com, which each page names as its
+	// BaseURL is Skillmart's public origin, such as https://skillmart.fabricahq.com, which each page names as its
 	// canonical address, so search engines index that one address for it whichever host served it. It has no path.
 	// Nil names none. ParseBaseURL makes one from text. Sign-in links and GitHub's callback are on it too.
 	BaseURL *url.URL
@@ -76,7 +76,7 @@ type Options struct {
 	// script. New refuses one that can't be a token.
 	AnalyticsToken string
 	// GitHubWebhook is true when GitHub's deliveries reach the GitHub App's webhook, as through the web function's
-	// webhook alias, so the privacy page says a delivery discards what Rulemart read through an installation.
+	// webhook alias, so the privacy page says a delivery discards what Skillmart read through an installation.
 	GitHubWebhook bool
 	// Release is the release serving the pages, such as v0.2.1, which every page's footer names, linking a release
 	// tag to its page on GitHub. Empty is a build without one, such as a local one, which the footer calls dev.
@@ -95,7 +95,7 @@ func releaseURL(release string) string {
 }
 
 // ParseBaseURL parses text as Options.BaseURL: an https origin, or an http one on a loopback host, with no path,
-// query, or fragment, such as https://rulemart.fabricahq.com. Empty text gives nil.
+// query, or fragment, such as https://skillmart.fabricahq.com. Empty text gives nil.
 func ParseBaseURL(text string) (*url.URL, error) {
 	if text == "" {
 		return nil, nil
@@ -116,7 +116,7 @@ func checkBaseURL(u *url.URL) error {
 	if (u.Scheme != "https" && (u.Scheme != "http" || !isLoopback(u.Hostname()))) || u.Host == "" || u.Opaque != "" ||
 		u.User != nil || u.Path != "" || u.RawPath != "" || u.ForceQuery || u.RawQuery != "" || u.Fragment != "" {
 		return errors.New("want an https origin, or an http one on a loopback host, with no path, query, or fragment, " +
-			"such as https://rulemart.example")
+			"such as https://skillmart.example")
 	}
 	return nil
 }
@@ -158,7 +158,7 @@ type Catalog interface {
 	// app.ErrNotFound when there's no such library or rule, or the rule doesn't list such an asset. A rule's own asset's
 	// path may spell the rule's asset directory as rulePath spells the rule; the page's paths are the library's spelling.
 	AssetPage(ctx context.Context, owner, name, rulePath, assetPath string) (views.AssetPage, error)
-	// AssetImage returns the image at assetPath in the library owner/name that Rulemart keeps, one of the own assets of
+	// AssetImage returns the image at assetPath in the library owner/name that Skillmart keeps, one of the own assets of
 	// the rule at rulePath, matched as RulePage matches it, or a shared one when rulePath is empty, or fails with
 	// app.ErrNotFound when there's no such library, rule, or image. A rule's own asset's path may spell the rule's asset
 	// directory as rulePath spells the rule; the image's Rule and Path are the library's spelling.
@@ -195,14 +195,14 @@ type server struct {
 	Options
 }
 
-// Site answers Rulemart's requests: its pages, reading them from a catalog, and the GitHub App's webhook.
+// Site answers Skillmart's requests: its pages, reading them from a catalog, and the GitHub App's webhook.
 type Site struct {
 	pages, webhook http.Handler
 	// delivering is true when there's a webhook for GitHub's deliveries: with sign-in and the GitHub App.
 	delivering bool
 }
 
-// New returns Rulemart's site, reading its pages from catalog.
+// New returns Skillmart's site, reading its pages from catalog.
 func New(catalog Catalog, options Options) (*Site, error) {
 	s, err := newServer(catalog, options)
 	if err != nil {
@@ -236,7 +236,7 @@ func isDelivery(r *http.Request) bool {
 	return r.Method == http.MethodPost && r.URL.EscapedPath() == WebhookHref
 }
 
-// newServer returns the server of Rulemart's pages, reading them from catalog, before it routes any. It refuses
+// newServer returns the server of Skillmart's pages, reading them from catalog, before it routes any. It refuses
 // options it can't serve pages with.
 func newServer(catalog Catalog, options Options) (*server, error) {
 	if options.BaseURL != nil {
@@ -260,7 +260,7 @@ func newServer(catalog Catalog, options Options) (*server, error) {
 			caretScript: assets.url("caret.js"), cartPageScript: assets.url("cart-page.js"), cartCheckoutScript: assets.url("cart-checkout.js"),
 			toastScript: assets.url("toast.js"), pollScript: assets.url("poll.js"), starScript: assets.url("star.js"), compareScript: assets.url("compare.js"), deleteAccountScript: assets.url("delete-account.js"), cartScript: assets.url("cart.js"), filtersScript: assets.url("filters.js"),
 			icon: assets.url("favicon.svg"), touchIcon: assets.url("apple-touch-icon.png"),
-			logo: assets.url("rulemart-horizontal-dark.svg"), darkLogo: assets.url("rulemart-horizontal-white.svg"),
+			logo: assets.url("skillmart-horizontal-dark.svg"), darkLogo: assets.url("skillmart-horizontal-white.svg"),
 			font:    assets.url("fonts/inter-latin.woff2"),
 			release: cmp.Or(options.Release, "dev"), releaseURL: releaseURL(options.Release),
 		},
@@ -837,7 +837,7 @@ func pathInLibrary(r *http.Request) string {
 }
 
 func (s *server) notFound(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, http.StatusNotFound, messagePage(s.chrome, "Not found", "Rulemart has no page here."))
+	s.render(w, r, http.StatusNotFound, messagePage(s.chrome, "Not found", "Skillmart has no page here."))
 }
 
 // fail logs err, as logFailure does, and answers with a page that reveals nothing about the failure.
@@ -873,10 +873,10 @@ func withoutPath(text string, r *http.Request) string {
 	return strings.ReplaceAll(text, owner+"/"+repo, "{owner}/{repo}")
 }
 
-// unavailable answers with a page that says Rulemart can't show this one right now, and that can't be cached.
+// unavailable answers with a page that says Skillmart can't show this one right now, and that can't be cached.
 func (s *server) unavailable(w http.ResponseWriter, r *http.Request) {
 	var page bytes.Buffer
-	_ = messagePage(s.chrome, "Unavailable", "Rulemart can't show this page right now. Try again in a minute.").Render(r.Context(), &page)
+	_ = messagePage(s.chrome, "Unavailable", "Skillmart can't show this page right now. Try again in a minute.").Render(r.Context(), &page)
 	write(w, r, http.StatusServiceUnavailable, "no-store", page.Bytes())
 }
 
