@@ -45,11 +45,20 @@ type RuleFilters struct {
 	MinStars int
 	// Kind keeps the rules of one kind of group, techs or practices, or of both when empty.
 	Kind string
+	// Show is what search shows, some of ShowKinds in their order, or every kind when empty. It keeps every rule, or
+	// none when it leaves out rules.
+	Show []string
 }
+
+// ShowKinds are what search can show, in order: stacks, skills, and rules.
+var ShowKinds = []string{"stacks", "skills", "rules"}
+
+// Shows reports whether the filters show kind, one of ShowKinds.
+func (f RuleFilters) Shows(kind string) bool { return len(f.Show) == 0 || slices.Contains(f.Show, kind) }
 
 // IsZero reports whether the filters keep every rule.
 func (f RuleFilters) IsZero() bool {
-	return len(f.Libraries) == 0 && !f.Mine && f.Impact == AnyImpact && f.MinStars == 0 && f.Kind == ""
+	return len(f.Libraries) == 0 && !f.Mine && f.Impact == AnyImpact && f.MinStars == 0 && f.Kind == "" && len(f.Show) == 0
 }
 
 // RuleList says which rules a list across libraries holds, before and after its filters, and in what order: a group's
@@ -134,6 +143,7 @@ const (
 	ImpactParam    = "impact"
 	StarsParam     = "stars"
 	KindParam      = "kind"
+	ShowParam      = "show"
 	SortParam      = "sort"
 	UnvettedParam  = "unvetted"
 	RetiredParam   = "retired"
@@ -176,6 +186,7 @@ func ParseListChoices(page ListPage, values map[string][]string) ListChoices {
 	}
 	if page.OffersKind() {
 		choices.Filters.Kind = oneOf(values[KindParam], "techs", "practices")
+		choices.Filters.Show = showFilter(values[ShowParam])
 	}
 	if page.OffersRetired() && (page != SearchListPage || ParseSearchQuery(url.Values(values).Get(QueryParam)).IsZero()) {
 		choices.Retired = RetiredChosen(values)
@@ -212,6 +223,9 @@ func (c ListChoices) Values(page ListPage) url.Values {
 	if c.Filters.Kind != "" {
 		values.Set(KindParam, c.Filters.Kind)
 	}
+	if len(c.Filters.Show) > 0 {
+		values.Set(ShowParam, strings.Join(c.Filters.Show, ","))
+	}
 	if orders := page.Orders(); len(orders) > 0 && c.Order != orders[0] && c.Order != "" {
 		values.Set(SortParam, string(c.Order))
 	}
@@ -231,6 +245,25 @@ func oneOf(values []string, a, b string) string {
 		return b
 	}
 	return ""
+}
+
+// showFilter returns the ShowKinds values name, each one or several joined with commas, in ShowKinds' order, or none
+// when they name every kind or none, since either shows everything.
+func showFilter(values []string) []string {
+	var named []string
+	for _, value := range values {
+		named = append(named, strings.Split(value, ",")...)
+	}
+	var show []string
+	for _, kind := range ShowKinds {
+		if slices.Contains(named, kind) {
+			show = append(show, kind)
+		}
+	}
+	if len(show) == len(ShowKinds) {
+		return nil
+	}
+	return show
 }
 
 // libraryFilters returns the libraries values name as owner/name, each value one or several joined with commas, as

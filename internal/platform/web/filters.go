@@ -93,6 +93,7 @@ func (v ruleListView) chosen() int {
 	n := len(v.choices.Filters.Libraries)
 	for _, on := range []bool{
 		v.choices.Filters.Mine, v.choices.Filters.Impact != domain.AnyImpact, v.choices.Filters.MinStars > 0, v.choices.Filters.Kind != "",
+		len(v.choices.Filters.Show) > 0,
 		v.choices.Retired, v.choices.Unvetted,
 	} {
 		if on {
@@ -207,4 +208,15 @@ func (s *server) listChoices(w http.ResponseWriter, r *http.Request, page domain
 		return domain.ListChoices{}, false
 	}
 	return choices, true
+}
+
+// showName is how search's Show filter names one of domain.ShowKinds.
+func showName(kind string) string {
+	switch kind {
+	case "stacks":
+		return "Stacks"
+	case "skills":
+		return "Skills"
+	}
+	return "Rules"
 }

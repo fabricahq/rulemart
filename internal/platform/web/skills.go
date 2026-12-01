@@ -139,7 +139,7 @@ func newLibrarySkillsView(lib libraryView, page views.LibrarySkills) librarySkil
 // newStackView describes the stack st of the library page shows.
 func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) stackView {
 	v := stackView{
-		library: lib, name: st.Name, title: st.Title, href: stackHref(lib.href, st.Name), summary: st.Summary, html: st.HTML,
+		library: lib, name: st.Name, title: st.Title, href: stackHref(lib.href, st.Name), summary: st.Summary, html: domain.LinksForLibrary(st.HTML, lib.fullName()),
 		sourceURL: domain.TreeURL(lib.fullName(), lib.latestTag) + "/skills/src/stacks/" + domain.EscapePath(st.Name),
 	}
 	var commands []string
@@ -158,7 +158,8 @@ func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) st
 func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) skillView {
 	v := skillView{
 		library: lib, name: s.Name, id: s.ID, title: s.Title, href: skillHref(lib.href, s.Name),
-		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: s.HTML, markdown: s.Markdown, markdownHTML: s.MarkdownHTML,
+		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: domain.LinksForLibrary(s.HTML, lib.fullName()), markdown: s.Markdown,
+		markdownHTML: domain.LinksForLibrary(s.MarkdownHTML, lib.fullName()),
 		install: domain.SkillInstallCommand(lib.fullName(), s.ID), cartKey: domain.SkillCartKey(lib.fullName(), s.Name),
 	}
 	v.prompt = domain.SkillsInstallPrompt(lib.fullName(), lib.vetted, []string{v.install})

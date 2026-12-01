@@ -165,3 +165,14 @@ func TestSearchMarksTheQuerysWordsInResultTitles(t *testing.T) {
 		t.Error("every rule's list marks words without a query")
 	}
 }
+
+// Search's Show filter leaves out what it doesn't name: here rules, so only the matching skills and stacks show, and
+// the rule filters stay under their own heading.
+func TestSearchShowsOnlyTheKindsItsShowFilterNames(t *testing.T) {
+	page := get(t, newSite(t, newBrowsingCatalog()), "/search?q=errors&show=stacks%2Cskills").Body.String()
+
+	assertShows(t, page, "Show Stacks Skills Rules Rules Libraries")
+	if strings.Contains(visibleText(t, page), "Return errors with context") {
+		t.Error("the search shows rules its Show filter leaves out")
+	}
+}

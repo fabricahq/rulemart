@@ -30,53 +30,71 @@ templ searchPage(c chrome, v searchView) {
 					<p class="mt-1">Search skips common words, such as “the”, “and”, and “of”, and words left out with a hyphen. Add a word to look for.</p>
 				}
 			} else {
-				if len(v.stacks) > 0 || len(v.skills) > 0 {
-					@skillResults(v)
-				}
 				@listLayout() {
 					@filterSidebar(v.list)
 					<section aria-label="Results">
-						@myLibrariesStatus(v.list)
-						@resultsHead(v.list, searchMore(v))
-						if v.pageMissing() {
+						if v.showsSkills() {
+							@skillResults(v)
+						}
+						if v.list.choices.Filters.Shows("rules") {
+							@ruleResults(v)
+						} else if !v.showsSkills() {
 							<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
-								<p class="font-medium text-ink">The results don't reach this page.</p>
-								<p class="mt-1"><a href={ templ.SafeURL(v.pageHref(1)) }>Go to the first page</a>.</p>
+								No skills or stacks match. Try a broader word, or <a href={ templ.SafeURL(feedbackHref) }>tell us what you were looking for</a>.
 							</div>
-						} else if v.list.filteredOut() {
-							@noFilteredRules(v.list)
-						} else if v.empty() {
-							<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
-								No rules match. Try a broader word, or <a href={ templ.SafeURL(feedbackHref) }>tell us what you were looking for</a>.
-							</div>
-						} else {
-							for _, g := range v.groupsIn(completeTier) {
-								@resultGroup(g)
-							}
-							if partial := v.groupsIn(partialTier); len(partial) > 0 {
-								if v.list.complete > 0 {
-									@tierHeading() {
-										Rules that match some of your words
-									}
-								}
-								for _, g := range partial {
-									@resultGroup(g)
-								}
-							}
-							if retired := v.groupsIn(retiredTier); len(retired) > 0 {
-								@tierHeading() {
-									Retired rules
-								}
-								for _, g := range retired {
-									@resultGroup(g)
-								}
-							}
-							@searchPages(v)
 						}
 					</section>
 				}
 			}
 		</div>
+	}
+}
+
+// ruleResults is the rules a search finds, under their groups and tiers, with a Rules heading when skills come
+// before them.
+templ ruleResults(v searchView) {
+	if v.showsSkills() {
+		<h2 class={ sectionTitleStyle, "mb-3 flex items-center gap-2" }>
+			@ruleIcon("size-5")
+			Rules
+		</h2>
+	}
+	@myLibrariesStatus(v.list)
+	@resultsHead(v.list, searchMore(v))
+	if v.pageMissing() {
+		<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
+			<p class="font-medium text-ink">The results don't reach this page.</p>
+			<p class="mt-1"><a href={ templ.SafeURL(v.pageHref(1)) }>Go to the first page</a>.</p>
+		</div>
+	} else if v.list.filteredOut() {
+		@noFilteredRules(v.list)
+	} else if v.empty() {
+		<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
+			No rules match. Try a broader word, or <a href={ templ.SafeURL(feedbackHref) }>tell us what you were looking for</a>.
+		</div>
+	} else {
+		for _, g := range v.groupsIn(completeTier) {
+			@resultGroup(g)
+		}
+		if partial := v.groupsIn(partialTier); len(partial) > 0 {
+			if v.list.complete > 0 {
+				@tierHeading() {
+					Rules that match some of your words
+				}
+			}
+			for _, g := range partial {
+				@resultGroup(g)
+			}
+		}
+		if retired := v.groupsIn(retiredTier); len(retired) > 0 {
+			@tierHeading() {
+				Retired rules
+			}
+			for _, g := range retired {
+				@resultGroup(g)
+			}
+		}
+		@searchPages(v)
 	}
 }
 
@@ -152,24 +170,23 @@ templ skillResults(v searchView) {
 	<section class="mb-10" aria-labelledby="skill-results">
 		<h2 id="skill-results" class={ sectionTitleStyle, "mb-3 flex items-center gap-2" }>
 			@skillIcon("size-5")
-			if len(v.stacks) > 0 {
-				Skills and stacks
-			} else {
-				Skills
+			switch {
+				case len(v.shownStacks()) > 0 && len(v.shownSkills()) > 0:
+					Skills and stacks
+				case len(v.shownStacks()) > 0:
+					Stacks
+				default:
+					Skills
 			}
-			<span class="font-normal text-faint">· { strconv.Itoa(len(v.stacks) + len(v.skills)) }</span>
+			<span class="font-normal text-faint">· { strconv.Itoa(len(v.shownStacks()) + len(v.shownSkills())) }</span>
 		</h2>
 		<div class="grid grid-cols-3 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
-			for _, st := range v.stacks {
+			for _, st := range v.shownStacks() {
 				@stackTile(st)
 			}
-			for _, sk := range v.skills {
+			for _, sk := range v.shownSkills() {
 				@skillTile(sk)
 			}
 		</div>
 	</section>
-	<h2 class={ sectionTitleStyle, "mb-3 flex items-center gap-2" }>
-		@ruleIcon("size-5")
-		Rules
-	</h2>
 }

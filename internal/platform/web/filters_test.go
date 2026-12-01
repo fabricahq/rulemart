@@ -341,7 +341,7 @@ func TestMyLibrariesIsOfferedOnlyToASignedInVisitor(t *testing.T) {
 			t.Fatalf("%s: got %d", path, resp.Code)
 		}
 		page := resp.Body.String()
-		assertShows(t, page, "Filters Libraries example/ rules 1 other/ go-rules", rows)
+		assertShows(t, page, "Libraries example/ rules 1 other/ go-rules", rows)
 		if _, _, fields := filterFields(t, page); slices.Contains(fieldNames(fields), "mine=1") {
 			t.Errorf("%s offers My libraries signed out", path)
 		}

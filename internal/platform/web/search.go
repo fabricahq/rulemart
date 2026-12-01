@@ -293,12 +293,15 @@ func matchingSkills(cards []views.SkillCard, words []string) ([]featuredStack, [
 	var stackText []string
 	at := map[string]int{}
 	for _, c := range cards {
-		if c.Skill.IsCurated() {
-			continue
-		}
 		s := c.Skill
 		lib := libraryHref(c.Library.Owner, c.Library.Name)
 		text := strings.Join([]string{s.Name, s.Title, s.Description}, " ")
+		if s.Fork != nil {
+			text += " " + s.Fork.Source
+		}
+		if s.Upstream != nil {
+			text += " " + s.Upstream.Source
+		}
 		if holds(text + " " + c.StackTitle) {
 			skills = append(skills, featuredSkill{
 				title: s.Title, description: s.Description, library: c.Library.Name, stack: c.StackTitle,
@@ -347,3 +350,22 @@ func searchPageNumber(params url.Values) (page int, spelled bool) {
 	}
 	return page, page > 1 && text == strconv.Itoa(page)
 }
+
+// shownStacks are the stacks the search matches, unless its Show filter leaves stacks out.
+func (v searchView) shownStacks() []featuredStack {
+	if !v.list.choices.Filters.Shows("stacks") {
+		return nil
+	}
+	return v.stacks
+}
+
+// shownSkills are the skills the search matches, unless its Show filter leaves skills out.
+func (v searchView) shownSkills() []featuredSkill {
+	if !v.list.choices.Filters.Shows("skills") {
+		return nil
+	}
+	return v.skills
+}
+
+// showsSkills reports whether the search shows any stack or skill.
+func (v searchView) showsSkills() bool { return len(v.shownStacks())+len(v.shownSkills()) > 0 }
