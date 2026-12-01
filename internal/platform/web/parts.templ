@@ -324,6 +324,9 @@ templ ruleRow(r ruleRowView) {
 			}
 		>
 			<div class="text-[15.5px] leading-[1.35] font-semibold">
+				<span class="mr-1.5 inline-block align-[-2px] text-faint">
+					@ruleIcon("size-4")
+				</span>
 				<h3 class={ "mr-2 inline font-semibold", templ.KV("text-muted", r.retired) }>
 					for _, run := range markWords(r.title, r.marks) {
 						if run.marked {
@@ -495,7 +498,7 @@ templ factLink(href, text, title string) {
 // is, its license and latest release, when it came to Rulemart and who added it, and where to report it.
 templ libraryFacts(lib libraryView) {
 	<dl class="grid gap-[7px] px-0.5 text-[13px]">
-		@libraryOwnership(lib)
+		@libraryOwnership(lib, true)
 		@kv("Latest library release") {
 			@factLink(lib.latestHref, lib.latestTag, "What "+lib.latestTag+" published")
 		}
@@ -518,14 +521,20 @@ templ libraryFacts(lib libraryView) {
 	</p>
 }
 
-// libraryOwnership is the facts of who owns a library, where it is, and its license, which its pages and its rules'
-// list first, in a list of kv facts.
-templ libraryOwnership(lib libraryView) {
+// libraryOwnership is the facts of who owns a library, where it is: its repository, or, when repository is false
+// because a Source fact below links to GitHub already, its page on Rulemart, and its license, which its pages and its rules' list first, in a list of kv facts.
+templ libraryOwnership(lib libraryView, repository bool) {
 	@kv("Owner") {
 		<a href={ templ.SafeURL(lib.ownerHref) }>{ lib.owner }</a>
 	}
-	@kv("Repository") {
-		@factLink(lib.githubURL, lib.name, "github.com/"+lib.fullName())
+	if repository {
+		@kv("Repository") {
+			@factLink(lib.githubURL, lib.name, "github.com/"+lib.fullName())
+		}
+	} else {
+		@kv("Library") {
+			<a href={ templ.SafeURL(lib.href) }>{ lib.name }</a>
+		}
 	}
 	@kv("License") {
 		@license(lib)
@@ -557,4 +566,29 @@ templ license(lib libraryView) {
 	} else {
 		<span class="text-faint">Not declared</span>
 	}
+}
+
+// skillIcon, ruleIcon, and libraryIcon tell skills, rules, and libraries apart in the style of Rulemart's logo: a
+// skill is one thick isometric slab, a rule one thin slab, and a library a stack of slabs.
+templ skillIcon(class string) {
+	<svg class={ class } viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+		<path d="M12 4 20 8 12 12 4 8Z"></path>
+		<path d="M4 8v7l8 4 8-4V8M12 12v7"></path>
+	</svg>
+}
+
+templ ruleIcon(class string) {
+	<svg class={ class } viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+		<path d="M12 7 20 11 12 15 4 11Z"></path>
+		<path d="M4 11v2l8 4 8-4v-2M12 15v2"></path>
+	</svg>
+}
+
+templ libraryIcon(class string) {
+	<svg class={ class } viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+		<path d="M12 3 20 7 12 11 4 7Z"></path>
+		<path d="M4 7v1.8l8 4 8-4V7M12 11v1.8"></path>
+		<path d="M4 11.3v1.8l8 4 8-4v-1.8"></path>
+		<path d="M4 15.6v1.8l8 4 8-4v-1.8"></path>
+	</svg>
 }

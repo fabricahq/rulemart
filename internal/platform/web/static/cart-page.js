@@ -48,8 +48,9 @@
   }
 
   // A rule's document icon, the prototype's, and the warning triangle unvetted libraries show.
-  const docIcon = () => icon('size-[18px]', 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z', 'M14 3v5h5M9 13h6M9 17h4');
-  const skillIcon = () => icon('size-[18px]', 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z', 'M19 17v4M17 19h4');
+  // Rulemart's icons for a skill, a thick isometric slab, and a rule, a thin one, as the home page draws them.
+  const skillIcon = () => icon('size-[18px]', 'M12 4 20 8 12 12 4 8Z', 'M4 8v7l8 4 8-4V8M12 12v7');
+  const ruleIcon = () => icon('size-[18px]', 'M12 7 20 11 12 15 4 11Z', 'M4 11v2l8 4 8-4v-2M12 15v2');
   const warningIcon = () => icon('mt-[3px] size-[18px] shrink-0 text-warn-ink', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z', 'M12 9v4M12 17h.01');
 
   /** Return a library owner's avatar, as the avatar part draws a small one: the image, or the owner's initial. */
@@ -168,7 +169,7 @@
         option('sync', 'Stay in sync'), option('fork', 'Fork'));
     }
     return h('li', 'grid grid-cols-[36px_minmax(0,1fr)_auto_28px] items-center gap-[14px] px-4 py-3 max-narrow:grid-cols-[36px_minmax(0,1fr)_28px] max-narrow:[&>:nth-child(3)]:col-start-2 max-narrow:[&>:nth-child(3)]:row-start-2 max-narrow:[&>:nth-child(3)]:justify-self-start max-narrow:[&>:nth-child(4)]:col-start-3 max-narrow:[&>:nth-child(4)]:row-start-1', {},
-      h('span', 'grid size-9 place-items-center rounded-[9px] border border-border-subtle bg-paper text-muted', {}, docIcon()),
+      h('span', 'grid size-9 place-items-center rounded-[9px] border border-border-subtle bg-paper text-muted', {}, ruleIcon()),
       h('div', 'min-w-0', {}, title, h('div', 'mt-[3px] flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-faint', {}, ...meta)),
       mode, removeButton(item));
   }

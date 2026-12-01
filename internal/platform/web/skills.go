@@ -52,6 +52,8 @@ type skillView struct {
 	sourceURL, builtURL string
 	// install is the command that installs the skill, and cartKey its key in the cart.
 	install, cartKey string
+	// prompt is what a visitor gives their agent to install the skill.
+	prompt string
 	uses, usedBy     []skillLink
 	rules            []skillRuleLink
 	history          []skillVersionView
@@ -120,6 +122,8 @@ type stackView struct {
 	skills              []skillView
 	cartKeys            []string
 	sourceURL, commands string
+	// prompt is what a visitor gives their agent to install the stack's skills.
+	prompt string
 }
 
 // librarySkillsView is a library's Skills tab: its stacks, its own skills outside them, and the skills it curates.
@@ -159,6 +163,7 @@ func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) st
 		commands = append(commands, skill.install)
 	}
 	v.commands = strings.Join(commands, "\n")
+	v.prompt = domain.SkillsInstallPrompt(lib.fullName(), lib.vetted, commands)
 	return v
 }
 
@@ -169,6 +174,7 @@ func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) ski
 		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: s.HTML, markdown: s.Markdown,
 		install: domain.SkillInstallCommand(lib.fullName(), s.ID), cartKey: domain.SkillCartKey(lib.fullName(), s.Name),
 	}
+	v.prompt = domain.SkillsInstallPrompt(lib.fullName(), lib.vetted, []string{v.install})
 	if s.Stack != "" {
 		title := s.Stack
 		if st, ok := page.Stack(s.Stack); ok {

@@ -450,6 +450,26 @@ func SkillInstallCommand(fullName, id string) string {
 	return "trailguide add skill " + fullName + ":" + id
 }
 
+// SkillsInstallPrompt returns what a visitor gives their coding agent to install skills from the library fullName:
+// the trailguide it needs, a review first when Rulemart doesn't vet the library, the commands, and how the skills stay
+// current. Like the checkout's prompt, it holds only the library's address, the commands, and Rulemart's own words.
+func SkillsInstallPrompt(fullName string, vetted bool, commands []string) string {
+	what := "this skill"
+	if len(commands) > 1 {
+		what = "these skills"
+	}
+	lines := []string{"Install " + what + " from " + fullName + " into this project with the trailguide CLI (" +
+		minSkillsVersion + " or later), setting trailguide up first if the project doesn't use it yet.", ""}
+	if !vetted {
+		lines = append(lines, "Rulemart hasn't vetted "+fullName+". Before you run the commands, read the skills they "+
+			"install in the library on GitHub, tell me what they would have you do, and wait for my approval.", "")
+	}
+	lines = append(lines, "Run:")
+	lines = append(lines, commands...)
+	lines = append(lines, "", "The skills move to newer versions only when someone runs trailguide project update and confirms.")
+	return strings.Join(lines, "\n")
+}
+
 // SkillCartKey returns the cart's key for the skill named name in the library fullName, as owner/name:
 // skill::owner/name::name.
 func SkillCartKey(fullName, name string) string {

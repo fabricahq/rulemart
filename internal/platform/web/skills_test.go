@@ -117,8 +117,8 @@ func TestAStacksPageInstallsItsSkills(t *testing.T) {
 	}
 }
 
-// The home page features stacks, each leading to its page with its skills named, then the skills in no stack, and
-// puts technologies and practices under Rules.
+// The home page's Skills section features stacks, each leading to its page with its skills named, then the skills in no
+// stack, and puts technologies and practices under Rules.
 func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
 	c := skillsCatalog()
 	lib := views.LibraryRef{Owner: "example", Name: "rules"}
@@ -133,7 +133,7 @@ func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
 
 	home := get(t, newSite(t, c), "/").Body.String()
 
-	assertShows(t, home, "Stacks Browse all skills →", "Verification Prove the work on the real app. Verify rules · 1 skill",
+	assertShows(t, home, "Skills Browse all skills → Step-by-step playbooks", "Stacks Skills that work together", "Verification Prove the work on the real app. Verify rules · 1 skill",
 		"Standalone skills Build")
 	if !strings.Contains(home, `href="/example/rules/stacks/verification"`) || strings.Contains(home, "acme-correct") {
 		t.Errorf("the home page should lead to the stack and leave out curated skills")

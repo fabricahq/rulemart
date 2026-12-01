@@ -467,7 +467,7 @@ templ ruleContent(r ruleView) {
 				@assetsPanel(r.assets)
 			}
 			<dl class="grid grid-cols-[minmax(0,1fr)] gap-[7px] text-[13px]">
-				@libraryOwnership(r.library)
+				@libraryOwnership(r.library, true)
 				@kv("File") {
 					// A long name keeps one line, cut from its start, so its end, which tells rules apart, shows, and the
 					// whole path shows on hover.
