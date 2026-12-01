@@ -54,7 +54,9 @@ type RuleFilters struct {
 var ShowKinds = []string{"stacks", "skills", "rules"}
 
 // Shows reports whether the filters show kind, one of ShowKinds.
-func (f RuleFilters) Shows(kind string) bool { return len(f.Show) == 0 || slices.Contains(f.Show, kind) }
+func (f RuleFilters) Shows(kind string) bool {
+	return len(f.Show) == 0 || slices.Contains(f.Show, kind)
+}
 
 // IsZero reports whether the filters keep every rule.
 func (f RuleFilters) IsZero() bool {

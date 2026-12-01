@@ -160,7 +160,7 @@ func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) ski
 		library: lib, name: s.Name, id: s.ID, title: s.Title, href: skillHref(lib.href, s.Name),
 		description: s.Description, level: s.Level, version: s.Version, kind: s.Type, html: domain.LinksForLibrary(s.HTML, lib.fullName()), markdown: s.Markdown,
 		markdownHTML: domain.LinksForLibrary(s.MarkdownHTML, lib.fullName()),
-		install: domain.SkillInstallCommand(lib.fullName(), s.ID), cartKey: domain.SkillCartKey(lib.fullName(), s.Name),
+		install:      domain.SkillInstallCommand(lib.fullName(), s.ID), cartKey: domain.SkillCartKey(lib.fullName(), s.Name),
 	}
 	v.prompt = domain.SkillsInstallPrompt(lib.fullName(), lib.vetted, []string{v.install})
 	if s.Stack != "" {

@@ -453,6 +453,18 @@ func (c Checkout) what() string {
 	return "skills and engineering rules"
 }
 
+// these names what the checkout adds after Add: this skill when it's one skill alone, or these and what.
+func (c Checkout) these() string {
+	skills := 0
+	for _, s := range c.sources {
+		skills += len(s.Skills)
+	}
+	if skills == 1 && !c.importsRules() {
+		return "this skill"
+	}
+	return "these " + c.what()
+}
+
 // version1Note says, as comments, to rewrite the project's configuration as version 2 when it's version 1, which
 // trailguide 0.4.0 no longer reads, or returns "" for a new project, whose configuration init writes as version 2.
 func (c Checkout) version1Note() string {
@@ -609,10 +621,10 @@ func (c Checkout) Prompt() string {
 	}
 	cli := "the trailguide CLI (" + c.minVersion() + " or later)"
 	lines := []string{map[ProjectMode]string{
-		ProjectKnown: "Add these " + c.what() + " to " + where + " with " + cli + ".",
+		ProjectKnown: "Add " + c.these() + " to " + where + " with " + cli + ".",
 		ProjectNew: "Set up trailguide (" + c.minVersion() + " or later) in " + where +
 			", which doesn't use it yet, then add these " + c.what() + ".",
-		ProjectUnknown: "Add these " + c.what() + " to " + where + " with " + cli +
+		ProjectUnknown: "Add " + c.these() + " to " + where + " with " + cli +
 			". If it has neither a .trailguide/ directory nor a .code-rules/ one, from before Code Rules was renamed " +
 			"trailguide, install the CLI and run trailguide project init first.",
 	}[c.Target.Mode], ""}

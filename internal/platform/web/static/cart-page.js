@@ -196,7 +196,7 @@
     const note = leftOutNote(item);
     const title = item.href ? h('a', 'block leading-[1.35] font-semibold text-ink no-underline hover:underline', { href: item.href }, item.title)
       : h('span', 'block leading-[1.35] font-semibold', {}, item.title);
-    const meta = note ? [note] : ['Skill · ', h('span', 'mono', {}, item.skillId || item.id), ...(item.version ? [' · ', item.version] : [])];
+    const meta = note ? [note] : [h('span', 'mono', {}, (item.skillId || item.id).split('/').pop()), ...(item.version ? [' · ', item.version] : [])];
     return h('li', 'grid grid-cols-[36px_minmax(0,1fr)_auto_28px] items-center gap-[14px] px-4 py-3 max-narrow:grid-cols-[36px_minmax(0,1fr)_28px] max-narrow:[&>:nth-child(3)]:col-start-2 max-narrow:[&>:nth-child(3)]:row-start-2 max-narrow:[&>:nth-child(3)]:justify-self-start max-narrow:[&>:nth-child(4)]:col-start-3 max-narrow:[&>:nth-child(4)]:row-start-1', {},
       h('span', 'grid size-9 place-items-center rounded-[9px] border border-border-subtle bg-paper text-muted', {}, skillIcon()),
       h('div', 'min-w-0', {}, title, h('div', 'mt-[3px] flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-faint', {}, ...meta)),
@@ -445,7 +445,7 @@
       const pinned = (answer?.libraries || [])
         .filter((lib) => !lib.vetted && lib.items.some((item) => item.state === 'ready' && cart.includes(item.key)))
         .map((lib) => lib.fullName);
-      const parts = ['Rules move to newer versions only when your project runs ', code('trailguide project update'),
+      const parts = ['Skills and rules move to newer versions only when your project runs ', code('trailguide project update'),
         pinned.length ? `, except those from ${listed(pinned)}, which stay at the commit you review.` : '.'];
       const pin = answer?.pin;
       if (!prompt && pin) {

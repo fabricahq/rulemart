@@ -318,7 +318,7 @@ func TestTheCartsPageIsAShellForTheScript(t *testing.T) {
 	page := strings.Join(strings.Fields(signedOut), " ")
 	for _, want := range []string{
 		"Your cart is empty", "Checkout", "What you&#39;re adding", "Where it goes", "Finish checkout",
-		"Pick from your projects", "Sign in to choose a project and see when its rules have updates.", "Enter your project",
+		"Pick from your projects", "Sign in to choose a project and see when anything you added has updates.", "Enter your project",
 		"GitHub repository <span class=\"text-faint\">(optional, so the prompt names it)</span>", "Copy prompt for agent",
 	} {
 		if !strings.Contains(page, want) {

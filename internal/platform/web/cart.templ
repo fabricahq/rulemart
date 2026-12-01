@@ -342,7 +342,7 @@ templ cartPage(c chrome, projects projectsView) {
 						</section>
 						<section class={ checkoutCardStyle, "mt-5" } aria-labelledby="cart-step-2">
 							@checkoutStep("2", "Where it goes", "cart-step-2") {
-								The project these rules are for
+								The project they're for
 							}
 							<div class={ checkoutBodyStyle }>
 								@projectSection(projects)
@@ -365,7 +365,7 @@ templ cartPage(c chrome, projects projectsView) {
 							// empty, so screen readers announce what it comes to say.
 							<p class="mt-2.5 text-[13px] text-muted empty:mt-0" role="status" data-cart-status></p>
 							<button class={ cartPrimaryStyle, "mt-3 w-full" } type="button" data-cart-copy>Copy prompt for agent</button>
-							<p class="mt-2.5 text-[12px] text-faint" data-cart-footnote>Rules move to newer versions only when your project runs <code>trailguide project update</code>.</p>
+							<p class="mt-2.5 text-[12px] text-faint" data-cart-footnote>Skills and rules move to newer versions only when your project runs <code>trailguide project update</code>.</p>
 						</div>
 					</aside>
 				</div>
@@ -459,7 +459,7 @@ templ projectSection(v projectsView) {
 			<div class="flex flex-wrap items-center justify-between gap-4">
 				<div>
 					<b class="text-[13px] font-semibold">Pick from your projects</b>
-					<p class="mt-0.5 text-[13px] text-muted">Sign in to choose a project and see when its rules have updates.</p>
+					<p class="mt-0.5 text-[13px] text-muted">Sign in to choose a project and see when anything you added has updates.</p>
 				</div>
 				<a class={ signInButtonStyle } href={ templ.SafeURL(v.signIn) }>
 					if v.withGitHub {
