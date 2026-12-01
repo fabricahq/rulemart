@@ -194,17 +194,15 @@ templ skillList(skills []skillView) {
 								<span class="mono text-[12px] text-faint">{ s.name }</span>
 							}
 							@skillBadges(s.level, forkSource(s), curatedSource(s))
+							if s.version != "" {
+								<span class="mono text-[12px] text-faint">{ s.version }</span>
+							}
+							if n := len(s.uses); n > 0 {
+								<span class="text-[12.5px] text-faint">uses { strconv.Itoa(n) } { pluralWord(n, "skill", "skills") }</span>
+							}
 						</div>
 						if s.description != "" {
 							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ s.description }</p>
-						}
-					</div>
-					<div class={ "flex items-center gap-2 text-[12.5px] text-faint", stackedMeta("") }>
-						if s.version != "" {
-							<span class="mono">{ s.version }</span>
-						}
-						if n := len(s.uses); n > 0 {
-							<span>· uses { strconv.Itoa(n) }</span>
 						}
 					</div>
 				}
