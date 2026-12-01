@@ -5,7 +5,7 @@ From fabricahq/public-library:
 - The skill skills/verify, with any skills it uses
 
 Run:
-# From the root of acme/api
+# From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
 
 # Set up trailguide
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh

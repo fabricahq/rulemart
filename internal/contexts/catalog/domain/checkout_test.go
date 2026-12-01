@@ -190,7 +190,7 @@ func TestCheckoutForAKnownProjectNamesTheDirectoryItKeepsItsFilesIn(t *testing.T
 
 	for name, text := range map[string]string{"commands": stepsText(checkout.Commands()), "prompt": checkout.Prompt()} {
 		if !strings.Contains(text, "# In .code-rules/config.yaml, add to sources.team.rules.include:") ||
-			!strings.Contains(text, "tells agents to read .code-rules/generated/RULES.md") || strings.Contains(text, ".trailguide") {
+			!strings.Contains(text, "tells agents to read .code-rules/RULES.md") || strings.Contains(text, ".trailguide") {
 			t.Errorf("the %s name another directory than .code-rules:\n%s", name, text)
 		}
 	}
@@ -207,7 +207,7 @@ func TestCheckoutOfForksAloneBuildsWithoutSyncing(t *testing.T) {
 	got := stepsText(checkout.Commands())
 
 	want := "trailguide project add rule techs/go/return-errors \\\n  --from https://github.com/fabricahq/public-rules.git@1.0.0\n\ntrailguide project build\n\n" +
-		"# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/generated/RULES.md " +
+		"# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/RULES.md " +
 		"if the project keeps its files in .code-rules/"
 	if !strings.HasSuffix(got, want) || strings.Contains(got, "project sync") {
 		t.Errorf("got\n%s\nwant it to end with\n%s\nand never sync", got, want)
@@ -347,5 +347,66 @@ func TestCheckoutInstallsSkillsBeforeRulesAndOnlyFromVettedLibraries(t *testing.
 	assertCheckout(t, "skills-and-rules", checkout)
 	if strings.Contains(checkout.Prompt(), "sneaky") {
 		t.Errorf("the prompt installs an unvetted library's skill:\n%s", checkout.Prompt())
+	}
+}
+
+// A library's required skills install with anything a project takes from it, so the prompt names them, and an unvetted
+// library's review reads them with its rules; a known project that imports the library has them already.
+func TestCheckoutNamesTheSkillsALibraryRequires(t *testing.T) {
+	libraries := []CheckoutLibrary{
+		{Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Skills: []string{"skills/build"},
+			Required: []string{"skills/build", "skills/ship"}},
+		{Owner: "stranger", Name: "rules", Release: 3, Commit: strings.Repeat("3", 40),
+			Rules: []CheckoutRule{checkoutRule(goGroup, "use-go")}, Required: []string{"skills/setup"}},
+	}
+
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectUnknown}, libraries)
+
+	prompt, commands := checkout.Prompt(), stepsText(checkout.Commands())
+	for _, want := range []string{
+		"- The skills the library requires, which install with anything taken from it: skills/ship\n",
+		"- The skills the library requires, which install with anything taken from it: skills/setup\n",
+		"Read each rule I picked, and each skill the library requires, from it there",
+	} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("the prompt lacks %q:\n%s", want, prompt)
+		}
+	}
+	if !strings.Contains(commands, "# Read the rules you picked, and the skills each library requires (skills/setup), in the directory it printed.") {
+		t.Errorf("the review doesn't read the required skill:\n%s", commands)
+	}
+
+	known := NewCheckout(CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{"fabricahq/public-library": "fabrica"}}, libraries[:1])
+	if strings.Contains(known.Prompt(), "requires") {
+		t.Errorf("a known project's source names its required skills again:\n%s", known.Prompt())
+	}
+}
+
+// Ingestion refuses skill and rule IDs that need quoting, but the commands quote them anyway, so no ID can run as
+// shell.
+func TestCheckoutQuotesWhatTheShellWouldRead(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectNew}, []CheckoutLibrary{{
+		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Skills: []string{"skills/x';rm -rf ~;'"},
+	}})
+	if commands := stepsText(checkout.Commands()); !strings.Contains(commands, `--skills 'skills/x'"'"';rm -rf ~;'"'"''`) {
+		t.Errorf("the skill isn't quoted:\n%s", commands)
+	}
+}
+
+// A checkout of one skill names it in the singular throughout.
+func TestCheckoutOfOneSkillSpeaksOfIt(t *testing.T) {
+	checkout := NewCheckout(CheckoutTarget{Mode: ProjectNew}, []CheckoutLibrary{{
+		Owner: "fabricahq", Name: "public-library", Vetted: true, Release: 1, Skills: []string{"skills/build"},
+	}})
+	prompt := checkout.Prompt()
+	for _, want := range []string{"then add this skill.", "# Add your skill\n", "The skill moves to newer versions"} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("the prompt lacks %q:\n%s", want, prompt)
+		}
+	}
+	for _, plural := range []string{"these skills", "your skills", "skills move"} {
+		if strings.Contains(prompt, plural) {
+			t.Errorf("the prompt says %q:\n%s", plural, prompt)
+		}
 	}
 }

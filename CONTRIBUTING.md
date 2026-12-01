@@ -120,10 +120,13 @@ libraries released with a trailguide version that writes a format that version r
 
 To try a library that isn't on GitHub yet, such as one you just released into a local repository, pass `FROM`, a Git
 URL or a directory: `make ingest URL=https://github.com/fabricahq/public-library FROM=/path/to/library`. Rulemart still
-looks the repository up on GitHub by `URL`, which names it, then fetches the release tags from `FROM` instead.
-A library in schema 3 keeps its rules in `rules/` at the repository root and its skills in `skills/`. Ingestion
-reads each skill's `SKILL.md` from `skills/dist/`, its page from the `README.md` beside it in `skills/src/`, its
-versions from the release records, and its fork and curated skills from the library's configuration.
+looks the repository up on GitHub by `URL`, which names it, then fetches the release tags from `FROM` instead. The
+catalog records `FROM` as where the worker fetches the library, so `FROM` works only with a database on this machine,
+and refuses a URL with credentials.
+A library in schema 3 keeps its manifest in `.trailguide/library.yaml`, its rules in `rules/` at the repository root,
+and its skills in `skills/`. Ingestion reads each skill's `SKILL.md` from `skills/dist/`, its page from the
+`README.md` beside it in `skills/src/`, its versions from the release records, and its forks and curated skills from
+`library.yaml`.
 
 `make worker` runs what the deployed worker does every hour, once: for each library `catalog/vetted.yaml`
 lists, and each listing to check, it lists the release tags without fetching them, and ingests the library when they

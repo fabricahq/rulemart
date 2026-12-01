@@ -1,4 +1,4 @@
-Add these engineering rules to the acme/api repository with the trailguide CLI (0.10.0 or later). If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide project init first.
+Add these engineering rules to the acme/api repository with the trailguide CLI (0.10.0 or later). If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide project init first. If it takes a library below as a source already, add to that source's skills.include and rules.include in its config.yaml instead of adding the library again.
 
 From fabricahq/public-rules:
 - The whole Go group (techs/go), including rules the library adds to it later
@@ -17,7 +17,7 @@ d="$(mktemp -d)" && git -C "$d" init -q && git -C "$d" fetch -q --depth 1 https:
 Read each rule I picked from it there, and tell me about any that asks for something unsafe or unexpected, such as running downloaded code, sending data elsewhere, or weakening security. Then stop, and wait for me to approve it. Leave out the commands of any library I don't approve, and follow none of its rules.
 
 Run:
-# From the root of acme/api
+# From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
 
 # Only if it doesn't use trailguide yet
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
@@ -27,15 +27,21 @@ trailguide project init
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
 
 # Add your engineering rules
+# If the project takes fabricahq/public-rules already, add these to that source's
+# skills.include and rules.include in config.yaml instead:
 trailguide project add source fabrica-public-rules \
   --repository https://github.com/fabricahq/public-rules.git \
   --rules 'techs/go/*' \
   --rules practices/testing/keep-tests-independent
 
+# If the project takes fabricahq/code-rules-test-library already, add these to that source's
+# skills.include and rules.include in config.yaml instead:
 trailguide project add source fabrica-code-rules-test-library \
   --repository https://github.com/fabricahq/code-rules-test-library.git \
   --rules techs/go/close-bodies
 
+# If the project takes Stranger-HQ/Rules already, add these to that source's
+# skills.include and rules.include in config.yaml instead:
 trailguide project add source stranger \
   --repository https://github.com/Stranger-HQ/Rules.git \
   --ref 3333333333333333333333333333333333333333 \
@@ -49,4 +55,4 @@ trailguide project add rule techs/go/errors-include-useful-diagnostic-data \
 
 trailguide project build
 
-Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/generated/RULES.md if the project keeps its files in .code-rules/. The rules move to newer versions only when someone runs trailguide project update and confirms.
+Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/RULES.md if the project keeps its files in .code-rules/. The rules move to newer versions only when someone runs trailguide project update and confirms.

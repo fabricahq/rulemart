@@ -7,7 +7,7 @@ From fabricahq/public-rules:
 - The rule techs/go/return-errors, forked from version 1.0.0 as a local rule I can edit
 
 Run:
-# From the root of your project
+# From the root of your project, with trailguide 0.10.0 or later (trailguide --version)
 
 # Set up trailguide
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh

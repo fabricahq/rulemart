@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"maps"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -170,6 +171,11 @@ func (a *assembly) readSkills() ([]Stack, []Skill, error) {
 	return stacks, skills, nil
 }
 
+// ownSkillName matches a skill's name as the Agent Skills standard allows it, and so its folder: lowercase letters and
+// digits, in words joined by single hyphens, at most 64 characters. Its ID, skills/<name>, goes into the commands
+// checkout writes, so nothing else may.
+var ownSkillName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+
 // ownSkillNames returns, sorted, the name of each skill whose SKILL.md is in skills/src/, standalone or in a stack,
 // given paths, the files under skills/src/.
 func ownSkillNames(paths []string) []string {
@@ -219,6 +225,9 @@ func (a *assembly) readStacks(r ReleaseSnapshot, paths []string) ([]Stack, error
 // readOwnSkill reads the skill named name that the library builds: its SKILL.md as skills/dist/ holds it, its
 // README.md in skills/src/, its level, where a fork came from, and its version history.
 func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, levels trailguide.SkillLevels, forks map[string]skillcatalog.Fork) (Skill, error) {
+	if !ownSkillName.MatchString(name) || len(name) > 64 {
+		return Skill{}, fmt.Errorf("%s/: the skill's folder name %q isn't a skill name: lowercase letters, digits, and single hyphens, at most 64 characters", skillcatalog.SourceFolder, name)
+	}
 	source, _ := skillcatalog.SkillSourcePath(paths, name)
 	id := "skills/" + name
 	s := Skill{
@@ -229,8 +238,7 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 	text, err := a.readRepositoryFile(r, skillFile)
 	if errors.Is(err, ErrFileMissing) {
 		// trailguide library check fails a library whose dist is stale, so this is a release it didn't check.
-		skillFile = s.SourcePath + "/SKILL.md"
-		text, err = a.readRepositoryFile(r, skillFile)
+		return Skill{}, fmt.Errorf("%s is missing, though %s has the skill; run trailguide library build and release again", skillFile, s.SourcePath)
 	}
 	if err != nil {
 		return Skill{}, fmt.Errorf("%s: %v", skillFile, err)
@@ -261,7 +269,7 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 		return Skill{}, fmt.Errorf("%s: %v", readme, err)
 	}
 	if fork, ok := forks[name]; ok {
-		s.Fork = &SkillOrigin{Source: fork.Source, Repository: fork.Repository, ID: fork.ID, Ref: fork.BasedOn}
+		s.Fork = &SkillOrigin{Source: fork.Source, Repository: fork.Repository, ID: fork.ID, Ref: fork.BasedOn, Reason: fork.Reason}
 	}
 	s.History = a.skillHistory(id)
 	if len(s.History) > 0 {

@@ -147,7 +147,8 @@ migrate:
 
 # Ingests the library at URL, such as https://github.com/fabricahq/public-rules, into the local rulemart
 # database as rulemart_worker, or into the one DATABASE_URL or DATABASE_URL_PARAMETER names. FROM, a Git URL or local
-# repository, fetches the release tags from there instead, to preview releases that aren't on GitHub yet.
+# repository, fetches the release tags from there instead, to preview releases that aren't on GitHub yet, and works only
+# with a database on this machine, since the catalog records FROM as where the worker fetches the library.
 ingest:
 	@test -n "$(URL)" || { echo "usage: make ingest URL=https://github.com/<owner>/<repository>"; exit 2; }
 	$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest $(if $(FROM),-from '$(FROM)') '$(URL)'

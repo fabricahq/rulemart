@@ -59,7 +59,7 @@ func (s *Store) CartLibraries(ctx context.Context, vetted []domain.LibraryKey, i
 			lib := byID[row.LibraryID]
 			lib.Skills = append(lib.Skills, views.CartSkill{
 				Name: row.Name, ID: row.SkillID, Title: cartTitle(row.Title), Version: row.Version, Curated: row.Curated,
-				UsesSkills: row.UsesSkills,
+				UsesSkills: row.UsesSkills, Required: row.Required,
 			})
 		}
 		return nil

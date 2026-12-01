@@ -41,3 +41,28 @@ func TestGitHubTokenReadsTheVariable(t *testing.T) {
 		t.Fatalf("got value %q, error %v, want github_pat_x", value, err)
 	}
 }
+
+// -from records where the worker fetches the library, so it ingests only into a database on this machine, and never
+// a URL with credentials, which the catalog and the logs would keep.
+func TestFromIsOnlyForALocalPreview(t *testing.T) {
+	local := map[string]string{"DATABASE_URL": "postgres://u:p@127.0.0.1:55432/rulemart"}
+	for name, tc := range map[string]struct {
+		from string
+		env  map[string]string
+		ok   bool
+	}{
+		"no -from":             {"", map[string]string{"DATABASE_URL_PARAMETER": "/rulemart/db"}, true},
+		"a local database":     {"/tmp/library", local, true},
+		"localhost":            {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://localhost/rulemart"}, true},
+		"a remote database":    {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://u:p@db.example.com/rulemart"}, false},
+		"a database parameter": {"/tmp/library", map[string]string{"DATABASE_URL_PARAMETER": "/rulemart/db"}, false},
+		"credentials":          {"https://user:token@github.com/acme/rules.git", local, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := checkFrom(tc.from, func(name string) string { return tc.env[name] })
+			if (err == nil) != tc.ok {
+				t.Errorf("checkFrom = %v, want ok %v", err, tc.ok)
+			}
+		})
+	}
+}

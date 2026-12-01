@@ -9,7 +9,7 @@ From fabricahq/code-rules-test-library:
 - The rule techs/go/close-bodies, forked from version 1.0.0 as a local rule I can edit
 
 Run:
-# From the root of acme/api
+# From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
 
 # If .trailguide/config.yaml has schemaVersion: 1,
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility

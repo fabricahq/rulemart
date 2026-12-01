@@ -1,4 +1,4 @@
-# From the root of your project
+# From the root of your project, with trailguide 0.10.0 or later (trailguide --version)
 
 # Only if it doesn't use trailguide yet
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
@@ -8,6 +8,8 @@ trailguide project init
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
 
 # Add your skills and engineering rules
+# If the project takes fabricahq/public-library already, add these to that source's
+# skills.include and rules.include in config.yaml instead:
 trailguide project add source fabrica \
   --repository https://github.com/fabricahq/public-library.git \
   --skills skills/build \
@@ -15,4 +17,4 @@ trailguide project add source fabrica \
 
 trailguide project sync
 
-# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/generated/RULES.md if the project keeps its files in .code-rules/
+# Then make sure AGENTS.md tells agents to read .trailguide/RULES.md, or .code-rules/RULES.md if the project keeps its files in .code-rules/

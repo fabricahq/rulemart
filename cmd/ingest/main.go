@@ -14,10 +14,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"time"
@@ -68,6 +71,9 @@ func main() {
 // maintainer can see its pages before pushing a release; the catalog then records from as where the library is
 // fetched, so use it only on a local database.
 func run(ctx context.Context, repositoryURL, from string) (app.Result, error) {
+	if err := checkFrom(from, os.Getenv); err != nil {
+		return app.Result{}, err
+	}
 	token, err := gitHubToken(ctx, os.Getenv)
 	if err != nil {
 		return app.Result{}, err
@@ -107,4 +113,30 @@ func gitHubToken(ctx context.Context, getenv func(string) string) (github.Token,
 		return nil, err
 	}
 	return token, nil
+}
+
+// checkFrom fails unless from, where -from fetches the release tags, is empty or fit to preview: the catalog then records
+// it as where the worker fetches the library, so it may only go to a database on this machine, which DATABASE_URL
+// names, and it may hold no credentials, which the catalog and the logs would keep.
+func checkFrom(from string, getenv func(string) string) error {
+	if from == "" {
+		return nil
+	}
+	if u, err := url.Parse(from); err == nil && u.User != nil {
+		return errors.New("-from holds credentials, which the catalog would store; use a credential helper or a local clone")
+	}
+	database, err := url.Parse(getenv("DATABASE_URL"))
+	if getenv("DATABASE_URL_PARAMETER") != "" || err != nil || !loopback(database.Hostname()) {
+		return errors.New("-from records where the worker fetches the library, so it only ingests into a database on this machine: set DATABASE_URL to one at 127.0.0.1 or localhost")
+	}
+	return nil
+}
+
+// loopback reports whether host names this machine.
+func loopback(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

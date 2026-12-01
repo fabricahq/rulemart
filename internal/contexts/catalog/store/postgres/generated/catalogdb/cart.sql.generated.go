@@ -143,7 +143,7 @@ func (q *Queries) ListCartRules(ctx context.Context, arg ListCartRulesParams) ([
 
 const listCartSkills = `-- name: ListCartSkills :many
 SELECT s.library_id, s.name, s.skill_id, left(s.title, $1::integer) AS title, s.version, s.curated,
-       cardinality(s.uses) > 0 AS uses_skills
+       cardinality(s.uses) > 0 AS uses_skills, s.level = 'required' AS required
 FROM skills s
 WHERE s.library_id = ANY ($2::bigint[])
 ORDER BY s.library_id, s.name
@@ -162,10 +162,11 @@ type ListCartSkillsRow struct {
 	Version    string
 	Curated    bool
 	UsesSkills bool
+	Required   bool
 }
 
 // ListCartSkills returns the skills of the libraries library_ids, with at most title_runes characters of each title,
-// since a library may write one of any length, and whether each uses other skills, in order of library, then name.
+// since a library may write one of any length, whether each uses other skills, and whether the library requires it, in order of library, then name.
 func (q *Queries) ListCartSkills(ctx context.Context, arg ListCartSkillsParams) ([]ListCartSkillsRow, error) {
 	rows, err := q.db.Query(ctx, listCartSkills, arg.TitleRunes, arg.LibraryIds)
 	if err != nil {
@@ -183,6 +184,7 @@ func (q *Queries) ListCartSkills(ctx context.Context, arg ListCartSkillsParams) 
 			&i.Version,
 			&i.Curated,
 			&i.UsesSkills,
+			&i.Required,
 		); err != nil {
 			return nil, err
 		}

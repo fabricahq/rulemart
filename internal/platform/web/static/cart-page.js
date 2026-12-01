@@ -436,16 +436,25 @@
       }
     }
 
-    /** Say how rules move to newer versions, but not those of unvetted libraries, which are pinned to the commit
-     * reviewed, and on the Commands tab, how to pin a library to a release, as the checkout's answer suggests. */
+    /** On the Commands tab, say how what the cart adds moves to newer versions, but not what unvetted libraries
+     * add, which is pinned to the commit reviewed, and how to pin a library to a release, as the checkout's answer
+     * suggests. The prompt says when things move itself, so on its tab, only the pinned libraries are named. */
     function showFootnote(prompt) {
       const code = (text) => h('code', '', {}, text);
       const { cart } = store.state();
       const { answer } = checkout;
+      const ready = (answer?.libraries || []).flatMap((lib) => lib.items).filter((item) => item.state === 'ready' && cart.includes(item.key));
+      const skills = ready.some((item) => item.kind === 'skill');
+      const rules = ready.some((item) => item.kind !== 'skill');
+      const noun = skills && rules ? 'Skills and rules' : skills ? 'Skills' : 'Rules';
       const pinned = (answer?.libraries || [])
         .filter((lib) => !lib.vetted && lib.items.some((item) => item.state === 'ready' && cart.includes(item.key)))
         .map((lib) => lib.fullName);
-      const parts = ['Skills and rules move to newer versions only when your project runs ', code('trailguide project update'),
+      if (prompt) {
+        $('[data-cart-footnote]').replaceChildren(pinned.length ? `${noun} from ${listed(pinned)} stay at the commit you review.` : '');
+        return;
+      }
+      const parts = [`${noun} move to newer versions only when your project runs `, code('trailguide project update'),
         pinned.length ? `, except those from ${listed(pinned)}, which stay at the commit you review.` : '.'];
       const pin = answer?.pin;
       if (!prompt && pin) {

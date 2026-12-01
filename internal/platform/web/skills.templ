@@ -707,8 +707,15 @@ func commandsNote(n int) string {
 	return "Run it in your project."
 }
 
-// firstLine returns the first line of text that isn't empty or a shell comment, or its first line when every line is.
+// firstLine returns the line of text that copyLine shows: the command that adds a library, when text has one, since
+// the commands before it only set up a project that doesn't use trailguide yet, or else the first line that isn't
+// empty or a shell comment, or the first line when every line is.
 func firstLine(text string) string {
+	for line := range strings.Lines(text) {
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "trailguide project add source ") {
+			return line
+		}
+	}
 	for line := range strings.Lines(text) {
 		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
 			return line

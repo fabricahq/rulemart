@@ -613,6 +613,8 @@ type CartSkill struct {
 	Curated bool
 	// UsesSkills is true for a skill that uses other skills, which install with it.
 	UsesSkills bool
+	// Required is true for a skill the library requires, which every project that takes anything from it installs.
+	Required bool
 }
 
 // MaxCartTitleRunes bounds a rule's title as a cart shows it. A library may write a title of any length, up to its whole

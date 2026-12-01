@@ -312,6 +312,11 @@ func importsOf(resolved views.ResolvedLibrary, lib *views.CartLibrary) domain.Ch
 	}
 	if lib != nil {
 		imports.Commit = lib.LatestCommit
+		for _, sk := range lib.Skills {
+			if sk.Required {
+				imports.Required = append(imports.Required, sk.ID)
+			}
+		}
 	}
 	for _, it := range resolved.Items {
 		if it.State != views.CartItemReady {

@@ -40,6 +40,14 @@ func skillFile(name, description, metadata string) string {
 // rule, and a stack of one forked skill.
 func schemaThreeRelease(t *testing.T) ReleaseSnapshot {
 	t.Helper()
+	return schemaThreeReleaseWith(t, func(files) {})
+}
+
+// schemaThreeReleaseWith returns schemaThreeRelease with change made to its files.
+func schemaThreeReleaseWith(t *testing.T, change func(files)) ReleaseSnapshot {
+	t.Helper()
+	f := schemaThreeFiles()
+	change(f)
 	return snapshot(t, 1, `schemaVersion: 1
 release: 1
 rules: {techs/go/return-errors: 1.0.0}
@@ -50,7 +58,12 @@ skills:
   changes:
     skills/build: {change: new, summaries: [Add the skill.]}
     skills/verify: {change: new, summaries: [Fork the skill.]}
-`, files{
+`, f)
+}
+
+// schemaThreeFiles returns the files of schemaThreeRelease.
+func schemaThreeFiles() files {
+	return files{
 		".trailguide/library.yaml":        schemaThreeManifest,
 		"LICENSE.md":                      "MIT License\n",
 		"rules/techs/go/_group.yaml":      group("Go"),
@@ -63,7 +76,7 @@ skills:
 		"skills/dist/build/SKILL.md": skillFile("build", "Build one slice of work.",
 			"  trailguide-skill-type: playbook\n  trailguide-skills-used: |\n    upstream:skills/correct\n  trailguide-rules-used: |\n    techs/go/return-errors\n"),
 		"skills/dist/verify/SKILL.md": skillFile("verify", "Verify the app.", "  trailguide-skill-type: review\n"),
-	})
+	}
 }
 
 // A schema 3 library's skills are its own, standalone or in a stack, with their versions, what they use, and the fork
@@ -92,7 +105,8 @@ func TestAssembleReadsASchemaThreeLibrarysSkillsAndStacks(t *testing.T) {
 		t.Errorf("build = %+v", build)
 	}
 	if verify.Stack != "verification" || verify.Type != "review" || verify.Fork == nil ||
-		verify.Fork.Repository != "https://github.com/acme/skills.git" || verify.Fork.ID != "skills/verify" {
+		verify.Fork.Repository != "https://github.com/acme/skills.git" || verify.Fork.ID != "skills/verify" ||
+		verify.Fork.Reason != "Work in any agent harness." {
 		t.Errorf("verify = %+v, want a fork of acme/skills in the verification stack", verify)
 	}
 	if !correct.IsCurated() || correct.ID != "upstream:skills/correct" || correct.Level != LevelRecommended ||
@@ -114,5 +128,27 @@ func TestSkillCartKey(t *testing.T) {
 		if _, err := ParseCartKey(bad); err == nil || !strings.Contains(err.Error(), "not a cart item") {
 			t.Errorf("ParseCartKey(%q) = %v, want ErrNotCartItem", bad, err)
 		}
+	}
+}
+
+// A skill's folder name becomes its ID in the commands checkout writes, so a name the Agent Skills standard refuses
+// fails ingestion, as does a skill whose built SKILL.md is missing, which trailguide library check refuses.
+func TestAssembleRefusesASkillItCantInstall(t *testing.T) {
+	for name, change := range map[string]func(files){
+		"a name with a space": func(f files) {
+			f["skills/src/skills/build it/SKILL.md"] = skillFile("build it", "Build.", "")
+			f["skills/dist/build it/SKILL.md"] = skillFile("build it", "Build.", "")
+		},
+		"a name with a shell quote": func(f files) {
+			f["skills/src/skills/x'y/SKILL.md"] = skillFile("x'y", "Build.", "")
+			f["skills/dist/x'y/SKILL.md"] = skillFile("x'y", "Build.", "")
+		},
+		"no built SKILL.md": func(f files) { delete(f, "skills/dist/verify/SKILL.md") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := Assemble(repo, []ReleaseSnapshot{schemaThreeReleaseWith(t, change)}, limits, markup{}); err == nil {
+				t.Fatal("assembled the library")
+			}
+		})
 	}
 }
