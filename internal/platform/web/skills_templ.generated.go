@@ -772,7 +772,7 @@ func levelNote(level, library string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</span></span> <span class=\"invisible absolute top-full left-0 z-20 w-72 pt-1.5 opacity-0 transition-opacity group-focus-within/level:visible group-focus-within/level:opacity-100 group-hover/level:visible group-hover/level:opacity-100\"><span class=\"block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg\"><span class=\"block\" aria-hidden=\"true\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</span></span> <span class=\"absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/level:block group-hover/level:block\"><span class=\"block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg\"><span class=\"block\" aria-hidden=\"true\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
