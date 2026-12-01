@@ -133,7 +133,7 @@ func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
 
 	home := get(t, newSite(t, c), "/").Body.String()
 
-	assertShows(t, home, "Skills Browse all skills → Step-by-step playbooks", "Stacks Skills that work together", "Verification Prove the work on the real app. Verify rules · 1 skill",
+	assertShows(t, home, "Skills Browse all skills → Stacks Stacks are collections of skills.", "Standalone skills", "Verification Prove the work on the real app. Verify rules · 1 skill",
 		"Standalone skills Build")
 	if !strings.Contains(home, `href="/example/rules/stacks/verification"`) || strings.Contains(home, "acme-correct") {
 		t.Errorf("the home page should lead to the stack and leave out curated skills")

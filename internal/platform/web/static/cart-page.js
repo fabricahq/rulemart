@@ -49,8 +49,8 @@
 
   // A rule's document icon, the prototype's, and the warning triangle unvetted libraries show.
   // Rulemart's icons for a skill, a thick isometric slab, and a rule, a thin one, as the home page draws them.
-  const skillIcon = () => icon('size-[18px]', 'M12 4 20 8 12 12 4 8Z', 'M4 8v7l8 4 8-4V8M12 12v7');
-  const ruleIcon = () => icon('size-[18px]', 'M12 7 20 11 12 15 4 11Z', 'M4 11v2l8 4 8-4v-2M12 15v2');
+  const skillIcon = () => icon('size-[18px]', 'M2 11 14 5 22 9 10 15Z', 'M2 11v4l8 4 12-6V9M10 15v4');
+  const ruleIcon = () => icon('size-[18px]', 'M2 11.5 14 5.5 22 9.5 10 15.5Z', 'M2 11.5V13l8 4 12-6V9.5M10 15.5V17');
   const warningIcon = () => icon('mt-[3px] size-[18px] shrink-0 text-warn-ink', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z', 'M12 9v4M12 17h.01');
 
   /** Return a library owner's avatar, as the avatar part draws a small one: the image, or the owner's initial. */

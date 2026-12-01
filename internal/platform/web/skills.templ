@@ -149,7 +149,7 @@ templ stackCards(stacks []stackView) {
 	if len(stacks) == 0 {
 		<p class="text-[14px] text-muted">This library has no stacks. Its skills are on the Skills tab.</p>
 	}
-	<p class="mb-3 text-[13px] text-faint">Stacks are collections of skills that install together.</p>
+	<p class="mb-3 text-[13px] text-faint">Stacks are collections of skills.</p>
 	<div class="grid gap-3">
 		for _, st := range stacks {
 			<a class="block rounded-card border border-border bg-paper px-5 py-4 text-ink no-underline hover:border-border-strong" href={ templ.SafeURL(st.href) }>
@@ -328,8 +328,8 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 			<div class="flex flex-wrap items-start justify-between gap-6">
 				<div class="min-w-0 max-w-[48rem]">
 					<h1 class="title-xl flex items-center gap-3">
-						<span class="grid size-11 shrink-0 place-items-center rounded-[12px] border border-border bg-surface text-ink">
-							@skillIcon("size-6")
+						<span class="shrink-0 text-ink">
+							@skillIcon("size-9")
 						</span>
 						{ v.title }
 					</h1>
@@ -537,7 +537,7 @@ templ skillVersions(v skillView) {
 // skillInstallPanel is the box that installs a skill: the command to copy, and the cart control.
 templ skillInstallPanel(v skillView) {
 	@sidePanel("Install", "install", nil) {
-		<div class="grid gap-3 px-[18px] py-4">
+		<div class="grid grid-cols-[minmax(0,1fr)] gap-3 px-[18px] py-4">
 			@installOptions("skill", v.library, []string{v.cartKey}, "Add to cart", v.prompt, v.install, 1)
 			if len(v.uses) > 0 {
 				<p class="text-[12.5px] text-muted">Installs { plural(len(v.uses), "skill", "skills") } it uses too.</p>
@@ -573,7 +573,7 @@ templ forkPanel(v skillView) {
 // or installing them now with a prompt for the visitor's agent or the commands, each shown as one line whose Copy copies
 // all of it. cart.js switches between the prompt and the commands.
 templ installOptions(id string, lib libraryView, keys []string, label, prompt, commands string, n int) {
-	<div class="grid gap-3" data-install>
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-3" data-install>
 		@skillsCartControl(lib, keys, label)
 		<div class="flex items-center gap-2.5 text-[12px] text-faint" data-needs-script>
 			<span class="h-px flex-1 bg-border"></span>

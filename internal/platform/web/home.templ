@@ -36,11 +36,10 @@ templ homePage(c chrome, v homeView) {
 		if len(v.stacks) > 0 || len(v.skills) > 0 {
 			<section class="border-t border-border-subtle py-11">
 				<div class="wrap">
-					@sectionHeading(skillIcon("size-5"), "Skills", skillsHref, "Browse all skills →")
-					<p class="mt-1 mb-6 max-w-[44rem] text-[14px] text-muted">Step-by-step playbooks your agent follows for one kind of task, versioned and installed with one command.</p>
+					@sectionHeading(skillIcon("size-7"), "Skills", skillsHref, "Browse all skills →", "mb-6")
 					if len(v.stacks) > 0 {
 						<h3 class="mb-1 text-[1.1rem] font-medium tracking-[-.03em]">Stacks</h3>
-						<p class="mb-3 max-w-[44rem] text-[13px] text-muted">Skills that work together, installed together. Each stack covers one kind of work from start to finish.</p>
+						<p class="mb-3 max-w-[44rem] text-[13px] text-muted">Stacks are collections of skills.</p>
 						<div class="grid grid-cols-3 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
 							for _, st := range v.stacks {
 								<a class="flex min-w-0 flex-col gap-1.5 rounded-card border border-border bg-paper px-5 py-[18px] text-ink no-underline transition-colors duration-[160ms] hover:border-border-strong hover:bg-surface" href={ templ.SafeURL(st.href) }>
@@ -86,7 +85,7 @@ templ homePage(c chrome, v homeView) {
 		if !v.empty() {
 			<section class="border-t border-border-subtle py-11">
 				<div class="wrap">
-					@sectionHeading(ruleIcon("size-5"), "Rules", "", "")
+					@sectionHeading(ruleIcon("size-7"), "Rules", "", "", "")
 					<p class="mt-1 mb-6 max-w-[44rem] text-[14px] text-muted">One engineering practice each, versioned on its own, so you adopt exactly what fits. Find them by technology or practice.</p>
 					@subBandHeading("Technologies", techsKind.href(), "Browse all →", "")
 					@groupTiles(v.techs)
@@ -97,7 +96,7 @@ templ homePage(c chrome, v homeView) {
 		}
 		<section class="border-t border-border-subtle py-11">
 			<div class="wrap">
-				@sectionHeading(libraryIcon("size-5"), "Libraries", librariesHref, "All libraries →")
+				@sectionHeading(libraryIcon("size-7"), "Libraries", librariesHref, "All libraries →", "mb-[18px]")
 				if len(v.libraries) == 0 {
 					<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">No libraries yet.</div>
 				} else {
@@ -138,10 +137,10 @@ templ bandHeading(name, href, linkText, class string) {
 
 // sectionHeading heads one of the home page's sections, Skills, Rules, or Libraries: its icon, its name, and a link to
 // all of what it shows, when href isn't empty.
-templ sectionHeading(icon templ.Component, name, href, linkText string) {
-	<div class="flex items-center justify-between gap-4 max-narrow:flex-wrap">
+templ sectionHeading(icon templ.Component, name, href, linkText, class string) {
+	<div class={ "flex items-center justify-between gap-4 max-narrow:flex-wrap", class }>
 		<h2 class="flex items-center gap-2.5 text-[1.6rem] font-medium tracking-[-.045em] max-narrow:text-[1.35rem]">
-			<span class="grid size-9 place-items-center rounded-[10px] border border-border bg-surface text-ink">
+			<span class="flex-none text-ink">
 				@icon
 			</span>
 			{ name }
