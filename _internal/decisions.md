@@ -681,9 +681,9 @@ matters.
   each rule version where its release kept it, the license, groups, and shared files where the latest release keeps
   them, and resolves a rule's links from where its release kept it, and pages link a file on GitHub where its
   release keeps it. The license's file is stored as its path in the repository, as the manifest declares it.
-- **The web function connects as `rulemart_web`, a login that can only read what the pages show, through its
-  membership in `rulemart_catalog_reader`, and sign visitors in and out, through its membership in
-  `rulemart_accounts_writer`, which writes only accounts, sessions, what Skillmart read of visitors' GitHub accounts,
+- **The web function connects as `skillmart_web`, a login that can only read what the pages show, through its
+  membership in `skillmart_catalog_reader`, and sign visitors in and out, through its membership in
+  `skillmart_accounts_writer`, which writes only accounts, sessions, what Skillmart read of visitors' GitHub accounts,
   the GitHub App's installations, listings, and stars.** Carts live in browsers, so
   checkout writes nothing. Infrastructure owns the roles: it creates each group role with SQL, as a NOLOGIN role,
   creates the login, and makes the login a member, because a role made through Neon's API or console joins
@@ -691,8 +691,8 @@ matters.
   they grant each group role what each table needs, never grant to a login, and never create roles, so a release can't
   migrate before infrastructure has, and a login can be replaced or rotated without a migration. Migrations connect as
   the database's owner.
-- **Ingestion connects as `rulemart_worker`, a login that can only write the catalog, through its membership in
-  `rulemart_catalog_writer`.** The split is the web function's: infrastructure creates the NOLOGIN group role, the
+- **Ingestion connects as `skillmart_worker`, a login that can only write the catalog, through its membership in
+  `skillmart_catalog_writer`.** The split is the web function's: infrastructure creates the NOLOGIN group role, the
   login, and the membership with SQL, and migrations grant the group exactly what ingestion writes, which never
   includes deleting a library or changing the schema. Of a listing, it may change only what a check finds: the
   repository's ID, when it last checked, and why that failed. The worker function and the operator's `cmd/ingest` both use
@@ -744,7 +744,7 @@ matters.
   catalog from one snapshot; so does checkout, which resolves the keys a browser's cart sends against one snapshot
   of the catalog. A context added later gets the same layout.
 - **The catalog's `GetLibrary` reads `accounts (id, github_login)` for a listed library's "Added by"**, a read across
-  bounded contexts that 00015 grants `rulemart_catalog_reader`, column by column, so the page reads it in one query.
+  bounded contexts that 00015 grants `skillmart_catalog_reader`, column by column, so the page reads it in one query.
 - **Build in thin vertical slices**, each deployed and checked end to end.
 - **Page URLs, such as `/{owner}/{repo}`, assume one code host, GitHub.** The routing decision for a second host is
   host-qualified URLs, such as `/gitlab/{group}/{repo}`, with GitHub keeping the short form. Libraries are stored by
@@ -753,11 +753,9 @@ matters.
 
 ## Infrastructure and delivery
 
-- **Skillmart was named Rulemart until December 2026.** Decided (Josh, 2026-12-01): it's Skillmart everywhere.
-  `rulemart.fabricahq.com` stays on the same CloudFront distribution and
-  redirects permanently to `skillmart.fabricahq.com`, keeping the path, so old links keep working. Applied database
-  migrations and earlier release notes keep the old name, and some AWS and Neon resource names keep it until each is
-  renamed.
+- **Skillmart was named Rulemart until December 2026.** Decided (Josh, 2026-12-01): it's Skillmart everywhere, in
+  every resource name too. `rulemart.fabricahq.com` redirects permanently to `skillmart.fabricahq.com`, keeping the
+  path, so old links keep working. Earlier release notes keep the old name.
 - **One environment until launch**, at `skillmart.fabricahq.com`, with Neon branches for trying migrations on real
   data. `rulemart.ai` and `www.rulemart.ai` redirect there temporarily, with a 302, keeping the path, through a
   Cloudflare Single Redirect that infra-live manages in code with its DNS records, so the redirect is reviewed and
@@ -823,7 +821,7 @@ matters.
   verified build attestation.
 - **Local development and tests use Postgres 18 in Docker.**
 - **How production is operated, and the launch record, live in fabricahq/infra-live**, in
-  `aws/rulemart/us-west-2/rulemart-prod/OPERATIONS.md`, beside the stack they describe: its secrets and their
+  `aws/skillmart/us-west-2/skillmart-prod/OPERATIONS.md`, beside the stack they describe: its secrets and their
   rotation, the GitHub apps' settings, deploying and rolling back a release, and the checks after a deploy. They
   describe private infrastructure, so this public repository keeps only what the code needs from it.
 

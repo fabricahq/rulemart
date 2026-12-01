@@ -39,17 +39,17 @@ func Server(t *testing.T) string {
 
 // CatalogReaderRole is the group role migrations grant catalog reads to. It can't log in; WebRole is its member.
 // Infrastructure creates it in production; tests and local development create it too.
-const CatalogReaderRole = "rulemart_catalog_reader"
+const CatalogReaderRole = "skillmart_catalog_reader"
 
 // AccountsWriterRole is the group role migrations grant what signing in and out, and listing, write: accounts,
 // sessions, and listings. It can't log in; WebRole is its member. Infrastructure creates it in production; tests and
 // local development create it too.
-const AccountsWriterRole = "rulemart_accounts_writer"
+const AccountsWriterRole = "skillmart_accounts_writer"
 
 // WebRole is the login role the web function connects as. It has no grants of its own: it reads the catalog through
 // its membership in CatalogReaderRole, and signs visitors in and out through its membership in AccountsWriterRole.
 // Infrastructure creates it in production; tests and local development create it with webRolePassword, a test value.
-const WebRole = "rulemart_web"
+const WebRole = "skillmart_web"
 
 // webRolePassword is the role's local password, the Makefile's LOCAL_WEB_ROLE_PASSWORD, so tests and make db agree
 // on the role they create.
@@ -57,12 +57,12 @@ const webRolePassword = "skillmart-web-local"
 
 // CatalogWriterRole is the group role migrations grant what ingestion writes. It can't log in; WorkerRole is its
 // member. Infrastructure creates it in production; tests and local development create it too.
-const CatalogWriterRole = "rulemart_catalog_writer"
+const CatalogWriterRole = "skillmart_catalog_writer"
 
 // WorkerRole is the login role the worker function and the ingest command connect as. It has no grants of its own,
 // and writes the catalog through its membership in CatalogWriterRole. Infrastructure creates it in production; tests
 // and local development create it with workerRolePassword, a test value.
-const WorkerRole = "rulemart_worker"
+const WorkerRole = "skillmart_worker"
 
 // workerRolePassword is the role's local password, the Makefile's LOCAL_WORKER_ROLE_PASSWORD.
 const workerRolePassword = "skillmart-worker-local"

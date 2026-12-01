@@ -1,6 +1,6 @@
 -- +goose Up
 -- A library's pages show more of it: each current rule's assets, the supporting files Code Rules copies with it, its
--- tags, and when the library came to Rulemart and who listed it.
+-- tags, and when the library came to Skillmart and who listed it.
 --
 -- Assets are a current rule's own files, in its asset directory, assets/<rule name>/ beside its file, as the release
 -- that published its current version holds them, and the library-root assets/ files its text or Markdown files link
@@ -17,8 +17,8 @@
 ALTER TABLE rule_versions ADD COLUMN tags text[];
 ALTER TABLE rule_versions ADD CONSTRAINT rule_versions_tags_check CHECK (tags IS NULL OR markdown IS NOT NULL);
 
--- When the library came to Rulemart: when it was first ingested. A library already stored gets this migration's time,
--- shortly after Rulemart launched. now() is the transaction's start, the same for every row, so adding the column
+-- When the library came to Skillmart: when it was first ingested. A library already stored gets this migration's time,
+-- shortly after Skillmart launched. now() is the transaction's start, the same for every row, so adding the column
 -- rewrites no row.
 ALTER TABLE libraries ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
 
@@ -32,7 +32,7 @@ CREATE TABLE assets (
     -- rule's own file, and the latest, for a shared one.
     release_id bigint NOT NULL,
     size       bigint NOT NULL CHECK (size >= 0),
-    -- What ingestion found the file to be, which Rulemart serves an image it keeps as.
+    -- What ingestion found the file to be, which Skillmart serves an image it keeps as.
     media_type text NOT NULL CHECK (media_type <> ''),
     -- The file's bytes, when it's an image or text within the caps; NULL otherwise.
     content    bytea,
@@ -59,14 +59,14 @@ CREATE TABLE rule_assets (
 CREATE INDEX rule_assets_asset_id_idx ON rule_assets (asset_id);
 
 -- Pages read assets as they read rule content, and ingestion replaces them as it does a library's other rows.
-GRANT SELECT ON assets, rule_assets TO rulemart_catalog_reader;
-GRANT SELECT, INSERT, UPDATE, DELETE ON assets, rule_assets TO rulemart_catalog_writer;
+GRANT SELECT ON assets, rule_assets TO skillmart_catalog_reader;
+GRANT SELECT, INSERT, UPDATE, DELETE ON assets, rule_assets TO skillmart_catalog_writer;
 
 -- A library's About panel names who listed it, by the login the listing's account signed in with last.
-GRANT SELECT (id, github_login) ON accounts TO rulemart_catalog_reader;
+GRANT SELECT (id, github_login) ON accounts TO skillmart_catalog_reader;
 
--- rulemart_catalog_reader reads tags and created_at through its SELECT on rule_versions and libraries, which 00003
--- grants, and rulemart_catalog_writer writes tags through its INSERT and UPDATE on rule_versions, which 00005 grants.
+-- skillmart_catalog_reader reads tags and created_at through its SELECT on rule_versions and libraries, which 00003
+-- grants, and skillmart_catalog_writer writes tags through its INSERT and UPDATE on rule_versions, which 00005 grants.
 -- Ingestion never writes created_at.
 
 -- +goose Down

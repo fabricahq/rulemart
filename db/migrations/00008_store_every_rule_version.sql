@@ -23,8 +23,8 @@ ALTER TABLE rule_versions ADD COLUMN retired_html text;
 ALTER TABLE rule_versions ADD CONSTRAINT rule_versions_retired_html_check
     CHECK (retired_html IS NULL OR (html IS NULL AND markdown IS NOT NULL));
 
--- rulemart_catalog_reader reads the content and retired_html through its SELECT on rule_versions, which 00003 grants,
--- and rulemart_catalog_writer writes them through its INSERT and UPDATE, which 00005 grants.
+-- skillmart_catalog_reader reads the content and retired_html through its SELECT on rule_versions, which 00003 grants,
+-- and skillmart_catalog_writer writes them through its INSERT and UPDATE, which 00005 grants.
 
 -- +goose Down
 -- Up-only migration; no rollback defined.

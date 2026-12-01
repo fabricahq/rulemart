@@ -12,8 +12,8 @@
 -- Adding nullable columns without a default changes no row, so this takes a brief exclusive lock and no rewrite.
 ALTER TABLE rule_versions ADD COLUMN when_to_read_html text, ADD COLUMN rendered_when_to_read text;
 
--- rulemart_catalog_reader reads the new columns through its SELECT on rule_versions, which 00003 grants, and
--- rulemart_catalog_writer writes them through its INSERT and UPDATE, which 00005 grants.
+-- skillmart_catalog_reader reads the new columns through its SELECT on rule_versions, which 00003 grants, and
+-- skillmart_catalog_writer writes them through its INSERT and UPDATE, which 00005 grants.
 
 -- +goose Down
 -- Up-only migration; no rollback defined.

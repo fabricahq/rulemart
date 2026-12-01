@@ -28,7 +28,7 @@ CREATE TABLE stacks (
 CREATE TABLE skills (
     id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     library_id    bigint NOT NULL REFERENCES libraries ON DELETE CASCADE,
-    -- What projects install it as, and its address on Rulemart.
+    -- What projects install it as, and its address on Skillmart.
     name          text NOT NULL CHECK (name <> ''),
     -- Its ID in the library: skills/<name>, or source:id for a curated skill.
     skill_id      text NOT NULL CHECK (skill_id <> ''),
@@ -63,8 +63,8 @@ CREATE TABLE skills (
 );
 
 -- Pages read skills as they read rules, and ingestion replaces them as it does a library's other rows.
-GRANT SELECT ON stacks, skills TO rulemart_catalog_reader;
-GRANT SELECT, INSERT, UPDATE, DELETE ON stacks, skills TO rulemart_catalog_writer;
+GRANT SELECT ON stacks, skills TO skillmart_catalog_reader;
+GRANT SELECT, INSERT, UPDATE, DELETE ON stacks, skills TO skillmart_catalog_writer;
 
 -- +goose Down
 -- Up-only migration; no rollback defined.

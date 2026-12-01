@@ -25,8 +25,8 @@ const (
 	pgContainer      = "skillmart-postgres"
 	pgAddr           = "127.0.0.1:55432"
 	ownerLogin       = "postgres:postgres"
-	webLogin         = "rulemart_web:skillmart-web-local"
-	workerLogin      = "rulemart_worker:skillmart-worker-local"
+	webLogin         = "skillmart_web:skillmart-web-local"
+	workerLogin      = "skillmart_worker:skillmart-worker-local"
 	defaultLibrary   = "https://github.com/fabricahq/public-library"
 	defaultChrome    = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 	ownersPort       = 8080

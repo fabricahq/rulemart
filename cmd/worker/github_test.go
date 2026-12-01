@@ -89,12 +89,12 @@ func TestTheWorkerRefusesHalfOfTheAppsVariables(t *testing.T) {
 	}{
 		"the ID alone":              {map[string]string{"GITHUB_APP_ID": "123"}, "together"},
 		"the key alone":             {map[string]string{"GITHUB_APP_PRIVATE_KEY": key}, "together"},
-		"the key's parameter alone": {map[string]string{"GITHUB_APP_PRIVATE_KEY_PARAMETER": "/rulemart/prod/github-app-key"}, "together"},
+		"the key's parameter alone": {map[string]string{"GITHUB_APP_PRIVATE_KEY_PARAMETER": "/skillmart/prod/github-app-key"}, "together"},
 		"the account alone":         {map[string]string{"GITHUB_APP_INSTALLATION_ACCOUNT": "fabricahq", "GITHUB_TOKEN": "github_pat_x"}, "together"},
 		"an ID that isn't a number": {map[string]string{"GITHUB_APP_ID": "skillmart", "GITHUB_APP_PRIVATE_KEY": key}, "GITHUB_APP_ID"},
 		"an ID of zero":             {map[string]string{"GITHUB_APP_ID": "0", "GITHUB_APP_PRIVATE_KEY": key}, "GITHUB_APP_ID"},
 		"an account with a slash":   {map[string]string{"GITHUB_APP_ID": "123", "GITHUB_APP_PRIVATE_KEY": key, "GITHUB_APP_INSTALLATION_ACCOUNT": "fabricahq/skillmart"}, "GITHUB_APP_INSTALLATION_ACCOUNT"},
-		"the key and its parameter": {map[string]string{"GITHUB_APP_ID": "123", "GITHUB_APP_PRIVATE_KEY": key, "GITHUB_APP_PRIVATE_KEY_PARAMETER": "/rulemart/prod/github-app-key"}, "not both"},
+		"the key and its parameter": {map[string]string{"GITHUB_APP_ID": "123", "GITHUB_APP_PRIVATE_KEY": key, "GITHUB_APP_PRIVATE_KEY_PARAMETER": "/skillmart/prod/github-app-key"}, "not both"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := newGitHubAuth(context.Background(), env(tc.env), "http://127.0.0.1:1", http.DefaultClient)

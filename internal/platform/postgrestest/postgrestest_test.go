@@ -17,11 +17,11 @@ func TestWithUserReplacesTheCredentialsPgxUses(t *testing.T) {
 		"credentials in both":         "postgres://owner:secret@127.0.0.1:55432/db?user=owner&password=secret&sslmode=disable",
 	} {
 		t.Run(name, func(t *testing.T) {
-			config, err := pgx.ParseConfig(WithUser(t, connString, "rulemart_web", "web-password"))
+			config, err := pgx.ParseConfig(WithUser(t, connString, "skillmart_web", "web-password"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if config.User != "rulemart_web" || config.Password != "web-password" {
+			if config.User != "skillmart_web" || config.Password != "web-password" {
 				t.Fatalf("connects as %q with password %q", config.User, config.Password)
 			}
 			if config.Database != "db" || config.TLSConfig != nil {
@@ -32,7 +32,7 @@ func TestWithUserReplacesTheCredentialsPgxUses(t *testing.T) {
 }
 
 // The roles are shared fixtures tests don't change, so a leftover role shaped differently from production's must
-// stop the tests rather than make them pass with access rulemart_web won't have.
+// stop the tests rather than make them pass with access skillmart_web won't have.
 func TestCheckRoleAcceptsOnlyRolesShapedLikeProductions(t *testing.T) {
 	server := Server(t)
 	group := "skillmart_check_" + RandomHex(t, 6)

@@ -2,8 +2,8 @@
 -- Anyone signed in can star a vetted library: a star is one account's mark on one library, which its account page
 -- lists, and which pages count. Pages count stars as they read, rather than keeping a count that could drift.
 --
--- The web function stars and unstars through rulemart_accounts_writer, since a star is an account's, and pages count
--- stars through rulemart_catalog_reader. The worker gets nothing: ingestion never reads who starred what. Every role
+-- The web function stars and unstars through skillmart_accounts_writer, since a star is an account's, and pages count
+-- stars through skillmart_catalog_reader. The worker gets nothing: ingestion never reads who starred what. Every role
 -- exists already, and the release still running doesn't read this table, so adding it changes nothing for it.
 
 CREATE TABLE stars (
@@ -20,9 +20,9 @@ CREATE TABLE stars (
 CREATE INDEX stars_library_id_idx ON stars (library_id);
 
 -- Starring and unstarring, and the account's own list. A star is never changed, only added or removed.
-GRANT SELECT, INSERT, DELETE ON stars TO rulemart_accounts_writer;
+GRANT SELECT, INSERT, DELETE ON stars TO skillmart_accounts_writer;
 -- Pages count the stars of the libraries they show.
-GRANT SELECT ON stars TO rulemart_catalog_reader;
+GRANT SELECT ON stars TO skillmart_catalog_reader;
 
 -- +goose Down
 -- Up-only migration; no rollback defined.

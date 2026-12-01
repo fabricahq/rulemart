@@ -15,10 +15,10 @@ Tests create their own databases on that server and drop them afterward. `make d
 ## Run the site locally
 
 `make db` also creates a `skillmart` database for local development, and the roles infrastructure creates in
-production: three group roles that can't log in, `rulemart_catalog_reader`, `rulemart_accounts_writer`, and
-`rulemart_catalog_writer`, and the functions' login roles that are their members: `rulemart_web` of the first two,
-and `rulemart_worker` of the third. Migrate the database as its
-owner, ingest a library as `rulemart_worker`, then serve the pages at <http://127.0.0.1:8080>:
+production: three group roles that can't log in, `skillmart_catalog_reader`, `skillmart_accounts_writer`, and
+`skillmart_catalog_writer`, and the functions' login roles that are their members: `skillmart_web` of the first two,
+and `skillmart_worker` of the third. Migrate the database as its
+owner, ingest a library as `skillmart_worker`, then serve the pages at <http://127.0.0.1:8080>:
 
 ```sh
 make migrate
@@ -36,7 +36,7 @@ older versions, so once it's listed or vetted locally, as below, they have updat
 and a private project. Nothing runs the worker locally, so a library added at `/me/add` stays in progress on
 `/me/add/run` until you run `make worker`, in another terminal, which checks it once, against the same database when
 `make web-dev` uses the local `skillmart` one; for another, give `make worker` that database too, such as
-`LOCAL_WORKER_DATABASE_URL='postgres://rulemart_worker:skillmart-worker-local@127.0.0.1:55432/skillmart_dev?sslmode=disable' make worker`.
+`LOCAL_WORKER_DATABASE_URL='postgres://skillmart_worker:skillmart-worker-local@127.0.0.1:55432/skillmart_dev?sslmode=disable' make worker`.
 After three minutes the page says
 the check is taking longer than usual, as it does when a deployed check's job is late. Each session seals its GitHub token with a key the build makes at start, so
 after a restart the dashboard asks you to sign in again before it reads the fake again.
@@ -51,9 +51,9 @@ repositories too, through a GitHub App of your own whose setup URL is `http://12
 such as a tunnel, so locally an uninstalled app is forgotten at the next read instead.
 
 Deployed, each secret comes from an SSM SecureString that the variable of the same name with `_PARAMETER` names, as
-[cmd/web](cmd/web/main.go) documents: `GITHUB_CLIENT_SECRET_PARAMETER` names `/rulemart/prod/github-client-secret`,
-`TOKEN_KEY_PARAMETER` `/rulemart/prod/token-key`, 32 random bytes in base64, `GITHUB_APP_PRIVATE_KEY_PARAMETER`
-`/rulemart/prod/github-app-key`, and `GITHUB_APP_WEBHOOK_SECRET_PARAMETER` `/rulemart/prod/github-app-webhook-secret`.
+[cmd/web](cmd/web/main.go) documents: `GITHUB_CLIENT_SECRET_PARAMETER` names `/skillmart/prod/github-client-secret`,
+`TOKEN_KEY_PARAMETER` `/skillmart/prod/token-key`, 32 random bytes in base64, `GITHUB_APP_PRIVATE_KEY_PARAMETER`
+`/skillmart/prod/github-app-key`, and `GITHUB_APP_WEBHOOK_SECRET_PARAMETER` `/skillmart/prod/github-app-webhook-secret`.
 `GITHUB_CLIENT_ID`, `GITHUB_APP_ID`, `GITHUB_APP_CLIENT_ID`, and `GITHUB_APP_SLUG` aren't secret. Skillmart's cookies are `Secure`, which Chrome accepts from
 `http://127.0.0.1`, as it would from no other plain-HTTP host but `localhost`.
 
@@ -75,13 +75,13 @@ creating it with `docker exec skillmart-postgres createdb -U postgres skillmart_
 `LOCAL_WORKER_DATABASE_URL` and `LOCAL_WEB_DATABASE_URL` the same way.
 
 The [Makefile](Makefile) names the local database's connections. `make migrate` connects as the database's owner,
-with `LOCAL_DATABASE_URL`, and `make ingest` and `make worker` as `rulemart_worker`, with
+with `LOCAL_DATABASE_URL`, and `make ingest` and `make worker` as `skillmart_worker`, with
 `LOCAL_WORKER_DATABASE_URL`, unless you set `DATABASE_URL` or `DATABASE_URL_PARAMETER`; then they never fall back to
 the local database. `make ingest` and `make worker` read either one. `make migrate` needs a direct connection: it
 refuses a pooled `DATABASE_URL`, and from `DATABASE_URL_PARAMETER` it reads Neon's pooled connection string, as the
-functions do, and derives the direct one. `make web` connects with `LOCAL_WEB_DATABASE_URL` as `rulemart_web`. Each
-login may only do what its group roles' grants allow, as the deployed functions do: `rulemart_web` reads the
-catalog and writes accounts, sessions, GitHub snapshots and installations, listings, and stars, and `rulemart_worker` writes the catalog and records listings' checks. Each starts from `LOCAL_DB_HOST` and `LOCAL_DB_PORT`, as does
+functions do, and derives the direct one. `make web` connects with `LOCAL_WEB_DATABASE_URL` as `skillmart_web`. Each
+login may only do what its group roles' grants allow, as the deployed functions do: `skillmart_web` reads the
+catalog and writes accounts, sessions, GitHub snapshots and installations, listings, and stars, and `skillmart_worker` writes the catalog and records listings' checks. Each starts from `LOCAL_DB_HOST` and `LOCAL_DB_PORT`, as does
 `SKILLMART_TEST_DATABASE_URL`, the server where tests create their databases.
 
 `make web-dev` names <http://127.0.0.1:8080>, the loopback address it serves at, as the pages' canonical origin, so
@@ -114,7 +114,7 @@ and of all of them, the number of objects, the size of each file it reads, the c
 library is stored, and the rules' assets it lists and the bytes it keeps of them. It ingests any public library, vetted or not, so use it to backfill one.
 Set `GITHUB_TOKEN` if GitHub's rate limit for anonymous requests gets in the way. Against Neon, set
 `DATABASE_URL_PARAMETER` to the SSM parameter holding the worker's connection string,
-`/rulemart/prod/worker-database-url`, instead of `DATABASE_URL`, as the worker does. Ingestion parses libraries with
+`/skillmart/prod/worker-database-url`, instead of `DATABASE_URL`, as the worker does. Ingestion parses libraries with
 trailguide's `github.com/fabricahq/trailguide/trailguide` package at the version `go.mod` pins, so it reads only
 libraries released with a trailguide version that writes a format that version reads.
 
@@ -269,12 +269,12 @@ go tool goose -dir db/migrations -s create add_libraries sql
 - Migrations change the schema, not data for testing.
 - Give each catalog table an `id` primary key and keep its natural key, such as a library and a rule's path, as
   a unique constraint. Ingestion upserts on the natural keys, so a row keeps its id for as long as it exists.
-- Grant `rulemart_catalog_reader` what the web function needs from each new table, usually `SELECT` on what the
-  pages read, and nothing on tables the pages don't read. Grant `rulemart_catalog_writer` what ingestion writes,
-  and `rulemart_accounts_writer` what signing in and out, reading visitors' GitHub accounts, listing, and starring
-  write, and nothing more. Never grant to `rulemart_web`, `rulemart_worker`, or another login role: infrastructure owns
+- Grant `skillmart_catalog_reader` what the web function needs from each new table, usually `SELECT` on what the
+  pages read, and nothing on tables the pages don't read. Grant `skillmart_catalog_writer` what ingestion writes,
+  and `skillmart_accounts_writer` what signing in and out, reading visitors' GitHub accounts, listing, and starring
+  write, and nothing more. Never grant to `skillmart_web`, `skillmart_worker`, or another login role: infrastructure owns
   the logins and their memberships, and migrations own the grants, so a login can be replaced or rotated without a
-  migration. The site's tests read as `rulemart_web` and ingest as `rulemart_worker`, through their memberships, so
+  migration. The site's tests read as `skillmart_web` and ingest as `skillmart_worker`, through their memberships, so
   a missing grant fails them.
 - A migration must work with the release that's still running, because the schema changes before the functions
   do. Make a breaking change in two releases: add the new shape first, and remove the old one after nothing uses

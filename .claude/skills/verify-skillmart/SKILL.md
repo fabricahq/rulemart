@@ -31,7 +31,7 @@ file for the journey you are proving.
 ## Launch
 
 Prerequisites: Docker with the `skillmart-postgres` container that `make db` starts (Postgres on `127.0.0.1:55432`, with
-the `rulemart_web` and `rulemart_worker` logins), Go, and Google Chrome (set `CHROME` if it isn't at the macOS default
+the `skillmart_web` and `skillmart_worker` logins), Go, and Google Chrome (set `CHROME` if it isn't at the macOS default
 path).
 
 ```sh
@@ -40,7 +40,7 @@ control-skillmart up                                   # fresh database, ingeste
 ```
 
 `up` creates `skillmart_verify_<run-id>`, migrates it with `cmd/migrate-database`, ingests the library with
-`cmd/ingest` as `rulemart_worker`, builds `cmd/web` with `-tags skillmartdev`, starts it at `http://127.0.0.1:8190`
+`cmd/ingest` as `skillmart_worker`, builds `cmd/web` with `-tags skillmartdev`, starts it at `http://127.0.0.1:8190`
 (`--port` to change; it refuses `8080`, the developer's `make web` port, and any port already in use), and starts Chrome.
 It returns only when the instance is usable: the server logged `serving Skillmart` and `/skills` lists at least one
 skill. A server that answers but reads a catalog with no skills isn't usable for these journeys, and `up` says so.

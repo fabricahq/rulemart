@@ -5,7 +5,7 @@
 --
 -- cart_items, which 00012 created, is dropped: no release with 00012 was published, so production never had it, and
 -- only a local or branch database can hold one of its rows. Such a database stops here instead of losing them, so
--- someone looks at it first, as 00013 does for stars. The grants to rulemart_accounts_writer go with the table.
+-- someone looks at it first, as 00013 does for stars. The grants to skillmart_accounts_writer go with the table.
 
 -- +goose StatementBegin
 DO $$
