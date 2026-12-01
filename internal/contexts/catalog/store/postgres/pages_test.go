@@ -281,7 +281,7 @@ func TestLibraryPageListsCurrentRulesAndTheirGroups(t *testing.T) {
 		Vetted: true, Owner: "example", Name: "rules", Description: "Example rules.", OwnerAvatarURL: exampleRules.Repository.OwnerAvatarURL,
 		LicenseExpression: "MIT", LicenseFile: "LICENSE", LatestRelease: 3, LatestTaggedAt: day(3), Groups: 2, Rules: 2,
 		// Every release keeps its files at the repository's root, as the first does.
-		Layouts: domain.ReleaseLayouts{1: domain.RootLayout},
+		Layouts: domain.ReleaseLayouts{1: domain.RootLayout}, RequiredSkills: []string{},
 	}
 	if !page.Library.LatestTaggedAt.Equal(day(3)) {
 		t.Errorf("latest release tagged at %s, want %s", page.Library.LatestTaggedAt, day(3))

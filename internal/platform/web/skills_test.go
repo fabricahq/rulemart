@@ -213,3 +213,22 @@ func TestSearchTagsUnvettedSkillsAndStacks(t *testing.T) {
 		t.Errorf("search tags %d results Unvetted, want the unvetted skill and stack", n)
 	}
 }
+
+// Install now on a rule's or skill's page names the skills the library requires, which install with anything taken
+// from it, as a checkout of a cart holding just that item does.
+func TestInstallNowNamesTheSkillsALibraryRequires(t *testing.T) {
+	c := skillsCatalog()
+	skills := c.skills["example/rules"]
+	skills.Library.SkillsKnown, skills.Library.RequiredSkills = true, []string{"skills/setup"}
+	c.skills["example/rules"] = skills
+	rule := c.rules["example/rules/techs/go/return-errors"]
+	rule.Library.SkillsKnown, rule.Library.RequiredSkills = true, []string{"skills/setup"}
+	c.rules["example/rules/techs/go/return-errors"] = rule
+	handler := newSite(t, c)
+
+	for _, path := range []string{errorsRule, library + "/skills/build"} {
+		if page := get(t, handler, path).Body.String(); !strings.Contains(page, "The skills the library requires, which install with anything taken from it: skills/setup") {
+			t.Errorf("install now on %s doesn't name the required skill", path)
+		}
+	}
+}

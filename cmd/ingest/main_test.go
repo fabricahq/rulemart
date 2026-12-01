@@ -57,6 +57,11 @@ func TestFromIsOnlyForALocalPreview(t *testing.T) {
 		"a remote database":    {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://u:p@db.example.com/rulemart"}, false},
 		"a database parameter": {"/tmp/library", map[string]string{"DATABASE_URL_PARAMETER": "/rulemart/db"}, false},
 		"credentials":          {"https://user:token@github.com/acme/rules.git", local, false},
+		"a token in the query": {"https://github.com/acme/rules.git?access_token=x", local, false},
+		"a Unix socket":        {"/tmp/library", map[string]string{"DATABASE_URL": "postgres:///rulemart?host=/var/run/postgresql"}, true},
+		"a remote host= under a local authority": {"/tmp/library",
+			map[string]string{"DATABASE_URL": "postgres://u:p@localhost/rulemart?host=db.example.com"}, false},
+		"a remote fallback": {"/tmp/library", map[string]string{"DATABASE_URL": "postgres://u:p@127.0.0.1,db.example.com/rulemart"}, false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := checkFrom(tc.from, func(name string) string { return tc.env[name] })

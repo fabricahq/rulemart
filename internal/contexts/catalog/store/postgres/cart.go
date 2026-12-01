@@ -34,7 +34,7 @@ func (s *Store) CartLibraries(ctx context.Context, vetted []domain.LibraryKey, i
 		for i, row := range found {
 			libraries[i] = views.CartLibrary{
 				Library: views.LibraryRef{Owner: row.Owner, Name: row.Name, OwnerAvatarURL: row.OwnerAvatarUrl},
-				Vetted:  row.Vetted, LatestRelease: int(row.LatestRelease), LatestCommit: row.LatestCommit,
+				Vetted:  row.Vetted, LatestRelease: int(row.LatestRelease), LatestCommit: row.LatestCommit, SkillsKnown: row.SkillsKnown,
 			}
 			ids[i], byID[row.ID] = row.ID, &libraries[i]
 			groups = append(groups, cartGroups(row.ID, row.Owner+"/"+row.Name, items)...)

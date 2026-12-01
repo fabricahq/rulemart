@@ -66,6 +66,10 @@ type Library struct {
 	// ingested.
 	AddedBy string
 	AddedAt time.Time
+	// SkillsKnown is whether Rulemart reads the skills of the library's latest release, which it does in library
+	// schema version 3, and RequiredSkills the IDs of the skills it requires, which install with anything taken from it.
+	SkillsKnown    bool
+	RequiredSkills []string
 }
 
 // FullName returns the library's repository as owner/name.
@@ -597,6 +601,8 @@ type CartLibrary struct {
 	// Rulemart ingested it.
 	LatestRelease int
 	LatestCommit  string
+	// SkillsKnown is whether Rulemart reads the skills of the latest release, which it does in library schema version 3.
+	SkillsKnown bool
 	// Rules are the rules, current and retired, of the groups the cart names of the library, a rule's or a whole
 	// group's, in group path, then title and ID order.
 	Rules []CartRule

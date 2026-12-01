@@ -103,7 +103,10 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
        coalesce(listing.github_login, '')::text AS added_by, coalesce(listing.created_at, l.created_at)::timestamptz AS added_at,
        moves.layout_releases, moves.layouts,
        (SELECT count(*) FROM skills sk WHERE sk.library_id = l.id) AS skill_count,
-       (SELECT count(*) FROM stacks st WHERE st.library_id = l.id) AS stack_count
+       (SELECT count(*) FROM stacks st WHERE st.library_id = l.id) AS stack_count,
+       (latest.layout = 'rules')::boolean AS skills_known,
+       (SELECT coalesce(array_agg(sk.skill_id ORDER BY sk.skill_id), '{}')::text[] FROM skills sk
+        WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills
 FROM libraries l
 LEFT JOIN LATERAL (
     SELECT a.github_login, s.created_at
@@ -111,7 +114,7 @@ LEFT JOIN LATERAL (
     WHERE s.host = l.host AND s.host_repository_id = l.host_repository_id
 ) listing ON true
 JOIN LATERAL (
-    SELECT number, tagged_at FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
+    SELECT number, tagged_at, layout FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
 ) latest ON true
 JOIN LATERAL (
     SELECT count(*) AS rule_count, count(DISTINCT group_id) AS group_count
@@ -159,6 +162,8 @@ type GetLibraryRow struct {
 	Layouts           []string
 	SkillCount        int64
 	StackCount        int64
+	SkillsKnown       bool
+	RequiredSkills    []string
 }
 
 // GetLibrary returns the library owner/name that vetted holds or a listing names, with whether vetted holds it, its
@@ -193,6 +198,8 @@ func (q *Queries) GetLibrary(ctx context.Context, arg GetLibraryParams) (GetLibr
 		&i.Layouts,
 		&i.SkillCount,
 		&i.StackCount,
+		&i.SkillsKnown,
+		&i.RequiredSkills,
 	)
 	return i, err
 }

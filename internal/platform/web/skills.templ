@@ -78,7 +78,7 @@ templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
 						@labelHeading("mb-1") {
 							Curated from other libraries · { strconv.Itoa(len(lib.curated)) }
 						}
-						<p class="mb-2 text-[13px] text-faint">{ lib.name } recommends these skills from other repositories. Projects install them from there, at the commit { lib.name } pins.</p>
+						<p class="mb-2 text-[13px] text-faint">{ lib.name } recommends these skills from other repositories. Projects install them from there, at the commit or branch { lib.name } names.</p>
 						<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
 							for _, card := range lib.curated {
 								<li>
@@ -226,7 +226,7 @@ templ librarySkills(v librarySkillsView) {
 				@labelHeading("mb-1") {
 					<span id="curated-skills">Curated from other libraries · { strconv.Itoa(len(v.curated)) }</span>
 				}
-				<p class="mb-2.5 text-[13px] text-faint">{ v.library.name } recommends these skills from other repositories, or installs them because its own skills use them. Projects install each from its own repository, at the commit { v.library.name } pins.</p>
+				<p class="mb-2.5 text-[13px] text-faint">{ v.library.name } recommends these skills from other repositories, or installs them because its own skills use them. Projects install each from its own repository, at the commit or branch { v.library.name } names.</p>
 				@skillList(v.curated)
 			</section>
 		}

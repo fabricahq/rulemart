@@ -23,6 +23,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/fabricahq/rulemart/internal/contexts/catalog/app"
@@ -35,6 +36,7 @@ import (
 	"github.com/fabricahq/rulemart/internal/platform/database/migrate"
 	"github.com/fabricahq/rulemart/internal/platform/logging"
 	"github.com/fabricahq/rulemart/internal/platform/secret"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func main() {
@@ -122,19 +124,30 @@ func checkFrom(from string, getenv func(string) string) error {
 	if from == "" {
 		return nil
 	}
-	if u, err := url.Parse(from); err == nil && u.User != nil {
-		return errors.New("-from holds credentials, which the catalog would store; use a credential helper or a local clone")
+	if u, err := url.Parse(from); err == nil && (u.User != nil || u.RawQuery != "") {
+		return errors.New("-from holds credentials or a query, which the catalog would store; use a credential helper or a local clone")
 	}
-	database, err := url.Parse(getenv("DATABASE_URL"))
-	if getenv("DATABASE_URL_PARAMETER") != "" || err != nil || !loopback(database.Hostname()) {
-		return errors.New("-from records where the worker fetches the library, so it only ingests into a database on this machine: set DATABASE_URL to one at 127.0.0.1 or localhost")
+	local := errors.New("-from records where the worker fetches the library, so it only ingests into a database on this machine: set DATABASE_URL to one at 127.0.0.1, localhost, or a Unix socket")
+	if getenv("DATABASE_URL_PARAMETER") != "" {
+		return local
+	}
+	// pgx reads hosts from the URL's query, such as host=, and from fallbacks, as well as its authority, so every host
+	// it would try must be this machine.
+	config, err := pgconn.ParseConfig(getenv("DATABASE_URL"))
+	if err != nil || !loopback(config.Host) {
+		return local
+	}
+	for _, fallback := range config.Fallbacks {
+		if !loopback(fallback.Host) {
+			return local
+		}
 	}
 	return nil
 }
 
-// loopback reports whether host names this machine.
+// loopback reports whether host names this machine: localhost, a loopback address, or a Unix socket's directory.
 func loopback(host string) bool {
-	if host == "localhost" {
+	if host == "localhost" || strings.HasPrefix(host, "/") {
 		return true
 	}
 	ip := net.ParseIP(host)

@@ -89,3 +89,28 @@ func TestCartLibrariesHoldTheLibrarysSkills(t *testing.T) {
 		t.Errorf("skills = %+v", libs[0].Skills)
 	}
 }
+
+// A library's page and the cart say whether Rulemart reads the skills of its latest release, which it does in library
+// schema version 3's layout, and which skills it requires, which install with anything taken from it.
+func TestLibrariesSayWhichSkillsTheyRequireOnceRulemartReadsThem(t *testing.T) {
+	s, _ := newStore(t)
+	lib := withSkills(goRules(2, current("techs/go/return-errors", added(1))))
+	lib.Skills[1].Level = domain.LevelRequired
+	replace(t, s, lib)
+
+	page, err := s.LibrarySkills(context.Background(), vetted, "example", "rules")
+	if err != nil || page.Library.SkillsKnown {
+		t.Fatalf("a library in another layout says Rulemart reads its skills: %+v, %v", page.Library, err)
+	}
+
+	lib.Releases[1].Layout = domain.RulesLayout
+	replace(t, s, lib)
+	page, err = s.LibrarySkills(context.Background(), vetted, "example", "rules")
+	if err != nil || !page.Library.SkillsKnown || !slices.Equal(page.Library.RequiredSkills, []string{"skills/build"}) {
+		t.Errorf("library = %+v, %v; want its skills read, requiring skills/build", page.Library, err)
+	}
+	libs, err := s.CartLibraries(context.Background(), vetted, []domain.CartItem{{Owner: "example", Name: "rules", Kind: domain.CartSkill, Path: "build"}})
+	if err != nil || len(libs) != 1 || !libs[0].SkillsKnown {
+		t.Errorf("CartLibraries = %+v, %v; want the library's skills read", libs, err)
+	}
+}

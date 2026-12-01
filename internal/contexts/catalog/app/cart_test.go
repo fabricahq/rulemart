@@ -50,7 +50,7 @@ func newCarts(t *testing.T) (app.Carts, *cartStore) {
 			},
 		},
 		{
-			Library: views.LibraryRef{Owner: "stranger", Name: "rules"}, LatestRelease: 1, LatestCommit: strings.Repeat("b", 40),
+			Library: views.LibraryRef{Owner: "stranger", Name: "rules"}, LatestRelease: 1, LatestCommit: strings.Repeat("b", 40), SkillsKnown: true,
 			Rules: []views.CartRule{cartRule("techs/go/use-go"), retiredRust},
 		},
 	}}

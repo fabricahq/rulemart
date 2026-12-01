@@ -159,7 +159,7 @@
      none when the star button's prompt rings it already. */
   [data-autofocused]:focus-visible { outline: 1px solid var(--border-strong); outline-offset: 2px; }
   [data-autofocused][data-prompt]:focus-visible { outline: none; }
-  :where(p, h1, h2, h3, h4, li, td, th) { overflow-wrap: anywhere; }
+  :where(p, h1, h2, h3, h4, li, td) { overflow-wrap: anywhere; }
   h1, h2, h3, h4 { font-weight: 500; color: var(--ink); }
   /* Checkboxes and radio buttons are drawn in ink, as the prototype's are, with the margins browsers give each, which
      the prototype keeps and the reset takes away. */
@@ -203,6 +203,10 @@
   .prose table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 13.5px; margin: 10px 0 16px; }
   .prose th { text-align: left; font-weight: 500; color: var(--faint); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   .prose td { padding: 11px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--muted); }
+  /* A table's words wrap between words, and its code anywhere, so a long path shares the width with the words beside
+     it rather than squeeze them to a letter a line; a table that still can't fit scrolls inside the text. */
+  .prose :is(td, th) { overflow-wrap: break-word; min-width: 9ch; }
+  .prose td code { overflow-wrap: anywhere; }
   .prose > :first-child { margin-top: 0; }
   /* One part of an ID that breakable shows, kept whole on a line when it fits. Its own box would hide a link's
      underline, so it draws the underline of the link it's in. */

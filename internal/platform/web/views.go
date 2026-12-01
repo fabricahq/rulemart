@@ -47,6 +47,9 @@ type libraryView struct {
 	addedBy, addedOn string
 	// layouts says where each release keeps the library's files, which links to them on GitHub follow.
 	layouts domain.ReleaseLayouts
+	// skillsKnown and requiredSkills are the library's, as views.Library has them, which install-now texts follow.
+	skillsKnown    bool
+	requiredSkills []string
 }
 
 // fullName returns the library's repository as owner/name.
@@ -163,7 +166,7 @@ func newLibraryView(lib views.Library) libraryView {
 		latestTag: domain.ReleaseTag(lib.LatestRelease), updated: date(lib.LatestTaggedAt),
 		license: lib.LicenseExpression, licenseFile: lib.LicenseFile,
 		groups: lib.Groups, rules: lib.Rules, releases: lib.LatestRelease, skills: lib.Skills, stacks: lib.Stacks, addedBy: lib.AddedBy, addedOn: date(lib.AddedAt),
-		layouts: lib.Layouts,
+		layouts: lib.Layouts, skillsKnown: lib.SkillsKnown, requiredSkills: lib.RequiredSkills,
 	}
 	v.latestHref = releaseHref(v, lib.LatestRelease)
 	if lib.Vetted {

@@ -155,9 +155,13 @@ migrate:
 # database as rulemart_worker, or into the one DATABASE_URL or DATABASE_URL_PARAMETER names. FROM, a Git URL or local
 # repository, fetches the release tags from there instead, to preview releases that aren't on GitHub yet, and works only
 # with a database on this machine, since the catalog records FROM as where the worker fetches the library.
+# URL and FROM reach the shell as environment variables, so no quote in them breaks the command, and the recipe isn't
+# echoed, so nothing in FROM reaches the terminal.
+ingest: export INGEST_URL := $(URL)
+ingest: export INGEST_FROM := $(FROM)
 ingest:
-	@test -n "$(URL)" || { echo "usage: make ingest URL=https://github.com/<owner>/<repository>"; exit 2; }
-	$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest $(if $(FROM),-from '$(FROM)') '$(URL)'
+	@test -n "$$INGEST_URL" || { echo "usage: make ingest URL=https://github.com/<owner>/<repository>"; exit 2; }
+	@$(LOCAL_WORKER_DATABASE_ENV) go run ./cmd/ingest $${INGEST_FROM:+-from "$$INGEST_FROM"} "$$INGEST_URL"
 
 # Runs the worker's scheduled poll once: it checks every library catalog/vetted.yaml lists, and ingests the ones
 # whose release tags changed, through a queue in memory instead of SQS. It writes to the local rulemart database as

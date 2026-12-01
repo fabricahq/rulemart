@@ -78,7 +78,7 @@ matters.
   default view never changes and unvetted rows in an opted-in list carry an Unvetted tag. The dashboard and the cart
   show whatever the visitor chose, tagged. `/unvetted`, linked from the libraries page, lists only unvetted libraries
   under the warning. A vetted library shows a check mark, "Vetted by Rulemart". Every unvetted page shows "This
-  library has not been vetted. Be sure to review these rules carefully." Rules are instructions that coding agents
+  library has not been vetted. Be sure to review its skills and rules carefully." Rules are instructions that coding agents
   follow, so an unvetted rule is untrusted input for an agent. The warning is a band under the library's name, in
   the one amber the palette has, which means caution and nothing else.
 - **A page finds a library that's vetted or listed, and nothing else.** Home, the libraries page, browse, group pages,
@@ -421,6 +421,12 @@ matters.
   as `--skills <skill ID>` options of its `add source` command, before its `--rules`, or in `skills.include` for a
   known project's source. An unvetted library's skills are left out even once confirmed, since the review reads only
   its rules.
+- **Checkout leaves out an unvetted library whose review can't cover all that syncing it installs** (Josh's call
+  pending; this is the fail-closed default): one that requires skills, which sync installs with its rules along with
+  the skills they use, from wherever they live; one in a library schema before version 3, whose skills Rulemart doesn't
+  read; and one the known project imports already, at a commit the visitor may not have reviewed. Both texts say which
+  library they left out, why, and where to read it. For a project Rulemart doesn't know, the commands say not to add
+  an unvetted library's rules to a source the project has already.
 - **The checkout request is the site's one request with a body, so it sends the body's SHA-256 in
   `x-amz-content-sha256`.** CloudFront's origin access control signs a request's body only when the viewer sends
   that header, and the function URL refuses an unsigned body with 403; every other write is a POST with an empty

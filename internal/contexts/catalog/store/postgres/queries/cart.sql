@@ -3,14 +3,15 @@
 
 -- FindCartLibraries returns the libraries full_names names, each as owner/name in lowercase, matched without regard to
 -- case, that vetted holds or a listing names, with whether vetted holds it, and its latest release with the commit that
--- release's tag pointed to when it was ingested.
+-- release's tag pointed to when it was ingested, and whether that release is in library schema version 3's layout,
+-- the one whose skills Rulemart reads.
 -- name: FindCartLibraries :many
 SELECT l.id, l.owner, l.name, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY (@vetted::text[]))::boolean AS vetted,
-       latest.number AS latest_release, latest.commit_id AS latest_commit
+       latest.number AS latest_release, latest.commit_id AS latest_commit, (latest.layout = 'rules')::boolean AS skills_known
 FROM libraries l
 JOIN LATERAL (
-    SELECT number, commit_id FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
+    SELECT number, commit_id, layout FROM library_releases WHERE library_id = l.id ORDER BY number DESC LIMIT 1
 ) latest ON true
 WHERE l.host = @host
   AND lower(l.owner || '/' || l.name) = ANY (@full_names::text[])

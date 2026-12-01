@@ -1,4 +1,4 @@
-Add these engineering rules to the acme/api repository with the trailguide CLI (0.10.0 or later). If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide project init first. If it takes a library below as a source already, add to that source's skills.include and rules.include in its config.yaml instead of adding the library again.
+Add these engineering rules to the acme/api repository with the trailguide CLI (0.10.0 or later). If it has no .trailguide/ directory (or an older .code-rules/ one), install the CLI and run trailguide project init first. If it takes a library below as a source already, add to that source's skills.include and rules.include in its config.yaml instead of adding the library again. But leave out a library Rulemart hasn't vetted if the project takes it already, since that source may be at a commit nobody reviewed, and tell me.
 
 From fabricahq/public-rules:
 - The whole Go group (techs/go), including rules the library adds to it later
@@ -20,28 +20,28 @@ Run:
 # From the root of acme/api, with trailguide 0.10.0 or later (trailguide --version)
 
 # Only if it doesn't use trailguide yet
-curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
-trailguide project init
+command -v trailguide >/dev/null || curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
+[ -d .trailguide ] || [ -d .code-rules ] || trailguide project init
 
 # If the project uses trailguide already and its config.yaml has schemaVersion: 1,
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility
 
 # Add your engineering rules
 # If the project takes fabricahq/public-rules already, add these to that source's
-# skills.include and rules.include in config.yaml instead:
+# rules.include in config.yaml instead:
 trailguide project add source fabrica-public-rules \
   --repository https://github.com/fabricahq/public-rules.git \
   --rules 'techs/go/*' \
   --rules practices/testing/keep-tests-independent
 
-# If the project takes fabricahq/code-rules-test-library already, add these to that source's
-# skills.include and rules.include in config.yaml instead:
+# If the project takes fabricahq/code-rules-test-library already, add this to that source's
+# rules.include in config.yaml instead:
 trailguide project add source fabrica-code-rules-test-library \
   --repository https://github.com/fabricahq/code-rules-test-library.git \
   --rules techs/go/close-bodies
 
-# If the project takes Stranger-HQ/Rules already, add these to that source's
-# skills.include and rules.include in config.yaml instead:
+# If the project takes Stranger-HQ/Rules already, don't run this or add to that source:
+# Rulemart saw it at 3333333333333333333333333333333333333333, and the source may be at another commit.
 trailguide project add source stranger \
   --repository https://github.com/Stranger-HQ/Rules.git \
   --ref 3333333333333333333333333333333333333333 \

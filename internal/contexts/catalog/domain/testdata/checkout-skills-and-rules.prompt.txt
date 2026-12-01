@@ -8,8 +8,8 @@ Run:
 # From the root of your project, with trailguide 0.10.0 or later (trailguide --version)
 
 # Only if it doesn't use trailguide yet
-curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
-trailguide project init
+command -v trailguide >/dev/null || curl -fsSL https://trailguide.fabricahq.com/install.sh | sh
+[ -d .trailguide ] || [ -d .code-rules ] || trailguide project init
 
 # If the project uses trailguide already and its config.yaml has schemaVersion: 1,
 # rewrite it as version 2 first: https://trailguide.fabricahq.com/reference/configuration/#no-backward-compatibility

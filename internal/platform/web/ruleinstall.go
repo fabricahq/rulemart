@@ -8,12 +8,14 @@ import (
 )
 
 // ruleInstall returns the prompt and commands that add the rule r shows, alone and staying in sync with its library,
-// to a project Rulemart knows nothing of, as a checkout of a cart holding just the rule writes them.
+// to a project Rulemart knows nothing of, as a checkout of a cart holding just the rule writes them, naming the skills
+// the library requires as the cart does.
 func ruleInstall(r ruleView) (prompt, commands string) {
 	group := domain.CheckoutGroup{ID: r.group.id, Name: cmp.Or(r.group.name, r.group.id)}
 	checkout := domain.NewCheckout(domain.CheckoutTarget{Mode: domain.ProjectUnknown}, []domain.CheckoutLibrary{{
 		Owner: r.library.owner, Name: r.library.name, Vetted: r.library.vetted,
-		Rules: []domain.CheckoutRule{{ID: r.id, Group: group, Version: r.version}},
+		Rules:    []domain.CheckoutRule{{ID: r.id, Group: group, Version: r.version}},
+		Required: r.library.requiredSkills, SkillsKnown: r.library.skillsKnown,
 	}})
 	return checkout.Prompt(), checkoutCommands(checkout)
 }
@@ -24,6 +26,7 @@ func ruleInstall(r ruleView) (prompt, commands string) {
 func skillsInstall(lib libraryView, ids []string) (prompt, commands string) {
 	checkout := domain.NewCheckout(domain.CheckoutTarget{Mode: domain.ProjectUnknown}, []domain.CheckoutLibrary{{
 		Owner: lib.owner, Name: lib.name, Vetted: lib.vetted, Skills: ids,
+		Required: lib.requiredSkills, SkillsKnown: lib.skillsKnown,
 	}})
 	return checkout.Prompt(), checkoutCommands(checkout)
 }
