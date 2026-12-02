@@ -115,8 +115,9 @@ type stackView struct {
 	name, title, href string
 	summary, html     string
 	skills            []skillView
-	// uses are the skills outside the stack that its skills use, each once: the library's own first, then the ones it
-	// curates, each in the order the stack's skills name them. They install with the skills that use them.
+	// uses are the skills outside the stack that install with its skills, each once: the ones its skills use, and the
+	// ones those use in turn. The library's own come first, then the ones it curates, then IDs it publishes no skill
+	// for, each in the order the skills name them.
 	uses                []skillLink
 	cartKeys            []string
 	sourceURL, commands string
@@ -161,19 +162,46 @@ func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) st
 		v.cartKeys = append(v.cartKeys, skill.cartKey)
 		ids = append(ids, s.ID)
 	}
+	v.uses = stackUses(lib, page, members)
+	v.prompt, v.commands = skillsInstall(lib, ids)
+	return v
+}
+
+// stackUses returns the skills outside members that install with them: the ones they use, and the ones those use in
+// turn, each once, ordered as stackView.uses says.
+func stackUses(lib libraryView, page views.LibrarySkills, members []domain.Skill) []skillLink {
 	seen := map[string]bool{}
 	for _, s := range members {
-		for _, id := range s.Uses {
-			if seen[id] || slices.Contains(ids, id) {
+		seen[s.ID] = true
+	}
+	var uses []skillLink
+	var visit func(ids []string)
+	visit = func(ids []string) {
+		for _, id := range ids {
+			if seen[id] {
 				continue
 			}
 			seen[id] = true
-			v.uses = append(v.uses, newSkillLink(lib, page, id))
+			uses = append(uses, newSkillLink(lib, page, id))
+			if s, ok := page.SkillByID(id); ok {
+				visit(s.Uses)
+			}
 		}
 	}
-	slices.SortStableFunc(v.uses, func(a, b skillLink) int { return cmp.Compare(boolRank(a.curated), boolRank(b.curated)) })
-	v.prompt, v.commands = skillsInstall(lib, ids)
-	return v
+	for _, s := range members {
+		visit(s.Uses)
+	}
+	rank := func(l skillLink) int {
+		switch {
+		case l.href == "":
+			return 2
+		case l.curated:
+			return 1
+		}
+		return 0
+	}
+	slices.SortStableFunc(uses, func(a, b skillLink) int { return cmp.Compare(rank(a), rank(b)) })
+	return uses
 }
 
 // newSkillView describes the skill s of the library page shows.
@@ -225,14 +253,13 @@ func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) ski
 }
 
 // newSkillLink describes the skill with ID id, which a skill of the library page shows uses or is used by: the
-// library's own or curated skill when it publishes one with that ID, titled by its name when it has no title, or
-// else the ID alone.
+// library's own or curated skill when it publishes one with that ID, or else the ID alone.
 func newSkillLink(lib libraryView, page views.LibrarySkills, id string) skillLink {
 	s, ok := page.SkillByID(id)
 	if !ok {
 		return skillLink{title: id, name: id}
 	}
-	return skillLink{title: cmp.Or(s.Title, s.Name), name: s.Name, href: skillHref(lib.href, s.Name), curated: s.IsCurated()}
+	return skillLink{title: s.Title, name: s.Name, href: skillHref(lib.href, s.Name), curated: s.IsCurated()}
 }
 
 // newOriginView describes the skill in another repository that o names.
@@ -445,11 +472,7 @@ func (s *server) stack(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v := newStackView(lib, page, found)
-	tab := stackReadmeTab
-	if r.URL.Query().Get("tab") == string(stackSkillsTab) || v.html == "" {
-		tab = stackSkillsTab
-	}
-	s.render(w, r, http.StatusOK, stackPage(s.pageChrome(lib.href), v, tab))
+	s.render(w, r, http.StatusOK, stackPage(s.pageChrome(lib.href), v, v.tab(r.URL.Query().Get("tab"))))
 }
 
 // skillsOf reads the skills of the library a skill's or stack's page is in, redirecting to the page at the library's
@@ -608,20 +631,32 @@ func levelTitle(level, library string) string {
 	return "Available: install it when you want it."
 }
 
+// hasReadme reports whether the stack has a README, and so a README tab.
+func (v stackView) hasReadme() bool { return v.html != "" }
+
+// tab returns the tab of the stack's page that the tab parameter asks for: Skills when it names them or the stack has
+// no README, and otherwise the README.
+func (v stackView) tab(param string) stackTab {
+	if param == string(stackSkillsTab) || !v.hasReadme() {
+		return stackSkillsTab
+	}
+	return stackReadmeTab
+}
+
+// skillsHref is the stack's Skills tab: its page itself when it has no README.
+func (v stackView) skillsHref() string {
+	if !v.hasReadme() {
+		return v.href
+	}
+	return v.href + "?tab=" + string(stackSkillsTab)
+}
+
 // stackTabs returns the tabs of a stack's page, with the one current names on: its README, when it has one, and its
 // skills.
 func stackTabs(v stackView, current stackTab) []tab {
 	var tabs []tab
-	if v.html != "" {
+	if v.hasReadme() {
 		tabs = append(tabs, tab{name: "README", href: v.href, count: -1, on: current == stackReadmeTab})
 	}
-	return append(tabs, tab{name: "Skills", href: v.href + "?tab=skills", count: len(v.skills), on: current == stackSkillsTab})
-}
-
-// boolRank orders false before true.
-func boolRank(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
+	return append(tabs, tab{name: "Skills", href: v.skillsHref(), count: len(v.skills), on: current == stackSkillsTab})
 }

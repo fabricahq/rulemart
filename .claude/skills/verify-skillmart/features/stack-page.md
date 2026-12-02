@@ -1,11 +1,14 @@
 # Stack page
 
-A stack's page shows its README and the skills in it, and its side panel adds all of them to the cart in one click,
-or gives the prompt and commands that install them now.
+A stack's page has two tabs, README and Skills, and its side panel adds all the stack's skills to the cart in one
+click, or gives the prompt and commands that install them now. It opens on the README, or on Skills when the stack has
+no README. The Skills tab lists the stack's skills, then `Skills they use · N`, the skills outside the stack that
+install with them.
 
 ## Sub-features
 
-- `stack-read` the page shows the stack's name, README, and each skill in it with its summary.
+- `stack-read` the page shows the stack's name and the README tab; the Skills tab shows each skill in it with its
+  summary, then the skills outside the stack that install with them.
 - `stack-add` `Add N skills to cart` adds every skill in the stack; the panel then shows `In cart`, `Checkout`, and
   `Remove these skills from cart`, the header count grows by N, and a toast confirms.
 - `stack-remove` `Remove these skills from cart` takes them out again.
@@ -30,11 +33,16 @@ Preconditions:
 - **Reach the stack.** Run `control-skillmart browser click --role link --name Skills --within-role navigation --within-name Skillmart`,
   then `control-skillmart browser click --role link --name "STACK Verification 2 skills ›"`. The address is
   `/fabricahq/public-library/stacks/verification`.
-- **Read it.** Run `control-skillmart browser snapshot --within-role main`. It shows `heading "Verification" [level=1]`,
-  `heading "README"`, `heading "Skills in this stack · 2"` with `Create verification skill` and
-  `Maintain verification skill` (each row's link is the title alone, followed by its ID, level badge, fork badge, and
-  summary), and `region "INSTALL THE STACK"` with `button "Add 2 skills to cart"`. The visitor can tell what the stack
-  is for and that the button adds both skills.
+- **Read it.** Run `control-skillmart browser snapshot --within-role main`. It shows the crumbs (the library's avatar
+  and `link "public-library"`, then `Stacks`, with no library icon), `heading "Verification" [level=1]`, and a
+  `navigation` with `link "README"` and `link "Skills, 2"`, followed by the README's text; and
+  `region "INSTALL THE STACK"` with `button "Add 2 skills to cart"`. A stack without a README shows only the Skills
+  tab and opens on it.
+- **Read its skills.** Run `control-skillmart browser click --role link --name "Skills, 2"`. The address ends in
+  `?tab=skills`, and the snapshot lists `Create verification skill` and `Maintain verification skill` (each row's
+  link is the title alone, followed by its ID, level badge, fork badge, and summary). When the stack's skills use
+  skills outside it, `heading "Skills they use · N"` follows, each once, the library's own before curated ones. The
+  visitor can tell what the stack is for and that the button adds both skills.
 - **Add the stack.** Run `control-skillmart browser click --role button --name "Add 2 skills to cart"`. In the
   record's screenshot, the panel shows `In cart` with `Checkout`, a toast reads `Added 2 skills to cart`, and the
   header's cart badge reads 2.
@@ -59,7 +67,7 @@ Preconditions:
 - **Proof.** The numbered records of the add, the find, and the cart page show the action and the result from three
   views.
 
-Automated tests: `TestAStacksPageInstallsItsSkills` in `internal/platform/web/skills_test.go`; the cart's keys and
+Automated tests: `TestAStacksPageInstallsItsSkills` and `TestAStacksPageHasReadmeAndSkillsTabs` in `internal/platform/web/skills_test.go`; the cart's keys and
 checkout text in `internal/contexts/catalog/domain` (`go test ./internal/contexts/catalog/domain`, golden files
 `testdata/checkout-skills-only.*`); the cart script in `internal/platform/web/cart.test.mjs`.
 

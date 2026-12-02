@@ -26,7 +26,7 @@ func skillsCatalog() catalog {
 		SourcePath: "skills/src/skills/build", BuiltPath: "skills/dist/build",
 	}
 	correct := domain.Skill{
-		Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended,
+		Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended, Title: "acme-correct",
 		Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", ID: "skills/correct",
 			Ref: "0123456789abcdef0123456789abcdef01234567"},
 	}
@@ -122,14 +122,16 @@ func TestAStacksPageInstallsItsSkills(t *testing.T) {
 }
 
 // A stack's page opens on its README, with its skills on a Skills tab, which also lists the skills outside the stack
-// that they use, each once, the library's own before the ones it curates. A stack without a README opens on its skills, with no README tab.
+// that install with them: the ones they use and the ones those use in turn, each once, the library's own before the
+// ones it curates, and IDs the library publishes no skill for last. A stack without a README opens on its skills, at
+// its page's own address, with no README tab. Neither shows the library icon in its crumbs.
 func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 	c := skillsCatalog()
 	skills := c.skills["example/rules"]
 	skills.Stacks[0].HTML = "<p>Skills that prove the work.</p>\n"
 	for i, s := range skills.Skills {
 		if s.Name == "verify" {
-			skills.Skills[i].Uses = []string{"upstream:skills/correct", "skills/build", "upstream:skills/correct"}
+			skills.Skills[i].Uses = []string{"skills/missing", "upstream:skills/correct", "skills/build"}
 		}
 	}
 	c.skills["example/rules"] = skills
@@ -140,9 +142,18 @@ func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 	if strings.Contains(readme, "Skills they use") || strings.Contains(readme, `href="/example/rules/skills/verify"`) {
 		t.Errorf("the README tab should leave the skills to the Skills tab")
 	}
+	if !strings.Contains(readme, `href="/example/rules/stacks/verification?tab=skills"`) {
+		t.Errorf("the Skills tab should be at ?tab=skills when the stack has a README")
+	}
+	for _, unknown := range []string{"?tab=bogus", "?tab=readme"} {
+		if page := get(t, handler, library+"/stacks/verification"+unknown).Body.String(); !strings.Contains(page, "Skills that prove the work.") {
+			t.Errorf("%s should open on the README", unknown)
+		}
+	}
 
 	tab := get(t, handler, library+"/stacks/verification?tab=skills").Body.String()
-	assertShows(t, tab, "README Skills 1", "Verify", "Skills they use · 2", "Build acme-correct curated")
+	// build is the library's own, and uses acme-correct, which verify also names; skills/missing isn't published.
+	assertShows(t, tab, "README Skills 1", "Verify", "Skills they use · 3", "Build acme-correct curated skills/missing")
 	if strings.Contains(tab, "Skills that prove the work.") {
 		t.Errorf("the Skills tab should leave out the README")
 	}
@@ -150,12 +161,21 @@ func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 		t.Errorf("the Skills tab links the curated skill %d times, want once", n)
 	}
 
-	bare := get(t, newSite(t, skillsCatalog()), library+"/stacks/verification").Body.String()
+	bare := get(t, newSite(t, skillsCatalog()), library+"/stacks/verification?tab=readme").Body.String()
 	if strings.Contains(bare, ">README<") || !strings.Contains(bare, `href="/example/rules/skills/verify"`) {
 		t.Errorf("a stack without a README should open on its skills, with no README tab")
 	}
+	if strings.Contains(bare, "?tab=skills") {
+		t.Errorf("a stack without a README should keep its Skills tab at its page's own address")
+	}
 	if strings.Contains(bare, "Skills they use") {
 		t.Errorf("a stack whose skills use nothing outside it should list no skills they use")
+	}
+	// The library icon's first path, anywhere before the title.
+	for _, page := range []string{readme, bare} {
+		if strings.Contains(page[:strings.Index(page, "<h1")], "M3 14.90 12 20.09") {
+			t.Errorf("the crumbs should show no library icon")
+		}
 	}
 }
 

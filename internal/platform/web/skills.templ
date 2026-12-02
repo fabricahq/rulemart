@@ -372,7 +372,7 @@ templ stackSkills(v stackView) {
 				Skills they use
 				<span class="font-normal text-faint">· { strconv.Itoa(len(v.uses)) }</span>
 			</h2>
-			<p class="mb-2.5 text-[13px] text-faint">These skills install with the stack's skills that use them.</p>
+			<p class="mb-2.5 text-[13px] text-faint">These skills install with the stack's skills that use them, directly or through another skill.</p>
 			@skillLinks(v.uses)
 		</section>
 	}

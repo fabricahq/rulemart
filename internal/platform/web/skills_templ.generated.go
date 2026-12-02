@@ -1938,7 +1938,7 @@ func stackSkills(v stackView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 153, "</span></h2><p class=\"mb-2.5 text-[13px] text-faint\">These skills install with the stack's skills that use them.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 153, "</span></h2><p class=\"mb-2.5 text-[13px] text-faint\">These skills install with the stack's skills that use them, directly or through another skill.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
