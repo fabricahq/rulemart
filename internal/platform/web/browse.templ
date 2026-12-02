@@ -10,10 +10,8 @@ import "strconv"
 templ browsePage(c chrome, v browseView) {
 	@layout(c, head{title: v.kind.name() + " · Skillmart", description: "Browse trailguide rules by the " + v.kind.noun() + " they cover, across every vetted library.", section: v.kind.href(), noindex: v.unvetted, filters: true}) {
 		<div class="page wrap">
-			@label("") {
-				Browse
-			}
-			<h1 class="title-xl mt-2.5">{ v.kind.name() }</h1>
+			<h1 class="title-xl">Rules</h1>
+			<p class="mt-2 max-w-[46rem] text-muted">Each rule is one engineering practice your agent follows, grouped by the technology or practice it covers.</p>
 			@tabs([]tab{
 				{name: techsKind.name(), href: withUnvetted(techsKind.href(), v.unvetted), count: -1, on: v.kind == techsKind},
 				{name: practicesKind.name(), href: withUnvetted(practicesKind.href(), v.unvetted), count: -1, on: v.kind == practicesKind},

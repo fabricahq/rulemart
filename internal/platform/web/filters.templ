@@ -106,14 +106,11 @@ templ filterForm(v ruleListView) {
 		}
 		// Its one long label takes the whole width where the sidebar has two columns. On search, it applies to skills too, so
 		// it stands apart from the rule filters.
-		if v.page.OffersKind() {
-			<div class="mb-4 border-t border-border-subtle max-wide:col-span-full"></div>
-		}
-		@filterGroup("Unvetted", "max-wide:col-span-full") {
-			@optInCheckbox(domain.UnvettedParam, unvettedOptInLabel, v.choices.Unvetted)
-			<p class="mt-0.5 pl-[28px] text-[12px] leading-[1.45] text-faint">
-				<a class="text-faint underline-offset-2 hover:text-ink" href={ templ.SafeURL(vettingHref + "#vetting") }>Libraries their maintainers listed that Skillmart hasn't reviewed</a>
-			</p>
+		if offersUnvetted(ctx, v.choices.Unvetted) {
+			if v.page.OffersKind() {
+				<div class="mb-4 border-t border-border-subtle max-wide:col-span-full"></div>
+			}
+			@unvettedFilter(v.choices.Unvetted)
 		}
 		<div class="flex flex-wrap items-center gap-2 max-wide:col-span-full">
 			<noscript>
@@ -209,7 +206,9 @@ templ noFilteredRules(v ruleListView) {
 // unvettedOptIn is the control that includes unvetted libraries in a list of libraries or groups, at path, as
 // optInForm draws it. Like the sidebar, its checkbox shows only what the address holds.
 templ unvettedOptIn(path string, unvetted bool) {
-	@optInForm(path, domain.UnvettedParam, unvettedOptInLabel, unvetted)
+	if offersUnvetted(ctx, unvetted) {
+		@optInForm(path, domain.UnvettedParam, unvettedOptInLabel, unvetted)
+	}
 }
 
 // optInForm is a page's control that adds something to its list, at path: a form with one checkbox, optInCheckbox,
@@ -230,4 +229,14 @@ templ optInCheckbox(name, text string, checked bool) {
 	<label class={ filterLabel }>
 		<input class={ filterInput } type="checkbox" name={ name } value="1" checked?={ checked }/> { text }
 	</label>
+}
+
+// unvettedFilter is a filter sidebar's opt-in to unvetted libraries, which says what they are.
+templ unvettedFilter(on bool) {
+	@filterGroup("Unvetted", "max-wide:col-span-full") {
+		@optInCheckbox(domain.UnvettedParam, unvettedOptInLabel, on)
+		<p class="mt-0.5 pl-[28px] text-[12px] leading-[1.45] text-faint">
+			<a class="text-faint underline-offset-2 hover:text-ink" href={ templ.SafeURL(vettingHref + "#vetting") }>Libraries their maintainers listed that Skillmart hasn't reviewed</a>
+		</p>
+	}
 }

@@ -198,7 +198,7 @@ func TestAssetPagesShowEachAsset(t *testing.T) {
 		contains string
 	}{
 		whyPage: {[]string{
-			"rules › Testing › Test the behavior you changed",
+			"rules › Rules › Testing › Test the behavior you changed",
 			"Assets 5 files big.png 300 KB cases.json 19 B loop.svg 117 B why.md 70 B These files come with the rule when you " +
 				"add it. Shared across the library glossary.md 50 B " +
 				"Not part of this rule's version. Projects get the copy from the newest library release.",

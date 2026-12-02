@@ -4,6 +4,7 @@
 package web
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -52,8 +53,9 @@ type head struct {
 	unvetted bool
 	// library is the full name of the library the page is about, or empty for a page about no library.
 	library string
-	// section is the header's link the page is: a kind's browse page, which its other-groups page counts as,
-	// librariesHref, faqHref, or cartHref, or empty for every other page, such as a library's, a rule's, or a group's.
+	// section is the header's link the page is: stacksHref, skillsHref, a kind's browse page, which its other-groups
+	// page counts as and Rules marks, faqHref, or cartHref, or empty for every other page, such as a library's, a
+	// rule's, or a group's.
 	section string
 	// searchPage marks the search page, whose header's search field holds query, the page's query, and whose phone
 	// header has no link to search, since the page holds its own field there.
@@ -302,7 +304,7 @@ templ header(h head) {
 			// The nav is the sections menu's frame, so the menu's right edge is the content edge, as the account menu's is.
 			<nav class="relative ml-auto flex items-center gap-5 text-[14px] max-narrow:gap-1 max-tiny:gap-0" aria-label="Skillmart">
 				for _, l := range headerLinks {
-					@navLink(l.href, l.name, h.section)
+					@navLink(l, l.current(h.section))
 				}
 				@sectionsMenu(h.section)
 				if !h.searchPage {
@@ -317,28 +319,34 @@ templ header(h head) {
 	</header>
 }
 
-// headerLink is one of the parts of the site the header links: its address and name.
-type headerLink struct{ href, name string }
+// headerLink is one of the parts of the site the header links: its address, its name, and the other sections it's
+// current on, as Rules is on both kinds of groups.
+type headerLink struct {
+	href, name string
+	also       []string
+}
+
+// current reports whether the link is to the part of the site that section names.
+func (l headerLink) current(section string) bool { return section == l.href || slices.Contains(l.also, section) }
 
 // headerLinks are the header's links to the parts of the site, in order.
 var headerLinks = []headerLink{
-	{skillsHref, "Skills"},
-	{techsKind.href(), "Techs"},
-	{practicesKind.href(), "Practices"},
-	{librariesHref, "Libraries"},
-	{faqHref, "FAQ"},
+	{href: stacksHref, name: "Stacks"},
+	{href: skillsHref, name: "Skills"},
+	{href: techsKind.href(), name: "Rules", also: []string{practicesKind.href()}},
+	{href: faqHref, name: "FAQ"},
 }
 
 // navLink is a header link to a part of the site, underlined as current on that part's own page, which section names,
 // as the prototype's are. The links hide below the wide breakpoint, as the prototype's do.
-templ navLink(href, name, section string) {
+templ navLink(l headerLink, current bool) {
 	<a
-		class={ "inline-flex min-h-11 items-center text-ink underline-offset-[5px] whitespace-nowrap hover:underline max-wide:hidden", templ.KV("underline", section == href), templ.KV("no-underline", section != href) }
-		href={ templ.SafeURL(href) }
-		if section == href {
+		class={ "inline-flex min-h-11 items-center text-ink underline-offset-[5px] whitespace-nowrap hover:underline max-wide:hidden", templ.KV("underline", current), templ.KV("no-underline", !current) }
+		href={ templ.SafeURL(l.href) }
+		if current {
 			aria-current="true"
 		}
-	>{ name }</a>
+	>{ l.name }</a>
 }
 
 // sectionsMenu takes the place of the header's links below the wide breakpoint, where they hide: a round button with
@@ -354,9 +362,9 @@ templ sectionsMenu(current string) {
 		<div class="absolute top-[47px] right-0 z-40 grid w-[200px] rounded-card border border-border bg-paper p-1.5 shadow-[0_16px_40px_-16px_rgb(0_0_0/.35)]">
 			for _, l := range headerLinks {
 				<a
-					class={ menuItemStyle, "underline-offset-[5px]", templ.KV("underline", l.href == current), templ.KV("no-underline", l.href != current) }
+					class={ menuItemStyle, "underline-offset-[5px]", templ.KV("underline", l.current(current)), templ.KV("no-underline", !l.current(current)) }
 					href={ templ.SafeURL(l.href) }
-					if l.href == current {
+					if l.current(current) {
 						aria-current="true"
 					}
 				>{ l.name }</a>

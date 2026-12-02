@@ -503,6 +503,15 @@ func (c libraryContents) group(id string) (groupView, bool) {
 	return all[i], true
 }
 
+// groupHref is where a rule's page leads its group: the group's page in its library, or, for a retired rule, whose
+// group may hold no current rule and so have no page, the library's rules with retired ones shown.
+func (r ruleView) groupHref() string {
+	if r.retired != nil {
+		return r.library.allRulesHref() + "&" + domain.RetiredParam + "=1"
+	}
+	return libraryGroupHref(r.library.href, r.group.id)
+}
+
 // ruleView is what a rule's page shows.
 type ruleView struct {
 	library                 libraryView

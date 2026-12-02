@@ -10,13 +10,15 @@ templ groupPage(c chrome, g groupPageView) {
 	@layout(c, head{title: g.title(), description: g.summary(), noindex: !g.indexed(), filters: true}) {
 		<div class="page wrap">
 			<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
-				<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(g.kind.href()) }>{ g.kind.name() }</a>
+				@crumbLink(techsKind.href(), "Rules")
+				<span>›</span>
+				@crumbLink(g.kind.href(), g.kind.name())
 				if !g.label.canonical {
 					<span>›</span>
 					<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(g.kind.othersHref()) }>Other groups</a>
 				}
 				<span>›</span>
-				<span class="mono">{ g.label.id }</span>
+				@currentCrumb(g.label.display())
 			</div>
 			<h1 class="title-xl flex flex-wrap items-center gap-x-[14px] gap-y-2">
 				if g.label.canonical {

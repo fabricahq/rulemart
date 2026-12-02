@@ -31,7 +31,11 @@ templ librariesPage(c chrome, libraries []libraryCard, unvetted, canList bool) {
 				} else {
 					A library's maintainers can list it on Skillmart.
 				}
-				It shows, with a warning, under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a> until Skillmart reviews and vets it. Each library shows its owner and repository, so you can see who stands behind it.
+				if offersUnvetted(ctx, unvetted) {
+					It shows, with a warning, under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a> until Skillmart reviews and vets it.
+				} else {
+					It shows, with a warning, as an unvetted library until Skillmart reviews and vets it.
+				} Each library shows its owner and repository, so you can see who stands behind it.
 			</p>
 			<div class="mb-4">
 				@unvettedOptIn(librariesHref, unvetted)
@@ -105,7 +109,7 @@ templ libraryAside(lib libraryView, current libraryTab, selection groupSelection
 
 // libraryFrame is every page about a library, as the prototype's library page: its owner's large avatar, with the
 // check mark when it's vetted, its name, description, and a link to GitHub, its tabs with current on, and the tab's
-// content, beside aside, unless it's nil, under the warning when the library isn't vetted. Discussion's tab will
+// content, beside aside, under the warning when the library isn't vetted. Discussion's tab will
 // follow Library releases, with skillmart#27.
 templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside templ.Component) {
 	@layout(c, libraryHead(h, lib)) {
@@ -133,21 +137,17 @@ templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside 
 					}
 				</div>
 			</div>
-			if aside != nil {
-				// The tabs head the content beside the aside, not the aside, which starts level with them.
-				<div class="grid grid-cols-[minmax(0,1fr)_300px] gap-9 max-wide:grid-cols-1">
-					<div class="min-w-0">
-						@tabs(libraryTabs(lib, current))
-						{ children... }
-					</div>
-					<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
-						@aside
-					</aside>
+			// The tabs head the content beside the aside, not the aside, which starts level with them. Every tab has an
+			// aside, so the content keeps its width from tab to tab.
+			<div class="grid grid-cols-[minmax(0,1fr)_300px] gap-9 max-wide:grid-cols-1">
+				<div class="min-w-0">
+					@tabs(libraryTabs(lib, current))
+					{ children... }
 				</div>
-			} else {
-				@tabs(libraryTabs(lib, current))
-				{ children... }
-			}
+				<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
+					@aside
+				</aside>
+			</div>
 		</div>
 	}
 }
@@ -216,7 +216,9 @@ templ libraryGroupPage(c chrome, lib libraryView, g groupView, selection groupSe
 			<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
 				@libraryCrumb(lib, lib.href+selection.query())
 				<span>›</span>
-				<span class="mono">{ g.label.id }</span>
+				@crumbLink(groupsBackHref(lib, selection), "Rules")
+				<span>›</span>
+				@currentCrumb(g.label.display())
 			</div>
 			<h1 class="title-xl flex flex-wrap items-center gap-[14px]">
 				@groupTile(g.label, g.icon, tileTitle)
@@ -307,7 +309,7 @@ const (
 // rulePage shows a rule's current version, or with versionsTab every version, newest first. A retired rule's page
 // shows how it was retired and its versions instead.
 templ rulePage(c chrome, r ruleView, current ruleTab) {
-	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Skillmart", description: r.summary()}, r, current, ruleAside(r, current)) {
+	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Skillmart", description: r.summary()}, r, current) {
 		if r.retired != nil {
 			@retiredRule(r)
 		} else if current == versionsTab {
@@ -321,20 +323,17 @@ templ rulePage(c chrome, r ruleView, current ruleTab) {
 }
 
 // ruleFrame is every page about a rule: where it is in its library, its title, its star control while it's a current
-// rule of a vetted library, its tabs with current on while it's current, and the tab's content, under the warning when
-// the library isn't vetted.
-templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Component) {
+// rule of a vetted library, its tabs with current on while it's current, and the tab's content beside the rule's aside,
+// under the warning when the library isn't vetted.
+templ ruleFrame(c chrome, h head, r ruleView, current ruleTab) {
 	@layout(c, ruleHead(h, r)) {
 		<div class="page wrap">
 			if !r.library.vetted {
 				@unvettedWarning(false)
 			}
 			@ruleCrumbs(r) {
-				if r.group.canonical {
-					<span class="mono">{ r.group.id }</span>
-				} else {
-					@notCanonical(flagSM)
-				}
+				<span>›</span>
+				@currentCrumb(r.title)
 			}
 			<div class="min-w-0 max-w-[48rem]">
 				<h1 class="title-xl flex items-start gap-3">
@@ -344,7 +343,6 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 					{ r.title }
 				</h1>
 				<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
-					<span class="mono text-faint">{ r.id }</span>
 					if r.retired != nil {
 						<span class="rounded-full border border-border-strong px-2.5 text-[12px] font-medium text-ink">Retired</span>
 						<span>Last version <span class="mono">{ r.version }</span></span>
@@ -363,21 +361,17 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 				</div>
 			</div>
 			// Discussion's tab comes between Rule and Versions with skillmart#27.
-			if aside != nil {
-				// The tabs head the content beside the aside, not the aside, which starts level with them.
-				<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
-					<div class="min-w-0">
-						@ruleTabs(r, current)
-						{ children... }
-					</div>
-					<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
-						@aside
-					</aside>
+			// The tabs head the content beside the aside, not the aside, which starts level with them. Every tab has the
+			// same aside, so the content keeps its width from tab to tab.
+			<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
+				<div class="min-w-0">
+					@ruleTabs(r, current)
+					{ children... }
 				</div>
-			} else {
-				@ruleTabs(r, current)
-				{ children... }
-			}
+				<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
+					@ruleAside(r, current == fileTab)
+				</aside>
+			</div>
 		</div>
 	}
 }
@@ -395,30 +389,38 @@ templ ruleTabs(r ruleView, current ruleTab) {
 	}
 }
 
-// ruleCrumbs is where a rule is, at the top of its pages: its library's avatar and name, then its group's icon and
-// name, which lead to the group across libraries, then what the children add.
+// ruleCrumbs is where a rule is, at the top of its pages: its library's avatar and name, Rules, and its group, which
+// lead to the library's page, its Rules tab, and the group in it, then what the children add.
 templ ruleCrumbs(r ruleView) {
 	<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
 		@libraryCrumb(r.library, r.library.href)
 		<span>›</span>
-		@groupTile(r.group, r.groupIcon, tileXS)
-		<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(r.acrossHref) }>
-			if r.group.canonical {
-				{ r.group.name }
-			} else {
-				<span class="mono">{ r.group.id }</span>
-			}
-		</a>
+		@crumbLink(r.library.groupsHref(), "Rules")
+		<span>›</span>
+		@crumbLink(r.groupHref(), r.group.display())
+		if !r.group.canonical {
+			@notCanonical(flagSM)
+		}
 		{ children... }
 	</div>
 }
 
-// libraryCrumb is a library at the start of a page's crumbs: the library icon, its owner's avatar, with the check mark when Skillmart vets
-// it, and its name, leading to href, its page.
+// libraryCrumb is a library at the start of a page's crumbs: its owner's avatar, with the check mark when Skillmart vets it,
+// and its name, leading to href, its page.
 templ libraryCrumb(lib libraryView, href string) {
-	@libraryIcon("size-3.5 shrink-0 text-faint")
 	@libraryAvatar(lib.avatar, lib.owner, avatarSM, lib.vetted)
 	<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(href) }>{ lib.name }</a>
+}
+
+// crumbLink is a crumb that leads to a page above the one the visitor is on.
+templ crumbLink(href, name string) {
+	<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(href) }>{ name }</a>
+}
+
+// currentCrumb is the last crumb, the page the visitor is on, so the crumbs say where they are as well as how they got
+// there.
+templ currentCrumb(name string) {
+	<span class="text-ink">{ name }</span>
 }
 
 // retiredRule says when and why a library release retired a rule, and what replaced it, then shows its last
@@ -551,17 +553,12 @@ templ ruleFile(r ruleView) {
 	</div>
 }
 
-// ruleAside is beside a current rule's Rule tab: its install box, its assets, when it has any, and its facts. Other
-// tabs, and a retired rule's page, have none.
-func ruleAside(r ruleView, current ruleTab) templ.Component {
-	if r.retired != nil || current == versionsTab {
-		return nil
+// ruleAside is beside every tab of a rule's page, and its comparisons: its install box, its assets, when it has any,
+// and its facts, with its outline beside the Full rule tab. A retired rule has nothing to install, so it has no box.
+templ ruleAside(r ruleView, withOutline bool) {
+	if r.retired == nil {
+		@ruleInstallPanel(r)
 	}
-	return ruleAsideContent(r, current == fileTab)
-}
-
-templ ruleAsideContent(r ruleView, withOutline bool) {
-	@ruleInstallPanel(r)
 	if len(r.assets) > 0 {
 		@assetsPanel(r.assets)
 	}
@@ -571,7 +568,7 @@ templ ruleAsideContent(r ruleView, withOutline bool) {
 			<span class="mono">{ r.version }</span>
 		}
 		@kv("Group") {
-			<a href={ templ.SafeURL(libraryGroupHref(r.library.href, r.group.id)) }>{ r.group.display() }</a>
+			<a href={ templ.SafeURL(r.groupHref()) }>{ r.group.display() }</a>
 		}
 		@kv("Updated") {
 			{ r.updated }

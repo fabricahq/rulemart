@@ -522,12 +522,20 @@ func TestRetiredRulePageShowsItsRetirementAndVersions(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"Check retry backoff practices/testing/check-retry-backoff Retired Last version 1.1.0 Retired in release/3 · 3 Sep 2026 Merge it. "+
+		"Check retry backoff Retired Last version 1.1.0 Retired in release/3 · 3 Sep 2026 Merge it. "+
 			"Replaced by Verify retries practices/testing/verify-retries , itself replaced by Verify retry limits practices/testing/verify-retry-limits .",
 		// It shows its last version's text, and links that file at the release that published it.
 		"Text of version 1.1.0 View on GitHub Rule Wait longer after each attempt. Why",
 		"Versions · 2 1.1.0 release/2 2 Sep 2026 Wait longer. Compare with 1.0.0",
 	)
+	// Its group may hold no current rule, and so have no page, so its crumb leads to the library's rules, retired ones
+	// shown; its panel has its facts but nothing to install.
+	if got := links(t, page, "Testing"); !slices.Contains(got, library+"?tab=rules&retired=1") {
+		t.Errorf("the retired rule's group links %q", got)
+	}
+	if text := visibleText(t, page); strings.Contains(text, "Add to cart") || !strings.Contains(text, "Last version 1.1.0") {
+		t.Errorf("the retired rule's panel offers to install it")
+	}
 	if strings.Contains(visibleText(t, page), "Latest") || strings.Contains(visibleText(t, page), "Rule Versions") {
 		t.Error("a retired rule's page marks a latest version or shows tabs")
 	}

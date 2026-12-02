@@ -107,8 +107,8 @@ Act (each records evidence on its own):
 Wait: `control-skillmart browser wait --role link --name "Cart, 2 items"` (or `--gone`, or `--url-contains /cart`).
 Actions already wait for the page to settle; wait for what changes after it, such as a toast or a count.
 
-Handles that are stable in this app: the header's `navigation "Skillmart"` (links `Skills`, `Techs`, `Practices`,
-`Libraries`, `FAQ`, `Cart, N items`, `Sign in`), each page's `main`, the side panel's `region "INSTALL"` or
+Handles that are stable in this app: the header's `navigation "Skillmart"` (links `Stacks`, `Skills`, `Rules`,
+`FAQ`, `Cart, N items`, `Sign in`), each page's `main`, the side panel's `region "INSTALL"` or
 `region "INSTALL THE STACK"`, the cart's `region "What you're adding"`, `region "Where it goes"`, and
 `complementary "Finish checkout"`, and toasts as `status`. A failure prints the closest candidates; use their exact
 names.

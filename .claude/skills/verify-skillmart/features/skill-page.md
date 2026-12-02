@@ -42,7 +42,7 @@ Preconditions:
   `region "Uses · 8"`, `region "Rules it applies · 5"`, and `region "INSTALL"` with `button "Add to cart"` and the
   note `Installs 8 skills it uses too.` The visitor can tell what installing brings along.
 - **Level.** Run `control-skillmart browser click --role text --name Recommended --within-role main`, which clicks the
-  badge under the title as a user does to read it. A note opens below it saying the library recommends installing the
+  badge under the title as a user does to read it. A note opens below it saying `fabricahq/public-library` (a link to the library) recommends installing the
   skill, and `control-skillmart browser find --role link --name "Learn more →"` finds its link. The visitor can tell
   what `Recommended` means without leaving the page; screen readers get the same sentence after the badge.
 - **From search.** Run `control-skillmart browser open "/search?q=build"`, then

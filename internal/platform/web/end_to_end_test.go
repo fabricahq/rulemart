@@ -191,8 +191,8 @@ changes:
 	for path, want := range map[string][]string{
 		library:                {"Technologies · 2 Go techs/go 1 rule › techs/golang not canonical 1 rule ›"},
 		library + "?tab=rules": {"Go techs/go Return errors", "techs/golang not canonical Pass context first"},
-		errorsRule:             {"rules › Go techs/go"},
-		library + "/techs/golang/pass-context-first": {"rules › techs/golang not canonical"},
+		errorsRule:             {"rules › Rules › Go › Return errors"},
+		library + "/techs/golang/pass-context-first": {"rules › Rules › techs/golang not canonical"},
 		// A group that isn't canonical has a page of its own, which says so.
 		"/g/techs/golang": {"techs/golang Not canonical", "1 rule in 1 library Most starred Newest Pass context first HIGH example/rules"},
 	} {

@@ -182,8 +182,10 @@ templ tabCount(count int) {
 }
 
 // rowList frames rows that are each one full-width target, as a list whose items rowItem makes, divided by lines.
+// It doesn't clip its rows, so a badge's note can open past its last row; the first and last rows round their own
+// corners instead.
 templ rowList() {
-	<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+	<ul class="divide-y divide-border-subtle rounded-card border border-border bg-paper [&>li:first-child>*]:rounded-t-card [&>li:last-child>*]:rounded-b-card">
 		{ children... }
 	</ul>
 }
@@ -411,18 +413,12 @@ templ ruleRow(r ruleRowView) {
 	</li>
 }
 
-// libraryMark is a library's small mark in a quiet row, the prototype's libMark: Fabrica's logo on a dark tile for a
-// library of Fabrica's, and otherwise its owner's avatar.
+// libraryMark is a library's small mark in a quiet row: its owner's avatar, as the library's crumbs show it, Fabrica's
+// libraries included.
 templ libraryMark(lib libraryRefView) {
-	if lib.fabrica() {
-		<span class="inline-grid size-[18px] flex-none place-items-center rounded-[4px] bg-primary text-on-primary" title={ "Published by " + publisher(lib.owner) }>
-			@fabricaMark("size-3")
-		</span>
-	} else {
-		<span class="inline-flex" title={ "Published by " + publisher(lib.owner) }>
-			@avatar(lib.avatar, lib.owner, avatarXS)
-		</span>
-	}
+	<span class="inline-flex" title={ "Published by " + publisher(lib.owner) }>
+		@avatar(lib.avatar, lib.owner, avatarXS)
+	</span>
 }
 
 // unvettedBadge marks a library Skillmart doesn't vet, or one of its rules, in the one amber the palette has.
@@ -600,15 +596,6 @@ templ ruleIcon(class string) {
 
 templ libraryIcon(class string) {
 	<svg class={ class } viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-		<path d="M3 14.90 12 20.09 12 22.29 3 17.10Z" fill="currentColor" fill-opacity=".28" stroke="none"></path>
-		<path d="M12 20.09 21 14.90 21 17.10 12 22.29Z" fill="currentColor" fill-opacity=".55" stroke="none"></path>
-		<path d="M3 14.90 L12 20.09 L21 14.90 L21 17.10 L12 22.29 L3 17.10 Z M12 20.09 L12 22.29"></path>
-		<path d="M3 10.90 12 16.09 12 18.29 3 13.10Z" fill="currentColor" fill-opacity=".28" stroke="none"></path>
-		<path d="M12 16.09 21 10.90 21 13.10 12 18.29Z" fill="currentColor" fill-opacity=".55" stroke="none"></path>
-		<path d="M3 10.90 L12 16.09 L21 10.90 L21 13.10 L12 18.29 L3 13.10 Z M12 16.09 L12 18.29"></path>
-		<path d="M3 6.90 12 12.09 12 14.29 3 9.10Z" fill="currentColor" fill-opacity=".28" stroke="none"></path>
-		<path d="M12 12.09 21 6.90 21 9.10 12 14.29Z" fill="currentColor" fill-opacity=".55" stroke="none"></path>
-		<path d="M12 1.70 21 6.90 12 12.09 3 6.90Z" fill="currentColor" fill-opacity=".06" stroke="none"></path>
-		<path d="M3 6.90 L12 1.70 L21 6.90 L21 9.10 L12 14.29 L3 9.10 Z M3 6.90 L12 12.09 L21 6.90 M12 12.09 L12 14.29"></path>
+		<path d="m4.5 8.25 7.5-4.5 7.5 4.5-7.5 4.5Z M4.5 12l7.5 4.5 7.5-4.5 M4.5 15.75l7.5 4.5 7.5-4.5"></path>
 	</svg>
 }
