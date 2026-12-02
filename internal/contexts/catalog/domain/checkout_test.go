@@ -292,6 +292,20 @@ func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 	}
 }
 
+// A known project's source that imports no library on GitHub, such as one that takes only a folder of a repository,
+// keeps its name too, so the commands give a new source a number instead.
+func TestCheckoutGivesNoNewSourceTheNameOfAProjectsOtherSource(t *testing.T) {
+	library := CheckoutLibrary{Owner: "acme", Name: "rules", Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true,
+		Rules: []CheckoutRule{checkoutRule(goGroup, "return-errors")}}
+	target := CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{}, Names: []string{"acme-rules"}}
+
+	commands := stepsText(NewCheckout(target, []CheckoutLibrary{library}).Commands())
+
+	if !strings.Contains(commands, "acme-rules-2") || strings.Contains(commands, "add source acme-rules ") {
+		t.Errorf("got commands\n%s\nwant acme/rules added as a new source acme-rules-2", commands)
+	}
+}
+
 // The Commands tab's footnote names the latest release of the first vetted library a project would follow, one it
 // imports groups or rules from, and holds it at that release's commit, since trailguide's update moves a release ref;
 // an unvetted library is pinned already, and a library only forked from isn't followed.

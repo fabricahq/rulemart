@@ -13,8 +13,9 @@ import (
 
 // minTrailGuideVersion is the oldest trailguide whose commands and files checkout writes and names: add skill and add
 // rule, which find the source a project has for a library by its repository, or add one, project fork rule, project
-// migrate to configuration schema version 3, and RULES.md beside config.yaml.
-const minTrailGuideVersion = "0.11.1"
+// migrate to configuration schema version 3, and RULES.md beside config.yaml. It's 0.13.0 because libraries can curate
+// skills from one folder of a repository from then on, which earlier releases can't install.
+const minTrailGuideVersion = "0.13.0"
 
 // trailGuideInstall is the command trailguide's documentation gives to install it.
 const trailGuideInstall = "curl -fsSL https://trailguide.fabricahq.com/install.sh | sh"
@@ -51,6 +52,10 @@ type CheckoutTarget struct {
 	// lowercase. trailguide's add finds those sources by repository itself, so the texts use the names only to leave
 	// out a library Skillmart doesn't vet that the project imports already, and to give no new source one of them.
 	Sources map[string]string
+	// Names are the names of all a known project's sources, including those Sources leaves out: one that imports no
+	// library on GitHub, such as one that takes only a folder of a repository, and a second source of one library.
+	// No new source may take any of them.
+	Names []string
 	// Directory is where a known project keeps its files, which the texts name: .trailguide, or .code-rules for a
 	// project from before Code Rules was renamed trailguide, which trailguide still reads. Empty means .trailguide.
 	Directory string
@@ -350,6 +355,9 @@ func validSourceName(name string) bool { return sourceName.MatchString(name) && 
 func nameSources(target CheckoutTarget, sources []checkoutSource) {
 	taken := map[string]bool{}
 	for _, name := range target.Sources {
+		taken[name] = true
+	}
+	for _, name := range target.Names {
 		taken[name] = true
 	}
 	for i, s := range sources {

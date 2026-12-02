@@ -322,6 +322,7 @@ func (s *server) checkoutTarget(w http.ResponseWriter, r *http.Request, req chec
 func knownTarget(p accounts.Project) domain.CheckoutTarget {
 	target := domain.CheckoutTarget{Mode: domain.ProjectKnown, Repository: p.FullName(), Sources: map[string]string{}, Directory: p.Directory}
 	for _, source := range p.Sources {
+		target.Names = append(target.Names, source.Name)
 		if source.Library != "" {
 			target.Sources[strings.ToLower(source.Library)] = source.Name
 		}

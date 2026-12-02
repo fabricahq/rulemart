@@ -1105,9 +1105,9 @@ func TestCheckoutWritesForTheVisitorsProject(t *testing.T) {
 		project, repo string
 		want          domain.CheckoutTarget
 	}{
-		"the first":    {"", "", domain.CheckoutTarget{Mode: domain.ProjectKnown, Repository: "octocat/api", Sources: map[string]string{"example/rules": "example"}}},
-		"another":      {"OCTOCAT/billing", "", domain.CheckoutTarget{Mode: domain.ProjectKnown, Repository: "octocat/billing", Sources: map[string]string{"example/rules": "ex"}}},
-		"a forged one": {"hubot/secret", "", domain.CheckoutTarget{Mode: domain.ProjectKnown, Repository: "octocat/api", Sources: map[string]string{"example/rules": "example"}}},
+		"the first":    {"", "", domain.CheckoutTarget{Mode: domain.ProjectKnown, Repository: "octocat/api", Sources: map[string]string{"example/rules": "example"}, Names: []string{"example"}}},
+		"another":      {"OCTOCAT/billing", "", domain.CheckoutTarget{Mode: domain.ProjectKnown, Repository: "octocat/billing", Sources: map[string]string{"example/rules": "ex"}, Names: []string{"ex"}}},
+		"a forged one": {"hubot/secret", "", domain.CheckoutTarget{Mode: domain.ProjectKnown, Repository: "octocat/api", Sources: map[string]string{"example/rules": "example"}, Names: []string{"example"}}},
 		"a new one":    {"new", "https://github.com/octocat/fresh", domain.CheckoutTarget{Mode: domain.ProjectNew, Repository: "octocat/fresh"}},
 	} {
 		if got := checkout(tc.project, tc.repo); !reflect.DeepEqual(got, tc.want) {

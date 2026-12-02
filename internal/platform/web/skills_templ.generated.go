@@ -2553,7 +2553,7 @@ func skillPage(c chrome, v skillView, current skillTab) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = githubLink(v.upstream.url, v.upstream.repositoryName(), v.upstream.repositoryName()+" on GitHub: "+v.upstream.id).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = githubLink(v.upstream.url, v.upstream.repositoryName(), v.upstream.repositoryName()+" on GitHub: "+v.upstream.folder).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -3262,7 +3262,7 @@ func curatedSkillContent(v skillView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = githubLink(v.upstream.url, "Read it on GitHub →", "Read it on GitHub: "+v.upstream.id).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = githubLink(v.upstream.url, "Read it on GitHub →", "Read it on GitHub: "+v.upstream.folder).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -3386,7 +3386,7 @@ func curatedSkillContent(v skillView) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if v.name != pathBase(v.upstream.id) {
+		if v.name != pathBase(v.upstream.folder) {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 263, "<p>It installs as <span class=\"mono\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -3937,9 +3937,9 @@ func forkPanel(v skillView) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var190 string
-			templ_7745c5c3_Var190, templ_7745c5c3_Err = templ.JoinStringErrs(v.fork.id)
+			templ_7745c5c3_Var190, templ_7745c5c3_Err = templ.JoinStringErrs(v.fork.folder)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `skills.templ`, Line: 741, Col: 53}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `skills.templ`, Line: 741, Col: 57}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var190))
 			if templ_7745c5c3_Err != nil {

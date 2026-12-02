@@ -482,7 +482,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 						@libraryOwnership(v.library, false)
 						if v.upstream != nil && v.upstream.url != "" {
 							@kv("Source") {
-								@githubLink(v.upstream.url, v.upstream.repositoryName(), v.upstream.repositoryName()+" on GitHub: "+v.upstream.id)
+								@githubLink(v.upstream.url, v.upstream.repositoryName(), v.upstream.repositoryName()+" on GitHub: "+v.upstream.folder)
 							}
 						}
 						if v.version != "" {
@@ -606,7 +606,7 @@ templ curatedSkillContent(v skillView) {
 		</p>
 		if v.upstream.url != "" {
 			<p class="mt-2">
-				@githubLink(v.upstream.url, "Read it on GitHub →", "Read it on GitHub: "+v.upstream.id)
+				@githubLink(v.upstream.url, "Read it on GitHub →", "Read it on GitHub: "+v.upstream.folder)
 			</p>
 		}
 		<details class="group mt-3 text-[13px]">
@@ -625,7 +625,7 @@ templ curatedSkillContent(v skillView) {
 						Projects get its latest release.
 					}
 				</p>
-				if v.name != pathBase(v.upstream.id) {
+				if v.name != pathBase(v.upstream.folder) {
 					<p>It installs as <span class="mono">{ v.name }</span>.</p>
 				}
 				<p>Skillmart shows the skills a library writes itself, so read this one where it lives, on GitHub.</p>
@@ -738,7 +738,7 @@ templ forkPanel(v skillView) {
 					<span class="mono">{ v.fork.repositoryName() }</span>
 				}
 			</p>
-			<p class="mono text-[12px] text-muted">{ v.fork.id }</p>
+			<p class="mono text-[12px] text-muted">{ v.fork.folder }</p>
 			if v.fork.ref != "" {
 				<p class="text-muted">At commit <span class="mono">{ v.fork.ref }</span></p>
 			}

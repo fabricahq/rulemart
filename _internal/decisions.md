@@ -292,12 +292,16 @@ matters.
 
 ### Rule pages
 
-- **A rule's page** has crumbs that lead its group to the group's page in the library, the title without its ID, the impact badge, the
-  version, and `#tag` links to search (a retired rule's group crumb leads to the library's rules with retired ones
-  shown, since its group may have no page); the engage row; Overview, Full rule, and Versions tabs; and Install, Assets,
-  and facts panels beside every tab and comparison, as on skill and library pages, so the content keeps its width
-  from tab to tab; a retired rule's leaves out Install (Josh, 2026-12-02). The Overview shows when to apply the rule, why it matters (its impact description), and its intro
-  and outline; Full rule shows its whole text rendered or as Markdown.
+- **A rule's page** has crumbs that lead its group to the group's page in the library, the title without its ID, the
+  impact badge, the version, and `#tag` links to search (a retired rule's group crumb leads to the library's rules
+  with retired ones shown, since its group may have no page); the engage row; Overview, Full rule, and Versions tabs;
+  and Install, Assets, and facts panels beside every tab and comparison, as on skill and library pages, so the content
+  keeps its width from tab to tab; a retired rule's leaves out Install (Josh, 2026-12-02). The Overview shows the
+  rule's own overview and links to its other sections: its Overview section when the body opens with one, as
+  trailguide's rule template asks, or else its lead and intro. Full rule shows its whole text rendered or as
+  Markdown, with when to apply the rule and why it matters (its impact description) after the rule's own Overview
+  section, or after its lead when it has none; Josh moved those off the Overview tab on 2026-12-02 because they made
+  it hard to read.
   The impact label leads to trailguide's explanation of the levels, named by what its level means, so touch and
   keyboard visitors reach it too. A rule's reading guidance can hold inline Markdown, so ingestion renders it with the
   body's renderer, and pages that show text, such as results and descriptions, show its text without the syntax.
@@ -420,7 +424,7 @@ matters.
   a group always stays in sync. By default nothing is pinned, so rules move when the project runs
   `trailguide project update`; the Commands tab says how to hold a source at a release with its `ref`. The prompt holds no text a library
   wrote, so no library can write instructions into it: it names rules by ID, not title, a group by its canonical
-  name or ID, and a library by `owner/name`. It says it needs trailguide 0.11.1 or later, and it names each unvetted
+  name or ID, and a library by `owner/name`. It says it needs trailguide 0.13.0 or later, and it names each unvetted
   library so the agent reviews its rules first, pinned to the commit reviewed.
 - **The commands run in the order the CLI needs.** One `trailguide add skill` names every vetted library's skills,
   then one `trailguide add rule` their groups and rules, each as `owner/repo:<selector>`; each finds the source the

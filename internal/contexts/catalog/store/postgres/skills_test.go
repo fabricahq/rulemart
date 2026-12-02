@@ -11,11 +11,11 @@ import (
 // withSkills returns lib with a stack of one forked skill, a standalone skill that uses a curated one, and the curated
 // skill.
 func withSkills(lib domain.Library) domain.Library {
-	upstream := domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", ID: "skills/verify", Ref: "abc", Reason: "Any harness."}
+	upstream := domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", Folder: "skills/verify", Ref: "abc", Reason: "Any harness."}
 	lib.Stacks = []domain.Stack{{Name: "verification", Title: "Verification", Summary: "Prove it.", HTML: "<p>Prove it.</p>"}}
 	lib.Skills = []domain.Skill{
 		{Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended, Title: "acme-correct",
-			Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", ID: "skills/correct", Ref: "abc"}},
+			Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", Folder: "skills/correct", Ref: "abc"}},
 		{Name: "build", ID: "skills/build", Level: domain.LevelRecommended, Title: "Build", Description: "Build it.", Type: "playbook",
 			Version: "2.0.1", Uses: []string{"upstream:skills/correct"}, Rules: []string{"techs/go/return-errors"},
 			History: []domain.SkillVersion{{Version: "2.0.1", Release: 1, Change: "new", Summaries: []string{"Add the skill."}}}},
@@ -45,7 +45,7 @@ func TestLibrarySkillsReadBackWhatReplaceLibraryWrote(t *testing.T) {
 		t.Fatalf("skills = %v", names)
 	}
 	correct, build, verify := page.Skills[0], page.Skills[1], page.Skills[2]
-	if !correct.IsCurated() || correct.Upstream.ID != "skills/correct" {
+	if !correct.IsCurated() || correct.Upstream.Folder != "skills/correct" {
 		t.Errorf("acme-correct = %+v", correct)
 	}
 	if !slices.Equal(build.Uses, lib.Skills[1].Uses) || !slices.Equal(build.Rules, lib.Skills[1].Rules) || len(build.History) != 1 ||

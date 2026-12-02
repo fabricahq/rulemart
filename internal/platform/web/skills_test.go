@@ -17,7 +17,7 @@ func skillsCatalog() catalog {
 	verify := domain.Skill{
 		Name: "verify", ID: "skills/verify", Stack: "verification", Level: domain.LevelRecommended, Title: "Verify",
 		Description: "Verify the app.", Type: "review", Version: "1.0.0", HTML: "<p>Prove it works.</p>\n",
-		Fork: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", ID: "skills/verify",
+		Fork: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", Folder: "skills/verify",
 			Ref: "0123456789abcdef0123456789abcdef01234567", Reason: "Work in any agent harness."},
 	}
 	build := domain.Skill{
@@ -28,7 +28,7 @@ func skillsCatalog() catalog {
 	}
 	correct := domain.Skill{
 		Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended, Title: "acme-correct",
-		Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", ID: "skills/correct",
+		Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", Folder: "skills/correct",
 			Ref: "0123456789abcdef0123456789abcdef01234567"},
 	}
 	lib := exampleRules
@@ -278,7 +278,7 @@ func TestAnUnvettedLibrarysSkillAndStackPagesOfferNoInstall(t *testing.T) {
 func TestACuratedSkillAtABranchSaysItMoves(t *testing.T) {
 	c := skillsCatalog()
 	skills := c.skills["example/rules"]
-	skills.Skills[0].Upstream = &domain.SkillOrigin{Source: "upstream", Repository: "git@github.com:acme/skills.git", ID: "skills/correct", Ref: "main"}
+	skills.Skills[0].Upstream = &domain.SkillOrigin{Source: "upstream", Repository: "git@github.com:acme/skills.git", Folder: "skills/correct", Ref: "main"}
 	c.skills["example/rules"] = skills
 
 	page := get(t, newSite(t, c), library+"/skills/acme-correct").Body.String()
