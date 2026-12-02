@@ -529,10 +529,12 @@ func TestRuleOverviewTabShowsTheRulesOverviewSection(t *testing.T) {
 	}
 
 	file := get(t, handler, errorsRule+"?tab=file").Body.String()
-	if strings.Count(file, ">Overview</h3>") != 1 {
-		t.Error("the Full rule tab doesn't show the Overview heading exactly once")
+	pane := visibleText(t, file)
+	if strings.Count(file, ">Overview</h3>") != 1 || strings.Count(pane, "Wrap every returned error.") != 1 {
+		t.Errorf("the Full rule tab doesn't show the overview exactly once:\n%s", pane)
 	}
-	assertShows(t, file, "Overview Wrap every returned error. Leave sentinel errors bare. Implementation Use fmt.Errorf with %w.")
+	assertShows(t, file, "Overview Wrap every returned error. Leave sentinel errors bare. "+
+		"When to apply When changing return errors with context. Implementation Use fmt.Errorf with %w.")
 }
 
 // An impact label explains itself on hover, which touch and keyboards can't reach, so a rule's head leads it to the
