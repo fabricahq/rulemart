@@ -109,7 +109,11 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
         WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills,
        EXISTS (
            SELECT 1 FROM skills s JOIN libraries curator ON curator.id = s.library_id
-           WHERE s.curated AND s.origin_path = ''
+           WHERE s.curated
+             -- A row whose origin_id doesn't join origin_path to its ID in the source was rewritten by a release that
+             -- predates origin_path, which may have moved the source to the whole repository, so it counts too.
+             AND (s.origin_path = ''
+                  OR s.origin_id <> s.origin_path || '/' || substr(s.skill_id, strpos(s.skill_id, ':') + 1))
              AND curator.host || ':' || curator.host_repository_id = ANY ($1::text[])
              AND lower(regexp_replace(s.origin_repository,
                  '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)|(\.git)?/*$', '', 'g'))

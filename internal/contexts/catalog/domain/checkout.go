@@ -241,7 +241,8 @@ func (s checkoutSource) reviewCommand() string {
 // The visitor reviews an unvetted library before importing it, so the checkout leaves one out when the review can't
 // cover all that syncing it installs: when the library requires skills, which install with its rules, along with the
 // skills they use, from wherever they live; when Skillmart can't tell which skills it requires; when a vetted library
-// curates a skill from it, which its source would then install at the commit reviewed for its rules alone; and when the
+// curates a skill from its whole repository, which its source would then install at the commit reviewed for its rules
+// alone; and when the
 // known project imports it already, at a commit the visitor may not have reviewed. A skill ID that isn't checkoutID's is left
 // out, so no library can write into the texts through one.
 func NewCheckout(target CheckoutTarget, libraries []CheckoutLibrary) Checkout {

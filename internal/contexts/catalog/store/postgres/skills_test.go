@@ -173,4 +173,30 @@ func TestLibrariesAreNotCuratedFromWhenAVettedLibraryCuratesFromAFolderOfTheirRe
 	if correct := curator.Skills[0]; correct.Upstream == nil || correct.Upstream.Path != "plugins/acme" {
 		t.Errorf("acme-correct = %+v, want it curated from the plugins/acme folder", correct)
 	}
+	all, err := s.AllSkills(context.Background(), vetted, false)
+	if err != nil || len(all) != 3 || all[0].Skill.Upstream == nil || all[0].Skill.Upstream.Path != "plugins/acme" {
+		t.Errorf("AllSkills = %+v, %v, want acme-correct curated from the plugins/acme folder", all, err)
+	}
+}
+
+// A curated skill whose folder doesn't sit in the folder its row records, as a release that predates origin_path leaves
+// a row when it moves the source to the whole repository, still counts as curated from the whole repository.
+func TestLibrariesAreCuratedFromWhenACuratedSkillsFolderIsOutsideItsRecordedSourceFolder(t *testing.T) {
+	s, _ := newStore(t)
+	lib := withSkills(goRules(1, current("techs/go/return-errors", added(1))))
+	lib.Skills[0].Upstream.Path = "plugins/acme"
+	replace(t, s, lib)
+	acme := goRules(1, current("techs/go/return-errors", added(1)))
+	acme.Repository.ID, acme.Repository.Owner, acme.Repository.Name = "8", "Acme", "skills"
+	replace(t, s, acme)
+
+	both := append([]domain.LibraryKey{{Host: domain.GitHub, RepositoryID: "8"}}, vetted...)
+	libs, err := s.CartLibraries(context.Background(), both, []domain.CartItem{{Owner: "Acme", Name: "skills", Kind: domain.CartRule, Path: "techs/go/return-errors"}})
+	if err != nil || len(libs) != 1 || !libs[0].CuratedByVetted {
+		t.Errorf("CartLibraries = %+v, %v, want acme/skills curated from", libs, err)
+	}
+	page, err := s.LibrarySkills(context.Background(), both, "Acme", "skills")
+	if err != nil || !page.Library.CuratedByVetted {
+		t.Errorf("the library = %+v, %v, want it curated from", page.Library, err)
+	}
 }

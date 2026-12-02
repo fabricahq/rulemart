@@ -11,7 +11,7 @@ import (
 
 const listAllSkills = `-- name: ListAllSkills :many
 SELECT s.name, s.skill_id, s.stack, s.level, s.title, s.description, s.skill_type, s.version, s.curated,
-       s.origin_source, s.origin_repository, s.origin_id, s.origin_ref, s.uses, s.rules,
+       s.origin_source, s.origin_repository, s.origin_path, s.origin_id, s.origin_ref, s.uses, s.rules,
        l.owner, l.name AS library_name, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY ($1::text[]))::boolean AS vetted,
        coalesce(st.title, '')::text AS stack_title, coalesce(st.summary, '')::text AS stack_summary
@@ -41,6 +41,7 @@ type ListAllSkillsRow struct {
 	Curated          bool
 	OriginSource     string
 	OriginRepository string
+	OriginPath       string
 	OriginID         string
 	OriginRef        string
 	Uses             []string
@@ -77,6 +78,7 @@ func (q *Queries) ListAllSkills(ctx context.Context, arg ListAllSkillsParams) ([
 			&i.Curated,
 			&i.OriginSource,
 			&i.OriginRepository,
+			&i.OriginPath,
 			&i.OriginID,
 			&i.OriginRef,
 			&i.Uses,
