@@ -469,29 +469,28 @@ templ replacesNotes(r ruleView) {
 	}
 }
 
-// ruleContent is a current rule's Rule tab, as the prototype's: what it replaced, when to apply it and its text, and
-// beside them, its assets, when it has any, and its facts.
+// ruleContent is a current rule's Overview tab: what it replaced, its overview, and links to the full rule's sections.
+// The reading guidance and impact stay on the Full rule tab, so the overview reads as the rule's own short summary.
 templ ruleContent(r ruleView) {
-	{{ lead, intro, _, outline := ruleOutline(r.html) }}
+	{{ parts := ruleOutline(r.html) }}
 	@replacesNotes(r)
 	<div class="prose min-w-0">
-		if lead != "" {
+		if parts.lead != "" {
 			<div class="rule-lead">
-				@templ.Raw(lead)
+				@templ.Raw(parts.lead)
 			</div>
 		}
-		@whenToApply(r)
-		@templ.Raw(intro)
-		if len(outline) > 0 {
+		@templ.Raw(parts.intro)
+		if len(parts.outline) > 0 {
 			<h2 id="rule-sections">In the full rule</h2>
 			<ul>
-				for _, e := range outline {
-					if !e.nested && e.id != "overview" {
+				for _, e := range parts.outline {
+					if !e.nested && !e.overview {
 						<li><a href={ templ.SafeURL(r.href + "?tab=file#" + e.id) }>{ e.text }</a></li>
 					}
 				}
 			</ul>
-		} else if lead == "" && intro == "" {
+		} else if parts.lead == "" && parts.intro == "" {
 			@templ.Raw(r.html)
 		}
 	</div>
@@ -516,7 +515,7 @@ templ whenToApply(r ruleView) {
 // ruleFile is a rule's Full rule tab: its whole text rendered, with an Overview heading over its intro so the table of
 // contents can lead to it, or with a switch that cart.js wires, its file as the library publishes it, with a Copy.
 templ ruleFile(r ruleView) {
-	{{ lead, _, rest, _ := ruleOutline(r.html) }}
+	{{ parts := ruleOutline(r.html) }}
 	@replacesNotes(r)
 	<div data-switch>
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -531,13 +530,18 @@ templ ruleFile(r ruleView) {
 			</span>
 		</div>
 		<div class="prose min-w-0" data-switch-pane="rendered">
-			if lead != "" {
+			// An Overview section the rule wrote leads, under its heading, and the reading guidance follows it.
+			@templ.Raw(parts.heading)
+			if parts.lead != "" {
 				<div class="rule-lead">
-					@templ.Raw(lead)
+					@templ.Raw(parts.lead)
 				</div>
 			}
+			if parts.heading != "" {
+				@templ.Raw(parts.intro)
+			}
 			@whenToApply(r)
-			@templ.Raw(rest)
+			@templ.Raw(parts.rest)
 		</div>
 		if r.markdown != "" {
 			<div data-switch-pane="source" hidden>
@@ -580,7 +584,7 @@ templ ruleAsideContent(r ruleView, withOutline bool) {
 	</dl>
 	<p class="px-0.5 text-[12.5px] text-faint">Questions or suggestions? <a class="whitespace-nowrap text-muted" href={ templ.SafeURL(r.library.githubURL + "/issues") }>Ask on GitHub</a></p>
 	if withOutline {
-		{{ _, _, _, outline := ruleOutline(r.html) }}
+		{{ outline := ruleOutline(r.html).outline }}
 		if len(outline) > 0 {
 			@ruleOutlineNav(outline)
 		}

@@ -474,12 +474,67 @@ func TestRulePageShowsTheCurrentVersion(t *testing.T) {
 	page := resp.Body.String()
 	assertShows(t, page,
 		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Full rule Versions 2",
-		"When to apply When changing return errors with context.", "Wrap every returned error.",
-		"Updated 3 Sep 2026", "Source return-errors.md",
+		"Wrap every returned error.", "Updated 3 Sep 2026", "Source return-errors.md",
 	)
 	if !strings.Contains(page, `href="https://github.com/example/rules/blob/release/3/techs/go/return-errors.md"`) {
 		t.Fatal("the file doesn't link to the release that published the current version")
 	}
+}
+
+// The Overview tab is the rule's own short summary, so its reading guidance and impact show only on the Full rule tab.
+func TestRuleOverviewLeavesReadingGuidanceAndImpactToTheFullRule(t *testing.T) {
+	c := newBrowsingCatalog()
+	key := "example/rules/techs/go/return-errors"
+	page := c.rules[key]
+	page.Rule.ImpactDescription = "Bare errors hide where a failure started."
+	c.rules[key] = page
+	handler := newSite(t, c)
+
+	overview := visibleText(t, get(t, handler, errorsRule).Body.String())
+	for _, hidden := range []string{"When to apply", "When changing return errors with context.", "Why it matters", "Bare errors hide"} {
+		if strings.Contains(overview, hidden) {
+			t.Errorf("the Overview tab shows %q:\n%s", hidden, overview)
+		}
+	}
+	assertShows(t, get(t, handler, errorsRule+"?tab=file").Body.String(),
+		"When to apply When changing return errors with context.", "Why it matters Bare errors hide where a failure started.")
+}
+
+// A rule that opens with an Overview section, as the rule template asks, leads its Overview tab with that section and
+// links to the rest, while its Full rule tab shows the section under its own heading.
+func TestRuleOverviewTabShowsTheRulesOverviewSection(t *testing.T) {
+	c := newBrowsingCatalog()
+	key := "example/rules/techs/go/return-errors"
+	page := c.rules[key]
+	page.Rule.HTML = `<h3 id="overview">Overview</h3>
+<p>Wrap every returned error.</p>
+<p>Leave sentinel errors bare.</p>
+<h3 id="implementation">Implementation</h3>
+<p>Use fmt.Errorf with %w.</p>
+<h3 id="rationale">Rationale</h3>
+<p>Context tells where a failure started.</p>
+<h3 id="validation">Validation</h3>
+<p>Every return wraps its error.</p>
+`
+	c.rules[key] = page
+	handler := newSite(t, c)
+
+	body := get(t, handler, errorsRule).Body.String()
+	if !strings.Contains(body, `<div class="rule-lead"><p>Wrap every returned error.</p></div>`) {
+		t.Error("the Overview tab doesn't lead with the overview's first paragraph")
+	}
+	assertShows(t, body, "Wrap every returned error. Leave sentinel errors bare. In the full rule Implementation Rationale Validation")
+	if text := visibleText(t, body); strings.Contains(text, "Use fmt.Errorf") || strings.Contains(text, "In the full rule Overview") {
+		t.Errorf("the Overview tab shows more than the overview and the other sections' links:\n%s", text)
+	}
+
+	file := get(t, handler, errorsRule+"?tab=file").Body.String()
+	pane := visibleText(t, file)
+	if strings.Count(file, ">Overview</h3>") != 1 || strings.Count(pane, "Wrap every returned error.") != 1 {
+		t.Errorf("the Full rule tab doesn't show the overview exactly once:\n%s", pane)
+	}
+	assertShows(t, file, "Overview Wrap every returned error. Leave sentinel errors bare. "+
+		"When to apply When changing return errors with context. Implementation Use fmt.Errorf with %w.")
 }
 
 // An impact label explains itself on hover, which touch and keyboards can't reach, so a rule's head leads it to the
@@ -505,7 +560,7 @@ func TestReadingGuidanceShowsAsRenderedMarkdownOrAsText(t *testing.T) {
 	c.rules[key] = page
 	handler := newSite(t, c)
 
-	body := get(t, handler, errorsRule).Body.String()
+	body := get(t, handler, errorsRule+"?tab=file").Body.String()
 
 	if !strings.Contains(body, "When to apply</b> <p>When JSX renders with <code>&amp;&amp;</code> and &lt;b&gt;a number&lt;/b&gt;.</p>") {
 		t.Error("the page doesn't show the guidance's HTML")
@@ -516,7 +571,7 @@ func TestReadingGuidanceShowsAsRenderedMarkdownOrAsText(t *testing.T) {
 
 	page.Rule.WhenToReadHTML = ""
 	c.rules[key] = page
-	assertShows(t, get(t, newSite(t, c), errorsRule).Body.String(), "When to apply When JSX renders with `&&` and <b>a number</b>.")
+	assertShows(t, get(t, newSite(t, c), errorsRule+"?tab=file").Body.String(), "When to apply When JSX renders with `&&` and <b>a number</b>.")
 }
 
 func TestRuleVersionsTabListsEveryVersionNewestFirst(t *testing.T) {
