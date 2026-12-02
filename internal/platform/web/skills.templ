@@ -361,8 +361,9 @@ templ stackPage(c chrome, v stackView, current stackTab) {
 	}
 }
 
-// stackSkills is a stack's Skills tab: its skills, then the skills outside it that they use, which install with them.
+// stackSkills is a stack's Skills tab: a line saying what follows, its skills, then the skills outside it that they use, which install with them.
 templ stackSkills(v stackView) {
+	<p class="mb-3 text-[13px] text-faint">This stack contains the following skills.</p>
 	<div class="mb-9">
 		@skillList(v.skills)
 	</div>
@@ -372,7 +373,7 @@ templ stackSkills(v stackView) {
 				Skills they use
 				<span class="font-normal text-faint">· { strconv.Itoa(len(v.uses)) }</span>
 			</h2>
-			<p class="mb-2.5 text-[13px] text-faint">These skills install with the stack's skills that use them, directly or through another skill.</p>
+			<p class="mb-2.5 text-[13px] text-faint">The skills above need these skills, so Trailguide installs them too.</p>
 			@skillLinks(v.uses)
 		</section>
 	}

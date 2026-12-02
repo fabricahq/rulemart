@@ -153,7 +153,7 @@ func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 
 	tab := get(t, handler, library+"/stacks/verification?tab=skills").Body.String()
 	// build is the library's own; acme-correct comes only through build; skills/missing isn't published.
-	assertShows(t, tab, "README Skills 1", "Verify", "Skills they use · 3", "Build acme-correct curated skills/missing")
+	assertShows(t, tab, "README Skills 1 This stack contains the following skills. Verify", "Skills they use · 3", "Build acme-correct curated skills/missing")
 	if strings.Contains(tab, "Skills that prove the work.") {
 		t.Errorf("the Skills tab should leave out the README")
 	}
