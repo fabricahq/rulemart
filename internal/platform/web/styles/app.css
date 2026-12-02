@@ -220,9 +220,13 @@
   .faq-answer li { margin-bottom: 6px; }
   .faq-answer b { color: var(--ink); }
 
-  /* A rule's reading guidance, rendered as its body is, in the smaller type of the box it sits in. */
-  .prose .when-to-apply p, .prose .when-to-apply li { color: inherit; }
-  .prose .when-to-apply > :last-child { margin-bottom: 0; }
+  /* A rule's metadata, a table of keys and values above its text, whose reading guidance renders as its body does. */
+  .prose .when-to-apply { margin: 0 0 22px; }
+  .prose .when-to-apply th { width: 1%; white-space: nowrap; padding: 12px 18px 12px 0; vertical-align: top; }
+  .prose .when-to-apply td { padding-left: 0; }
+  .prose .when-to-apply tr:first-child > * { border-top: 1px solid var(--border); }
+  .prose .when-to-apply td p, .prose .when-to-apply td li { color: inherit; }
+  .prose .when-to-apply td > :last-child { margin-bottom: 0; }
 
   /* A release or diff that a link's fragment names stands out, and when it's among the last on its page, the page
      leaves room below it, so it can still scroll to the top rather than stop short at the page's end. */

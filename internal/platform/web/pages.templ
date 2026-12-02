@@ -498,20 +498,29 @@ templ ruleContent(r ruleView) {
 	</div>
 }
 
-// whenToApply is a rule's reading guidance, in a callout.
+// whenToApply is a rule's metadata, its reading guidance and why it matters, as a table of keys and values above its
+// text, as the rule's file holds them in its frontmatter.
 templ whenToApply(r ruleView) {
-	<div class="when-to-apply mb-5 border-l-2 border-border-strong py-0.5 pl-[14px] text-[14px] text-muted">
-		<b class="mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">When to apply</b>
-		if r.whenToReadHTML != "" {
-			@templ.Raw(r.whenToReadHTML)
-		} else {
-			{ r.whenToRead }
-		}
-		if r.impactDescription != "" {
-			<b class="mt-2.5 mb-0.5 block text-[11px] font-semibold tracking-[.1em] text-ink uppercase">Why it matters</b>
-			<p>{ r.impactDescription }</p>
-		}
-	</div>
+	<table class="when-to-apply">
+		<tbody>
+			<tr>
+				<th scope="row">When to apply</th>
+				<td>
+					if r.whenToReadHTML != "" {
+						@templ.Raw(r.whenToReadHTML)
+					} else {
+						{ r.whenToRead }
+					}
+				</td>
+			</tr>
+			if r.impactDescription != "" {
+				<tr>
+					<th scope="row">Why it matters</th>
+					<td>{ r.impactDescription }</td>
+				</tr>
+			}
+		</tbody>
+	</table>
 }
 
 // ruleFile is a rule's Full rule tab: its whole text rendered, with an Overview heading over its intro so the table of
@@ -532,7 +541,9 @@ templ ruleFile(r ruleView) {
 			</span>
 		</div>
 		<div class="prose min-w-0" data-switch-pane="rendered">
-			// An Overview section the rule wrote leads, under its heading, and the reading guidance follows it.
+			// The rule's metadata leads, as its file's frontmatter does, then an Overview section the rule wrote, under its
+			// heading.
+			@whenToApply(r)
 			@templ.Raw(parts.heading)
 			if parts.lead != "" {
 				<div class="rule-lead">
@@ -542,7 +553,6 @@ templ ruleFile(r ruleView) {
 			if parts.heading != "" {
 				@templ.Raw(parts.intro)
 			}
-			@whenToApply(r)
 			@templ.Raw(parts.rest)
 		</div>
 		if r.markdown != "" {

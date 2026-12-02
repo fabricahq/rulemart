@@ -5,6 +5,7 @@ package web
 
 import (
 	"cmp"
+	"github.com/a-h/templ"
 	"net/http"
 	"net/url"
 	"slices"
@@ -579,12 +580,30 @@ func levelName(level string) string {
 // source's repository instead of keeping a copy of its own.
 // forkTitle says, as briefly as it can, that library changed its own copy of a skill from o's source. The skill's page
 // says more, in its Forked from panel.
-func forkTitle(o originView, library string) string {
-	return library + " changed its own copy of this skill from " + o.source + "."
+func forkTitle(o originView, library string) string { return library + forkAfter(o.source) }
+
+// ariaHiddenIf hides an element from screen readers when hidden, which says what it shows elsewhere.
+func ariaHiddenIf(hidden bool) templ.Attributes {
+	if hidden {
+		return templ.Attributes{"aria-hidden": "true"}
+	}
+	return nil
+}
+
+// forkAfter is what follows the library's name in forkTitle.
+func forkAfter(source string) string {
+	return " changed its own copy of this skill from " + source + "."
 }
 
 func curatedTitle(source, library string) string {
-	return "This skill comes from " + source + ". " + library + " doesn't keep its own copy; projects install it straight from " + source + "'s repository."
+	return curatedBefore(source) + library + curatedAfter(source)
+}
+
+// curatedBefore and curatedAfter are what come before and after the library's name in curatedTitle.
+func curatedBefore(source string) string { return "This skill comes from " + source + ". " }
+
+func curatedAfter(source string) string {
+	return " doesn't keep its own copy; projects install it straight from " + source + "'s repository."
 }
 
 // levelStyle is a level's badge style: solid for required, tinted for recommended, outlined otherwise.

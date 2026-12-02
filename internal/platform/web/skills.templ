@@ -164,7 +164,7 @@ templ skillCardRow(card skillCardView) {
 				}
 			</span>
 		</span>
-		@forkNote(card.fork, card.library, true)
+		@forkNote(card.fork, card.library, "", true)
 	</a>
 }
 
@@ -182,17 +182,17 @@ templ skillBadges(level string, fork *originView, curatedFrom, library, libraryH
 		}
 	}
 	if !short {
-		@forkNote(fork, library, false)
+		@forkNote(fork, library, libraryHref, false)
 	}
 	if curatedFrom != "" {
-		@curatedNote(curatedFrom, library, short)
+		@curatedNote(curatedFrom, library, libraryHref, short)
 	}
 }
 
-// curatedNote is a curated skill's "From source" badge, which says on hover or focus that the library installs the
-// skill from the source's repository rather than keeping its own copy. A short one, as rows inside a link show it,
-// says so in its title.
-templ curatedNote(source, library string, short bool) {
+// curatedNote is a curated skill's "From source" badge, which says on hover or focus that library, leading to
+// libraryHref, its page, installs the skill from the source's repository rather than keeping its own copy. A short
+// one, as rows inside a link show it, says so in its title.
+templ curatedNote(source, library, libraryHref string, short bool) {
 	if short {
 		<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted" title={ curatedTitle(source, library) }>From { source }</span>
 	} else {
@@ -201,8 +201,10 @@ templ curatedNote(source, library string, short bool) {
 				From { source }
 				<span class="sr-only">: { curatedTitle(source, library) }</span>
 			</span>
-			<span class="absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/curated:block group-hover/curated:block" aria-hidden="true">
-				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">{ curatedTitle(source, library) }</span>
+			<span class="absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/curated:block group-hover/curated:block">
+				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">
+					<span aria-hidden="true">{ curatedBefore(source) }</span><a href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ curatedAfter(source) }</span>
+				</span>
 			</span>
 		</span>
 	}
@@ -230,11 +232,11 @@ templ levelNote(level, library, libraryHref string) {
 	}
 }
 
-// forkNote is a forked skill's badge, with a note that opens at once on hover or focus, saying in a line that library
-// changed its own copy of the skill from its source, and leading to the original; the skill's page says why. In a
-// row, compact, it reads Fork, since names run long, and sits at the row's right; a row inside a link gets no link to
-// the original, since links can't nest.
-templ forkNote(fork *originView, library string, compact bool) {
+// forkNote is a forked skill's badge, with a note that opens at once on hover or focus, saying in a line that library,
+// leading to libraryHref, its page, changed its own copy of the skill from its source, and leading to the original;
+// the skill's page says why. In a row, compact, it reads Fork, since names run long, and sits at the row's right, and
+// its note holds no links, since a row inside a link can't nest them.
+templ forkNote(fork *originView, library, libraryHref string, compact bool) {
 	if fork != nil {
 		<span class={ "group/fork relative z-10 inline-flex focus-within:z-30 hover:z-30", templ.KV("flex-none", compact) }>
 			<span class="cursor-help rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted" tabindex="0">
@@ -245,11 +247,15 @@ templ forkNote(fork *originView, library string, compact bool) {
 				}
 				<span class="sr-only">: { forkTitle(*fork, library) }</span>
 			</span>
-			<span class={ "absolute top-full z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/fork:block group-hover/fork:block", templ.KV("right-0", compact), templ.KV("left-0", !compact) } aria-hidden="true">
+			<span class={ "absolute top-full z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/fork:block group-hover/fork:block", templ.KV("right-0", compact), templ.KV("left-0", !compact) } { ariaHiddenIf(compact)... }>
 				<span class="block rounded-card border border-border bg-paper p-3 text-left text-[12.5px] leading-normal font-normal text-muted shadow-lg">
-					<span class="block">{ forkTitle(*fork, library) }</span>
-					if fork.url != "" && !compact {
-						<a class="mt-1.5 inline-block" href={ templ.SafeURL(fork.url) } rel="nofollow">See the original →</a>
+					if compact {
+						{ forkTitle(*fork, library) }
+					} else {
+						<span class="block"><a href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ forkAfter(fork.source) }</span></span>
+						if fork.url != "" {
+							<a class="mt-1.5 inline-block" href={ templ.SafeURL(fork.url) } rel="nofollow">See the original →</a>
+						}
 					}
 				</span>
 			</span>
@@ -371,13 +377,13 @@ templ skillList(skills []skillView) {
 								}
 								@levelNote(s.level, s.library.fullName(), s.library.href)
 								if c := curatedSource(s); c != "" {
-									@curatedNote(c, s.library.fullName(), false)
+									@curatedNote(c, s.library.fullName(), s.library.href, false)
 								}
 								if n := len(s.uses); n > 0 {
 									<span class="text-[12.5px] text-faint">uses { strconv.Itoa(n) } { pluralWord(n, "skill", "skills") }</span>
 								}
 							</div>
-							@forkNote(s.fork, s.library.fullName(), true)
+							@forkNote(s.fork, s.library.fullName(), "", true)
 						</div>
 						if s.description != "" {
 							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ s.description }</p>
