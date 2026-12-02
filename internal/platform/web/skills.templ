@@ -327,7 +327,9 @@ templ stackPage(c chrome, v stackView, current stackTab) {
 			<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
 				@libraryCrumb(v.library, v.library.href)
 				<span>›</span>
-				<span>Stacks</span>
+				@crumbLink(v.library.stacksHref(), "Stacks")
+				<span>›</span>
+				@currentCrumb(v.title)
 			</div>
 			<p class={ labelStyle }>Stack</p>
 			<h1 class="title-xl mt-1 max-w-[44rem]">{ v.title }</h1>
@@ -391,12 +393,16 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 				@libraryCrumb(v.library, v.library.href)
 				<span>›</span>
 				if v.stack != nil {
-					<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(v.stack.href) }>{ v.stack.title } stack</a>
+					@crumbLink(v.stack.href, v.stack.title+" stack")
+					<span>›</span>
+					@crumbLink(v.stack.href+"?tab="+string(stackSkillsTab), "Skills")
 				} else if v.isCurated() {
-					<span>Curated skills</span>
+					@crumbLink(v.library.skillsTabHref(), "Curated skills")
 				} else {
-					<span>Skills</span>
+					@crumbLink(v.library.skillsTabHref(), "Skills")
 				}
+				<span>›</span>
+				@currentCrumb(v.title)
 			</div>
 			<div class="flex flex-wrap items-start justify-between gap-6">
 				<div class="min-w-0 max-w-[48rem]">

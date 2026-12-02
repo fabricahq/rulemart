@@ -15,7 +15,9 @@ templ assetPage(c chrome, r ruleView, a assetView, assets []assetView, html stri
 			}
 			@ruleCrumbs(r) {
 				<span>›</span>
-				<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(r.href) }>{ r.title }</a>
+				@crumbLink(r.href, r.title)
+				<span>›</span>
+				@currentCrumb(a.fileName())
 			}
 			<div class="flex flex-wrap items-start justify-between gap-6">
 				<div class="min-w-0">

@@ -335,6 +335,8 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 				} else {
 					@notCanonical(flagSM)
 				}
+				<span>›</span>
+				@currentCrumb(r.title)
 			}
 			<div class="min-w-0 max-w-[48rem]">
 				<h1 class="title-xl flex items-start gap-3">
@@ -418,6 +420,17 @@ templ ruleCrumbs(r ruleView) {
 templ libraryCrumb(lib libraryView, href string) {
 	@libraryAvatar(lib.avatar, lib.owner, avatarSM, lib.vetted)
 	<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(href) }>{ lib.name }</a>
+}
+
+// crumbLink is a crumb that leads to a page above the one the visitor is on.
+templ crumbLink(href, name string) {
+	<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(href) }>{ name }</a>
+}
+
+// currentCrumb is the last crumb, the page the visitor is on, so the crumbs say where they are as well as how they got
+// there.
+templ currentCrumb(name string) {
+	<span class="text-ink" aria-current="page">{ name }</span>
 }
 
 // retiredRule says when and why a library release retired a rule, and what replaced it, then shows its last
