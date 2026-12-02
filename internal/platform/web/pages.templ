@@ -469,8 +469,8 @@ templ replacesNotes(r ruleView) {
 	}
 }
 
-// ruleContent is a current rule's Rule tab, as the prototype's: what it replaced, when to apply it and its text, and
-// beside them, its assets, when it has any, and its facts.
+// ruleContent is a current rule's Overview tab: what it replaced, its overview, and links to the full rule's sections.
+// The reading guidance and impact stay on the Full rule tab, so the overview reads as the rule's own short summary.
 templ ruleContent(r ruleView) {
 	{{ lead, intro, _, outline := ruleOutline(r.html) }}
 	@replacesNotes(r)
@@ -480,7 +480,6 @@ templ ruleContent(r ruleView) {
 				@templ.Raw(lead)
 			</div>
 		}
-		@whenToApply(r)
 		@templ.Raw(intro)
 		if len(outline) > 0 {
 			<h2 id="rule-sections">In the full rule</h2>

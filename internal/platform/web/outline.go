@@ -20,8 +20,11 @@ type outlineEntry struct {
 
 // ruleOutline splits a rule's rendered body into its lead, its first paragraph, which states the rule, and the rest,
 // and returns the intro too: what comes before the rest's first section.
+// A rule that opens with an Overview section, as the rule template asks, has that section's first paragraph as its
+// lead and the rest of the section as its intro, and the rest is the whole body.
 // When the rest has sections, the paragraphs before the first gain an Overview heading, and outline lists the
-// sections, with the level under the top one nested, or nothing when there are fewer than minOutline.
+// sections, with the level under the top one nested, or nothing when there are fewer than minOutline. An Overview
+// section isn't counted among them, since it leads every rule that has one.
 func ruleOutline(body string) (lead, intro, rest string, outline []outlineEntry) {
 	nodes, err := html.ParseFragment(strings.NewReader(body), &html.Node{Type: html.ElementNode, Data: "div", DataAtom: atom.Div})
 	if err != nil || len(nodes) == 0 {
@@ -34,7 +37,10 @@ func ruleOutline(body string) (lead, intro, rest string, outline []outlineEntry)
 		}
 		elements = append(elements, n)
 	}
-	if len(elements) > 0 && elements[0].DataAtom == atom.P {
+	overview := len(elements) > 0 && isOverview(elements[0])
+	if overview {
+		lead, intro = overviewSection(elements)
+	} else if len(elements) > 0 && elements[0].DataAtom == atom.P {
 		lead, elements = render(elements[0]), elements[1:]
 	}
 
@@ -62,7 +68,9 @@ func ruleOutline(body string) (lead, intro, rest string, outline []outlineEntry)
 		if id := attr(n, "id"); id != "" && (level == top || level == top+1) && top > 0 {
 			text := strings.TrimSpace(textOf(n))
 			if level == top {
-				sections++
+				if !isOverview(n) {
+					sections++
+				}
 			} else {
 				text = strings.TrimPrefix(text, "Application: ")
 			}
@@ -73,7 +81,36 @@ func ruleOutline(body string) (lead, intro, rest string, outline []outlineEntry)
 	if sections < minOutline {
 		outline = nil
 	}
-	return lead, introB.String(), b.String(), outline
+	if !overview {
+		intro = introB.String()
+	}
+	return lead, intro, b.String(), outline
+}
+
+// isOverview reports whether n is an Overview section's heading.
+func isOverview(n *html.Node) bool {
+	return headingLevel(n) > 0 && strings.EqualFold(strings.TrimSpace(textOf(n)), "Overview")
+}
+
+// overviewSection returns the first paragraph of the Overview section that elements open with, and the rest of the
+// section, up to the next heading at its level or above.
+func overviewSection(elements []*html.Node) (lead, intro string) {
+	level := headingLevel(elements[0])
+	section := elements[1:]
+	for i, n := range section {
+		if l := headingLevel(n); l > 0 && l <= level {
+			section = section[:i]
+			break
+		}
+	}
+	if len(section) > 0 && section[0].DataAtom == atom.P {
+		lead, section = render(section[0]), section[1:]
+	}
+	var b strings.Builder
+	for _, n := range section {
+		b.WriteString(render(n))
+	}
+	return lead, b.String()
 }
 
 // headingLevel is an h2 to h4's level, or 0 for anything else.

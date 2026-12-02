@@ -510,7 +510,7 @@ type ruleView struct {
 	version, html           string
 	// markdown is the rule's whole file, which its Full rule tab shows as source.
 	markdown string
-	// impactDescription says what following the rule prevents, which the Overview shows; empty when it says nothing.
+	// impactDescription says what following the rule prevents, which the Full rule tab shows; empty when it says nothing.
 	impactDescription string
 	// whenToRead is the reading guidance as text, and whenToReadHTML as rendered Markdown, or empty when the catalog
 	// holds no HTML for it, so the page shows the text.
