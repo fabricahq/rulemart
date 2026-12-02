@@ -304,7 +304,11 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 			if _, _, s.OpeningHTML, err = a.renderReadme(r, readme, opening, s.Title); err != nil {
 				return Skill{}, fmt.Errorf("%s: %v", readme, err)
 			}
-			s.OpeningHTML = readmeTabLinks(s.OpeningHTML)
+			linked := readmeTabLinks(s.OpeningHTML)
+			if err := a.budget.spend(int64(len(linked) - len(s.OpeningHTML))); err != nil {
+				return Skill{}, fmt.Errorf("%s: %v", readme, err)
+			}
+			s.OpeningHTML = linked
 		}
 	} else if !errors.Is(err, ErrFileMissing) {
 		return Skill{}, fmt.Errorf("%s: %v", readme, err)
