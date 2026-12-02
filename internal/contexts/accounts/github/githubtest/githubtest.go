@@ -34,10 +34,11 @@ type Fake struct {
 	// GitHub sends them to the app's setup URL. InstallAs is the installation it names.
 	InstalledURL string
 	InstallAs    int64
-	// Fail, when it returns true for a request's path, answers it with FailStatus, or 502 when that's zero, as GitHub
-	// failing does.
-	Fail       func(path string) bool
-	FailStatus int
+	// fail, when it returns true for a request's path, answers it with failStatus, or 502 when that's zero, as GitHub
+	// failing does. Tests set them with SetFail and SetFailStatus, which hold mu, since a request a failed read left
+	// in flight may still be reading them.
+	fail       func(path string) bool
+	failStatus int
 	// Answering, when set, is called with each request's path once Fake has decided its answer and before it sends it,
 	// as when GitHub is slow to send what it read: a test may hold an answer there while GitHub changes.
 	Answering func(path string)
@@ -101,6 +102,21 @@ func (f *Fake) Requests(pattern string) int {
 	return f.requests[pattern]
 }
 
+// SetFail makes f answer each request whose path fail returns true for with a failure, or stops failing when fail is
+// nil.
+func (f *Fake) SetFail(fail func(path string) bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.fail = fail
+}
+
+// SetFailStatus sets the status f fails requests with; zero means 502.
+func (f *Fake) SetFailStatus(status int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.failStatus = status
+}
+
 // Handler serves f as GitHub's REST API.
 func (f *Fake) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -111,9 +127,10 @@ func (f *Fake) Handler() http.Handler {
 				f.requests = map[string]int{}
 			}
 			f.requests[pattern]++
+			fail, failStatus := f.fail, f.failStatus
 			f.mu.Unlock()
-			if f.Fail != nil && f.Fail(r.URL.Path) {
-				status := cmp.Or(f.FailStatus, http.StatusBadGateway)
+			if fail != nil && fail(r.URL.Path) {
+				status := cmp.Or(failStatus, http.StatusBadGateway)
 				http.Error(w, `{"message":"`+http.StatusText(status)+`"}`, status)
 				return
 			}
