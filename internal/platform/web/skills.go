@@ -595,7 +595,7 @@ func featuredSkills(cards []views.SkillCard) []featuredSkill {
 	var featured []featuredSkill
 	for _, c := range own[:min(len(own), maxFeaturedSkills)] {
 		featured = append(featured, featuredSkill{
-			title: c.Skill.Title, description: cmp.Or(c.Skill.Overview.ListSummary(), c.Skill.Description), library: c.Library.Name, stack: c.StackTitle,
+			title: c.Skill.Title, description: c.Skill.ListLine(), library: c.Library.Name, stack: c.StackTitle,
 			href: skillHref(libraryHref(c.Library.Owner, c.Library.Name), c.Skill.Name), owner: c.Library.Owner,
 			avatar: c.Library.OwnerAvatarURL,
 		})

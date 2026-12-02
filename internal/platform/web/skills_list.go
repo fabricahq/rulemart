@@ -232,7 +232,7 @@ func newSkillCard(c views.SkillCard, level string) skillCardView {
 	s := c.Skill
 	fullName := c.Library.Owner + "/" + c.Library.Name
 	card := skillCardView{
-		title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: cmp.Or(s.Overview.ListSummary(), s.Description), level: level,
+		title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: s.ListLine(), level: level,
 		library: fullName, libraryHref: href, unvetted: !c.Vetted,
 	}
 	if s.Overview != nil && s.Overview.Video != nil {

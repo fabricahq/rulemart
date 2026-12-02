@@ -61,6 +61,10 @@ func (o *Overview) ListSummary() string {
 	return o.Tagline
 }
 
+// ListLine returns the line lists and search show for the skill: its overview page's summary or tagline, or else its
+// SKILL.md description, which is written for agents choosing a skill.
+func (s Skill) ListLine() string { return cmp.Or(s.Overview.ListSummary(), s.Description) }
+
 // overviewReader parses the overview page among files, a skill's with skillcatalog.SkillOverview or a stack's with
 // skillcatalog.StackOverview.
 type overviewReader func(files map[string][]byte) (skillcatalog.Overview, bool, error)
