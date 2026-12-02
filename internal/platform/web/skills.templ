@@ -168,6 +168,14 @@ templ skillCardRow(card skillCardView) {
 	</a>
 }
 
+// noteLibraryLinkStyle is a hover note's link to the library it names: the note's own muted color with an underline
+// lighter still, so it reads as clickable without competing with the note's call to action, which noteActionLinkStyle
+// styles in ink with the lighter underline other links have. They live here, not in a .go file, so Tailwind sees them.
+const (
+	noteLibraryLinkStyle = "text-inherit decoration-border underline-offset-3 hover:text-ink hover:decoration-border-strong"
+	noteActionLinkStyle  = "mt-1.5 inline-block decoration-border-strong underline-offset-3"
+)
+
 // skillBadges marks a skill's level, when it isn't available, that it's a fork, unless short, where rows show the fork at
 // their right, and whether it's curated, naming the source. library names the library whose level it is, as
 // owner/repo, and libraryHref is its page. A short
@@ -203,7 +211,7 @@ templ curatedNote(source, library, libraryHref string, short bool) {
 			</span>
 			<span class="absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/curated:block group-hover/curated:block">
 				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">
-					<span aria-hidden="true">{ curatedBefore(source) }</span><a class="text-inherit decoration-border underline-offset-3 hover:text-ink hover:decoration-border-strong" href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ curatedAfter(source) }</span>
+					<span aria-hidden="true">{ curatedBefore(source) }</span><a class={ noteLibraryLinkStyle } href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ curatedAfter(source) }</span>
 				</span>
 			</span>
 		</span>
@@ -223,9 +231,9 @@ templ levelNote(level, library, libraryHref string) {
 			<span class="absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/level:block group-hover/level:block">
 				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">
 					<span class="block">
-						<span aria-hidden="true">{ levelBefore(level) }</span><a class="text-inherit decoration-border underline-offset-3 hover:text-ink hover:decoration-border-strong" href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ levelAfter(level) }</span>
+						<span aria-hidden="true">{ levelBefore(level) }</span><a class={ noteLibraryLinkStyle } href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ levelAfter(level) }</span>
 					</span>
-					<a class="mt-1.5 inline-block decoration-border-strong underline-offset-3" href={ templ.SafeURL(faqHref + "#" + skillLevelsFAQ) }>Learn more →</a>
+					<a class={ noteActionLinkStyle } href={ templ.SafeURL(faqHref + "#" + skillLevelsFAQ) }>Learn more →</a>
 				</span>
 			</span>
 		</span>
@@ -252,9 +260,9 @@ templ forkNote(fork *originView, library, libraryHref string, compact bool) {
 					if compact {
 						{ forkTitle(*fork, library) }
 					} else {
-						<span class="block"><a class="text-inherit decoration-border underline-offset-3 hover:text-ink hover:decoration-border-strong" href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ forkAfter(fork.source) }</span></span>
+						<span class="block"><a class={ noteLibraryLinkStyle } href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ forkAfter(fork.source) }</span></span>
 						if fork.url != "" {
-							<a class="mt-1.5 inline-block decoration-border-strong underline-offset-3" href={ templ.SafeURL(fork.url) } rel="nofollow">See the original →</a>
+							<a class={ noteActionLinkStyle } href={ templ.SafeURL(fork.url) } rel="nofollow">See the original →</a>
 						}
 					}
 				</span>
