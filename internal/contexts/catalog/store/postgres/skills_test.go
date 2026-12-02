@@ -60,7 +60,7 @@ func TestLibrarySkillsReadBackWhatReplaceLibraryWrote(t *testing.T) {
 	}
 
 	all, err := s.AllSkills(context.Background(), vetted, false)
-	if err != nil || len(all) != 3 || all[2].StackTitle != "Verification" {
+	if err != nil || len(all) != 3 || all[2].StackTitle != "Verification" || all[2].Skill.Fork == nil || all[2].Skill.Fork.Reason != "Any harness." {
 		t.Fatalf("AllSkills = %+v, %v", all, err)
 	}
 

@@ -167,7 +167,8 @@ func (s *Store) AllSkills(ctx context.Context, vetted []domain.LibraryKey, unvet
 				Description: row.Description, Type: row.SkillType, Version: row.Version, Uses: row.Uses, Rules: row.Rules,
 			}
 			if row.OriginSource != "" {
-				origin := &domain.SkillOrigin{Source: row.OriginSource, Repository: row.OriginRepository, Folder: row.OriginID, Ref: row.OriginRef}
+				origin := &domain.SkillOrigin{Source: row.OriginSource, Repository: row.OriginRepository, Folder: row.OriginID, Ref: row.OriginRef,
+					Reason: row.OriginReason}
 				if row.Curated {
 					skill.Upstream = origin
 				} else {
