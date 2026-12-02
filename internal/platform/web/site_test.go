@@ -509,8 +509,11 @@ func TestRuleOverviewLeavesReadingGuidanceAndImpactToTheFullRule(t *testing.T) {
 			t.Errorf("the Overview tab shows %q:\n%s", hidden, overview)
 		}
 	}
-	assertShows(t, get(t, handler, errorsRule+"?tab=file").Body.String(),
-		"When to apply When changing return errors with context.", "Why it matters Bare errors hide where a failure started.")
+	file := get(t, handler, errorsRule+"?tab=file").Body.String()
+	assertShows(t, file, "Metadata When to apply When changing return errors with context. Why it matters Bare errors hide where a failure started.")
+	if !strings.Contains(file, `<details class="metadata-box group mb-6 rounded-card border border-border" open data-metadata>`) {
+		t.Error("the Full rule tab's metadata isn't a box that opens and closes, open at first")
+	}
 }
 
 // A rule that opens with an Overview section, as the rule template asks, leads its Overview tab with that section and
@@ -546,8 +549,8 @@ func TestRuleOverviewTabShowsTheRulesOverviewSection(t *testing.T) {
 	if strings.Count(file, ">Overview</h3>") != 1 || strings.Count(pane, "Wrap every returned error.") != 1 {
 		t.Errorf("the Full rule tab doesn't show the overview exactly once:\n%s", pane)
 	}
-	assertShows(t, file, "Overview Wrap every returned error. Leave sentinel errors bare. "+
-		"When to apply When changing return errors with context. Implementation Use fmt.Errorf with %w.")
+	assertShows(t, file, "When to apply When changing return errors with context. "+
+		"Overview Wrap every returned error. Leave sentinel errors bare. Implementation Use fmt.Errorf with %w.")
 }
 
 // An impact label explains itself on hover, which touch and keyboards can't reach, so a rule's head leads it to the
@@ -575,7 +578,7 @@ func TestReadingGuidanceShowsAsRenderedMarkdownOrAsText(t *testing.T) {
 
 	body := get(t, handler, errorsRule+"?tab=file").Body.String()
 
-	if !strings.Contains(body, "When to apply</b> <p>When JSX renders with <code>&amp;&amp;</code> and &lt;b&gt;a number&lt;/b&gt;.</p>") {
+	if !strings.Contains(body, "When to apply</th><td><p>When JSX renders with <code>&amp;&amp;</code> and &lt;b&gt;a number&lt;/b&gt;.</p>") {
 		t.Error("the page doesn't show the guidance's HTML")
 	}
 	if !strings.Contains(body, `<meta name="description" content="When JSX renders with &amp;&amp; and &lt;b&gt;a number&lt;/b&gt;.">`) {

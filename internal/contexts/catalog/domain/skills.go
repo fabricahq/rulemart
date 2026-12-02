@@ -400,6 +400,45 @@ func parseSkillFrontmatter(text, file string) (skillFrontmatter, string, error) 
 	return front, document.Body, nil
 }
 
+// FrontmatterField is one field of a SKILL.md's frontmatter, as it's written: its key and its value as text.
+type FrontmatterField struct{ Key, Value string }
+
+// SkillFrontmatterFields returns the fields of text's frontmatter, a SKILL.md, in the order it writes them, with the
+// fields under metadata listed as fields of their own, or none when text has no frontmatter Skillmart can read. A
+// value that isn't text, such as a list, is shown as the YAML it's written in.
+func SkillFrontmatterFields(text string) []FrontmatterField {
+	document, err := trailguide.SplitDocument(text, "SKILL.md")
+	if err != nil {
+		return nil
+	}
+	var root yaml.Node
+	if yaml.Unmarshal([]byte(document.Frontmatter), &root) != nil || len(root.Content) == 0 || root.Content[0].Kind != yaml.MappingNode {
+		return nil
+	}
+	var fields []FrontmatterField
+	var add func(m *yaml.Node, nested bool)
+	add = func(m *yaml.Node, nested bool) {
+		for i := 0; i+1 < len(m.Content); i += 2 {
+			key, value := m.Content[i], m.Content[i+1]
+			if !nested && key.Value == "metadata" && value.Kind == yaml.MappingNode {
+				add(value, true)
+				continue
+			}
+			text := value.Value
+			if value.Kind != yaml.ScalarNode {
+				out, err := yaml.Marshal(value)
+				if err != nil {
+					continue
+				}
+				text = string(out)
+			}
+			fields = append(fields, FrontmatterField{Key: key.Value, Value: strings.TrimSpace(text)})
+		}
+	}
+	add(root.Content[0], false)
+	return fields
+}
+
 // lines returns the non-blank lines of text, trimmed, such as a SKILL.md metadata field that lists one ID a line.
 func lines(text string) []string {
 	var out []string

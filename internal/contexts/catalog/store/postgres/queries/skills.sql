@@ -9,7 +9,7 @@ SELECT * FROM skills WHERE library_id = @library_id ORDER BY name;
 -- name.
 -- name: ListAllSkills :many
 SELECT s.name, s.skill_id, s.stack, s.level, s.title, s.description, s.skill_type, s.version, s.curated,
-       s.origin_source, s.origin_repository, s.origin_id, s.origin_ref, s.uses, s.rules,
+       s.origin_source, s.origin_repository, s.origin_id, s.origin_ref, s.origin_reason, s.uses, s.rules,
        l.owner, l.name AS library_name, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY (@vetted::text[]))::boolean AS vetted,
        coalesce(st.title, '')::text AS stack_title, coalesce(st.summary, '')::text AS stack_summary
