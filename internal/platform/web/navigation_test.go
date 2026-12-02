@@ -41,6 +41,12 @@ func TestSkillsPageListsEverySkillBesideFilters(t *testing.T) {
 		"Verify verify Recommended",
 		"example/rules · Verification stack",
 	)
+	// Each level's meaning is behind an info toggle beside its name, outside its checkbox's label.
+	for _, level := range []string{"Required", "Recommended"} {
+		if !strings.Contains(page, `</label><details class="group/info relative flex-none"><summary`) || !strings.Contains(page, `aria-label="What `+level+` means"`) {
+			t.Errorf("the %s level's meaning isn't behind an info toggle", level)
+		}
+	}
 	text := visibleText(t, page)
 	if strings.Index(text, "Lint lint Required") > strings.Index(text, "Build build Recommended") {
 		t.Error("the list doesn't put required skills first")
@@ -175,5 +181,69 @@ func TestRuleComparisonKeepsItsSidePanel(t *testing.T) {
 
 	if !strings.Contains(page, "<aside") || !strings.Contains(visibleText(t, page), "Add to cart") {
 		t.Error("the comparison has no side panel with its install box")
+	}
+}
+
+// A curated skill's "From source" badge says what it means: on hover in the list across libraries, and on hover or
+// focus, and to screen readers, on the skill's page.
+func TestACuratedSkillsBadgeExplainsItself(t *testing.T) {
+	handler := newSite(t, skillsAcrossLibraries())
+	want := "This skill comes from upstream. example/rules doesn't keep its own copy; projects install it straight from upstream's repository."
+
+	if page := get(t, handler, "/skills").Body.String(); !strings.Contains(page, `title="This skill comes from upstream. example/rules doesn&#39;t keep`) {
+		t.Error("the list's From upstream badge has no tooltip")
+	}
+	curated := get(t, handler, library+"/skills/acme-correct").Body.String()
+	if !strings.Contains(curated, `<a href="/example/rules">example/rules</a><span aria-hidden="true"> doesn&#39;t keep`) {
+		t.Error("the skill page's From upstream note doesn't lead to the library")
+	}
+	if text := visibleText(t, curated); !strings.Contains(text, "From upstream : "+want) {
+		t.Errorf("the skill page's From upstream badge doesn't explain itself: %s", text)
+	}
+}
+
+// A forked skill's badge reads "Forked from" its source on the skill's page, and Fork in lists, and each says in a line,
+// at once on hover or focus and to screen readers, that the library changed its own copy; the page's leads to the
+// original, and leaves why to its Forked from panel.
+func TestAForkedSkillsBadgeExplainsItself(t *testing.T) {
+	handler := newSite(t, skillsAcrossLibraries())
+	want := "example/rules changed its own copy of this skill from upstream."
+
+	page := get(t, handler, library+"/skills/verify").Body.String()
+	if text := visibleText(t, page); !strings.Contains(text, "Forked from upstream : "+want) {
+		t.Errorf("the skill page's fork badge doesn't explain itself: %s", text)
+	}
+	if !strings.Contains(page, `group-hover/fork:block`) || !slices.Contains(links(t, page, "See the original →"), "https://github.com/acme/skills/tree/0123456789abcdef0123456789abcdef01234567/skills/verify") {
+		t.Error("the skill page's fork note doesn't open on hover or lead to the original")
+	}
+	if text := visibleText(t, get(t, handler, "/skills").Body.String()); !strings.Contains(text, "Fork : "+want) {
+		t.Errorf("the list's fork badge doesn't explain itself: %s", text)
+	}
+	if !strings.Contains(page, `<a href="/example/rules">example/rules</a><span aria-hidden="true"> changed its own copy`) {
+		t.Error("the skill page's fork note doesn't lead to the library")
+	}
+	if strings.Count(visibleText(t, page), "Work in any agent harness.") != 1 {
+		t.Error("the skill page should give the fork's reason once, in its Forked from panel, not in the badge's note")
+	}
+}
+
+// A skill's SKILL.md tab leads with its frontmatter, as the file does, in the same collapsible Metadata box as a rule's,
+// with the fields under metadata as fields of their own.
+func TestSkillFileTabShowsItsFrontmatterAsMetadata(t *testing.T) {
+	c := skillsCatalog()
+	page := c.skills["example/rules"]
+	for i, s := range page.Skills {
+		if s.Name == "verify" {
+			page.Skills[i].Markdown = "---\nname: verify\ndescription: Verify the app.\nmetadata:\n  trailguide-skill-type: review\n  trailguide-rules-used: |\n    techs/go/return-errors\n---\n\n# Verify\n\nProve it works.\n"
+			page.Skills[i].MarkdownHTML = "<h1>Verify</h1>\n<p>Prove it works.</p>\n"
+		}
+	}
+	c.skills["example/rules"] = page
+
+	body := get(t, newSite(t, c), library+"/skills/verify?tab=skill").Body.String()
+
+	assertShows(t, body, "Metadata name verify description Verify the app. trailguide-skill-type review trailguide-rules-used techs/go/return-errors Verify Prove it works.")
+	if !strings.Contains(body, `open data-metadata>`) {
+		t.Error("the SKILL.md tab's frontmatter isn't in the collapsible Metadata box")
 	}
 }

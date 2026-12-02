@@ -170,7 +170,7 @@ func (s *Store) AllSkills(ctx context.Context, vetted []domain.LibraryKey, unvet
 			if row.OriginSource != "" {
 				origin := &domain.SkillOrigin{
 					Source: row.OriginSource, Repository: row.OriginRepository, Path: row.OriginPath, Folder: row.OriginID,
-					Ref: row.OriginRef,
+					Ref: row.OriginRef, Reason: row.OriginReason,
 				}
 				if row.Curated {
 					skill.Upstream = origin

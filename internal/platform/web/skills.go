@@ -5,6 +5,7 @@ package web
 
 import (
 	"cmp"
+	"github.com/a-h/templ"
 	"net/http"
 	"net/url"
 	"slices"
@@ -319,7 +320,9 @@ func isCommit(ref string) bool { return len(ref) == 40 && strings.Trim(ref, "012
 // skillCardView is a skill in the list across libraries.
 type skillCardView struct {
 	title, name, href, description, level string
-	forkedFrom, curatedFrom               string
+	curatedFrom                           string
+	// fork is where a forked skill came from, or nil.
+	fork *originView
 	// library is the skill's library as owner/repo, and libraryHref its page.
 	library, libraryHref string
 	// stack is the title of the stack the skill is in, if any.
@@ -466,14 +469,6 @@ const (
 	skillVersionsTab skillTab = "versions"
 )
 
-// forkSource returns the source a forked skill came from, or empty.
-func forkSource(s skillView) string {
-	if s.fork == nil {
-		return ""
-	}
-	return s.fork.source
-}
-
 // curatedSource returns the source a curated skill is in, or empty.
 func curatedSource(s skillView) string {
 	if s.upstream == nil {
@@ -579,6 +574,36 @@ func levelName(level string) string {
 		return "Dependency"
 	}
 	return "Available"
+}
+
+// curatedTitle says what a curated skill's "From source" badge means: library, as owner/repo, installs the skill from
+// source's repository instead of keeping a copy of its own.
+// forkTitle says, as briefly as it can, that library changed its own copy of a skill from o's source. The skill's page
+// says more, in its Forked from panel.
+func forkTitle(o originView, library string) string { return library + forkAfter(o.source) }
+
+// ariaHiddenIf hides an element from screen readers when hidden, which says what it shows elsewhere.
+func ariaHiddenIf(hidden bool) templ.Attributes {
+	if hidden {
+		return templ.Attributes{"aria-hidden": "true"}
+	}
+	return nil
+}
+
+// forkAfter is what follows the library's name in forkTitle.
+func forkAfter(source string) string {
+	return " changed its own copy of this skill from " + source + "."
+}
+
+func curatedTitle(source, library string) string {
+	return curatedBefore(source) + library + curatedAfter(source)
+}
+
+// curatedBefore and curatedAfter are what come before and after the library's name in curatedTitle.
+func curatedBefore(source string) string { return "This skill comes from " + source + ". " }
+
+func curatedAfter(source string) string {
+	return " doesn't keep its own copy; projects install it straight from " + source + "'s repository."
 }
 
 // levelStyle is a level's badge style: solid for required, tinted for recommended, outlined otherwise.

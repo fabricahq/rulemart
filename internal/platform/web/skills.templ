@@ -81,15 +81,17 @@ templ skillFilterSidebar(v skillsListView) {
 			}
 			if len(v.levels) > 0 {
 				@filterGroup("Level", "") {
+					// Each level's meaning is behind an info toggle beside its name, outside the label so pressing it doesn't
+					// tick the box. It's a <details>, so it opens by click, tap, Enter, or Space without scripts.
 					for _, l := range v.levels {
-						<label class={ filterLabel, "items-start", templ.KV("font-medium text-ink", l.checked) }>
-							<input class={ filterInput, "mt-[3px]" } type="checkbox" name={ levelParam } value={ l.level } checked?={ l.checked }/>
-							<span class="min-w-0 flex-1">
+						<div class="my-[5px] flex items-center gap-2">
+							<label class={ "flex min-w-0 cursor-pointer items-center gap-2", templ.KV("font-medium text-ink", l.checked) }>
+								<input class={ filterInput } type="checkbox" name={ levelParam } value={ l.level } checked?={ l.checked }/>
 								{ levelName(l.level) }
-								<span class="block text-[12px] leading-[1.45] font-normal text-faint">{ levelHint(l.level) }</span>
-							</span>
-							<span class="text-faint tabular-nums">{ strconv.Itoa(l.count) }</span>
-						</label>
+							</label>
+							@infoToggle("What "+levelName(l.level)+" means", levelHint(l.level))
+							<span class="ml-auto text-faint tabular-nums">{ strconv.Itoa(l.count) }</span>
+						</div>
 					}
 				}
 			}
@@ -146,7 +148,7 @@ templ skillCardRow(card skillCardView) {
 				if card.title != card.name {
 					<span class="mono text-[12px] text-faint">{ card.name }</span>
 				}
-				@skillBadges(card.level, card.forkedFrom, card.curatedFrom, card.library, card.libraryHref, true)
+				@skillBadges(card.level, card.fork, card.curatedFrom, card.library, card.libraryHref, true)
 			</span>
 			if card.description != "" {
 				<span class="mt-0.5 line-clamp-2 block text-[13px] text-muted">{ card.description }</span>
@@ -162,7 +164,7 @@ templ skillCardRow(card skillCardView) {
 				}
 			</span>
 		</span>
-		@forkBadge(card.forkedFrom)
+		@forkNote(card.fork, card.library, "", true)
 	</a>
 }
 
@@ -171,7 +173,7 @@ templ skillCardRow(card skillCardView) {
 // owner/repo, and libraryHref is its page. A short
 // badge, as rows inside a link show it, explains the level on hover; a full one opens a note that explains it and
 // leads to the FAQ.
-templ skillBadges(level, forkedFrom, curatedFrom, library, libraryHref string, short bool) {
+templ skillBadges(level string, fork *originView, curatedFrom, library, libraryHref string, short bool) {
 	if level != domain.LevelAvailable && level != "" {
 		if short {
 			<span class={ levelStyle(level) } title={ levelTitle(level, library) }>{ levelName(level) }</span>
@@ -179,11 +181,32 @@ templ skillBadges(level, forkedFrom, curatedFrom, library, libraryHref string, s
 			@levelNote(level, library, libraryHref)
 		}
 	}
-	if forkedFrom != "" && !short {
-		<span class="rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted">Fork of { forkedFrom }</span>
+	if !short {
+		@forkNote(fork, library, libraryHref, false)
 	}
 	if curatedFrom != "" {
-		<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted">From { curatedFrom }</span>
+		@curatedNote(curatedFrom, library, libraryHref, short)
+	}
+}
+
+// curatedNote is a curated skill's "From source" badge, which says on hover or focus that library, leading to
+// libraryHref, its page, installs the skill from the source's repository rather than keeping its own copy. A short
+// one, as rows inside a link show it, says so in its title.
+templ curatedNote(source, library, libraryHref string, short bool) {
+	if short {
+		<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted" title={ curatedTitle(source, library) }>From { source }</span>
+	} else {
+		<span class="group/curated relative z-10 inline-flex focus-within:z-30 hover:z-30">
+			<span class="cursor-help rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted" tabindex="0">
+				From { source }
+				<span class="sr-only">: { curatedTitle(source, library) }</span>
+			</span>
+			<span class="absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/curated:block group-hover/curated:block">
+				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">
+					<span aria-hidden="true">{ curatedBefore(source) }</span><a href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ curatedAfter(source) }</span>
+				</span>
+			</span>
+		</span>
 	}
 }
 
@@ -209,11 +232,34 @@ templ levelNote(level, library, libraryHref string) {
 	}
 }
 
-// forkBadge marks a forked skill in a row, at its right: Fork, naming the source on hover and to screen readers, since
-// names run long.
-templ forkBadge(forkedFrom string) {
-	if forkedFrom != "" {
-		<span class="flex-none rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted" title={ "Forked from " + forkedFrom }>Fork<span class="sr-only"> of { forkedFrom }</span></span>
+// forkNote is a forked skill's badge, with a note that opens at once on hover or focus, saying in a line that library,
+// leading to libraryHref, its page, changed its own copy of the skill from its source, and leading to the original;
+// the skill's page says why. In a row, compact, it reads Fork, since names run long, and sits at the row's right, and
+// its note holds no links, since a row inside a link can't nest them.
+templ forkNote(fork *originView, library, libraryHref string, compact bool) {
+	if fork != nil {
+		<span class={ "group/fork relative z-10 inline-flex focus-within:z-30 hover:z-30", templ.KV("flex-none", compact) }>
+			<span class="cursor-help rounded-full border border-dashed border-border-strong px-2 text-[11px] leading-[16px] text-muted" tabindex="0">
+				if compact {
+					Fork
+				} else {
+					Forked from { fork.source }
+				}
+				<span class="sr-only">: { forkTitle(*fork, library) }</span>
+			</span>
+			<span class={ "absolute top-full z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/fork:block group-hover/fork:block", templ.KV("right-0", compact), templ.KV("left-0", !compact) } { ariaHiddenIf(compact)... }>
+				<span class="block rounded-card border border-border bg-paper p-3 text-left text-[12.5px] leading-normal font-normal text-muted shadow-lg">
+					if compact {
+						{ forkTitle(*fork, library) }
+					} else {
+						<span class="block"><a href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ forkAfter(fork.source) }</span></span>
+						if fork.url != "" {
+							<a class="mt-1.5 inline-block" href={ templ.SafeURL(fork.url) } rel="nofollow">See the original →</a>
+						}
+					}
+				</span>
+			</span>
+		</span>
 	}
 }
 
@@ -253,12 +299,16 @@ templ stackCards(stacks []stackView) {
 
 // librarySkills lists a library's skills by stack, then its standalone skills, then the skills it curates.
 templ librarySkills(v librarySkillsView) {
+		if len(v.stacks) > 0 {
+			@labelHeading("mb-3") {
+				Stacks · { strconv.Itoa(len(v.stacks)) }
+			}
+		}
 		for _, st := range v.stacks {
 			<section class="mb-8" aria-labelledby={ "stack-" + st.name }>
 				<div class="mb-2.5 flex flex-wrap items-end justify-between gap-3">
 					<div class="min-w-0">
-						<p class={ labelStyle }>Stack</p>
-						<h2 id={ "stack-" + st.name } class="text-[20px] leading-[1.3] font-semibold"><a class="text-ink no-underline hover:underline" href={ templ.SafeURL(st.href) }>{ st.title }</a></h2>
+						<h3 id={ "stack-" + st.name } class="text-[20px] leading-[1.3] font-semibold"><a class="text-ink no-underline hover:underline" href={ templ.SafeURL(st.href) }>{ st.title }</a></h3>
 						if st.summary != "" {
 							<p class="mt-1 max-w-[44rem] text-[14px] text-muted">{ st.summary }</p>
 						}
@@ -331,13 +381,13 @@ templ skillList(skills []skillView) {
 								}
 								@levelNote(s.level, s.library.fullName(), s.library.href)
 								if c := curatedSource(s); c != "" {
-									<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted">From { c }</span>
+									@curatedNote(c, s.library.fullName(), s.library.href, false)
 								}
 								if n := len(s.uses); n > 0 {
 									<span class="text-[12.5px] text-faint">uses { strconv.Itoa(n) } { pluralWord(n, "skill", "skills") }</span>
 								}
 							</div>
-							@forkBadge(forkSource(s))
+							@forkNote(s.fork, s.library.fullName(), "", true)
 						</div>
 						if s.description != "" {
 							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ s.description }</p>
@@ -446,7 +496,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					</h1>
 					<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
 						<span class="mono text-faint">{ v.name }</span>
-						@skillBadges(v.level, forkSource(v), curatedSource(v), v.library.fullName(), v.library.href, false)
+						@skillBadges(v.level, v.fork, curatedSource(v), v.library.fullName(), v.library.href, false)
 					</div>
 				</div>
 			</div>
@@ -652,6 +702,17 @@ templ skillFile(v skillView) {
 		</div>
 		if v.markdownHTML != "" {
 			<div class="prose" data-switch-pane="rendered">
+				// The frontmatter leads, as it does in the file.
+				if fields := domain.SkillFrontmatterFields(v.markdown); len(fields) > 0 {
+					@metadataBox() {
+						for _, f := range fields {
+							<tr>
+								<th scope="row" class="mono normal-case tracking-normal">{ f.Key }</th>
+								<td class="whitespace-pre-line">{ f.Value }</td>
+							</tr>
+						}
+					}
+				}
 				@templ.Raw(v.markdownHTML)
 			</div>
 		}
@@ -944,4 +1005,15 @@ templ tileFooter(avatarURL, owner, library, stack string) {
 			}
 		</span>
 	</span>
+}
+
+// infoToggle is a small info icon that opens text beneath it when pressed, and closes when pressed again; label names
+// it for screen readers.
+templ infoToggle(label, text string) {
+	<details class="group/info relative flex-none">
+		<summary class="grid size-6 cursor-pointer list-none place-items-center rounded-full text-faint hover:text-ink group-open/info:text-ink [&::-webkit-details-marker]:hidden" aria-label={ label } title={ label }>
+			@infoIcon("size-3.5")
+		</summary>
+		<p class="absolute top-full left-1/2 z-20 mt-1 w-56 -translate-x-1/2 rounded-card border border-border bg-paper p-2.5 text-[12.5px] leading-normal font-normal text-muted shadow-lg">{ text }</p>
+	</details>
 }
