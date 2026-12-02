@@ -52,9 +52,10 @@ type CheckoutTarget struct {
 	// lowercase. trailguide's add finds those sources by repository itself, so the texts use the names only to leave
 	// out a library Skillmart doesn't vet that the project imports already, and to give no new source one of them.
 	Sources map[string]string
-	// OtherSources are the names of a known project's sources that import no library on GitHub, such as one that
-	// takes only a folder of a repository, which no new source may take either.
-	OtherSources []string
+	// Names are the names of all a known project's sources, including those Sources leaves out: one that imports no
+	// library on GitHub, such as one that takes only a folder of a repository, and a second source of one library.
+	// No new source may take any of them.
+	Names []string
 	// Directory is where a known project keeps its files, which the texts name: .trailguide, or .code-rules for a
 	// project from before Code Rules was renamed trailguide, which trailguide still reads. Empty means .trailguide.
 	Directory string
@@ -356,7 +357,7 @@ func nameSources(target CheckoutTarget, sources []checkoutSource) {
 	for _, name := range target.Sources {
 		taken[name] = true
 	}
-	for _, name := range target.OtherSources {
+	for _, name := range target.Names {
 		taken[name] = true
 	}
 	for i, s := range sources {

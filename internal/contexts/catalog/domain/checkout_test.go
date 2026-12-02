@@ -293,15 +293,16 @@ func TestCheckoutNamesEachSourceDistinctly(t *testing.T) {
 }
 
 // A known project's source that imports no library on GitHub, such as one that takes only a folder of a repository,
-// keeps its name too, so a new source gets a number instead.
+// keeps its name too, so the commands give a new source a number instead.
 func TestCheckoutGivesNoNewSourceTheNameOfAProjectsOtherSource(t *testing.T) {
-	library := CheckoutLibrary{Owner: "acme", Name: "rules", Vetted: true, Release: 1, Groups: []CheckoutGroup{goGroup}}
-	target := CheckoutTarget{Mode: ProjectKnown, Sources: map[string]string{}, OtherSources: []string{"acme-rules"}}
+	library := CheckoutLibrary{Owner: "acme", Name: "rules", Release: 3, Commit: strings.Repeat("3", 40), SkillsKnown: true,
+		Rules: []CheckoutRule{checkoutRule(goGroup, "return-errors")}}
+	target := CheckoutTarget{Mode: ProjectKnown, Repository: "acme/api", Sources: map[string]string{}, Names: []string{"acme-rules"}}
 
-	checkout := NewCheckout(target, []CheckoutLibrary{library})
+	commands := stepsText(NewCheckout(target, []CheckoutLibrary{library}).Commands())
 
-	if len(checkout.sources) != 1 || checkout.sources[0].Alias != "acme-rules-2" || checkout.sources[0].Configured {
-		t.Errorf("got sources %+v, want acme/rules as a new source acme-rules-2", checkout.sources)
+	if !strings.Contains(commands, "acme-rules-2") || strings.Contains(commands, "add source acme-rules ") {
+		t.Errorf("got commands\n%s\nwant acme/rules added as a new source acme-rules-2", commands)
 	}
 }
 
