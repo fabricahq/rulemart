@@ -454,9 +454,9 @@ matters.
   skill at the commit reviewed for its rules instead of the one the curator reviewed (curation from one folder doesn't
   count: Trailguide 0.13 overrides a curated source only with a source of the same repository and folder, and a
   checkout's source takes the whole repository); and one the known project imports already, at a commit the visitor
-  may not have reviewed. Both texts say which
-  library they left out, why, and where to read it. For a project Skillmart doesn't know, the commands say not to add
-  an unvetted library's rules to a source the project has already.
+  may not have reviewed. Both texts say which library they left out, why, and where to read it. For a project
+  Skillmart doesn't know, the commands say not to add an unvetted library's rules to a source the project has
+  already.
 - **The checkout request is the site's one request with a body, so it sends the body's SHA-256 in
   `x-amz-content-sha256`.** CloudFront's origin access control signs a request's body only when the viewer sends
   that header, and the function URL refuses an unsigned body with 403; every other write is a POST with an empty
