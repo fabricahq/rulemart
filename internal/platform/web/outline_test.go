@@ -1,4 +1,5 @@
 // Tests how a rule's rendered body splits into its tabs' parts, with and without an Overview section of its own.
+
 package web
 
 import (
@@ -72,7 +73,7 @@ func TestRuleOutlineSplitsTheBodyForItsTabs(t *testing.T) {
 				lead: "<p>Do it.</p>",
 				rest: `<h3 id="overview">Overview</h3><p>More.</p><h3 id="implementation">Implementation</h3>` +
 					`<p>Steps.</p><h3 id="validation">Validation</h3><p>Check.</p>`,
-				outline: []outlineEntry{{id: "overview", text: "Overview"}, implementation, validation},
+				outline: []outlineEntry{overview, implementation, validation},
 			},
 		},
 	}

@@ -12,7 +12,7 @@ import (
 const minOutline = 3
 
 // outlineEntry is a section in a rule's table of contents: its heading's id and text, whether it's nested under the
-// section before it, and whether it's the rule's Overview, which the Overview tab doesn't link to.
+// section before it, and whether it's an Overview, which the Overview tab doesn't link to, since it shows the overview.
 type outlineEntry struct {
 	id, text string
 	nested   bool
@@ -90,7 +90,7 @@ func ruleOutline(body string) ruleParts {
 			} else {
 				text = strings.TrimPrefix(text, "Application: ")
 			}
-			parts.outline = append(parts.outline, outlineEntry{id: id, text: text, nested: level > top, overview: leading})
+			parts.outline = append(parts.outline, outlineEntry{id: id, text: text, nested: level > top, overview: isOverview(n)})
 		}
 		if i >= sectionEnd {
 			b.WriteString(render(n))

@@ -277,7 +277,7 @@ matters.
   and facts panels. The Overview shows the rule's own overview and links to its other sections: its Overview section
   when the body opens with one, as trailguide's rule template asks, or else its lead and intro. Full rule shows its
   whole text rendered or as Markdown, with when to apply the rule and why it matters (its impact description) after
-  the overview; Josh moved those off the Overview tab on 2026-12-02 because they made it hard to read.
+  the rule's own Overview section, or after its lead when it has none; Josh moved those off the Overview tab on 2026-12-02 because they made it hard to read.
   The impact label leads to trailguide's explanation of the levels, named by what its level means, so touch and
   keyboard visitors reach it too. A rule's reading guidance can hold inline Markdown, so ingestion renders it with the
   body's renderer, and pages that show text, such as results and descriptions, show its text without the syntax.
