@@ -2,6 +2,7 @@ package web_test
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -171,9 +172,9 @@ func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 	if strings.Contains(bare, "Skills they use") {
 		t.Errorf("a stack whose skills use nothing outside it should list no skills they use")
 	}
-	// The library icon's first path, anywhere before the title.
+	// The library icon's path, anywhere before the title.
 	for _, page := range []string{readme, bare} {
-		if strings.Contains(page[:strings.Index(page, "<h1")], "M3 14.90 12 20.09") {
+		if strings.Contains(page[:strings.Index(page, "<h1")], "m4.5 8.25 7.5-4.5") {
 			t.Errorf("the crumbs should show no library icon")
 		}
 	}
@@ -191,6 +192,9 @@ func TestCrumbsEndWithTheCurrentPage(t *testing.T) {
 		if text := visibleText(t, get(t, handler, path).Body.String()); !strings.Contains(text, want) {
 			t.Errorf("%s's crumbs don't read %q:\n%s", path, want, text)
 		}
+	} // The stack's Skills crumb leads to its Skills tab, which is its page itself when it has no README.
+	if got := links(t, get(t, handler, library+"/skills/verify").Body.String(), "Skills"); !slices.Contains(got, library+"/stacks/verification") {
+		t.Errorf("the stack's Skills crumb leads to %q", got)
 	}
 }
 
@@ -198,7 +202,9 @@ func TestCrumbsEndWithTheCurrentPage(t *testing.T) {
 func TestALevelNoteNamesTheLibraryInFull(t *testing.T) {
 	page := get(t, newSite(t, skillsCatalog()), library+"/skills/build").Body.String()
 	assertShows(t, page, "example/rules recommends installing this skill when you add its skills and rules.")
-	if !strings.Contains(page, `<a href="/example/rules" tabindex="-1">example/rules</a> recommends`) {
+	// The link reaches the keyboard and screen readers; the words around it, which the badge's own label repeats,
+	// don't.
+	if !strings.Contains(page, `<a href="/example/rules">example/rules</a><span aria-hidden="true"> recommends`) {
 		t.Errorf("the level's note doesn't link the library's name to its page")
 	}
 	if strings.Contains(page, "rules library recommends") {

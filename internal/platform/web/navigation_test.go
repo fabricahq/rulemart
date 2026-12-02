@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -87,9 +88,16 @@ func TestListsOfferUnvettedLibrariesOnlyWhileOneIsListed(t *testing.T) {
 	c := skillsAcrossLibraries()
 	c.noneUnvetted = true
 	handler := newSite(t, c)
+	browsing := newBrowsingCatalog()
+	browsing.noneUnvetted = true
+	groups := newSite(t, browsing)
 
-	for _, path := range []string{"/libraries", "/skills", "/stacks", "/browse/techs", "/g/techs/go"} {
-		if text := visibleText(t, get(t, handler, path).Body.String()); strings.Contains(text, "Include unvetted libraries") {
+	for path, h := range map[string]http.Handler{"/libraries": handler, "/skills": handler, "/stacks": handler, "/browse/techs": groups, "/g/techs/go": groups} {
+		resp := get(t, h, path)
+		if resp.Code != http.StatusOK {
+			t.Errorf("%s answered %d", path, resp.Code)
+		}
+		if text := visibleText(t, resp.Body.String()); strings.Contains(text, "Include unvetted libraries") {
 			t.Errorf("%s offers unvetted libraries though none is listed", path)
 		}
 	}
@@ -120,5 +128,52 @@ func TestRulePageKeepsItsSidePanelOnEveryTab(t *testing.T) {
 		if page := get(t, handler, path).Body.String(); !strings.Contains(page, "<aside") || !strings.Contains(visibleText(t, page), "Add to cart") {
 			t.Errorf("%s has no side panel with its install box", path)
 		}
+	}
+}
+
+// A library the address names that the list doesn't hold, such as an unvetted one once unvetted libraries are off,
+// stays as a ticked box, so the empty list explains itself and the visitor can untick it.
+func TestSkillsPageKeepsALibraryTheListDoesntHoldTicked(t *testing.T) {
+	page := get(t, newSite(t, skillsAcrossLibraries()), "/skills?libs=stranger%2Frules").Body.String()
+
+	assertShows(t, page, "S stranger/ rules 0", "No skill passes these filters.")
+	if !strings.Contains(page, `value="stranger/rules" checked`) {
+		t.Error("the library the address names isn't a ticked box")
+	}
+}
+
+// When Skillmart can't tell whether any listed library is unvetted, lists still answer and keep offering them.
+func TestListsOfferUnvettedLibrariesWhenTheCheckFails(t *testing.T) {
+	c := skillsAcrossLibraries()
+	c.unvettedErr = errors.New("database unavailable")
+
+	resp := get(t, newSite(t, c), "/skills")
+
+	if resp.Code != http.StatusOK || !strings.Contains(visibleText(t, resp.Body.String()), "Include unvetted libraries") {
+		t.Errorf("/skills answered %d without the opt-in when the check failed", resp.Code)
+	}
+}
+
+// Skills come by level, Required, Recommended, Available, then Dependency, and by title within each.
+func TestSkillsPageOrdersByLevelThenTitle(t *testing.T) {
+	c := skillsAcrossLibraries()
+	lib := views.LibraryRef{Owner: "other", Name: "go-rules"}
+	c.allSkills = append(c.allSkills,
+		views.SkillCard{Library: lib, Vetted: true, Skill: domain.Skill{Name: "zeta", ID: "skills/zeta", Level: domain.LevelRecommended, Title: "Zeta"}},
+		views.SkillCard{Library: lib, Vetted: true, Skill: domain.Skill{Name: "alpha", ID: "skills/alpha", Level: domain.LevelAvailable, Title: "Alpha"}})
+
+	text := visibleText(t, get(t, newSite(t, c), "/skills").Body.String())
+
+	if zeta, alpha := strings.Index(text, "Zeta zeta Recommended"), strings.Index(text, "Alpha alpha"); zeta < 0 || alpha < 0 || zeta > alpha {
+		t.Errorf("a recommended skill should come before an available one whatever their titles: %s", text)
+	}
+}
+
+// A rule's comparison of two versions keeps the rule's side panel, as its tabs do.
+func TestRuleComparisonKeepsItsSidePanel(t *testing.T) {
+	page := get(t, newSite(t, newCatalog()), errorsRule+"?from=1.0.0&tab=versions&to=2.0.0").Body.String()
+
+	if !strings.Contains(page, "<aside") || !strings.Contains(visibleText(t, page), "Add to cart") {
+		t.Error("the comparison has no side panel with its install box")
 	}
 }

@@ -199,8 +199,8 @@ templ levelNote(level, library, libraryHref string) {
 			</span>
 			<span class="absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/level:block group-hover/level:block">
 				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">
-					<span class="block" aria-hidden="true">
-						{ levelBefore(level) }<a href={ templ.SafeURL(libraryHref) } tabindex="-1">{ library }</a>{ levelAfter(level) }
+					<span class="block">
+						<span aria-hidden="true">{ levelBefore(level) }</span><a href={ templ.SafeURL(libraryHref) }>{ library }</a><span aria-hidden="true">{ levelAfter(level) }</span>
 					</span>
 					<a class="mt-1.5 inline-block" href={ templ.SafeURL(faqHref + "#" + skillLevelsFAQ) }>Learn more →</a>
 				</span>
@@ -429,7 +429,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 				if v.stack != nil {
 					@crumbLink(v.stack.href, v.stack.title)
 					<span>›</span>
-					@crumbLink(v.stack.href+"?tab="+string(stackSkillsTab), "Skills")
+					@crumbLink(v.stack.skillsHref, "Skills")
 				} else {
 					@crumbLink(v.library.skillsTabHref(), "Skills")
 				}

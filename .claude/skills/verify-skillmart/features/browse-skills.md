@@ -7,7 +7,7 @@ their own list at `/stacks`.
 ## Sub-features
 
 - `browse-home` the home page features stacks, then standalone skills, with a link to the full catalog.
-- `browse-catalog` `/skills` lists every skill, required first, each row naming its library and stack, with a count.
+- `browse-catalog` `/skills` lists every skill, by level (Required, Recommended, Available, Dependency) then title, each row naming its library and stack, with a count.
 - `browse-filter` ticking a library or level keeps only its skills; each checkbox counts what it would show, and
   `Clear filters` drops them.
 - `browse-stacks` `/stacks` lists every stack as a card with its count, summary, and library.

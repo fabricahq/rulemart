@@ -182,8 +182,10 @@ templ tabCount(count int) {
 }
 
 // rowList frames rows that are each one full-width target, as a list whose items rowItem makes, divided by lines.
+// It doesn't clip its rows, so a badge's note can open past its last row; the first and last rows round their own
+// corners instead.
 templ rowList() {
-	<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+	<ul class="divide-y divide-border-subtle rounded-card border border-border bg-paper [&>li:first-child>*]:rounded-t-card [&>li:last-child>*]:rounded-b-card">
 		{ children... }
 	</ul>
 }

@@ -26,16 +26,10 @@ type skillFilters struct {
 
 // parseSkillFilters reads the skills list's choices from an address's query, which may name each library and level in
 // its own parameter, as the form sends them, or several in one, comma-separated, as the list's own address does.
-// Libraries are owner/name in lowercase; a level trailguide doesn't have is dropped.
+// Libraries are read as the rule lists read them, by domain.LibraryFilters; a level trailguide doesn't have is
+// dropped.
 func parseSkillFilters(query url.Values, unvetted bool) skillFilters {
-	f := skillFilters{unvetted: unvetted}
-	for _, value := range splitValues(query[domain.LibrariesParam]) {
-		if owner, name, ok := strings.Cut(strings.ToLower(value), "/"); ok && owner != "" && name != "" {
-			f.libraries = append(f.libraries, owner+"/"+name)
-		}
-	}
-	slices.Sort(f.libraries)
-	f.libraries = slices.Compact(f.libraries)
+	f := skillFilters{unvetted: unvetted, libraries: domain.LibraryFilters(query[domain.LibrariesParam])}
 	chosen := splitValues(query[levelParam])
 	for _, level := range skillLevels {
 		if slices.Contains(chosen, level) {
@@ -131,6 +125,17 @@ func newSkillsListView(cards []views.SkillCard, filters skillFilters) skillsList
 		}
 		if filters.keeps(value, level) {
 			v.skills = append(v.skills, newSkillCard(c, level))
+		}
+	}
+	// A library the address names that the list doesn't hold, such as an unvetted one after unvetted libraries are
+	// turned off, stays as a ticked box, so the visitor sees why the list is empty and can untick it.
+	for _, value := range filters.libraries {
+		if !slices.ContainsFunc(v.libraries, func(l skillLibraryFilter) bool { return l.value == value }) {
+			owner, name, _ := strings.Cut(value, "/")
+			v.libraries = append(v.libraries, skillLibraryFilter{
+				libraryRefView: libraryRefView{href: libraryHref(owner, name), owner: owner, name: name},
+				value:          value, checked: true,
+			})
 		}
 	}
 	for _, level := range skillLevels {

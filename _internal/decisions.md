@@ -74,9 +74,11 @@ matters.
   checked every rule.** A major version is declared by the library's maintainer, so pausing vetting on one would add
   nothing. The FAQ and the vetting page say so.
 - **Unvetted libraries are an opt-in at every listing.** Home, the libraries page, browse, group pages, and search
-  show vetted libraries only, and each carries a control that includes unvetted ones, as a query parameter, so the
-  default view never changes. The control shows only while a listing names an unvetted library, or while the address
-  already includes them, so a list never offers an empty option (Josh, 2026-12-02) and unvetted rows in an opted-in list carry an Unvetted tag. The dashboard and the cart
+  show vetted libraries only, as do `/skills` and `/stacks`, and each carries a control that includes unvetted ones,
+  as a query parameter, so the default view never changes and unvetted rows in an opted-in list carry an Unvetted
+  tag. The control shows only while a listing names an unvetted library, or while the address already includes
+  them, so a list never offers an empty option; the check is one catalog read per page, made only when a page asks
+  (Josh, 2026-12-02). The dashboard and the cart
   show whatever the visitor chose, tagged. `/unvetted`, linked from the libraries page, lists only unvetted libraries
   under the warning. A vetted library shows a check mark, "Vetted by Skillmart". Every unvetted page shows "This
   library has not been vetted. Be sure to review its skills and rules carefully." Rules are instructions that coding agents
@@ -168,7 +170,7 @@ matters.
   where an owner named like one has a library page. A path starting with two slashes never redirects off the site,
   and a path with a NUL byte or bytes that aren't UTF-8 is missing before any read.
 - **The site's one-segment pages are reserved from owners, and an owner whose login is one is at `/o/{login}`.**
-  `browse`, `g`, `o`, `groups`, `libraries`, `search`, `skills`, `unvetted`, `about`, `privacy`, `faq`, `feedback`, `cart`, and
+  `browse`, `g`, `o`, `groups`, `libraries`, `search`, `skills`, `stacks`, `unvetted`, `about`, `privacy`, `faq`, `feedback`, `cart`, and
   the account pages, such as `me`, `signin`, `signout`, `account`, `stars`, and `list`, are reserved; GitHub has users
   named `g`, `faq`, `browse`, `list`, `o`, and `me`. `/o/{login}` is canonical for those, and every other owner's
   `/o/{login}` redirects to `/{login}`. A library's page has two segments, a library group's four, and a rule's at
@@ -256,7 +258,7 @@ matters.
   trailguide installs it under: its folder's name, or the alias the library gives a curated skill.
 - **`/skills` is one list of every vetted library's skills beside filters** by library and by trailguide's levels,
   Required, Recommended, Available, and Dependency (a skill that installs only because another uses it), each counting
-  the skills ticking it would show. Rows come required first, then by title, and name their library and stack. The
+  the skills ticking it would show. Rows come by level, in the filter's order, then by title, and name their library and stack. The
   address keeps `libs` and `level`, comma-separated, as the rule lists keep their filters. `/stacks` lists every
   stack as cards (Josh, 2026-12-02).
 - **A skill's page shows its `README.md`, falling back to `SKILL.md`, with tabs for `SKILL.md` and its versions.**
@@ -291,7 +293,8 @@ matters.
 ### Rule pages
 
 - **A rule's page** has crumbs that lead its group to the group's page in the library, the title without its ID, the impact badge, the
-  version, and `#tag` links to search; the engage row; Overview, Full rule, and Versions tabs; and Install, Assets,
+  version, and `#tag` links to search (a retired rule's group crumb leads to the library's rules with retired ones
+  shown, since its group may have no page); the engage row; Overview, Full rule, and Versions tabs; and Install, Assets,
   and facts panels beside every tab and comparison, as on skill and library pages, so the content keeps its width
   from tab to tab; a retired rule's leaves out Install (Josh, 2026-12-02). The Overview shows when to apply the rule, why it matters (its impact description), and its intro
   and outline; Full rule shows its whole text rendered or as Markdown.
@@ -652,8 +655,8 @@ matters.
 - **The header is brand text, search, links, the cart, and the account.** It reads Fabrica's cube and name, a slash,
   and Skillmart in text, followed by the search field, Stacks, Skills, Rules, FAQ, the cart, and Sign in or the
   visitor's avatar. Rules leads to the technology groups, whose page has a Practices tab, and is current on both;
-  the libraries page is reached from the home page, crumbs, and a rule's facts (Josh, 2026-12-02). The Libraries icon
-  is Skillmart's logo, three stacked chevrons. It's opaque and stays put, marks a link current only on its own pages, and `/` focuses its search
+  the libraries page is reached from the home page, crumbs, and a rule's facts (Josh, 2026-12-02). The Libraries icon,
+  beside the home page's Libraries band and a library row's name, is Skillmart's logo, three stacked chevrons. It's opaque and stays put, marks a link current only on its own pages, and `/` focuses its search
   field. Below 960 pixels, a menu button stands in for the links; below 27rem it shows Skillmart's name without
   Fabrica's, and below 384 pixels Sign in becomes a labeled person icon, down to 320 pixels. The account slot keeps its
   width, so signing in or out never moves the links.

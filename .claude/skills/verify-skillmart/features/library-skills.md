@@ -22,8 +22,8 @@ Preconditions:
 
 - A healthy instance (see the index's baseline), signed out: run `control-skillmart setup fresh-visitor`.
 
-- **Reach the library from the catalog.** Run `control-skillmart browser open /skills`, then
-  `control-skillmart browser click --role link --name "public-library fabricahq/public-library"`. The address is
+- **Reach the library from a skill's crumbs.** Run `control-skillmart browser open /fabricahq/public-library/skills/5k-build`,
+  then `control-skillmart browser click --role link --name public-library --nth 1`. The address is
   `/fabricahq/public-library` and the heading reads `public-library Vetted by Skillmart`.
 - **Stacks tab by default.** Run `control-skillmart browser snapshot --within-role main`. The tab bar is a
   `navigation` with `Stacks, 1`, `Skills, 14`, `Rules, 149`, and `Releases, 16` (counts follow the library),
@@ -51,6 +51,6 @@ Automated tests: `TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs` in
 ## Gotchas
 
 - The tab links' accessible names include their counts as `Skills, 14`; match with `--name "Skills," --contains`.
-- The library link in the catalog's region is named `public-library fabricahq/public-library`; the breadcrumb on
-  stack and skill pages is named `public-library` and matches the side panel's `Library` link too, so add `--nth 1`.
+- The breadcrumb on stack and skill pages is named `public-library` and matches the side panel's `Library` link too,
+  so add `--nth 1`. The `/skills` catalog names each skill's library but links only the skill.
 - A library without stacks opens on another tab; this recipe needs one with a stack.

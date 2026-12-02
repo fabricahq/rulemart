@@ -81,8 +81,8 @@ func (s skillView) summary() string {
 	return text
 }
 
-// stackRef is a skill's stack: its title and page.
-type stackRef struct{ name, title, href string }
+// stackRef is a skill's stack: its title, its page, and its Skills tab.
+type stackRef struct{ name, title, href, skillsHref string }
 
 // originView is a skill in another repository: the source the library names it by, its ID there, its repository on
 // GitHub, the commit or ref the library takes it at, shortened when it's a commit, where to see it, and for a fork,
@@ -220,6 +220,10 @@ func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) ski
 			title = st.Title
 		}
 		v.stack = &stackRef{name: s.Stack, title: title, href: stackHref(lib.href, s.Stack)}
+		v.stack.skillsHref = v.stack.href
+		if st, ok := page.Stack(s.Stack); ok && st.HTML != "" {
+			v.stack.skillsHref = stackSkillsHref(v.stack.href, true)
+		}
 	}
 	if s.SourcePath != "" {
 		tree := domain.TreeURL(lib.fullName(), lib.latestTag) + "/"
@@ -260,7 +264,7 @@ func newSkillLink(lib libraryView, page views.LibrarySkills, id string) skillLin
 	if !ok {
 		return skillLink{title: id, name: id}
 	}
-	return skillLink{title: s.Title, name: s.Name, href: skillHref(lib.href, s.Name), curated: s.IsCurated()}
+	return skillLink{title: cmp.Or(s.Title, s.Name), name: s.Name, href: skillHref(lib.href, s.Name), curated: s.IsCurated()}
 }
 
 // newOriginView describes the skill in another repository that o names.
@@ -624,11 +628,14 @@ func (v stackView) tab(param string) stackTab {
 }
 
 // skillsHref is the stack's Skills tab: its page itself when it has no README.
-func (v stackView) skillsHref() string {
-	if !v.hasReadme() {
-		return v.href
+func (v stackView) skillsHref() string { return stackSkillsHref(v.href, v.hasReadme()) }
+
+// stackSkillsHref is the Skills tab of the stack whose page is href: the page itself when it has no README.
+func stackSkillsHref(href string, hasReadme bool) string {
+	if !hasReadme {
+		return href
 	}
-	return v.href + "?tab=" + string(stackSkillsTab)
+	return href + "?tab=" + string(stackSkillsTab)
 }
 
 // stackTabs returns the tabs of a stack's page, with the one current names on: its README, when it has one, and its

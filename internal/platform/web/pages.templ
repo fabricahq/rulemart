@@ -397,7 +397,7 @@ templ ruleCrumbs(r ruleView) {
 		<span>›</span>
 		@crumbLink(r.library.groupsHref(), "Rules")
 		<span>›</span>
-		@crumbLink(libraryGroupHref(r.library.href, r.group.id), r.group.display())
+		@crumbLink(r.groupHref(), r.group.display())
 		if !r.group.canonical {
 			@notCanonical(flagSM)
 		}
@@ -564,7 +564,7 @@ templ ruleAside(r ruleView, withOutline bool) {
 			<span class="mono">{ r.version }</span>
 		}
 		@kv("Group") {
-			<a href={ templ.SafeURL(libraryGroupHref(r.library.href, r.group.id)) }>{ r.group.display() }</a>
+			<a href={ templ.SafeURL(r.groupHref()) }>{ r.group.display() }</a>
 		}
 		@kv("Updated") {
 			{ r.updated }

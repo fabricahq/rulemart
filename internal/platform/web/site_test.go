@@ -41,6 +41,8 @@ type catalog struct {
 	// unvetted, though unvetted is empty either way.
 	unvetted     []views.LibraryCard
 	noneUnvetted bool
+	// unvettedErr fails only the check whether any listed library is unvetted.
+	unvettedErr error
 	// pages and releases are keyed by lowercase owner/name, and rules by lowercase owner/name, then /<rule path>. A
 	// page of releases after the first adds " release=<n>" to its key, once for each release it holds.
 	pages map[string]views.LibraryPage
@@ -97,6 +99,9 @@ func (c catalog) UnvettedLibraries(context.Context) ([]views.LibraryCard, error)
 // HasUnvettedLibraries answers yes unless the catalog says none is listed, so lists offer unvetted libraries as they
 // do in production once one is listed.
 func (c catalog) HasUnvettedLibraries(context.Context) (bool, error) {
+	if c.unvettedErr != nil {
+		return false, c.unvettedErr
+	}
 	return len(c.unvetted) > 0 || !c.noneUnvetted, c.err
 }
 

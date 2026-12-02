@@ -178,7 +178,7 @@ func ParseListChoices(page ListPage, values map[string][]string) ListChoices {
 			choices.Order = order
 		}
 	}
-	choices.Filters.Libraries = libraryFilters(values[LibrariesParam])
+	choices.Filters.Libraries = LibraryFilters(values[LibrariesParam])
 	choices.Filters.Mine = has(values[MineParam], "1")
 	choices.Filters.Impact = ImpactBand(oneOf(values[ImpactParam], string(HighImpact), string(LowerImpact)))
 	for _, n := range StarThresholds {
@@ -268,10 +268,10 @@ func showFilter(values []string) []string {
 	return show
 }
 
-// libraryFilters returns the libraries values name as owner/name, each value one or several joined with commas, as
+// LibraryFilters returns the libraries values name as owner/name, each value one or several joined with commas, as
 // LibraryFilterValue spells them, each once, in order, leaving out what can't be a library's name and any past
 // MaxLibraryFilters.
-func libraryFilters(values []string) []string {
+func LibraryFilters(values []string) []string {
 	var libraries []string
 	for _, value := range values {
 		for text := range strings.SplitSeq(value, ",") {

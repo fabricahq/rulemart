@@ -53,8 +53,9 @@ type head struct {
 	unvetted bool
 	// library is the full name of the library the page is about, or empty for a page about no library.
 	library string
-	// section is the header's link the page is: a kind's browse page, which its other-groups page counts as,
-	// librariesHref, faqHref, or cartHref, or empty for every other page, such as a library's, a rule's, or a group's.
+	// section is the header's link the page is: stacksHref, skillsHref, a kind's browse page, which its other-groups
+	// page counts as and Rules marks, faqHref, or cartHref, or empty for every other page, such as a library's, a
+	// rule's, or a group's.
 	section string
 	// searchPage marks the search page, whose header's search field holds query, the page's query, and whose phone
 	// header has no link to search, since the page holds its own field there.

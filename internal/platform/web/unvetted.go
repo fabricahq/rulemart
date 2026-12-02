@@ -19,7 +19,8 @@ func (s *server) withUnvettedOffer(r *http.Request) context.Context {
 	any := sync.OnceValue(func() bool {
 		listed, err := s.catalog.HasUnvettedLibraries(r.Context())
 		if err != nil {
-			s.Log.WarnContext(r.Context(), "read unvetted libraries", "requestID", s.requestID(r), "error", err)
+			s.Log.WarnContext(r.Context(), "read unvetted libraries", "route", s.route(r), "method", r.Method,
+				"requestID", s.requestID(r), "error", err)
 			return true
 		}
 		return listed
