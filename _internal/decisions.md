@@ -269,6 +269,10 @@ matters.
 - **Installing is the checkout of that skill alone**: `trailguide add skill owner/repo:<skill ID>`, which adds the
   library as a source the first time and syncs, installing the skill and the skills it uses. A stack's page installs
   all its skills at once, and adds them all to the cart.
+- **A stack's page has two tabs, README and Skills (N)**, beside the install box, and opens on its README, or on
+  Skills when it has none. The Skills tab lists the stack's skills, then "Skills they use": the skills outside the
+  stack its skills use, each once, which install with them. Skillmart lists the skills, so a stack's README only
+  needs to say what the stack is for and name its skills for GitHub readers (Josh, 2026-12-01).
 
 ### Rule pages
 

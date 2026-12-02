@@ -413,10 +413,9 @@ templ ruleCrumbs(r ruleView) {
 	</div>
 }
 
-// libraryCrumb is a library at the start of a page's crumbs: the library icon, its owner's avatar, with the check mark when Skillmart vets
-// it, and its name, leading to href, its page.
+// libraryCrumb is a library at the start of a page's crumbs: its owner's avatar, with the check mark when Skillmart vets it,
+// and its name, leading to href, its page.
 templ libraryCrumb(lib libraryView, href string) {
-	@libraryIcon("size-3.5 shrink-0 text-faint")
 	@libraryAvatar(lib.avatar, lib.owner, avatarSM, lib.vetted)
 	<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(href) }>{ lib.name }</a>
 }

@@ -121,6 +121,44 @@ func TestAStacksPageInstallsItsSkills(t *testing.T) {
 	}
 }
 
+// A stack's page opens on its README, with its skills on a Skills tab, which also lists the skills outside the stack
+// that they use, each once, the library's own before the ones it curates. A stack without a README opens on its skills, with no README tab.
+func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
+	c := skillsCatalog()
+	skills := c.skills["example/rules"]
+	skills.Stacks[0].HTML = "<p>Skills that prove the work.</p>\n"
+	for i, s := range skills.Skills {
+		if s.Name == "verify" {
+			skills.Skills[i].Uses = []string{"upstream:skills/correct", "skills/build", "upstream:skills/correct"}
+		}
+	}
+	c.skills["example/rules"] = skills
+	handler := newSite(t, c)
+
+	readme := get(t, handler, library+"/stacks/verification").Body.String()
+	assertShows(t, readme, "README Skills 1", "Skills that prove the work.")
+	if strings.Contains(readme, "Skills they use") || strings.Contains(readme, `href="/example/rules/skills/verify"`) {
+		t.Errorf("the README tab should leave the skills to the Skills tab")
+	}
+
+	tab := get(t, handler, library+"/stacks/verification?tab=skills").Body.String()
+	assertShows(t, tab, "README Skills 1", "Verify", "Skills they use · 2", "Build acme-correct curated")
+	if strings.Contains(tab, "Skills that prove the work.") {
+		t.Errorf("the Skills tab should leave out the README")
+	}
+	if n := strings.Count(tab, `href="/example/rules/skills/acme-correct"`); n != 1 {
+		t.Errorf("the Skills tab links the curated skill %d times, want once", n)
+	}
+
+	bare := get(t, newSite(t, skillsCatalog()), library+"/stacks/verification").Body.String()
+	if strings.Contains(bare, ">README<") || !strings.Contains(bare, `href="/example/rules/skills/verify"`) {
+		t.Errorf("a stack without a README should open on its skills, with no README tab")
+	}
+	if strings.Contains(bare, "Skills they use") {
+		t.Errorf("a stack whose skills use nothing outside it should list no skills they use")
+	}
+}
+
 // The home page's Skills section features stacks, each leading to its page with its skills named, then the skills in no
 // stack, and puts technologies and practices under Rules.
 func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
