@@ -286,7 +286,8 @@ matters.
 
 - **A rule's page** has crumbs that lead its group to the group's page in the library, the title without its ID, the impact badge, the
   version, and `#tag` links to search; the engage row; Overview, Full rule, and Versions tabs; and Install, Assets,
-  and facts panels. The Overview shows when to apply the rule, why it matters (its impact description), and its intro
+  and facts panels beside every tab and comparison, as on skill and library pages, so the content keeps its width
+  from tab to tab; a retired rule's leaves out Install (Josh, 2026-12-02). The Overview shows when to apply the rule, why it matters (its impact description), and its intro
   and outline; Full rule shows its whole text rendered or as Markdown.
   The impact label leads to trailguide's explanation of the levels, named by what its level means, so touch and
   keyboard visitors reach it too. A rule's reading guidance can hold inline Markdown, so ingestion renders it with the

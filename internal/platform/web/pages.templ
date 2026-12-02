@@ -105,7 +105,7 @@ templ libraryAside(lib libraryView, current libraryTab, selection groupSelection
 
 // libraryFrame is every page about a library, as the prototype's library page: its owner's large avatar, with the
 // check mark when it's vetted, its name, description, and a link to GitHub, its tabs with current on, and the tab's
-// content, beside aside, unless it's nil, under the warning when the library isn't vetted. Discussion's tab will
+// content, beside aside, under the warning when the library isn't vetted. Discussion's tab will
 // follow Library releases, with skillmart#27.
 templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside templ.Component) {
 	@layout(c, libraryHead(h, lib)) {
@@ -133,21 +133,17 @@ templ libraryFrame(c chrome, h head, lib libraryView, current libraryTab, aside 
 					}
 				</div>
 			</div>
-			if aside != nil {
-				// The tabs head the content beside the aside, not the aside, which starts level with them.
-				<div class="grid grid-cols-[minmax(0,1fr)_300px] gap-9 max-wide:grid-cols-1">
-					<div class="min-w-0">
-						@tabs(libraryTabs(lib, current))
-						{ children... }
-					</div>
-					<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
-						@aside
-					</aside>
+			// The tabs head the content beside the aside, not the aside, which starts level with them. Every tab has an
+			// aside, so the content keeps its width from tab to tab.
+			<div class="grid grid-cols-[minmax(0,1fr)_300px] gap-9 max-wide:grid-cols-1">
+				<div class="min-w-0">
+					@tabs(libraryTabs(lib, current))
+					{ children... }
 				</div>
-			} else {
-				@tabs(libraryTabs(lib, current))
-				{ children... }
-			}
+				<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
+					@aside
+				</aside>
+			</div>
 		</div>
 	}
 }
@@ -309,7 +305,7 @@ const (
 // rulePage shows a rule's current version, or with versionsTab every version, newest first. A retired rule's page
 // shows how it was retired and its versions instead.
 templ rulePage(c chrome, r ruleView, current ruleTab) {
-	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Skillmart", description: r.summary()}, r, current, ruleAside(r, current)) {
+	@ruleFrame(c, head{title: r.title + " · " + r.library.owner + "/" + r.library.name + " · Skillmart", description: r.summary()}, r, current) {
 		if r.retired != nil {
 			@retiredRule(r)
 		} else if current == versionsTab {
@@ -323,9 +319,9 @@ templ rulePage(c chrome, r ruleView, current ruleTab) {
 }
 
 // ruleFrame is every page about a rule: where it is in its library, its title, its star control while it's a current
-// rule of a vetted library, its tabs with current on while it's current, and the tab's content, under the warning when
-// the library isn't vetted.
-templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Component) {
+// rule of a vetted library, its tabs with current on while it's current, and the tab's content beside the rule's aside,
+// under the warning when the library isn't vetted.
+templ ruleFrame(c chrome, h head, r ruleView, current ruleTab) {
 	@layout(c, ruleHead(h, r)) {
 		<div class="page wrap">
 			if !r.library.vetted {
@@ -361,21 +357,17 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 				</div>
 			</div>
 			// Discussion's tab comes between Rule and Versions with skillmart#27.
-			if aside != nil {
-				// The tabs head the content beside the aside, not the aside, which starts level with them.
-				<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
-					<div class="min-w-0">
-						@ruleTabs(r, current)
-						{ children... }
-					</div>
-					<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
-						@aside
-					</aside>
+			// The tabs head the content beside the aside, not the aside, which starts level with them. Every tab has the
+			// same aside, so the content keeps its width from tab to tab.
+			<div class="grid grid-cols-[minmax(0,1fr)_280px] gap-9 max-wide:grid-cols-1">
+				<div class="min-w-0">
+					@ruleTabs(r, current)
+					{ children... }
 				</div>
-			} else {
-				@ruleTabs(r, current)
-				{ children... }
-			}
+				<aside class="mt-[26px] grid content-start gap-[18px] max-wide:mt-0">
+					@ruleAside(r, current == fileTab)
+				</aside>
+			</div>
 		</div>
 	}
 }
@@ -553,17 +545,12 @@ templ ruleFile(r ruleView) {
 	</div>
 }
 
-// ruleAside is beside a current rule's Rule tab: its install box, its assets, when it has any, and its facts. Other
-// tabs, and a retired rule's page, have none.
-func ruleAside(r ruleView, current ruleTab) templ.Component {
-	if r.retired != nil || current == versionsTab {
-		return nil
+// ruleAside is beside every tab of a rule's page, and its comparisons: its install box, its assets, when it has any,
+// and its facts, with its outline beside the Full rule tab. A retired rule has nothing to install, so it has no box.
+templ ruleAside(r ruleView, withOutline bool) {
+	if r.retired == nil {
+		@ruleInstallPanel(r)
 	}
-	return ruleAsideContent(r, current == fileTab)
-}
-
-templ ruleAsideContent(r ruleView, withOutline bool) {
-	@ruleInstallPanel(r)
 	if len(r.assets) > 0 {
 		@assetsPanel(r.assets)
 	}
