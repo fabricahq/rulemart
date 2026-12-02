@@ -34,7 +34,15 @@
       if (!track || !controls) return;
       const slides = [...track.children];
       const position = gallery.querySelector('[data-gallery-position]');
-      const current = () => Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+      // The slide whose offset is nearest the scroll position, counting the gaps between slides as show does.
+      const current = () => {
+        const left = track.scrollLeft + track.offsetLeft;
+        let nearest = 0;
+        slides.forEach((slide, i) => {
+          if (Math.abs(slide.offsetLeft - left) < Math.abs(slides[nearest].offsetLeft - left)) nearest = i;
+        });
+        return nearest;
+      };
       const show = (i) => track.scrollTo({ left: slides[Math.max(0, Math.min(slides.length - 1, i))].offsetLeft - track.offsetLeft });
       const update = () => { position.textContent = `${current() + 1} / ${slides.length}`; };
       gallery.querySelector('[data-gallery-previous]').addEventListener('click', () => show(current() - 1));

@@ -34,6 +34,9 @@ type MarkdownSource struct {
 	// Assets are the files Skillmart shows on pages of their own, by their library paths: a link to one leads to its
 	// page, and an image of one loads from Skillmart when Skillmart keeps its bytes.
 	Assets map[string]AssetAddress
+	// Commit, when it isn't empty, is the commit Tag points to, which File's own images load at instead: an overview
+	// page's images, like its gallery and video, stay as the release published them even if the tag moves.
+	Commit string
 }
 
 // AssetAddress is where Skillmart shows an asset.
@@ -139,6 +142,9 @@ func (s MarkdownSource) ImageURL(destination string) string {
 		}
 	}
 	tag, file := s.locate(target)
+	if s.Commit != "" && tag == s.Tag {
+		return CommitRawURL(s.Repository, s.Commit, file) + suffix
+	}
 	return RawURL(s.Repository, tag, file) + suffix
 }
 

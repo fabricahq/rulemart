@@ -117,3 +117,18 @@ func TestPagesAllowVideosFromTheMediaHost(t *testing.T) {
 		t.Errorf("policy = %q, want media-src for the media host", policy)
 	}
 }
+
+// A search result for a skill with an overview page shows the page's summary, as the home page's card does, and
+// finds the skill by it.
+func TestSearchShowsASkillsOverviewSummary(t *testing.T) {
+	c := withOverview("")
+	for _, s := range c.skills["example/rules"].Skills {
+		c.allSkills = append(c.allSkills, views.SkillCard{Library: views.LibraryRef{Owner: "example", Name: "rules"}, Vetted: true, Skill: s})
+	}
+	handler := newSite(t, c)
+
+	page := get(t, handler, "/search?q=slices").Body.String()
+	if !strings.Contains(page, `href="/example/rules/skills/build"`) || !strings.Contains(page, "Ship slices.") {
+		t.Errorf("search should find build by its summary and show it")
+	}
+}

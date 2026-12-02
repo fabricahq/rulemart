@@ -52,3 +52,42 @@ test('should leave the bar where it is when the current tab is in view', () => {
 test('should leave the bar where it is when its tabs fit', () => {
   assert.equal(load({ scrollWidth: 358, tabLeft: 330, tabRight: 386 }), 0);
 });
+
+/**
+ * Load menus.js on a page with a gallery of count slides, each width pixels wide with gap pixels between them, its
+ * track scrolled to scrollLeft, and return its buttons, its position's text, and the track's scrollLeft.
+ */
+function loadGallery({ count, width, gap, scrollLeft }) {
+  const listeners = [];
+  const handlers = {};
+  const button = (name) => ({ addEventListener: (type, fn) => { handlers[name] = fn; } });
+  const position = { textContent: '' };
+  const slides = Array.from({ length: count }, (_, i) => ({ offsetLeft: 20 + i * (width + gap) }));
+  const track = {
+    children: slides, offsetLeft: 20, clientWidth: width, scrollLeft,
+    scrollTo: ({ left }) => { track.scrollLeft = left; },
+    addEventListener: (type, fn) => { handlers.scroll = fn; },
+  };
+  const controls = { classList: { remove: () => {}, add: () => {} } };
+  const parts = {
+    '[data-gallery-track]': track, '[data-gallery-controls]': controls, '[data-gallery-position]': position,
+    '[data-gallery-previous]': button('previous'), '[data-gallery-next]': button('next'),
+  };
+  const gallery = { querySelector: (selector) => parts[selector] };
+  const document = {
+    addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') listeners.push(fn); },
+    querySelector: () => null,
+    querySelectorAll: (selector) => (selector === '[data-gallery]' ? [gallery] : []),
+  };
+  vm.runInNewContext(script, { document, window: { addEventListener: () => {} }, location: { hash: '' }, getComputedStyle: () => ({}) });
+  listeners.forEach((fn) => fn());
+  return { handlers, position, track };
+}
+
+test('should go back from the last slide of a narrow gallery, counting the gaps between slides', () => {
+  const { handlers, position, track } = loadGallery({ count: 12, width: 248, gap: 12, scrollLeft: 11 * 260 });
+  handlers.scroll();
+  assert.equal(position.textContent, '12 / 12');
+  handlers.previous();
+  assert.equal(track.scrollLeft, 10 * 260);
+});

@@ -4,8 +4,10 @@
 package domain
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/fabricahq/trailguide/trailguide/skillcatalog"
@@ -81,7 +83,7 @@ func (a *assembly) readOverview(r ReleaseSnapshot, folder, title string, read ov
 	}
 	overview := &Overview{
 		Tagline: page.Tagline, Summary: page.Summary, Cover: page.Cover,
-		ShowsImages: len(page.Gallery) > 0 || len(page.Images) > 0, Commit: r.CommitID,
+		Commit: r.CommitID,
 	}
 	if page.Video != nil {
 		overview.Video = &OverviewVideo{File: page.Video.File, Poster: page.Video.Poster, Captions: page.Video.Captions, Title: page.Video.Title}
@@ -89,9 +91,15 @@ func (a *assembly) readOverview(r ReleaseSnapshot, folder, title string, read ov
 	for _, image := range page.Gallery {
 		overview.Gallery = append(overview.Gallery, OverviewImage{File: image.File, Alt: image.Alt, Caption: image.Caption})
 	}
-	if _, _, overview.HTML, err = a.renderReadme(r, file, string(page.Body), title); err != nil {
+	source := MarkdownSource{
+		Repository: LibraryPlaceholder, File: file, Title: cmp.Or(readmeTitle(string(page.Body)), title),
+		Tag: r.Tag, LatestTag: r.Tag, Layout: RulesLayout, LatestLayout: RulesLayout, Commit: r.CommitID,
+	}
+	if overview.HTML, err = a.render(string(page.Body), source); err != nil {
 		return nil, fmt.Errorf("%s: %v", file, err)
 	}
+	// The page shows images when it has a gallery or its Markdown draws one, from its media/ folder or the web.
+	overview.ShowsImages = len(page.Gallery) > 0 || len(page.Images) > 0 || strings.Contains(overview.HTML, "<img ")
 	return overview, nil
 }
 
@@ -125,11 +133,45 @@ func readmeOpening(text string) string {
 			opening = append(opening, line)
 		}
 	}
-	if body := strings.TrimSpace(strings.Join(section, "\n")); body != "" {
-		return body + "\n"
+	body := strings.TrimSpace(strings.Join(section, "\n"))
+	if body == "" {
+		body = strings.TrimSpace(strings.Join(opening, "\n"))
 	}
-	if body := strings.TrimSpace(strings.Join(opening, "\n")); body != "" {
-		return body + "\n"
+	if body == "" {
+		return ""
 	}
-	return ""
+	// The excerpt keeps the README's reference definitions, wherever they are, so its reference links still resolve,
+	// and its links to a heading open the README tab there, since the Overview tab may not have that heading.
+	var missing []string
+	for _, definition := range referenceDefinitions(lines) {
+		if !strings.Contains(body, definition) {
+			missing = append(missing, definition)
+		}
+	}
+	if len(missing) > 0 {
+		body += "\n\n" + strings.Join(missing, "\n")
+	}
+	return fragmentLink.ReplaceAllString(body, "${1}?tab=readme#") + "\n"
+}
+
+// referenceDefinition matches a Markdown link reference definition, such as [setup]: docs/setup.md.
+var referenceDefinition = regexp.MustCompile(`^ {0,3}\[[^\]]+\]:\s*\S`)
+
+// fragmentLink matches the start of a link, inline or in a reference definition, to a heading of the same page.
+var fragmentLink = regexp.MustCompile(`(?m)(\]\(\s*|^ {0,3}\[[^\]]+\]:\s*)#`)
+
+// referenceDefinitions returns the link reference definitions among lines, outside code fences.
+func referenceDefinitions(lines []string) []string {
+	var definitions []string
+	fenced := false
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~") {
+			fenced = !fenced
+		}
+		if !fenced && referenceDefinition.MatchString(line) {
+			definitions = append(definitions, line)
+		}
+	}
+	return definitions
 }

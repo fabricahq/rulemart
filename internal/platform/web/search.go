@@ -295,7 +295,8 @@ func matchingSkills(cards []views.SkillCard, words []string) ([]featuredStack, [
 	for _, c := range cards {
 		s := c.Skill
 		lib := libraryHref(c.Library.Owner, c.Library.Name)
-		text := strings.Join([]string{s.Name, s.Title, s.Description}, " ")
+		summary := s.Overview.ListSummary()
+		text := strings.Join([]string{s.Name, s.Title, s.Description, summary}, " ")
 		if s.Fork != nil {
 			text += " " + s.Fork.Source
 		}
@@ -303,7 +304,7 @@ func matchingSkills(cards []views.SkillCard, words []string) ([]featuredStack, [
 			text += " " + s.Upstream.Source
 		}
 		if holds(text + " " + c.StackTitle) {
-			description := s.Description
+			description := cmp.Or(summary, s.Description)
 			if description == "" && s.Upstream != nil {
 				description = "Curated from " + s.Upstream.Source + "."
 			}

@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -59,9 +60,40 @@ func TestReadmeOpening(t *testing.T) {
 		{"its opening", "# Build\n\nIntro line.\n\nSecond paragraph.\n\n## Usage\n\nRun it.\n", "Intro line.\n\nSecond paragraph.\n"},
 		{"a heading inside code", "# Build\n\n```sh\n## not a heading\n```\n\n## Usage\n", "```sh\n## not a heading\n```\n"},
 		{"nothing before its sections", "# Build\n\n## Usage\n\nRun it.\n", ""},
+		{"links that lead outside it", "# Build\n\nSee [setup][guide] and [Usage](#usage).\n\n## Usage\n\nRun it.\n\n[guide]: docs/setup.md\n[top]: #build\n", "See [setup][guide] and [Usage](?tab=readme#usage).\n\n[guide]: docs/setup.md\n[top]: ?tab=readme#build\n"},
 	} {
 		if got := readmeOpening(test.readme); got != test.want {
 			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
 		}
+	}
+}
+
+// An overview page's own images load at the release's commit, as its gallery and video do, so moving the tag can't
+// change them; a link out of the page's folder still follows the release.
+func TestOverviewImagesLoadAtTheCommit(t *testing.T) {
+	page := MarkdownSource{Repository: "example/rules", File: "skills/src/stacks/fk/overview.md", Tag: "release/5", LatestTag: "release/5", Layout: RulesLayout, LatestLayout: RulesLayout, Commit: "abc123"}
+	if got, want := page.ImageURL("media/proof.png"), "https://raw.githubusercontent.com/example/rules/abc123/skills/src/stacks/fk/media/proof.png"; got != want {
+		t.Errorf("ImageURL = %q, want %q", got, want)
+	}
+}
+
+// imageMarkup renders as markup does, but draws each Markdown image as an <img> tag, as the real renderer does.
+type imageMarkup struct{ markup }
+
+func (imageMarkup) Markdown(body string, _ MarkdownSource, allowance int64) (string, int64, error) {
+	return within("<p>"+regexp.MustCompile(`!\[[^\]]*\]\(([^)\s]+)\)`).ReplaceAllString(body, `<img src="$1">`)+"</p>\n", allowance)
+}
+
+// A page whose only image is on the web shows images, so the Images filter keeps it.
+func TestAssembleCountsAWebImageAsShowingImages(t *testing.T) {
+	release := schemaThreeReleaseWith(t, func(f files) {
+		f["skills/src/skills/build/overview.md"] = "---\ntagline: Ship it.\n---\n\nShip.\n\n![The plan](https://example.com/plan.png)\n"
+	})
+	lib, err := Assemble(repo, []ReleaseSnapshot{release}, limits, imageMarkup{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o := lib.Skills[1].Overview; o == nil || !o.ShowsImages {
+		t.Errorf("build's overview = %+v, want one that shows images", o)
 	}
 }
