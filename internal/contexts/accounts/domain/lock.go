@@ -45,7 +45,12 @@ func ParseLock(config, lock []byte) ([]Source, error) {
 		if !sourceName.MatchString(s.Name) || s.Name == "local" {
 			continue
 		}
-		sources = append(sources, Source{Name: s.Name, Library: gitHubLibrary(s.Repository), Release: s.Release, Groups: slices.Clone(s.Groups)})
+		library := gitHubLibrary(s.Repository)
+		if s.Path != "" {
+			// A source that takes one folder of a repository isn't the library at the repository's root.
+			library = ""
+		}
+		sources = append(sources, Source{Name: s.Name, Library: library, Release: s.Release, Groups: slices.Clone(s.Groups)})
 		index[s.Name] = len(sources)
 	}
 	for _, rule := range view.Rules {

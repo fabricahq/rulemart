@@ -105,16 +105,40 @@ func TestAssembleReadsASchemaThreeLibrarysSkillsAndStacks(t *testing.T) {
 		t.Errorf("build = %+v", build)
 	}
 	if verify.Stack != "verification" || verify.Type != "review" || verify.Fork == nil ||
-		verify.Fork.Repository != "https://github.com/acme/skills.git" || verify.Fork.ID != "skills/verify" ||
+		verify.Fork.Repository != "https://github.com/acme/skills.git" || verify.Fork.Folder != "skills/verify" ||
 		verify.Fork.Reason != "Work in any agent harness." {
 		t.Errorf("verify = %+v, want a fork of acme/skills in the verification stack", verify)
 	}
 	if !correct.IsCurated() || correct.ID != "upstream:skills/correct" || correct.Level != LevelRecommended ||
-		correct.Upstream == nil || correct.Upstream.Repository != "https://github.com/acme/skills.git" {
+		correct.Upstream == nil || correct.Upstream.Repository != "https://github.com/acme/skills.git" ||
+		correct.Upstream.Folder != "skills/correct" {
 		t.Errorf("acme-correct = %+v, want the curated skill from acme/skills", correct)
 	}
 	if len(build.History) != 1 || build.History[0].Version != "1.0.0" || build.History[0].Release != 1 {
 		t.Errorf("build's history = %+v, want 1.0.0 in release 1", build.History)
+	}
+}
+
+// A source that takes one folder of its repository names its skills from that folder, so the origins Skillmart links
+// to on GitHub are the skills' folders in the repository.
+func TestAssembleFindsSkillsInASourcesFolder(t *testing.T) {
+	release := schemaThreeReleaseWith(t, func(f files) {
+		f[".trailguide/library.yaml"] = strings.Replace(schemaThreeManifest,
+			"    ref: 0123456789abcdef0123456789abcdef01234567\n",
+			"    ref: 0123456789abcdef0123456789abcdef01234567\n    path: plugins/acme\n", 1)
+	})
+	lib, err := Assemble(repo, []ReleaseSnapshot{release}, limits, markup{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	correct, verify := lib.Skills[0], lib.Skills[2]
+	if correct.ID != "upstream:skills/correct" || correct.Upstream == nil ||
+		correct.Upstream.Folder != "plugins/acme/skills/correct" {
+		t.Errorf("acme-correct = %+v, want upstream:skills/correct from plugins/acme/skills/correct", correct)
+	}
+	if verify.Fork == nil || verify.Fork.Folder != "plugins/acme/skills/verify" {
+		t.Errorf("verify's fork = %+v, want plugins/acme/skills/verify", verify.Fork)
 	}
 }
 
