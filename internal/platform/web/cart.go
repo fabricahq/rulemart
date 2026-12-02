@@ -324,6 +324,8 @@ func knownTarget(p accounts.Project) domain.CheckoutTarget {
 	for _, source := range p.Sources {
 		if source.Library != "" {
 			target.Sources[strings.ToLower(source.Library)] = source.Name
+		} else {
+			target.OtherSources = append(target.OtherSources, source.Name)
 		}
 	}
 	return target

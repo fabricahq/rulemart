@@ -67,6 +67,7 @@ func skillParams(library int64, s domain.Skill) (catalogdb.UpsertSkillParams, er
 		origin = s.Upstream
 	}
 	if origin != nil {
+		// origin_id holds the skill's folder in the origin's repository.
 		params.OriginSource, params.OriginRepository, params.OriginID = origin.Source, origin.Repository, origin.Folder
 		params.OriginRef, params.OriginReason = origin.Ref, origin.Reason
 	}

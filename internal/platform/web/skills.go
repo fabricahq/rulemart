@@ -83,11 +83,11 @@ func (s skillView) summary() string {
 // stackRef is a skill's stack: its title and page.
 type stackRef struct{ name, title, href string }
 
-// originView is a skill in another repository: the source the library names it by, its ID there, its repository on
+// originView is a skill in another repository: the source the library names it by, its folder in the repository, its repository on
 // GitHub, the commit or ref the library takes it at, shortened when it's a commit, where to see it, and for a fork,
 // why the library changed it.
 type originView struct {
-	source, id, repository, ref, url, reason string
+	source, folder, repository, ref, url, reason string
 	// commit is whether ref names a commit, which doesn't move, rather than a branch or tag.
 	commit bool
 }
@@ -221,7 +221,7 @@ func newSkillLink(lib libraryView, page views.LibrarySkills, id string) skillLin
 
 // newOriginView describes the skill in another repository that o names.
 func newOriginView(o domain.SkillOrigin) *originView {
-	v := &originView{source: o.Source, id: o.Folder, repository: o.Repository, ref: shortRef(o.Ref), commit: isCommit(o.Ref), reason: o.Reason}
+	v := &originView{source: o.Source, folder: o.Folder, repository: o.Repository, ref: shortRef(o.Ref), commit: isCommit(o.Ref), reason: o.Reason}
 	if repo, ok := gitHubRepository(o.Repository); ok {
 		ref := cmp.Or(o.Ref, "HEAD")
 		v.url = domain.RepositoryURL(repo) + "/tree/" + domain.EscapePath(ref) + "/" + domain.EscapePath(o.Folder)
@@ -462,7 +462,7 @@ func curatedSource(s skillView) string {
 	return s.upstream.source
 }
 
-// pathBase returns the last part of a slash-separated ID.
+// pathBase returns the last part of a slash-separated ID or folder.
 func pathBase(id string) string { return id[strings.LastIndex(id, "/")+1:] }
 
 // maxFeaturedSkills is how many skills the home page features.

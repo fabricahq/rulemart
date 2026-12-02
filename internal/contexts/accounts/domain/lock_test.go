@@ -89,6 +89,42 @@ func TestParseLockKeepsTheActiveRulesAnUpdateCouldChange(t *testing.T) {
 	}
 }
 
+// A source that takes one folder of a GitHub repository isn't the library at the repository's root, so it keeps no
+// library, and checkout doesn't take the project to import that library already.
+func TestParseLockKeepsNoLibraryForASourceFolder(t *testing.T) {
+	config := `schemaVersion: 3
+sources:
+  pstack:
+    repository: https://github.com/cursor/plugins.git
+    ref: main
+    path: pstack
+skills:
+  include:
+    - pstack:skills/correct
+`
+	lock := trailguide.Lock{Sources: map[string]trailguide.LockedSource{
+		"pstack": {
+			Kind: trailguide.KindNonLibrary, Repository: "https://github.com/cursor/plugins.git", Path: "pstack", Ref: "main",
+			Commit: strings.Repeat("4", 40), Selectors: trailguide.LockSelectors{Skills: []string{"skills/correct"}},
+			Skills:          map[string]trailguide.LockedSkill{"skills/correct": {Included: true, UsedBy: []string{}}},
+			AvailableSkills: map[string]trailguide.LockedAvailableSkill{"skills/correct": {}},
+			Files:           map[string]string{"skills/correct/SKILL.md": strings.Repeat("e", 64)}, Executable: []string{},
+		},
+	}}
+	data, err := lock.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sources, err := ParseLock([]byte(config), data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sources) != 1 || sources[0].Name != "pstack" || sources[0].Library != "" {
+		t.Errorf("got %+v, want the pstack source with no library", sources)
+	}
+}
+
 func TestParseLockRefusesAProjectItCantRead(t *testing.T) {
 	lock := lockFile(t)
 	for name, files := range map[string][2]string{

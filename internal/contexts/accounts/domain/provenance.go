@@ -31,7 +31,8 @@ func ProvenancePath(directory string) string { return directory + "/generated/pr
 type Source struct {
 	// Name is the project's name for the source, which its rules' IDs start with.
 	Name string
-	// Library is the source's repository on GitHub, as owner/name, or empty for a source on another host.
+	// Library is the source's repository on GitHub, as owner/name, or empty for a source on another host or one that
+	// takes only a folder of its repository, which isn't the library at the repository's root.
 	Library string
 	// Release is the library release the project last synced, or 0 when its provenance names none.
 	Release int
