@@ -51,7 +51,7 @@ terminal to run them yourself. The prompt installs [trailguide](https://trailgui
 0.13.0 or later if the project doesn't use it yet.
 
 1. Open [skillmart.fabricahq.com](https://skillmart.fabricahq.com) and search for what your project uses, or browse
-   **Skills**, **Techs**, and **Practices**.
+   **Stacks**, **Skills**, and **Rules**.
 2. Open a skill or rule to read it, its versions, and what changed between them. Its library's page shows the
    library's stacks, skills, rules, and releases.
 3. Add what you want to your cart, which needs no account: a skill, a whole stack of skills, a single rule, or a

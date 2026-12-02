@@ -201,7 +201,7 @@ func TestALibrarysGroupHasAPageThatAddsIt(t *testing.T) {
 		t.Fatalf("got %d", resp.Code)
 	}
 	body := resp.Body.String()
-	assertShows(t, body, "rules › techs/go", "Go", "1 rule in example/rules", "Return errors with context",
+	assertShows(t, body, "rules › Rules › Go", "Go", "1 rule in example/rules", "Return errors with context",
 		"← Back to all groups in example/rules",
 		"Whole group Adds all 1 Go rule from example/rules.", "Add Go group to cart", "See Go rules from every library →")
 	// The library's name wraps as one piece, never at its slash.

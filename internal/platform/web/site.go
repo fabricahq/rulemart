@@ -143,6 +143,8 @@ type Catalog interface {
 	Libraries(ctx context.Context, unvetted bool) ([]views.LibraryCard, error)
 	// UnvettedLibraries returns the libraries listings name that aren't vetted.
 	UnvettedLibraries(ctx context.Context) ([]views.LibraryCard, error)
+	// HasUnvettedLibraries reports whether any library a listing names isn't vetted.
+	HasUnvettedLibraries(ctx context.Context) (bool, error)
 	// OwnerPage returns the owner login, matched without regard to case, with their vetted libraries, or fails with
 	// app.ErrNotFound when no vetted library is theirs.
 	OwnerPage(ctx context.Context, login string) (views.OwnerPage, error)
@@ -300,6 +302,7 @@ func (s *server) handler() http.Handler {
 	// every other path reaches the library and rule pages.
 	handle("GET /libraries", s.libraries)
 	handle("GET "+skillsHref, s.skills)
+	handle("GET "+stacksHref, s.stacks)
 	handle("GET "+strings.TrimSuffix(browsePrefix, "/"), s.redirectToTechs)
 	handle("GET "+legacyGroupsHref, s.redirectToTechs)
 	for _, kind := range groupKinds {
@@ -414,7 +417,7 @@ func (s *server) withStaticFiles(next http.Handler) http.Handler {
 
 // siteSections are the first segments of the site's own pages, which no owner's page shadows: browse, g, o, and the
 // old groups, with pages under them, cart, with its checkout, a POST, and libraries, search, unvetted, list, about,
-// privacy, faq, and feedback. With signInSections, they're the logins whose owner pages are under /o/.
+// privacy, faq, feedback, skills, and stacks. With signInSections, they're the logins whose owner pages are under /o/.
 //
 // A library's page has two segments, and a rule's at least five, since a rule's ID has at least three, so the site's
 // pages under these sections take only the pages of the libraries libraryPageTaken names, by design: browse/techs and
@@ -423,7 +426,7 @@ func (s *server) withStaticFiles(next http.Handler) http.Handler {
 // library's page, such as browse/rules, g/techs, groups/techs, or libraries/rules.
 var siteSections = []string{
 	"browse", "g", "o", "groups", "libraries", "search", "unvetted", "about", "privacy", "faq", "feedback", "cart",
-	"skills",
+	"skills", "stacks",
 }
 
 // signInSections are the first segments of the routes that exist only when sign-in is available: the account pages,
@@ -894,7 +897,7 @@ func (s *server) renderPrivate(w http.ResponseWriter, r *http.Request, status in
 // renderWith writes page with status and the Cache-Control cache, as render describes.
 func (s *server) renderWith(w http.ResponseWriter, r *http.Request, status int, cache string, page templ.Component) {
 	var body bytes.Buffer
-	if err := page.Render(r.Context(), &body); err != nil {
+	if err := page.Render(s.withUnvettedOffer(r), &body); err != nil {
 		s.fail(w, r, err)
 		return
 	}

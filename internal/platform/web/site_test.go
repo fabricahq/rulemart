@@ -37,8 +37,12 @@ type catalog struct {
 	// dashboard holds every library a dashboard could show: Dashboard answers those of the owners and names it's asked
 	// for.
 	dashboard views.Dashboard
-	// unvetted are the libraries listings name that aren't vetted.
-	unvetted []views.LibraryCard
+	// unvetted are the libraries listings name that aren't vetted, and noneUnvetted says no listed library is
+	// unvetted, though unvetted is empty either way.
+	unvetted     []views.LibraryCard
+	noneUnvetted bool
+	// unvettedErr fails only the check whether any listed library is unvetted.
+	unvettedErr error
 	// pages and releases are keyed by lowercase owner/name, and rules by lowercase owner/name, then /<rule path>. A
 	// page of releases after the first adds " release=<n>" to its key, once for each release it holds.
 	pages map[string]views.LibraryPage
@@ -90,6 +94,15 @@ func (c catalog) Libraries(_ context.Context, unvetted bool) ([]views.LibraryCar
 
 func (c catalog) UnvettedLibraries(context.Context) ([]views.LibraryCard, error) {
 	return c.unvetted, c.err
+}
+
+// HasUnvettedLibraries answers yes unless the catalog says none is listed, so lists offer unvetted libraries as they
+// do in production once one is listed.
+func (c catalog) HasUnvettedLibraries(context.Context) (bool, error) {
+	if c.unvettedErr != nil {
+		return false, c.unvettedErr
+	}
+	return len(c.unvetted) > 0 || !c.noneUnvetted, c.err
 }
 
 func (c catalog) GroupIndex(_ context.Context, unvetted bool) (views.GroupIndex, error) {
@@ -473,7 +486,7 @@ func TestRulePageShowsTheCurrentVersion(t *testing.T) {
 	}
 	page := resp.Body.String()
 	assertShows(t, page,
-		"rules › Go techs/go", "Return errors with context", "HIGH", "Overview Full rule Versions 2",
+		"rules › Rules › Go › Return errors with context", "HIGH", "Overview Full rule Versions 2",
 		"Wrap every returned error.", "Updated 3 Sep 2026", "Source return-errors.md",
 	)
 	if !strings.Contains(page, `href="https://github.com/example/rules/blob/release/3/techs/go/return-errors.md"`) {
@@ -1022,16 +1035,16 @@ func TestRulePageNamesItsGroupAsTheLibraryPageDoes(t *testing.T) {
 	canonical := get(t, handler, returnErrorsGo).Body.String()
 	other := get(t, handler, passContext).Body.String()
 
-	assertShows(t, canonical, "mixed › Go techs/go")
+	assertShows(t, canonical, "mixed › Rules › Go › Return errors")
 	assertFlagsExplainThemselves(t, canonical, 0)
-	assertShows(t, other, "mixed › techs/golang not canonical")
+	assertShows(t, other, "mixed › Rules › techs/golang not canonical")
 	assertFlagsExplainThemselves(t, other, 1)
-	// The crumbs' group leads to its rules in every library that holds it, which are a page of their own.
-	if got := linksTo(t, canonical, groupPrefix); !slices.Equal(got, []string{"/g/techs/go"}) {
-		t.Errorf("the rule page links %q across libraries", got)
+	// The crumbs' group leads to the group's page in the rule's library.
+	if got := links(t, canonical, "Go"); !slices.Contains(got, "/example/mixed/techs/go") {
+		t.Errorf("the rule page's group crumb links %q", got)
 	}
-	if got := linksTo(t, other, groupPrefix); !slices.Equal(got, []string{"/g/techs/golang"}) {
-		t.Errorf("a group that isn't canonical links %q across libraries", got)
+	if got := links(t, other, "techs/golang"); !slices.Contains(got, "/example/mixed/techs/golang") {
+		t.Errorf("a group that isn't canonical links %q", got)
 	}
 }
 
@@ -1190,7 +1203,7 @@ func TestRulePageShowsTagsAndItsPanels(t *testing.T) {
 	without := get(t, handler, retryRule).Body.String()
 
 	assertShows(t, withAssets,
-		"Return errors with context techs/go/return-errors HIGH #errors #error wrapping",
+		"Return errors with context HIGH #errors #error wrapping",
 		"Assets 2 files loop.svg 2.4 KB This file comes with the rule when you add it. "+
 			"Shared across the library glossary.md 1.6 KB "+
 			"Not part of this rule's version. Projects get the copy from the newest library release. "+

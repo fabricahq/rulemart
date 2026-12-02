@@ -12,8 +12,8 @@ then the library's standalone skills and the skills it curates, beside tabs for 
 
 ## How to get to it (user POV)
 
-- Choose `Libraries` in the header, then a library.
-- Choose a library's name in the `/skills` catalog, or a library breadcrumb on a stack or skill page.
+- Choose `All libraries →` on the home page, then a library.
+- Choose a library breadcrumb on a stack or skill page.
 - Type `/fabricahq/public-library` or `/fabricahq/public-library?tab=skills` in the address bar.
 
 ## Driving it with control-skillmart
@@ -22,8 +22,8 @@ Preconditions:
 
 - A healthy instance (see the index's baseline), signed out: run `control-skillmart setup fresh-visitor`.
 
-- **Reach the library from the catalog.** Run `control-skillmart browser open /skills`, then
-  `control-skillmart browser click --role link --name "public-library fabricahq/public-library"`. The address is
+- **Reach the library from a skill's crumbs.** Run `control-skillmart browser open /fabricahq/public-library/skills/5k-build`,
+  then `control-skillmart browser click --role link --name public-library --nth 1`. The address is
   `/fabricahq/public-library` and the heading reads `public-library Vetted by Skillmart`.
 - **Stacks tab by default.** Run `control-skillmart browser snapshot --within-role main`. The tab bar is a
   `navigation` with `Stacks, 1`, `Skills, 14`, `Rules, 149`, and `Releases, 16` (counts follow the library),
@@ -36,7 +36,7 @@ Preconditions:
   The address gains `?tab=skills`; the snapshot shows `region "Verification"` with `View stack` and the stack's two
   skills, `region "STANDALONE SKILLS · 4"`, and the curated skills. Each skill row's link is its title alone, as
   `link "Build"`; its ID, level badge (with what the level means, such as `Recommended` and
-  `: The public-library library recommends installing this skill...`), fork badge, and description sit beside it.
+  `: fabricahq/public-library recommends installing this skill...`), fork badge, and description sit beside it.
 - **Open a skill.** Run `control-skillmart browser click --role link --name Build --within-role main`. The address is
   `/fabricahq/public-library/skills/build` and the heading reads `Build`.
 - **Back to the library.** Run `control-skillmart browser back`. The Skills tab is current again.
@@ -51,6 +51,6 @@ Automated tests: `TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs` in
 ## Gotchas
 
 - The tab links' accessible names include their counts as `Skills, 14`; match with `--name "Skills," --contains`.
-- The library link in the catalog's region is named `public-library fabricahq/public-library`; the breadcrumb on
-  stack and skill pages is named `public-library` and matches the side panel's `Library` link too, so add `--nth 1`.
+- The breadcrumb on stack and skill pages is named `public-library` and matches the side panel's `Library` link too,
+  so add `--nth 1`. The `/skills` catalog names each skill's library but links only the skill.
 - A library without stacks opens on another tab; this recipe needs one with a stack.

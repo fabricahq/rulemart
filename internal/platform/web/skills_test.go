@@ -2,6 +2,7 @@ package web_test
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -26,7 +27,7 @@ func skillsCatalog() catalog {
 		SourcePath: "skills/src/skills/build", BuiltPath: "skills/dist/build",
 	}
 	correct := domain.Skill{
-		Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended,
+		Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended, Title: "acme-correct",
 		Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", Folder: "skills/correct",
 			Ref: "0123456789abcdef0123456789abcdef01234567"},
 	}
@@ -121,6 +122,111 @@ func TestAStacksPageInstallsItsSkills(t *testing.T) {
 	}
 }
 
+// A stack's page opens on its README, with its skills on a Skills tab, which also lists the skills outside the stack
+// that install with them: the ones they use and the ones those use in turn, each once, the library's own before the
+// ones it curates, and IDs the library publishes no skill for last. A stack without a README opens on its skills, at
+// its page's own address, with no README tab. Neither shows the library icon in its crumbs.
+func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
+	c := skillsCatalog()
+	skills := c.skills["example/rules"]
+	skills.Stacks[0].HTML = "<p>Skills that prove the work.</p>\n"
+	for i, s := range skills.Skills {
+		if s.Name == "verify" {
+			skills.Skills[i].Uses = []string{"skills/missing", "skills/build"}
+		}
+	}
+	c.skills["example/rules"] = skills
+	handler := newSite(t, c)
+
+	readme := get(t, handler, library+"/stacks/verification").Body.String()
+	assertShows(t, readme, "README Skills 1", "Skills that prove the work.")
+	if strings.Contains(readme, "Skills they use") || strings.Contains(readme, `href="/example/rules/skills/verify"`) {
+		t.Errorf("the README tab should leave the skills to the Skills tab")
+	}
+	if !strings.Contains(readme, `href="/example/rules/stacks/verification?tab=skills"`) {
+		t.Errorf("the Skills tab should be at ?tab=skills when the stack has a README")
+	}
+	for _, unknown := range []string{"?tab=bogus", "?tab=readme"} {
+		if page := get(t, handler, library+"/stacks/verification"+unknown).Body.String(); !strings.Contains(page, "Skills that prove the work.") {
+			t.Errorf("%s should open on the README", unknown)
+		}
+	}
+
+	tab := get(t, handler, library+"/stacks/verification?tab=skills").Body.String()
+	// build is the library's own; acme-correct comes only through build; skills/missing isn't published.
+	assertShows(t, tab, "README Skills 1 This stack contains the following skills. Verify", "Skills they use · 3", "Build acme-correct curated skills/missing")
+	if strings.Contains(tab, "Skills that prove the work.") {
+		t.Errorf("the Skills tab should leave out the README")
+	}
+	if n := strings.Count(tab, `href="/example/rules/skills/acme-correct"`); n != 1 {
+		t.Errorf("the Skills tab links the curated skill %d times, want once", n)
+	}
+
+	bare := get(t, newSite(t, skillsCatalog()), library+"/stacks/verification?tab=readme").Body.String()
+	if strings.Contains(bare, ">README<") || !strings.Contains(bare, `href="/example/rules/skills/verify"`) {
+		t.Errorf("a stack without a README should open on its skills, with no README tab")
+	}
+	if strings.Contains(bare, "?tab=skills") {
+		t.Errorf("a stack without a README should keep its Skills tab at its page's own address")
+	}
+	if strings.Contains(bare, "Skills they use") {
+		t.Errorf("a stack whose skills use nothing outside it should list no skills they use")
+	}
+	// The library icon's path, anywhere before the title.
+	for _, page := range []string{readme, bare} {
+		if strings.Contains(page[:strings.Index(page, "<h1")], "m4.5 8.25 7.5-4.5") {
+			t.Errorf("the crumbs should show no library icon")
+		}
+	}
+}
+
+// Crumbs end with the page the visitor is on: a stack's, a stack's skill's, a standalone skill's, and a rule's.
+func TestCrumbsEndWithTheCurrentPage(t *testing.T) {
+	handler := newSite(t, skillsCatalog())
+	for path, want := range map[string]string{
+		library + "/stacks/verification": "rules › Stacks › Verification",
+		library + "/skills/verify":       "rules › Verification › Skills › Verify",
+		library + "/skills/build":        "rules › Skills › Build",
+		library + "/skills/acme-correct": "rules › Skills › acme-correct",
+	} {
+		if text := visibleText(t, get(t, handler, path).Body.String()); !strings.Contains(text, want) {
+			t.Errorf("%s's crumbs don't read %q:\n%s", path, want, text)
+		}
+	} // The stack's Skills crumb leads to its Skills tab, which is its page itself when it has no README.
+	if got := links(t, get(t, handler, library+"/skills/verify").Body.String(), "Skills"); !slices.Contains(got, library+"/stacks/verification") {
+		t.Errorf("the stack's Skills crumb leads to %q", got)
+	}
+}
+
+// A level's note names the library in full, linking to its page, rather than "the rules library".
+func TestALevelNoteNamesTheLibraryInFull(t *testing.T) {
+	page := get(t, newSite(t, skillsCatalog()), library+"/skills/build").Body.String()
+	assertShows(t, page, "example/rules recommends installing this skill when you add its skills and rules.")
+	// The link reaches the keyboard and screen readers; the words around it, which the badge's own label repeats,
+	// don't.
+	if !strings.Contains(page, `<a href="/example/rules">example/rules</a><span aria-hidden="true"> recommends`) {
+		t.Errorf("the level's note doesn't link the library's name to its page")
+	}
+	if strings.Contains(page, "rules library recommends") {
+		t.Errorf("the level's note still says the short name")
+	}
+}
+
+// A curated skill's page says in plain words why it isn't shown: the library uses it from another repository, and it
+// downloads from there. Tell me more explains the pin, and the page links to the skill on GitHub.
+func TestACuratedSkillSaysWhyItIsNotShown(t *testing.T) {
+	text := visibleText(t, get(t, newSite(t, skillsCatalog()), library+"/skills/acme-correct").Body.String())
+	for _, want := range []string{
+		"This skill comes from upstream rules uses it but doesn't keep its own copy, so it isn't shown here.",
+		"it downloads straight from upstream's repository on GitHub. Read it on GitHub → Tell me more",
+		"Every project gets the version rules reviewed, commit 0123456789ab",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the curated skill's page doesn't say %q:\n%s", want, text)
+		}
+	}
+}
+
 // The home page's Skills section features stacks, each leading to its page with its skills named, then the skills in no
 // stack, and puts technologies and practices under Rules.
 func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
@@ -178,7 +284,7 @@ func TestACuratedSkillAtABranchSaysItMoves(t *testing.T) {
 	page := get(t, newSite(t, c), library+"/skills/acme-correct").Body.String()
 	text := visibleText(t, page)
 
-	if !strings.Contains(text, "main , which moves") || strings.Contains(text, "reviewed") {
+	if !strings.Contains(text, "Projects get whatever main points to when they update, so it can change") || strings.Contains(text, "reviewed") {
 		t.Errorf("the page doesn't say the branch moves:\n%s", text)
 	}
 	if !strings.Contains(page, `href="https://github.com/acme/skills/tree/main/skills/correct"`) {
@@ -249,7 +355,7 @@ func TestSkillsListTagsUnvettedLibraries(t *testing.T) {
 	if !strings.Contains(visibleText(t, page), "Unvetted") {
 		t.Error("/skills doesn't tag the unvetted library")
 	}
-	for _, href := range []string{"/stranger/rules", "/stranger/rules/skills/build", "/stranger/rules/stacks/verification"} {
+	for _, href := range []string{"/stranger/rules/skills/build", "/stranger/rules/skills/verify"} {
 		if !strings.Contains(page, `href="`+href+`" rel="nofollow"`) {
 			t.Errorf("/skills follows the link to %s", href)
 		}
