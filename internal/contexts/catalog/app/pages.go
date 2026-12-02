@@ -76,6 +76,12 @@ func (p Pages) UnvettedLibraries(ctx context.Context) ([]views.LibraryCard, erro
 	return p.Store.UnvettedLibraries(ctx, p.Vetted)
 }
 
+// HasUnvettedLibraries reports whether any library a listing names isn't vetted, so lists offer to include them.
+func (p Pages) HasUnvettedLibraries(ctx context.Context) (bool, error) {
+	libraries, err := p.UnvettedLibraries(ctx)
+	return len(libraries) > 0, err
+}
+
 // LibraryPage returns the library owner/name, vetted or listed, matched without regard to case, with its groups,
 // current rules, and retired rules, each with its group as pages show it, its chain of replacements to now, and
 // whether every step of it was a rename, or ErrNotFound.

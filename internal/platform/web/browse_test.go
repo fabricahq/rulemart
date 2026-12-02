@@ -195,7 +195,7 @@ func TestBrowsePagesListEachKindsCanonicalGroupsAcrossLibraries(t *testing.T) {
 	}
 	page := resp.Body.String()
 	// A technology's row names it; its description is in its name. The other groups stand apart.
-	assertShows(t, page, "Browse Technologies Technologies Practices Include unvetted libraries Go 3 rules 2 libraries", "View other technology groups (1) →")
+	assertShows(t, page, "Rules Each rule is one engineering practice your agent follows, grouped by the technology or practice it covers. Technologies Practices Include unvetted libraries Go 3 rules 2 libraries", "View other technology groups (1) →")
 	if strings.Contains(visibleText(t, page), "golang") || strings.Contains(visibleText(t, page), "The Go language.") {
 		t.Error("the technologies page lists a group that isn't canonical, or a technology's description")
 	}
@@ -212,7 +212,7 @@ func TestBrowsePagesListEachKindsCanonicalGroupsAcrossLibraries(t *testing.T) {
 	practices := get(t, handler, "/browse/practices").Body.String()
 	// A practice's row says which rules belong in it, and with no other practice group, nothing leads to them. Neither
 	// kind's rows show a group's ID.
-	assertShows(t, practices, "Browse Practices", "Testing What to test and how. 1 rule 1 library")
+	assertShows(t, practices, "Rules Each rule", "Testing What to test and how. 1 rule 1 library")
 	if strings.Contains(visibleText(t, page), "techs/go") || strings.Contains(visibleText(t, practices), "practices/testing") {
 		t.Error("a browse row shows its group's ID")
 	}
@@ -338,19 +338,20 @@ func TestBrowsePagesAreCacheableForAMinute(t *testing.T) {
 	}
 }
 
-// The header links techs, practices, the libraries, and the FAQ from every page, and marks one current only on its
-// own pages: a library's, a rule's, a group's, or an owner's page marks none, as the prototype's don't.
+// The header links stacks, skills, rules, and the FAQ from every page, and marks one current only on its own pages,
+// Rules on both kinds of groups: a library's, a rule's, a group's, or an owner's page marks none, as the prototype's
+// don't.
 func TestHeaderMarksALinkCurrentOnlyOnItsOwnPages(t *testing.T) {
 	handler := newSite(t, newBrowsingCatalog())
 
 	for path, current := range map[string]string{
-		"/libraries": "/libraries", library: "", errorsRule: "", library + "?tab=releases": "", "/example": "",
+		"/libraries": "", library: "", errorsRule: "", library + "?tab=releases": "", "/example": "",
 		"/browse/techs": "/browse/techs", "/browse/techs/other": "/browse/techs", "/g/techs/go": "",
-		"/browse/practices": "/browse/practices", "/g/practices/accessibility": "",
-		"/faq": "/faq", "/": "", "/search": "", "/feedback": "",
+		"/browse/practices": "/browse/techs", "/g/practices/accessibility": "",
+		"/faq": "/faq", "/": "", "/search": "", "/feedback": "", "/skills": "/skills", "/stacks": "/stacks",
 	} {
 		page := get(t, handler, path).Body.String()
-		for _, href := range []string{"/browse/techs", "/browse/practices", "/libraries", "/faq"} {
+		for _, href := range []string{"/stacks", "/skills", "/browse/techs", "/faq"} {
 			if !strings.Contains(page, `href="`+href+`"`) {
 				t.Errorf("%s: the header doesn't link %s", path, href)
 			}
@@ -366,11 +367,11 @@ func TestHeaderMarksALinkCurrentOnlyOnItsOwnPages(t *testing.T) {
 // without JavaScript, and menus.js closes it on Escape.
 func TestHeaderMenuOpensTheSectionsAndMarksTheCurrentOne(t *testing.T) {
 	handler := newSite(t, newBrowsingCatalog())
-	sections := []string{"Skills /skills", "Techs /browse/techs", "Practices /browse/practices", "Libraries /libraries", "FAQ /faq"}
+	sections := []string{"Stacks /stacks", "Skills /skills", "Rules /browse/techs", "FAQ /faq"}
 
 	for path, current := range map[string]string{
-		"/libraries": "/libraries", library: "", "/browse/techs": "/browse/techs", "/browse/techs/other": "/browse/techs",
-		"/browse/practices": "/browse/practices", "/g/techs/go": "", "/faq": "/faq", "/": "", "/search": "",
+		"/libraries": "", library: "", "/browse/techs": "/browse/techs", "/browse/techs/other": "/browse/techs",
+		"/browse/practices": "/browse/techs", "/g/techs/go": "", "/faq": "/faq", "/": "", "/search": "",
 	} {
 		doc, err := html.Parse(strings.NewReader(get(t, handler, path).Body.String()))
 		if err != nil {
@@ -410,7 +411,7 @@ func TestHeaderMenuOpensTheSectionsAndMarksTheCurrentOne(t *testing.T) {
 func TestHeaderMenuComesBetweenTheLinksAndTheSearchIconInFocusOrder(t *testing.T) {
 	site := newAccountsSite(t, nil)
 	token := site.accounts.signedIn(t, octocat)
-	sections := []string{"Skills", "Techs", "Practices", "Libraries", "FAQ"}
+	sections := []string{"Stacks", "Skills", "Rules", "FAQ"}
 	start := slices.Concat([]string{"Fabrica", "Skillmart home", "Search skills and rules"}, sections, []string{"Menu"}, sections, []string{"Search skills and rules", "Cart"})
 
 	for name, test := range map[string]struct {

@@ -75,7 +75,8 @@ matters.
   nothing. The FAQ and the vetting page say so.
 - **Unvetted libraries are an opt-in at every listing.** Home, the libraries page, browse, group pages, and search
   show vetted libraries only, and each carries a control that includes unvetted ones, as a query parameter, so the
-  default view never changes and unvetted rows in an opted-in list carry an Unvetted tag. The dashboard and the cart
+  default view never changes. The control shows only while a listing names an unvetted library, or while the address
+  already includes them, so a list never offers an empty option (Josh, 2026-12-02) and unvetted rows in an opted-in list carry an Unvetted tag. The dashboard and the cart
   show whatever the visitor chose, tagged. `/unvetted`, linked from the libraries page, lists only unvetted libraries
   under the warning. A vetted library shows a check mark, "Vetted by Skillmart". Every unvetted page shows "This
   library has not been vetted. Be sure to review its skills and rules carefully." Rules are instructions that coding agents
@@ -125,7 +126,8 @@ matters.
   puts them in place after the current rules. A retired rule looks deprioritized, never like another group: the
   shared rule row grays it, with the Retired chip and a line naming the last of its replacements, "Renamed to
   `new-id`" when every step was a rename.
-- **Every group has a page across libraries,** at `/g/{techs|practices}/{name}`. A canonical group's page combines
+- **Every group has a page across libraries,** at `/g/{techs|practices}/{name}`, whose crumbs read Rules › Technologies
+  (or Practices) › the group's name. A canonical group's page combines
   every library; any other group's page holds the rules of the libraries that chose that exact ID, says it isn't
   canonical, and points at the canonical group it resembles when the catalog names one. A group's page lists at most
   500 rules, which bounds a group many listed libraries share, and says so past them. Browse pages list canonical
@@ -156,7 +158,7 @@ matters.
   beside rules. The libraries page is titled "Libraries Skillmart has vetted", and "Every library on Skillmart" while
   it includes unvetted ones.
 - **Pages live at the addresses a visitor would guess**: `/browse/techs`, `/browse/practices`, `/browse/{kind}/other`,
-  `/g/{kind}/{name}`, `/skills`, `/{owner}`, `/{owner}/{repo}`, `/{owner}/{repo}/stacks/{stack}`,
+  `/g/{kind}/{name}`, `/skills`, `/stacks`, `/{owner}`, `/{owner}/{repo}`, `/{owner}/{repo}/stacks/{stack}`,
   `/{owner}/{repo}/skills/{name}`, `/{owner}/{repo}/{kind}/{group}`, a rule at `/{owner}/{repo}/{kind}/{group}/{rule}`,
   `/cart`, `/signin`, `/me`, `/me/add`, `/me/private`, `/faq`, and `/feedback`.
   Older addresses, such as `/groups`, `/sign-in`, `/list`, and `/account/...`, redirect permanently, keeping the
@@ -241,7 +243,7 @@ matters.
 ### Skills and stacks
 
 - **Stacks and skills come first.** The hero reads "Browse and install agent skills and rules". The header leads
-  with Skills, and the home page features stacks, then standalone skills, before a Rules band that holds
+  with Stacks and Skills, and the home page features stacks, then standalone skills, before a Rules band that holds
   Technologies and Practices. A library opens on its Stacks tab, which lists only its stacks, each leading to its
   page; or on its Skills tab when it has skills but no stacks; or, without skills, on its rules' groups. Only a
   library in schema 3 has skills on Skillmart.
@@ -251,8 +253,12 @@ matters.
 - **A library's Skills tab lists its stacks, then its standalone skills, then the skills it curates from other
   repositories.** A stack is a folder of skills in `skills/src/stacks/<stack>/`, whose `README.md` is its page at
   `/{owner}/{repo}/stacks/{stack}`. A skill's page is `/{owner}/{repo}/skills/{name}`, where the name is the one
-  trailguide installs it under: its folder's name, or the alias the library gives a curated skill. `/skills` lists
-  every vetted library's skills.
+  trailguide installs it under: its folder's name, or the alias the library gives a curated skill.
+- **`/skills` is one list of every vetted library's skills beside filters** by library and by trailguide's levels,
+  Required, Recommended, Available, and Dependency (a skill that installs only because another uses it), each counting
+  the skills ticking it would show. Rows come required first, then by title, and name their library and stack. The
+  address keeps `libs` and `level`, comma-separated, as the rule lists keep their filters. `/stacks` lists every
+  stack as cards (Josh, 2026-12-02).
 - **A skill's page shows its `README.md`, falling back to `SKILL.md`, with tabs for `SKILL.md` and its versions.**
   The aside has Add to cart and the prompt and commands that install it now, and its level and version; the page
   links to the skills it uses, the skills of the library that use it, and the rules it applies, each to its page on
@@ -267,7 +273,7 @@ matters.
   the library uses it without keeping a copy, so it isn't shown here, and it downloads straight from that
   repository; "Tell me more" explains the pin (Josh, 2026-12-01). A curated skill taken at a branch or tag says that it moves when the project updates, rather than that
   the library reviewed a commit. Curated skills nothing recommends, which install only because a skill uses them, read
-  "Installs with others" and come last.
+  "Dependency", trailguide's word, and come last.
 - **Installing is the checkout of that skill alone**: `trailguide add skill owner/repo:<skill ID>`, which adds the
   library as a source the first time and syncs, installing the skill and the skills it uses. A stack's page installs
   all its skills at once, and adds them all to the cart.
@@ -644,8 +650,10 @@ matters.
   as the first star's, is a soft light blue note with dark text and a close button, held at least 6 seconds. A notice
   that asks the visitor to act stays a banner in the page's flow. Without JavaScript every notice stays a banner.
 - **The header is brand text, search, links, the cart, and the account.** It reads Fabrica's cube and name, a slash,
-  and Skillmart in text, followed by the search field, Techs, Practices, Libraries, FAQ, the cart, and Sign in or the
-  visitor's avatar. It's opaque and stays put, marks a link current only on its own pages, and `/` focuses its search
+  and Skillmart in text, followed by the search field, Stacks, Skills, Rules, FAQ, the cart, and Sign in or the
+  visitor's avatar. Rules leads to the technology groups, whose page has a Practices tab, and is current on both;
+  the libraries page is reached from the home page, crumbs, and a rule's facts (Josh, 2026-12-02). The Libraries icon
+  is Skillmart's logo, three stacked chevrons. It's opaque and stays put, marks a link current only on its own pages, and `/` focuses its search
   field. Below 960 pixels, a menu button stands in for the links; below 27rem it shows Skillmart's name without
   Fabrica's, and below 384 pixels Sign in becomes a labeled person icon, down to 320 pixels. The account slot keeps its
   width, so signing in or out never moves the links.

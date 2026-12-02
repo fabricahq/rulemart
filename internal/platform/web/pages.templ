@@ -31,7 +31,11 @@ templ librariesPage(c chrome, libraries []libraryCard, unvetted, canList bool) {
 				} else {
 					A library's maintainers can list it on Skillmart.
 				}
-				It shows, with a warning, under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a> until Skillmart reviews and vets it. Each library shows its owner and repository, so you can see who stands behind it.
+				if offersUnvetted(ctx, unvetted) {
+					It shows, with a warning, under <a href={ templ.SafeURL(unvettedHref) } rel="nofollow">unvetted libraries</a> until Skillmart reviews and vets it.
+				} else {
+					It shows, with a warning, as an unvetted library until Skillmart reviews and vets it.
+				} Each library shows its owner and repository, so you can see who stands behind it.
 			</p>
 			<div class="mb-4">
 				@unvettedOptIn(librariesHref, unvetted)

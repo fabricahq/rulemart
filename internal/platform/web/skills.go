@@ -15,8 +15,9 @@ import (
 )
 
 const (
-	// skillsHref lists the skills across libraries.
+	// skillsHref lists the skills across libraries, and stacksHref their stacks.
 	skillsHref = "/skills"
+	stacksHref = "/stacks"
 	// stacksTab is a library's Stacks tab, its page's first tab when it publishes stacks, and skillsTab its Skills tab,
 	// its page's first when it publishes skills but no stacks.
 	stacksTab libraryTab = "stacks"
@@ -311,74 +312,16 @@ func shortRef(ref string) string {
 // isCommit reports whether ref names a commit, by its full hash, rather than a branch or tag that can move.
 func isCommit(ref string) bool { return len(ref) == 40 && strings.Trim(ref, "0123456789abcdef") == "" }
 
-// skillLibraryView is one library's skills in the list across libraries: its stacks with their skills, then its own
-// skills outside them, then the ones it curates.
-type skillLibraryView struct {
-	href, owner, name, avatar string
-	vetted                    bool
-	stacks                    []skillStackGroup
-	standalone, curated       []skillCardView
-	count                     int
-}
-
-// skillStackGroup is a stack and its skills in the list across libraries.
-type skillStackGroup struct {
-	title, href string
-	skills      []skillCardView
-}
-
 // skillCardView is a skill in the list across libraries.
 type skillCardView struct {
 	title, name, href, description, level string
 	forkedFrom, curatedFrom               string
 	// library is the skill's library as owner/repo, and libraryHref its page.
 	library, libraryHref string
+	// stack is the title of the stack the skill is in, if any.
+	stack string
 	// unvetted marks a skill of a library Skillmart hasn't vetted, whose link search engines aren't asked to follow.
 	unvetted bool
-}
-
-// newSkillLibraries groups cards, in their order, by library and then stack.
-func newSkillLibraries(cards []views.SkillCard) []skillLibraryView {
-	var libraries []skillLibraryView
-	for _, c := range cards {
-		href := libraryHref(c.Library.Owner, c.Library.Name)
-		if len(libraries) == 0 || libraries[len(libraries)-1].href != href {
-			libraries = append(libraries, skillLibraryView{
-				href: href, owner: c.Library.Owner, name: c.Library.Name, avatar: c.Library.OwnerAvatarURL, vetted: c.Vetted,
-			})
-		}
-		lib := &libraries[len(libraries)-1]
-		lib.count++
-		s := c.Skill
-		card := skillCardView{
-			title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: s.Description, level: s.Level,
-			library: c.Library.Owner + "/" + c.Library.Name, libraryHref: href, unvetted: !c.Vetted,
-		}
-		if s.Fork != nil {
-			card.forkedFrom = s.Fork.Source
-		}
-		switch {
-		case s.Upstream != nil:
-			card.curatedFrom = s.Upstream.Source
-			lib.curated = append(lib.curated, card)
-		case s.Stack != "":
-			stackLink := stackHref(href, s.Stack)
-			i := slices.IndexFunc(lib.stacks, func(g skillStackGroup) bool { return g.href == stackLink })
-			if i < 0 {
-				i = len(lib.stacks)
-				lib.stacks = append(lib.stacks, skillStackGroup{title: cmp.Or(c.StackTitle, s.Stack), href: stackLink})
-			}
-			lib.stacks[i].skills = append(lib.stacks[i].skills, card)
-		default:
-			lib.standalone = append(lib.standalone, card)
-		}
-	}
-	for i := range libraries {
-		slices.SortStableFunc(libraries[i].curated, func(x, y skillCardView) int {
-			return boolOrder(x.level == domain.LevelDependency) - boolOrder(y.level == domain.LevelDependency)
-		})
-	}
-	return libraries
 }
 
 func boolOrder(b bool) int {
@@ -388,9 +331,26 @@ func boolOrder(b bool) int {
 	return 0
 }
 
-// skills lists the skills of the vetted libraries, and of listed ones too when the address asks, by library and stack.
+// skills lists the skills of the vetted libraries, and of listed ones too when the address asks, filtered by library
+// and level.
 func (s *server) skills(w http.ResponseWriter, r *http.Request) {
-	choices, ok := s.listChoices(w, r, domain.LibraryListPage, skillsHref)
+	choices := domain.ParseListChoices(domain.LibraryListPage, r.URL.Query())
+	filters := parseSkillFilters(r.URL.Query(), choices.Unvetted)
+	if own := filters.href(); !spelledAs(r, own) {
+		redirect(w, r, own)
+		return
+	}
+	cards, err := s.catalog.AllSkills(r.Context(), choices.Unvetted)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	s.render(w, r, http.StatusOK, skillsPage(s.pageChrome(skillsHref), newSkillsListView(cards, filters)))
+}
+
+// stacks lists the stacks of the vetted libraries, and of listed ones too when the address asks.
+func (s *server) stacks(w http.ResponseWriter, r *http.Request) {
+	choices, ok := s.listChoices(w, r, domain.LibraryListPage, stacksHref)
 	if !ok {
 		return
 	}
@@ -399,7 +359,7 @@ func (s *server) skills(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, http.StatusOK, skillsPage(s.pageChrome(skillsHref), newSkillLibraries(cards), choices.Unvetted))
+	s.render(w, r, http.StatusOK, stacksPage(s.pageChrome(stacksHref), allStacks(cards), choices.Unvetted))
 }
 
 // librarySkills shows a library's Skills tab, and reports false when it publishes no skills, so its page shows its
@@ -549,15 +509,22 @@ type featuredStack struct {
 // featuredStacks returns the stacks of cards' skills, in the cards' order, at most maxFeaturedStacks, and the own skills
 // in no stack, which the home page lists after them.
 func featuredStacks(cards []views.SkillCard) ([]featuredStack, []featuredSkill) {
-	var stacks []featuredStack
-	at := map[string]int{}
+	stacks := allStacks(cards)
 	var standalone []views.SkillCard
 	for _, c := range cards {
-		if c.Skill.IsCurated() {
-			continue
-		}
-		if c.Skill.Stack == "" {
+		if !c.Skill.IsCurated() && c.Skill.Stack == "" {
 			standalone = append(standalone, c)
+		}
+	}
+	return stacks[:min(len(stacks), maxFeaturedStacks)], featuredSkills(standalone)
+}
+
+// allStacks returns the stacks of cards' skills, in the cards' order, each marked unvetted when its library is.
+func allStacks(cards []views.SkillCard) []featuredStack {
+	var stacks []featuredStack
+	at := map[string]int{}
+	for _, c := range cards {
+		if c.Skill.IsCurated() || c.Skill.Stack == "" {
 			continue
 		}
 		lib := libraryHref(c.Library.Owner, c.Library.Name)
@@ -568,11 +535,12 @@ func featuredStacks(cards []views.SkillCard) ([]featuredStack, []featuredSkill) 
 			stacks = append(stacks, featuredStack{
 				title: cmp.Or(c.StackTitle, c.Skill.Stack), summary: c.StackSummary, library: c.Library.Name,
 				href: stackHref(lib, c.Skill.Stack), owner: c.Library.Owner, avatar: c.Library.OwnerAvatarURL,
+				unvetted: !c.Vetted,
 			})
 		}
 		stacks[i].skills = append(stacks[i].skills, c.Skill.Title)
 	}
-	return stacks[:min(len(stacks), maxFeaturedStacks)], featuredSkills(standalone)
+	return stacks
 }
 
 // featuredSkills returns the skills the home page features, from cards: the libraries' own skills, the ones they
@@ -604,7 +572,7 @@ func levelName(level string) string {
 	case domain.LevelRecommended:
 		return "Recommended"
 	case domain.LevelDependency:
-		return "Installs with others"
+		return "Dependency"
 	}
 	return "Available"
 }

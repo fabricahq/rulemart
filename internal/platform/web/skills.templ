@@ -9,100 +9,43 @@ import (
 	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
-// skillsPage lists the skills of the vetted libraries, and of listed ones too when unvetted is true: each library's
-// stacks with their skills, then its standalone skills, then the skills it curates from other repositories.
-templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
-	@layout(c, head{title: "Skills · Skillmart", description: "Agent skills from trailguide libraries, organized by library and stack, each with its version, where it came from, and one command that installs it.", section: skillsHref, noindex: unvetted, filters: true}) {
+// skillsPage lists the skills of the vetted libraries, and of listed ones too when the list includes them, beside
+// filters by library and level, as the rule lists' sidebar draws them.
+templ skillsPage(c chrome, v skillsListView) {
+	@layout(c, head{title: "Skills · Skillmart", description: "Agent skills from trailguide libraries, each with its version, where it came from, and one command that installs it.", section: skillsHref, noindex: v.filters.unvetted || v.filtered(), filters: true}) {
 		<div class="page wrap">
-			@label("") {
-				Skills
-			}
-			<h1 class="title-xl mt-2.5 mb-2">Skills for your coding agent</h1>
+			<h1 class="title-xl mb-2">Skills</h1>
 			<p class="mb-[22px] max-w-[46rem] text-muted">
-				A skill teaches your agent how to carry out one kind of task, step by step. Libraries group skills that work together into stacks. Each skill has a version, says where it came from, and installs with one command, along with the skills it uses.
+				A skill teaches your agent how to carry out one kind of task, step by step. Each one installs with one command, along with the skills it uses.
 				<a href={ templ.SafeURL(skillDocs) }>How skills work</a>
 			</p>
-			<div class="mb-6">
-				@unvettedOptIn(skillsHref, unvetted)
-			</div>
-			if len(libraries) == 0 {
-				<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">No library publishes skills yet.</div>
-			}
-			for _, lib := range libraries {
-				<section class="mb-11" aria-labelledby={ "library-" + lib.owner + "-" + lib.name }>
-					<div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-						<a
-							class="group flex items-center gap-2.5 text-ink no-underline"
-							href={ templ.SafeURL(lib.href) }
-							if !lib.vetted {
-								rel="nofollow"
+			@listLayout() {
+				@skillFilterSidebar(v)
+				<section aria-labelledby="results">
+					<h2 id="results" class="sr-only">Skills</h2>
+					if v.total == 0 {
+						<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">No library publishes skills yet.</div>
+					} else {
+						<p class="mb-3 text-[13.5px] text-muted">
+							{ plural(len(v.skills), "skill", "skills") }
+							if v.filtered() {
+								{ " " }of { strconv.Itoa(v.total) }
 							}
-						>
-							@libraryAvatar(lib.avatar, lib.owner, avatarMD, lib.vetted)
-							<span class="grid">
-								<h2 id={ "library-" + lib.owner + "-" + lib.name } class="flex flex-wrap items-center gap-2 text-[18px] leading-[1.3] font-semibold group-hover:underline">
-									{ lib.name }
-									if !lib.vetted {
-										@unvettedBadge()
-									}
-								</h2>
-								<span class="mono text-[12px] text-faint">{ lib.owner }/{ lib.name }</span>
-							</span>
-						</a>
-						<span class="text-[13px] text-muted">{ plural(lib.count, "skill", "skills") }</span>
-					</div>
-					if len(lib.stacks) > 0 {
-						<div class="mb-6 grid grid-cols-2 gap-4 max-wide:grid-cols-1">
-							for _, st := range lib.stacks {
-								<div class="rounded-card border border-border bg-paper">
-									<a
-										class="flex items-center justify-between gap-3 border-b border-border px-[18px] py-3 text-ink no-underline hover:bg-surface"
-										href={ templ.SafeURL(st.href) }
-										if !lib.vetted {
-											rel="nofollow"
-										}
-									>
-										<span>
-											<span class={ labelStyle }>Stack</span>
-											<span class="block text-[16px] font-semibold">{ st.title }</span>
-										</span>
-										<span class="text-[13px] text-muted">{ plural(len(st.skills), "skill", "skills") } ›</span>
-									</a>
-									<ul class="divide-y divide-border-subtle">
-										for _, card := range st.skills {
-											<li>
-												@skillCardRow(card)
-											</li>
-										}
-									</ul>
-								</div>
-							}
-						</div>
-					}
-					if len(lib.standalone) > 0 {
-						@labelHeading("mb-2") {
-							Standalone skills · { strconv.Itoa(len(lib.standalone)) }
+						</p>
+						if len(v.skills) == 0 {
+							<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
+								No skill passes these filters.{ " " }
+								<a class={ chipStyle } href={ templ.SafeURL(v.clearHref()) }>Clear filters</a>
+							</div>
+						} else {
+							<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+								for _, card := range v.skills {
+									<li>
+										@skillCardRow(card)
+									</li>
+								}
+							</ul>
 						}
-						<ul class="mb-6 divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
-							for _, card := range lib.standalone {
-								<li>
-									@skillCardRow(card)
-								</li>
-							}
-						</ul>
-					}
-					if len(lib.curated) > 0 {
-						@labelHeading("mb-1") {
-							Curated from other libraries · { strconv.Itoa(len(lib.curated)) }
-						}
-						<p class="mb-2 text-[13px] text-faint">{ lib.name } recommends these skills from other repositories. Projects install them from there, at the revision { lib.name } names.</p>
-						<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
-							for _, card := range lib.curated {
-								<li>
-									@skillCardRow(card)
-								</li>
-							}
-						</ul>
 					}
 				</section>
 			}
@@ -110,8 +53,85 @@ templ skillsPage(c chrome, libraries []skillLibraryView, unvetted bool) {
 	}
 }
 
-// skillCardRow is a skill's row in the list across libraries: its title, name, description, and badges, leading to its
-// page, which search engines aren't asked to follow for an unvetted library's skill.
+// skillFilterSidebar is the skills list's filters, drawn and folded on a phone as the rule lists' filterSidebar is: a
+// form that leads to the list with the choices it holds, which filters.js submits as soon as one changes.
+templ skillFilterSidebar(v skillsListView) {
+	<details class="group sticky top-[84px] self-start max-wide:static" open?={ v.filtered() } data-filters-disclosure>
+		<summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full border border-border px-3.5 text-[13.5px] font-medium text-ink hover:border-border-strong [&::-webkit-details-marker]:hidden">
+			<svg class="size-3.5 shrink-0 text-muted group-open:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="m6 3.5 4.5 4.5L6 12.5"></path>
+			</svg>
+			Filters
+			if n := v.chosen(); n > 0 {
+				<span class="font-normal text-muted">· { strconv.Itoa(n) }</span>
+			}
+		</summary>
+		<form id="filters" class="text-[13.5px] text-muted max-narrow:mt-4 max-wide:grid max-wide:grid-cols-2 max-wide:gap-x-5 max-tiny:grid-cols-1" action={ templ.SafeURL(skillsHref) } method="get" autocomplete="off" data-filters aria-label="Filters">
+			if len(v.libraries) > 0 {
+				@filterGroup("Libraries", "") {
+					for _, l := range v.libraries {
+						<label class={ filterLabel, templ.KV("font-medium text-ink", l.checked) }>
+							<input class={ filterInput } type="checkbox" name={ domain.LibrariesParam } value={ l.value } checked?={ l.checked }/>
+							@libraryAvatar(l.avatar, l.owner, avatarXS, l.vetted)
+							<span class="min-w-0 flex-1 truncate" title={ l.fullName() }><span class="sr-only">{ l.owner }/</span>{ l.name }</span>
+							<span class="text-faint tabular-nums">{ strconv.Itoa(l.count) }</span>
+						</label>
+					}
+				}
+			}
+			if len(v.levels) > 0 {
+				@filterGroup("Level", "") {
+					for _, l := range v.levels {
+						<label class={ filterLabel, "items-start", templ.KV("font-medium text-ink", l.checked) }>
+							<input class={ filterInput, "mt-[3px]" } type="checkbox" name={ levelParam } value={ l.level } checked?={ l.checked }/>
+							<span class="min-w-0 flex-1">
+								{ levelName(l.level) }
+								<span class="block text-[12px] leading-[1.45] font-normal text-faint">{ levelHint(l.level) }</span>
+							</span>
+							<span class="text-faint tabular-nums">{ strconv.Itoa(l.count) }</span>
+						</label>
+					}
+				}
+			}
+			if offersUnvetted(ctx, v.filters.unvetted) {
+				@unvettedFilter(v.filters.unvetted)
+			}
+			<div class="flex flex-wrap items-center gap-2 max-wide:col-span-full">
+				<noscript>
+					<button class={ chipStyle, "cursor-pointer" } type="submit">Apply filters</button>
+				</noscript>
+				if v.filtered() {
+					<a class={ chipStyle } href={ templ.SafeURL(v.clearHref()) }>Clear filters</a>
+				}
+			</div>
+		</form>
+	</details>
+}
+
+// stacksPage lists the stacks of the vetted libraries, and of listed ones too when unvetted is true, as cards.
+templ stacksPage(c chrome, stacks []featuredStack, unvetted bool) {
+	@layout(c, head{title: "Stacks · Skillmart", description: "Stacks of agent skills from trailguide libraries: skills that work together, installed in one step.", section: stacksHref, noindex: unvetted, filters: true}) {
+		<div class="page wrap">
+			<h1 class="title-xl mb-2">Stacks</h1>
+			<p class="mb-[22px] max-w-[46rem] text-muted">A stack is a set of skills that work together. Add a whole stack to your project in one step.</p>
+			<div class="mb-6">
+				@unvettedOptIn(stacksHref, unvetted)
+			</div>
+			if len(stacks) == 0 {
+				<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">No library publishes stacks yet.</div>
+			} else {
+				<div class="grid grid-cols-3 gap-3 max-wide:grid-cols-2 max-tiny:grid-cols-1">
+					for _, st := range stacks {
+						@stackTile(st)
+					}
+				</div>
+			}
+		</div>
+	}
+}
+
+// skillCardRow is a skill's row in the list across libraries: its title, name, description, badges, library, and
+// stack, leading to its page, which search engines aren't asked to follow for an unvetted library's skill.
 templ skillCardRow(card skillCardView) {
 	<a
 		class="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-[18px] py-3 text-ink no-underline hover:bg-surface"
@@ -131,6 +151,16 @@ templ skillCardRow(card skillCardView) {
 			if card.description != "" {
 				<span class="mt-0.5 line-clamp-2 block text-[13px] text-muted">{ card.description }</span>
 			}
+			<span class="mt-1 block text-[12px] text-faint">
+				{ card.library }
+				if card.stack != "" {
+					{ " · " }{ card.stack } stack
+				}
+				if card.unvetted {
+					{ " " }
+					@unvettedBadge()
+				}
+			</span>
 		</span>
 		@forkBadge(card.forkedFrom)
 	</a>

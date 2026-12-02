@@ -349,7 +349,7 @@ func TestSkillsListTagsUnvettedLibraries(t *testing.T) {
 	if !strings.Contains(visibleText(t, page), "Unvetted") {
 		t.Error("/skills doesn't tag the unvetted library")
 	}
-	for _, href := range []string{"/stranger/rules", "/stranger/rules/skills/build", "/stranger/rules/stacks/verification"} {
+	for _, href := range []string{"/stranger/rules/skills/build", "/stranger/rules/skills/verify"} {
 		if !strings.Contains(page, `href="`+href+`" rel="nofollow"`) {
 			t.Errorf("/skills follows the link to %s", href)
 		}

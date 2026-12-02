@@ -12,8 +12,8 @@ then the library's standalone skills and the skills it curates, beside tabs for 
 
 ## How to get to it (user POV)
 
-- Choose `Libraries` in the header, then a library.
-- Choose a library's name in the `/skills` catalog, or a library breadcrumb on a stack or skill page.
+- Choose `All libraries →` on the home page, then a library.
+- Choose a library breadcrumb on a stack or skill page.
 - Type `/fabricahq/public-library` or `/fabricahq/public-library?tab=skills` in the address bar.
 
 ## Driving it with control-skillmart

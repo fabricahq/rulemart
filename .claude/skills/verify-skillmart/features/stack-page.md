@@ -17,7 +17,7 @@ install with them.
 
 ## How to get to it (user POV)
 
-- Choose a stack card on the home page, in the `/skills` catalog, or on a library's Stacks tab.
+- Choose a stack card on the home page, on `/stacks` (the header's `Stacks`), or on a library's Stacks tab.
 - Search for it from the header or the home page, such as `verification`, and choose its card under
   `Skills and stacks · N` on `/search`.
 - Choose `View stack` on a library's Skills tab, or the stack breadcrumb on one of its skills' pages.
@@ -30,8 +30,8 @@ Preconditions:
 - A healthy instance (see the index's baseline).
 - A signed-out visitor with an empty cart: run `control-skillmart setup fresh-visitor`.
 
-- **Reach the stack.** Run `control-skillmart browser click --role link --name Skills --within-role navigation --within-name Skillmart`,
-  then `control-skillmart browser click --role link --name "STACK Verification 2 skills ›"`. The address is
+- **Reach the stack.** Run `control-skillmart browser click --role link --name Stacks --within-role navigation --within-name Skillmart`,
+  then `control-skillmart browser click --role link --name "Verification 2 skills" --contains`. The address is
   `/fabricahq/public-library/stacks/verification`.
 - **Read it.** Run `control-skillmart browser snapshot --within-role main`. It shows the crumbs, `link "public-library"`,
   `link "Stacks"`, then `Verification` (the snapshot leaves out the avatar and icons; check in the record's screenshot that the crumbs show the
