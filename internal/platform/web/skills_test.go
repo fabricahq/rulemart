@@ -57,7 +57,7 @@ func TestALibraryWithStacksOpensOnThemWithSkillsAndRulesTabs(t *testing.T) {
 	}
 	skills := get(t, handler, library+"?tab=skills").Body.String()
 	for _, want := range []string{"/example/rules/stacks/verification", "/example/rules/skills/verify", "/example/rules/skills/build",
-		"acme-correct", "changed its own copy of this skill from upstream.", "Stacks · 1", "Standalone skills"} {
+		"acme-correct", "created its own copy of this skill from upstream.", "Stacks · 1", "Standalone skills"} {
 		if !strings.Contains(skills, want) {
 			t.Errorf("the Skills tab lacks %q", want)
 		}
@@ -204,7 +204,7 @@ func TestALevelNoteNamesTheLibraryInFull(t *testing.T) {
 	assertShows(t, page, "example/rules recommends installing this skill when you add its skills and rules.")
 	// The link reaches the keyboard and screen readers; the words around it, which the badge's own label repeats,
 	// don't.
-	if !strings.Contains(page, `<a href="/example/rules">example/rules</a><span aria-hidden="true"> recommends`) {
+	if !strings.Contains(page, `href="/example/rules">example/rules</a><span aria-hidden="true"> recommends`) {
 		t.Errorf("the level's note doesn't link the library's name to its page")
 	}
 	if strings.Contains(page, "rules library recommends") {

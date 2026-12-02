@@ -578,7 +578,7 @@ func levelName(level string) string {
 
 // curatedTitle says what a curated skill's "From source" badge means: library, as owner/repo, installs the skill from
 // source's repository instead of keeping a copy of its own.
-// forkTitle says, as briefly as it can, that library changed its own copy of a skill from o's source. The skill's page
+// forkTitle says, as briefly as it can, that library created its own copy of a skill from o's source. The skill's page
 // says more, in its Forked from panel.
 func forkTitle(o originView, library string) string { return library + forkAfter(o.source) }
 
@@ -592,7 +592,7 @@ func ariaHiddenIf(hidden bool) templ.Attributes {
 
 // forkAfter is what follows the library's name in forkTitle.
 func forkAfter(source string) string {
-	return " changed its own copy of this skill from " + source + "."
+	return " created its own copy of this skill from " + source + "."
 }
 
 func curatedTitle(source, library string) string {

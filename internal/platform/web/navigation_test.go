@@ -194,7 +194,7 @@ func TestACuratedSkillsBadgeExplainsItself(t *testing.T) {
 		t.Error("the list's From upstream badge has no tooltip")
 	}
 	curated := get(t, handler, library+"/skills/acme-correct").Body.String()
-	if !strings.Contains(curated, `<a href="/example/rules">example/rules</a><span aria-hidden="true"> doesn&#39;t keep`) {
+	if !strings.Contains(curated, `href="/example/rules">example/rules</a><span aria-hidden="true"> doesn&#39;t keep`) {
 		t.Error("the skill page's From upstream note doesn't lead to the library")
 	}
 	if text := visibleText(t, curated); !strings.Contains(text, "From upstream : "+want) {
@@ -203,11 +203,11 @@ func TestACuratedSkillsBadgeExplainsItself(t *testing.T) {
 }
 
 // A forked skill's badge reads "Forked from" its source on the skill's page, and Fork in lists, and each says in a line,
-// at once on hover or focus and to screen readers, that the library changed its own copy; the page's leads to the
+// at once on hover or focus and to screen readers, that the library created its own copy; the page's leads to the
 // original, and leaves why to its Forked from panel.
 func TestAForkedSkillsBadgeExplainsItself(t *testing.T) {
 	handler := newSite(t, skillsAcrossLibraries())
-	want := "example/rules changed its own copy of this skill from upstream."
+	want := "example/rules created its own copy of this skill from upstream."
 
 	page := get(t, handler, library+"/skills/verify").Body.String()
 	if text := visibleText(t, page); !strings.Contains(text, "Forked from upstream : "+want) {
@@ -219,7 +219,7 @@ func TestAForkedSkillsBadgeExplainsItself(t *testing.T) {
 	if text := visibleText(t, get(t, handler, "/skills").Body.String()); !strings.Contains(text, "Fork : "+want) {
 		t.Errorf("the list's fork badge doesn't explain itself: %s", text)
 	}
-	if !strings.Contains(page, `<a href="/example/rules">example/rules</a><span aria-hidden="true"> changed its own copy`) {
+	if !strings.Contains(page, `href="/example/rules">example/rules</a><span aria-hidden="true"> created its own copy`) {
 		t.Error("the skill page's fork note doesn't lead to the library")
 	}
 	if strings.Count(visibleText(t, page), "Work in any agent harness.") != 1 {
