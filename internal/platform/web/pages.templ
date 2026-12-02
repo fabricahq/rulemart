@@ -498,29 +498,38 @@ templ ruleContent(r ruleView) {
 	</div>
 }
 
-// whenToApply is a rule's metadata, its reading guidance and why it matters, as a table of keys and values above its
-// text, as the rule's file holds them in its frontmatter.
+// whenToApply is a rule's metadata, its reading guidance and why it matters, as a table of keys and values in a box
+// above its text, as the rule's file holds them in its frontmatter. The box collapses, and theme.js remembers whether
+// the visitor left it open or closed for the next rule they read.
 templ whenToApply(r ruleView) {
-	<table class="when-to-apply">
-		<tbody>
-			<tr>
-				<th scope="row">When to apply</th>
-				<td>
-					if r.whenToReadHTML != "" {
-						@templ.Raw(r.whenToReadHTML)
-					} else {
-						{ r.whenToRead }
-					}
-				</td>
-			</tr>
-			if r.impactDescription != "" {
+	<details class="rule-meta group mb-6 rounded-card border border-border" open data-rule-meta>
+		<summary class="flex cursor-pointer list-none items-center gap-1.5 px-4 py-2.5 text-[11px] font-semibold tracking-[.1em] text-faint uppercase hover:text-ink [&::-webkit-details-marker]:hidden">
+			<svg class="size-3.5 shrink-0 group-open:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="m6 3.5 4.5 4.5L6 12.5"></path>
+			</svg>
+			Metadata
+		</summary>
+		<table class="when-to-apply">
+			<tbody>
 				<tr>
-					<th scope="row">Why it matters</th>
-					<td>{ r.impactDescription }</td>
+					<th scope="row">When to apply</th>
+					<td>
+						if r.whenToReadHTML != "" {
+							@templ.Raw(r.whenToReadHTML)
+						} else {
+							{ r.whenToRead }
+						}
+					</td>
 				</tr>
-			}
-		</tbody>
-	</table>
+				if r.impactDescription != "" {
+					<tr>
+						<th scope="row">Why it matters</th>
+						<td>{ r.impactDescription }</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</details>
 }
 
 // ruleFile is a rule's Full rule tab: its whole text rendered, with an Overview heading over its intro so the table of

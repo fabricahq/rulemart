@@ -509,8 +509,11 @@ func TestRuleOverviewLeavesReadingGuidanceAndImpactToTheFullRule(t *testing.T) {
 			t.Errorf("the Overview tab shows %q:\n%s", hidden, overview)
 		}
 	}
-	assertShows(t, get(t, handler, errorsRule+"?tab=file").Body.String(),
-		"When to apply When changing return errors with context.", "Why it matters Bare errors hide where a failure started.")
+	file := get(t, handler, errorsRule+"?tab=file").Body.String()
+	assertShows(t, file, "Metadata When to apply When changing return errors with context. Why it matters Bare errors hide where a failure started.")
+	if !strings.Contains(file, `<details class="rule-meta group mb-6 rounded-card border border-border" open data-rule-meta>`) {
+		t.Error("the Full rule tab's metadata isn't a box that opens and closes, open at first")
+	}
 }
 
 // A rule that opens with an Overview section, as the rule template asks, leads its Overview tab with that section and
