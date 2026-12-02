@@ -95,12 +95,13 @@ type Skill struct {
 func (s Skill) IsCurated() bool { return s.Upstream != nil }
 
 // SkillOrigin is a skill in another repository: Source, the name the library's configuration gives the repository,
-// Repository, its URL as written, Folder, the skill's folder in the repository, such as pstack/skills/correct, which a
-// source that takes the repository's pstack folder calls skills/correct, Ref, the commit or ref the library takes it
-// at, and for a fork, Reason, why the library changed it, when its configuration says. Source and Folder don't make
-// the skill's ID in the library when the source takes one folder of the repository.
+// Repository, its URL as written, Path, the folder of the repository the source takes, such as pstack, or empty for
+// the whole repository, Folder, the skill's folder in the repository, such as pstack/skills/correct, which a source
+// that takes the repository's pstack folder calls skills/correct, Ref, the commit or ref the library takes it at, and
+// for a fork, Reason, why the library changed it, when its configuration says. Source and Folder don't make the
+// skill's ID in the library when the source takes one folder of the repository.
 type SkillOrigin struct {
-	Source, Repository, Folder, Ref, Reason string
+	Source, Repository, Path, Folder, Ref, Reason string
 }
 
 // SkillVersion is one version of a skill, as the library release that published it records it.
@@ -279,7 +280,7 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 	}
 	if fork, ok := forks[name]; ok {
 		s.Fork = &SkillOrigin{
-			Source: fork.Source, Repository: fork.Repository, Folder: path.Join(fork.Path, fork.ID), Ref: fork.BasedOn,
+			Source: fork.Source, Repository: fork.Repository, Path: fork.Path, Folder: path.Join(fork.Path, fork.ID), Ref: fork.BasedOn,
 			Reason: fork.Reason,
 		}
 	}
@@ -322,7 +323,9 @@ func curatedSkill(id string, library *trailguide.Library) Skill {
 	}
 	return Skill{
 		Name: name, ID: id, Level: level, Title: name,
-		Upstream: &SkillOrigin{Source: source, Repository: origin.Repository, Folder: path.Join(origin.Path, upstreamID), Ref: origin.Ref},
+		Upstream: &SkillOrigin{
+			Source: source, Repository: origin.Repository, Path: origin.Path, Folder: path.Join(origin.Path, upstreamID), Ref: origin.Ref,
+		},
 	}
 }
 

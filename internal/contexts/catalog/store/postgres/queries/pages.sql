@@ -37,7 +37,7 @@ ORDER BY lower(l.owner), lower(l.name);
 -- listing was made, with the login of the account that made it, or when it was first ingested, without a listing, and
 -- where its releases keep their files: the layout of each release whose layout differs from the release before's,
 -- the first included, in layout_releases and layouts, in number order, and whether a library vetted holds curates a
--- skill from it.
+-- skill from its whole repository, as FindCartLibraries says.
 -- name: GetLibrary :one
 SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expression, l.license_file,
        latest.number AS latest_release, latest.tagged_at AS latest_tagged_at, current.rule_count, current.group_count,
@@ -51,7 +51,7 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
         WHERE sk.library_id = l.id AND sk.level = 'required') AS required_skills,
        EXISTS (
            SELECT 1 FROM skills s JOIN libraries curator ON curator.id = s.library_id
-           WHERE s.curated
+           WHERE s.curated AND s.origin_path = ''
              AND curator.host || ':' || curator.host_repository_id = ANY (@vetted::text[])
              AND lower(regexp_replace(s.origin_repository,
                  '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)|(\.git)?/*$', '', 'g'))

@@ -67,8 +67,9 @@ func skillParams(library int64, s domain.Skill) (catalogdb.UpsertSkillParams, er
 		origin = s.Upstream
 	}
 	if origin != nil {
-		// origin_id holds the skill's folder in the origin's repository.
+		// origin_id holds the skill's folder in the origin's repository, and origin_path the folder the source takes.
 		params.OriginSource, params.OriginRepository, params.OriginID = origin.Source, origin.Repository, origin.Folder
+		params.OriginPath = origin.Path
 		params.OriginRef, params.OriginReason = origin.Ref, origin.Reason
 	}
 	return params, nil
@@ -94,8 +95,8 @@ func skillFromRow(row catalogdb.Skill) (domain.Skill, error) {
 	}
 	if row.OriginSource != "" {
 		origin := &domain.SkillOrigin{
-			Source: row.OriginSource, Repository: row.OriginRepository, Folder: row.OriginID, Ref: row.OriginRef,
-			Reason: row.OriginReason,
+			Source: row.OriginSource, Repository: row.OriginRepository, Path: row.OriginPath, Folder: row.OriginID,
+			Ref: row.OriginRef, Reason: row.OriginReason,
 		}
 		if row.Curated {
 			s.Upstream = origin

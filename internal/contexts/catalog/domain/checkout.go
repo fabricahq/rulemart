@@ -105,9 +105,11 @@ type CheckoutLibrary struct {
 	// library's latest release requires, as it does for library schema version 3 only.
 	Required    []string
 	SkillsKnown bool
-	// CuratedByVetted is whether a library Skillmart vets curates a skill from this library's repository. trailguide
-	// installs such a skill from the project's own source for the repository, when it has one, at that source's ref
-	// rather than the commit the curator reviewed.
+	// CuratedByVetted is whether a library Skillmart vets curates a skill from this library's whole repository.
+	// trailguide installs such a skill from the project's own source for the repository, when it has one, at that
+	// source's ref rather than the commit the curator reviewed. A source for one folder of the repository overrides
+	// only a curated source of that folder, and a checkout's source takes the whole repository, so a skill curated
+	// from a folder doesn't count.
 	CuratedByVetted bool
 }
 

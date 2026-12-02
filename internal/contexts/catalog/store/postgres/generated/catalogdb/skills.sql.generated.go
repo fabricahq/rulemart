@@ -99,7 +99,7 @@ func (q *Queries) ListAllSkills(ctx context.Context, arg ListAllSkillsParams) ([
 }
 
 const listSkills = `-- name: ListSkills :many
-SELECT id, library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown, source_path, built_path, curated, origin_source, origin_repository, origin_id, origin_ref, origin_reason, uses, rules, history, markdown_html FROM skills WHERE library_id = $1 ORDER BY name
+SELECT id, library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown, source_path, built_path, curated, origin_source, origin_repository, origin_id, origin_ref, origin_reason, uses, rules, history, markdown_html, origin_path FROM skills WHERE library_id = $1 ORDER BY name
 `
 
 func (q *Queries) ListSkills(ctx context.Context, libraryID int64) ([]Skill, error) {
@@ -136,6 +136,7 @@ func (q *Queries) ListSkills(ctx context.Context, libraryID int64) ([]Skill, err
 			&i.Rules,
 			&i.History,
 			&i.MarkdownHtml,
+			&i.OriginPath,
 		); err != nil {
 			return nil, err
 		}

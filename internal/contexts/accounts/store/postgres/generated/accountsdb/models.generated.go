@@ -191,6 +191,7 @@ type Skill struct {
 	Rules            []string
 	History          []byte
 	MarkdownHtml     string
+	OriginPath       string
 }
 
 type Stack struct {

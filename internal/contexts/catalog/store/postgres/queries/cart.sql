@@ -4,15 +4,16 @@
 -- FindCartLibraries returns the libraries full_names names, each as owner/name in lowercase, matched without regard to
 -- case, that vetted holds or a listing names, with whether vetted holds it, and its latest release with the commit that
 -- release's tag pointed to when it was ingested, whether that release is in library schema version 3's layout,
--- the one whose skills Skillmart reads, and whether a library vetted holds curates a skill from it, which a project's
--- own source for it would install from that source's commit instead of the one the curator reviewed.
+-- the one whose skills Skillmart reads, and whether a library vetted holds curates a skill from its whole repository,
+-- which a project's own source for it would install from that source's commit instead of the one the curator reviewed.
+-- A skill curated from one folder of the repository doesn't count: only a source of that folder overrides it.
 -- name: FindCartLibraries :many
 SELECT l.id, l.owner, l.name, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY (@vetted::text[]))::boolean AS vetted,
        latest.number AS latest_release, latest.commit_id AS latest_commit, (latest.layout = 'rules')::boolean AS skills_known,
        EXISTS (
            SELECT 1 FROM skills s JOIN libraries curator ON curator.id = s.library_id
-           WHERE s.curated
+           WHERE s.curated AND s.origin_path = ''
              AND curator.host || ':' || curator.host_repository_id = ANY (@vetted::text[])
              AND lower(regexp_replace(s.origin_repository,
                  '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)|(\.git)?/*$', '', 'g'))

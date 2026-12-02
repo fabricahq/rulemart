@@ -143,3 +143,34 @@ func TestLibrariesSayWhetherAVettedLibraryCuratesFromThem(t *testing.T) {
 		t.Errorf("CartLibraries = %+v, %v, want example/rules not curated from", libs, err)
 	}
 }
+
+// A library Skillmart vets that curates skills from one folder of a library's repository doesn't count as curating
+// from the library: trailguide overrides a curated source only with a project source of the same repository and
+// folder, and a checkout's source for the library takes the whole repository.
+func TestLibrariesAreNotCuratedFromWhenAVettedLibraryCuratesFromAFolderOfTheirRepository(t *testing.T) {
+	s, _ := newStore(t)
+	lib := withSkills(goRules(1, current("techs/go/return-errors", added(1))))
+	lib.Skills[0].Upstream.Path, lib.Skills[0].Upstream.Folder = "plugins/acme", "plugins/acme/skills/correct"
+	replace(t, s, lib)
+	acme := goRules(1, current("techs/go/return-errors", added(1)))
+	acme.Repository.ID, acme.Repository.Owner, acme.Repository.Name = "8", "Acme", "skills"
+	replace(t, s, acme)
+
+	acmeKey := domain.LibraryKey{Host: domain.GitHub, RepositoryID: "8"}
+	both := append([]domain.LibraryKey{acmeKey}, vetted...)
+	libs, err := s.CartLibraries(context.Background(), both, []domain.CartItem{{Owner: "Acme", Name: "skills", Kind: domain.CartRule, Path: "techs/go/return-errors"}})
+	if err != nil || len(libs) != 1 || libs[0].CuratedByVetted {
+		t.Errorf("CartLibraries = %+v, %v, want acme/skills not curated from", libs, err)
+	}
+	page, err := s.LibrarySkills(context.Background(), both, "Acme", "skills")
+	if err != nil || page.Library.CuratedByVetted {
+		t.Errorf("the library = %+v, %v, want it not curated from", page.Library, err)
+	}
+	curator, err := s.LibrarySkills(context.Background(), vetted, "example", "rules")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if correct := curator.Skills[0]; correct.Upstream == nil || correct.Upstream.Path != "plugins/acme" {
+		t.Errorf("acme-correct = %+v, want it curated from the plugins/acme folder", correct)
+	}
+}
