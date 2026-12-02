@@ -27,24 +27,40 @@ templ skillsPage(c chrome, v skillsListView) {
 						<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">No library publishes skills yet.</div>
 					} else {
 						<p class="mb-3 text-[13.5px] text-muted">
-							{ plural(len(v.skills), "skill", "skills") }
+							{ plural(v.shown(), "skill", "skills") }
 							if v.filtered() {
 								{ " " }of { strconv.Itoa(v.total) }
 							}
 						</p>
-						if len(v.skills) == 0 {
+						if v.shown() == 0 {
 							<div class="rounded-card border border-dashed border-border-strong p-[22px] text-center text-[14px] text-muted">
 								No skill passes these filters.{ " " }
 								<a class={ chipStyle } href={ templ.SafeURL(v.clearHref()) }>Clear filters</a>
 							</div>
 						} else {
-							<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
-								for _, card := range v.skills {
-									<li>
-										@skillCardRow(card)
-									</li>
+							// Skills with a demo video come first, in a group of their own, each with its poster.
+							if len(v.videos) > 0 {
+								<h3 class="mb-2 text-[11px] font-medium tracking-[.1em] text-faint uppercase">With a demo video <span class="tabular-nums">· { strconv.Itoa(len(v.videos)) }</span></h3>
+								<ul class="mb-6 divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+									for _, card := range v.videos {
+										<li>
+											@skillCardRow(card)
+										</li>
+									}
+								</ul>
+							}
+							if len(v.skills) > 0 {
+								if len(v.videos) > 0 {
+									<h3 class="mb-2 text-[11px] font-medium tracking-[.1em] text-faint uppercase">More skills <span class="tabular-nums">· { strconv.Itoa(len(v.skills)) }</span></h3>
 								}
-							</ul>
+								<ul class="divide-y divide-border-subtle overflow-hidden rounded-card border border-border bg-paper">
+									for _, card := range v.skills {
+										<li>
+											@skillCardRow(card)
+										</li>
+									}
+								</ul>
+							}
 						}
 					}
 				</section>
@@ -95,6 +111,19 @@ templ skillFilterSidebar(v skillsListView) {
 					}
 				}
 			}
+			@filterGroup("Showcase", "") {
+				for _, f := range v.showcases {
+					<div class="my-[5px] flex items-center gap-2">
+						<label class={ "flex min-w-0 cursor-pointer items-center gap-2", templ.KV("font-medium text-ink", f.checked) }>
+							<input class={ filterInput } type="checkbox" name={ showParam } value={ f.show } checked?={ f.checked }/>
+							@showcaseIcon(f.show)
+							{ showcaseName(f.show) }
+						</label>
+						@infoToggle("What "+showcaseName(f.show)+" means", showcaseHint(f.show))
+						<span class="ml-auto text-faint tabular-nums">{ strconv.Itoa(f.count) }</span>
+					</div>
+				}
+			}
 			if offersUnvetted(ctx, v.filters.unvetted) {
 				@unvettedFilter(v.filters.unvetted)
 			}
@@ -136,14 +165,25 @@ templ stacksPage(c chrome, stacks []featuredStack, unvetted bool) {
 // stack, leading to its page, which search engines aren't asked to follow for an unvetted library's skill.
 templ skillCardRow(card skillCardView) {
 	<a
-		class="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-[18px] py-3 text-ink no-underline hover:bg-surface"
+		class={ "group grid items-start gap-4 px-[18px] py-3 text-ink no-underline hover:bg-surface", templ.KV("grid-cols-[minmax(0,1fr)_auto]", !card.video), templ.KV("grid-cols-[128px_minmax(0,1fr)_auto] max-tiny:grid-cols-[96px_minmax(0,1fr)]", card.video) }
 		href={ templ.SafeURL(card.href) }
 		if card.unvetted {
 			rel="nofollow"
 		}
 	>
+		if card.video {
+			// The poster stands for the video, which plays on the skill's page.
+			<span class="relative block aspect-video overflow-hidden rounded-[6px] border border-border bg-surface">
+				<img class="size-full object-cover" src={ card.poster } alt="" loading="lazy" decoding="async"/>
+				<span class="absolute inset-0 grid place-items-center">
+					<span class="grid size-7 place-items-center rounded-full bg-black/70 text-white">
+						<svg class="ml-0.5 size-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"></path></svg>
+					</span>
+				</span>
+			</span>
+		}
 		<span class="min-w-0">
-			<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+			<span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
 				<span class="font-semibold group-hover:underline">{ card.title }</span>
 				if card.title != card.name {
 					<span class="mono text-[12px] text-faint">{ card.name }</span>
@@ -397,8 +437,8 @@ templ skillList(skills []skillView) {
 							</div>
 							@forkNote(s.fork, s.library.fullName(), "", true)
 						</div>
-						if s.description != "" {
-							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ s.description }</p>
+						if line := s.listLine(); line != "" {
+							<p class="mt-0.5 line-clamp-2 text-[13px] text-muted">{ line }</p>
 						}
 					</div>
 					@chevron()
@@ -431,6 +471,8 @@ templ stackPage(c chrome, v stackView, current stackTab) {
 					@tabs(stackTabs(v, current))
 					if current == stackSkillsTab {
 						@stackSkills(v)
+					} else if current == stackOverviewTab {
+						@overviewPage(v.overview)
 					} else {
 						<div class="prose mb-10">
 							@templ.Raw(v.html)
@@ -514,11 +556,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					if v.isCurated() {
 						<div class="mt-[26px]"></div>
 					} else {
-						@tabs([]tab{
-							{name: "Overview", href: v.href, count: -1, on: current == skillReadmeTab},
-							{name: "SKILL.md", href: v.href + "?tab=skill", count: -1, on: current == skillFileTab},
-							{name: "Versions", href: v.href + "?tab=versions", count: len(v.history), on: current == skillVersionsTab},
-						})
+						@tabs(skillTabs(v, current))
 					}
 					switch {
 						case v.isCurated():
@@ -527,6 +565,10 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 							@skillFile(v)
 						case current == skillVersionsTab:
 							@skillVersions(v)
+						case current == skillReadmeTab:
+							<div class="prose mb-9">
+								@templ.Raw(v.html)
+							</div>
 						default:
 							@skillOverview(v)
 					}
@@ -571,10 +613,17 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 	}
 }
 
-// skillOverview is a skill's Overview tab: its README, then the skills it uses, the skills that use it, and the rules
-// it applies.
+// skillOverview is a skill's Overview tab: its overview page, or else its README's Overview section or opening, or
+// else its whole README, then the skills it uses, the skills that use it, and the rules it applies.
 templ skillOverview(v skillView) {
-	if v.html != "" {
+	if v.overview != nil {
+		@overviewPage(v.overview)
+	} else if v.openingHTML != "" {
+		<div class="prose mb-4">
+			@templ.Raw(v.openingHTML)
+		</div>
+		<p class="mb-9 text-[14px]"><a href={ templ.SafeURL(v.href + "?tab=readme") }>Read the full README</a></p>
+	} else if v.html != "" {
 		<div class="prose mb-9">
 			@templ.Raw(v.html)
 		</div>
@@ -1024,4 +1073,22 @@ templ infoToggle(label, text string) {
 		</summary>
 		<p class="absolute top-full left-1/2 z-20 mt-1 w-56 -translate-x-1/2 rounded-card border border-border bg-paper p-2.5 text-[12.5px] leading-normal font-normal text-muted shadow-lg">{ text }</p>
 	</details>
+}
+
+// showcaseIcon marks a Showcase filter's checkbox: a page, a picture, or a camera.
+templ showcaseIcon(show string) {
+	<svg class="size-3.5 shrink-0 text-faint" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		switch show {
+			case showImages:
+				<rect x="2" y="3" width="12" height="10" rx="1.5"></rect>
+				<circle cx="5.75" cy="6.5" r="1.1"></circle>
+				<path d="m3 12 3.5-3.5 2.5 2.5 1.5-1.5L13 12"></path>
+			case showVideo:
+				<rect x="1.75" y="4" width="9" height="8" rx="1.5"></rect>
+				<path d="m10.75 7 3.5-2v6l-3.5-2"></path>
+			default:
+				<path d="M4 1.75h5l3 3v9.5H4z"></path>
+				<path d="M9 1.75v3h3M6 8h4M6 10.5h4"></path>
+		}
+	</svg>
 }

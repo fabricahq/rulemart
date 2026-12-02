@@ -279,12 +279,26 @@ matters.
 - **Installing is the checkout of that skill alone**: `trailguide add skill owner/repo:<skill ID>`, which adds the
   library as a source the first time and syncs, installing the skill and the skills it uses. A stack's page installs
   all its skills at once, and adds them all to the cart.
-- **A stack's page has two tabs, README and Skills (N)**, beside the install box, and opens on its README, or on
-  Skills when it has none. The Skills tab is `?tab=skills`, or the page's own address for a stack without a README;
+- **A stack's page has the tabs Overview, when it has an overview page, README, and Skills (N)**, beside the install
+  box, and opens on the first it has. The Skills tab is `?tab=skills`, or the page's own address for a stack without a README;
   any other value opens the README. It lists the stack's skills, then "Skills they use": the skills outside the stack
   that install with them, the ones they use and the ones those use in turn, each once: the library's own, then the
   ones it curates, then IDs it publishes no skill for. Skillmart lists the skills, so a stack's README only needs to say what the stack is for and name
   its skills for GitHub readers (Josh, 2026-12-01).
+- **A skill or stack can have an overview page**, `overview.md` beside its `README.md`, with its media in `media/`:
+  a short marketing page with a tagline, a summary for lists, an imperative pitch, and slides, screenshots, or a demo
+  video. It's the first tab, Overview, at the page's own address. A skill without one opens on Overview too, showing
+  its README's opening section, or its `## Overview` section, with a link to the full README; a stack without one
+  opens on its README. A skill's README is its own tab, `?tab=readme`, and a stack's Overview is `?tab=overview`
+  when it has one (Josh, 2026-12-02).
+- **Lists use the overview page's summary**, or its tagline, instead of a skill's `SKILL.md` description or a
+  stack's README opening, since those are written for agents or GitHub readers. `/skills` adds a Showcase filter,
+  Overview page, Images, and Demo video, and lists the skills with a demo video first, each with its poster beside
+  its title (Josh, 2026-12-02).
+- **Overview media load from the library's commit, not from Skillmart**: images and posters from
+  raw.githubusercontent.com and videos from jsDelivr at the release's commit, so Skillmart stores and serves no media
+  and pays no bandwidth for it. Videos load only when played. trailguide library check limits images to 2 MB and
+  videos to 10 MB (Josh, 2026-12-02).
 - **Library crumbs show the owner's avatar and the library's name, without the library icon before them**, which was
   one icon too many beside the avatar, **and end with the page the visitor is on**, such as public-library › 5k ›
   Skills › 5k Build, or public-library › Rules › Code design › the rule's title. Crumbs and titles name pages

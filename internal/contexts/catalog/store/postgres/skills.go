@@ -23,9 +23,16 @@ func (w *writer) writeSkills(lib domain.Library) {
 	stackNames := make([]string, len(lib.Stacks))
 	for i, s := range lib.Stacks {
 		stackNames[i] = s.Name
+		overview, err := json.Marshal(s.Overview)
+		if err != nil {
+			if w.err == nil {
+				w.err = fmt.Errorf("encode the overview page of stack %s: %v", s.Name, err)
+			}
+			return
+		}
 		w.exec("upsert stack "+s.Name, func() (int64, error) {
 			return w.q.UpsertStack(w.ctx, catalogdb.UpsertStackParams{
-				LibraryID: w.library, Name: s.Name, Title: s.Title, Summary: s.Summary, Html: s.HTML,
+				LibraryID: w.library, Name: s.Name, Title: s.Title, Summary: s.Summary, Html: s.HTML, Overview: overview,
 			})
 		})
 	}
@@ -55,12 +62,17 @@ func skillParams(library int64, s domain.Skill) (catalogdb.UpsertSkillParams, er
 	if err != nil {
 		return catalogdb.UpsertSkillParams{}, fmt.Errorf("encode the history of skill %s: %v", s.Name, err)
 	}
+	overview, err := json.Marshal(s.Overview)
+	if err != nil {
+		return catalogdb.UpsertSkillParams{}, fmt.Errorf("encode the overview page of skill %s: %v", s.Name, err)
+	}
 	params := catalogdb.UpsertSkillParams{
 		LibraryID: library, Name: s.Name, SkillID: s.ID, Stack: s.Stack, Level: s.Level, Title: s.Title,
 		Description: s.Description, SkillType: s.Type, Version: s.Version, Html: s.HTML, Markdown: s.Markdown,
 		MarkdownHtml: s.MarkdownHTML,
 		SourcePath:   s.SourcePath, BuiltPath: s.BuiltPath, Curated: s.IsCurated(),
 		Uses: nonNil(s.Uses), Rules: nonNil(s.Rules), History: history,
+		Overview: overview, OpeningHtml: s.OpeningHTML,
 	}
 	origin := s.Fork
 	if s.Upstream != nil {
@@ -93,6 +105,10 @@ func skillFromRow(row catalogdb.Skill) (domain.Skill, error) {
 	if err := json.Unmarshal(row.History, &s.History); err != nil {
 		return domain.Skill{}, fmt.Errorf("decode the history of skill %s: %v", row.Name, err)
 	}
+	s.OpeningHTML = row.OpeningHtml
+	if err := json.Unmarshal(row.Overview, &s.Overview); err != nil {
+		return domain.Skill{}, fmt.Errorf("decode the overview page of skill %s: %v", row.Name, err)
+	}
 	if row.OriginSource != "" {
 		origin := &domain.SkillOrigin{
 			Source: row.OriginSource, Repository: row.OriginRepository, Path: row.OriginPath, Folder: row.OriginID,
@@ -122,7 +138,11 @@ func (s *Store) LibrarySkills(ctx context.Context, vetted []domain.LibraryKey, o
 			return err
 		}
 		for _, st := range stacks {
-			page.Stacks = append(page.Stacks, domain.Stack{Name: st.Name, Title: st.Title, Summary: st.Summary, HTML: st.Html})
+			stack := domain.Stack{Name: st.Name, Title: st.Title, Summary: st.Summary, HTML: st.Html}
+			if err := json.Unmarshal(st.Overview, &stack.Overview); err != nil {
+				return fmt.Errorf("decode the overview page of stack %s: %v", st.Name, err)
+			}
+			page.Stacks = append(page.Stacks, stack)
 		}
 		skills, err := q.ListSkills(ctx, id)
 		if err != nil {
@@ -166,6 +186,9 @@ func (s *Store) AllSkills(ctx context.Context, vetted []domain.LibraryKey, unvet
 			skill := domain.Skill{
 				Name: row.Name, ID: row.SkillID, Stack: row.Stack, Level: row.Level, Title: row.Title,
 				Description: row.Description, Type: row.SkillType, Version: row.Version, Uses: row.Uses, Rules: row.Rules,
+			}
+			if err := json.Unmarshal(row.Overview, &skill.Overview); err != nil {
+				return fmt.Errorf("decode the overview page of skill %s: %v", row.Name, err)
 			}
 			if row.OriginSource != "" {
 				origin := &domain.SkillOrigin{

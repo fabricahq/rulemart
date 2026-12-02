@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+
+	"github.com/fabricahq/skillmart/internal/contexts/catalog/domain"
 )
 
 // gitHubAuthorization is GitHub's OAuth authorization page, where the sign-in form's POST redirects.
@@ -34,7 +36,8 @@ type policies struct {
 }
 
 // newPolicies returns the policies for a site, with Cloudflare's analytics when analytics is true. Each allows only
-// Skillmart's own files, images from GitHub's avatar and raw file hosts, which rules and library owners use, requests to
+// Skillmart's own files, images from GitHub's avatar and raw file hosts, which rules and library owners use, overview pages'
+// videos from domain.MediaOrigin, requests to
 // Skillmart from its own scripts, such as the cart's checkout, and forms that submit to Skillmart, such as search. Rule
 // content comes from repositories Skillmart doesn't control, so nothing else may load or run, and no page may be framed.
 func newPolicies(analytics bool) policies {
@@ -45,7 +48,8 @@ func newPolicies(analytics bool) policies {
 			connect += " " + analyticsReceiver
 		}
 		return "default-src 'none'; script-src " + scripts + "; style-src 'self'; font-src 'self'; " +
-			"img-src 'self' https://avatars.githubusercontent.com https://raw.githubusercontent.com; connect-src " + connect + "; " +
+			"img-src 'self' https://avatars.githubusercontent.com https://raw.githubusercontent.com; " +
+			"media-src " + domain.MediaOrigin + "; connect-src " + connect + "; " +
 			"base-uri 'none'; form-action " + formAction + "; frame-ancestors 'none'"
 	}
 	return policies{page: build("'self'"), signIn: build("'self' " + gitHubAuthorization)}

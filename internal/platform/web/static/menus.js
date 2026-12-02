@@ -3,7 +3,8 @@
  * button. Also focuses the header's search field when / is pressed while nothing else has focus, and gives the
  * control a page focused after a click, marked data-autofocused, the keyboard's focus ring once the visitor presses a
  * key or focus leaves it. On a phone, where a page's tab bar, marked data-tabs, scrolls sideways, it scrolls the
- * current tab into view as the page loads, and opens the disclosure, such as an FAQ question, that the address names. */
+ * current tab into view as the page loads, and opens the disclosure, such as an FAQ question, that the address names.
+ * An overview page's gallery, marked data-gallery, gets previous and next buttons that step through its slides. */
 (() => {
   const openNamed = () => {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -25,6 +26,24 @@
     document.addEventListener('scroll', mark, { passive: true });
   });
   window.addEventListener('hashchange', openNamed);
+  // Without JavaScript, a gallery's row still scrolls and snaps to each slide; its buttons stay hidden.
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-gallery]').forEach((gallery) => {
+      const track = gallery.querySelector('[data-gallery-track]');
+      const controls = gallery.querySelector('[data-gallery-controls]');
+      if (!track || !controls) return;
+      const slides = [...track.children];
+      const position = gallery.querySelector('[data-gallery-position]');
+      const current = () => Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+      const show = (i) => track.scrollTo({ left: slides[Math.max(0, Math.min(slides.length - 1, i))].offsetLeft - track.offsetLeft });
+      const update = () => { position.textContent = `${current() + 1} / ${slides.length}`; };
+      gallery.querySelector('[data-gallery-previous]').addEventListener('click', () => show(current() - 1));
+      gallery.querySelector('[data-gallery-next]').addEventListener('click', () => show(current() + 1));
+      track.addEventListener('scroll', update, { passive: true });
+      controls.classList.remove('hidden');
+      controls.classList.add('flex');
+    });
+  });
   // Once the page's scripts have run, since one of them, filters.js, may focus a control too.
   document.addEventListener('DOMContentLoaded', () => {
     const autofocused = document.querySelector('[data-autofocused]');
