@@ -330,7 +330,9 @@ type skillStackGroup struct {
 // skillCardView is a skill in the list across libraries.
 type skillCardView struct {
 	title, name, href, description, level string
-	forkedFrom, curatedFrom, library      string
+	forkedFrom, curatedFrom               string
+	// library is the skill's library as owner/repo, and libraryHref its page.
+	library, libraryHref string
 	// unvetted marks a skill of a library Skillmart hasn't vetted, whose link search engines aren't asked to follow.
 	unvetted bool
 }
@@ -350,7 +352,7 @@ func newSkillLibraries(cards []views.SkillCard) []skillLibraryView {
 		s := c.Skill
 		card := skillCardView{
 			title: s.Title, name: s.Name, href: skillHref(href, s.Name), description: s.Description, level: s.Level,
-			library: c.Library.Name, unvetted: !c.Vetted,
+			library: c.Library.Owner + "/" + c.Library.Name, libraryHref: href, unvetted: !c.Vetted,
 		}
 		if s.Fork != nil {
 			card.forkedFrom = s.Fork.Source
@@ -620,15 +622,25 @@ func levelStyle(level string) string {
 
 // levelTitle says what a level means, naming the library that sets it.
 func levelTitle(level, library string) string {
+	before, after := levelSentence(level)
+	if before == "" && after == "" {
+		return "Available: install it when you want it."
+	}
+	return before + library + after
+}
+
+// levelSentence returns what levelTitle says before and after the library's full name, owner/repo, so a note can
+// link the name, or empty strings for an available skill.
+func levelSentence(level string) (before, after string) {
 	switch level {
 	case domain.LevelRequired:
-		return "The " + library + " library requires this skill: every project that adds its skills and rules installs it."
+		return "", " requires this skill: every project that adds its skills and rules installs it."
 	case domain.LevelRecommended:
-		return "The " + library + " library recommends installing this skill when you add its skills and rules."
+		return "", " recommends installing this skill when you add its skills and rules."
 	case domain.LevelDependency:
-		return "Installs with the skills in the " + library + " library that use it."
+		return "Installs with the skills in ", " that use it."
 	}
-	return "Available: install it when you want it."
+	return "", ""
 }
 
 // hasReadme reports whether the stack has a README, and so a README tab.
@@ -660,3 +672,8 @@ func stackTabs(v stackView, current stackTab) []tab {
 	}
 	return append(tabs, tab{name: "Skills", href: v.skillsHref(), count: len(v.skills), on: current == stackSkillsTab})
 }
+
+// levelBefore and levelAfter are what a level's note says before and after the library's linked name.
+func levelBefore(level string) string { before, _ := levelSentence(level); return before }
+
+func levelAfter(level string) string { _, after := levelSentence(level); return after }

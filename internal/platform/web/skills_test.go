@@ -179,6 +179,48 @@ func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 	}
 }
 
+// Crumbs end with the page the visitor is on: a stack's, a stack's skill's, a standalone skill's, and a rule's.
+func TestCrumbsEndWithTheCurrentPage(t *testing.T) {
+	handler := newSite(t, skillsCatalog())
+	for path, want := range map[string]string{
+		library + "/stacks/verification": "rules › Stacks › Verification",
+		library + "/skills/verify":       "rules › Verification stack › Skills › Verify",
+		library + "/skills/build":        "rules › Skills › Build",
+		library + "/skills/acme-correct": "rules › Curated skills › acme-correct",
+	} {
+		if text := visibleText(t, get(t, handler, path).Body.String()); !strings.Contains(text, want) {
+			t.Errorf("%s's crumbs don't read %q:\n%s", path, want, text)
+		}
+	}
+}
+
+// A level's note names the library in full, linking to its page, rather than "the rules library".
+func TestALevelNoteNamesTheLibraryInFull(t *testing.T) {
+	page := get(t, newSite(t, skillsCatalog()), library+"/skills/build").Body.String()
+	assertShows(t, page, "example/rules recommends installing this skill when you add its skills and rules.")
+	if !strings.Contains(page, `<a href="/example/rules" tabindex="-1">example/rules</a> recommends`) {
+		t.Errorf("the level's note doesn't link the library's name to its page")
+	}
+	if strings.Contains(page, "rules library recommends") {
+		t.Errorf("the level's note still says the short name")
+	}
+}
+
+// A curated skill's page says in plain words why it isn't shown: the library uses it from another repository, and it
+// downloads from there. Tell me more explains the pin, and the page links to the skill on GitHub.
+func TestACuratedSkillSaysWhyItIsNotShown(t *testing.T) {
+	text := visibleText(t, get(t, newSite(t, skillsCatalog()), library+"/skills/acme-correct").Body.String())
+	for _, want := range []string{
+		"This skill comes from upstream rules uses it but doesn't keep its own copy, so it isn't shown here.",
+		"it downloads straight from upstream's repository on GitHub. Read it on GitHub → Tell me more",
+		"Every project gets the version rules reviewed, commit 0123456789ab",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the curated skill's page doesn't say %q:\n%s", want, text)
+		}
+	}
+}
+
 // The home page's Skills section features stacks, each leading to its page with its skills named, then the skills in no
 // stack, and puts technologies and practices under Rules.
 func TestHomeFeaturesStacksThenStandaloneSkillsThenRules(t *testing.T) {
@@ -236,7 +278,7 @@ func TestACuratedSkillAtABranchSaysItMoves(t *testing.T) {
 	page := get(t, newSite(t, c), library+"/skills/acme-correct").Body.String()
 	text := visibleText(t, page)
 
-	if !strings.Contains(text, "main , which moves") || strings.Contains(text, "reviewed") {
+	if !strings.Contains(text, "Projects get whatever main points to when they update, so it can change") || strings.Contains(text, "reviewed") {
 		t.Errorf("the page doesn't say the branch moves:\n%s", text)
 	}
 	if !strings.Contains(page, `href="https://github.com/acme/skills/tree/main/skills/correct"`) {

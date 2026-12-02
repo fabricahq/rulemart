@@ -33,8 +33,8 @@ Preconditions:
 - **Reach the stack.** Run `control-skillmart browser click --role link --name Skills --within-role navigation --within-name Skillmart`,
   then `control-skillmart browser click --role link --name "STACK Verification 2 skills ›"`. The address is
   `/fabricahq/public-library/stacks/verification`.
-- **Read it.** Run `control-skillmart browser snapshot --within-role main`. It shows the crumbs, `link "public-library"`
-  then `Stacks` (the snapshot leaves out the avatar and icons; check in the record's screenshot that the crumbs show the
+- **Read it.** Run `control-skillmart browser snapshot --within-role main`. It shows the crumbs, `link "public-library"`,
+  `link "Stacks"`, then `Verification` (the snapshot leaves out the avatar and icons; check in the record's screenshot that the crumbs show the
   owner's avatar with no library icon before it), `heading "Verification" [level=1]`, and a
   `navigation` with `link "README"` and `link "Skills, 2"`, followed by the README's text; and
   `region "INSTALL THE STACK"` with `button "Add 2 skills to cart"`. A stack without a README shows only the Skills

@@ -126,7 +126,7 @@ templ skillCardRow(card skillCardView) {
 				if card.title != card.name {
 					<span class="mono text-[12px] text-faint">{ card.name }</span>
 				}
-				@skillBadges(card.level, card.forkedFrom, card.curatedFrom, card.library, true)
+				@skillBadges(card.level, card.forkedFrom, card.curatedFrom, card.library, card.libraryHref, true)
 			</span>
 			if card.description != "" {
 				<span class="mt-0.5 line-clamp-2 block text-[13px] text-muted">{ card.description }</span>
@@ -137,15 +137,16 @@ templ skillCardRow(card skillCardView) {
 }
 
 // skillBadges marks a skill's level, when it isn't available, that it's a fork, unless short, where rows show the fork at
-// their right, and whether it's curated, naming the source. library names the library whose level it is. A short
+// their right, and whether it's curated, naming the source. library names the library whose level it is, as
+// owner/repo, and libraryHref is its page. A short
 // badge, as rows inside a link show it, explains the level on hover; a full one opens a note that explains it and
 // leads to the FAQ.
-templ skillBadges(level, forkedFrom, curatedFrom, library string, short bool) {
+templ skillBadges(level, forkedFrom, curatedFrom, library, libraryHref string, short bool) {
 	if level != domain.LevelAvailable && level != "" {
 		if short {
 			<span class={ levelStyle(level) } title={ levelTitle(level, library) }>{ levelName(level) }</span>
 		} else {
-			@levelNote(level, library)
+			@levelNote(level, library, libraryHref)
 		}
 	}
 	if forkedFrom != "" && !short {
@@ -157,8 +158,9 @@ templ skillBadges(level, forkedFrom, curatedFrom, library string, short bool) {
 }
 
 // levelNote is a level's badge with a note that opens on hover or focus, saying what the level means and leading to
-// the FAQ. It sits above a row's stretched link, so the note's link stays clickable.
-templ levelNote(level, library string) {
+// the FAQ. The note names the library as owner/repo, leading to libraryHref, its page. It sits above a row's stretched
+// link, so the note's links stay clickable.
+templ levelNote(level, library, libraryHref string) {
 	if level != domain.LevelAvailable && level != "" {
 		<span class="group/level relative z-10 inline-flex focus-within:z-30 hover:z-30">
 			<span class={ levelStyle(level), "cursor-help" } tabindex="0">
@@ -167,7 +169,9 @@ templ levelNote(level, library string) {
 			</span>
 			<span class="absolute top-full left-0 z-20 hidden w-72 max-w-[calc(100vw-2rem)] pt-1.5 group-focus-within/level:block group-hover/level:block">
 				<span class="block rounded-card border border-border bg-paper p-3 text-[12.5px] leading-normal font-normal text-muted shadow-lg">
-					<span class="block" aria-hidden="true">{ levelTitle(level, library) }</span>
+					<span class="block" aria-hidden="true">
+						{ levelBefore(level) }<a href={ templ.SafeURL(libraryHref) } tabindex="-1">{ library }</a>{ levelAfter(level) }
+					</span>
 					<a class="mt-1.5 inline-block" href={ templ.SafeURL(faqHref + "#" + skillLevelsFAQ) }>Learn more →</a>
 				</span>
 			</span>
@@ -295,7 +299,7 @@ templ skillList(skills []skillView) {
 								if s.title != s.name {
 									<span class="mono text-[12px] text-faint">{ s.name }</span>
 								}
-								@levelNote(s.level, s.library.name)
+								@levelNote(s.level, s.library.fullName(), s.library.href)
 								if c := curatedSource(s); c != "" {
 									<span class="rounded-full border border-border-strong px-2 text-[11px] leading-[16px] text-muted">From { c }</span>
 								}
@@ -414,7 +418,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					</h1>
 					<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
 						<span class="mono text-faint">{ v.name }</span>
-						@skillBadges(v.level, forkSource(v), curatedSource(v), v.library.name, false)
+						@skillBadges(v.level, forkSource(v), curatedSource(v), v.library.fullName(), v.library.href, false)
 					</div>
 				</div>
 			</div>
@@ -461,7 +465,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 						// The level's badge, under the title, names any other level and explains it.
 						if v.level == domain.LevelAvailable || v.level == "" {
 							@kv("Level") {
-								<span title={ levelTitle(v.level, v.library.name) }>{ levelName(v.level) }</span>
+								<span title={ levelTitle(v.level, v.library.fullName()) }>{ levelName(v.level) }</span>
 							}
 						}
 						if v.stack != nil {
@@ -567,27 +571,38 @@ templ skillLinks(links []skillLink) {
 // curatedSkillContent is a curated skill's page: where it comes from, then the skills that use it.
 templ curatedSkillContent(v skillView) {
 	<div class="mb-8 rounded-[10px] border border-l-[3px] border-border border-l-border-strong bg-surface px-[18px] py-[14px] text-[14px]">
-		<p><b class="font-semibold">Curated from { curatedSource(v) }</b></p>
+		<p><b class="font-semibold">This skill comes from { curatedSource(v) }</b></p>
 		<p class="mt-1 text-muted">
-			Installs straight from <span class="mono">{ v.upstream.repositoryName() }</span>,
-			if v.upstream.ref != "" {
-				if v.upstream.commit {
-					at the commit { v.library.name } reviewed (<span class="mono">{ v.upstream.ref }</span>).
-				} else {
-					from <span class="mono">{ v.upstream.ref }</span>, which moves: a project gets the commit it points at when the project updates.
-				}
-			} else {
-				at its latest release.
-			}
-			if v.name != pathBase(v.upstream.id) {
-				Projects get it as <span class="mono">{ v.name }</span>.
-			}
+			{ v.library.name } uses it but doesn't keep its own copy, so it isn't shown here. When you install it, or a skill
+			that uses it, it downloads straight from { curatedSource(v) }'s repository on GitHub.
 		</p>
 		if v.upstream.url != "" {
 			<p class="mt-2">
 				@githubLink(v.upstream.url, "Read it on GitHub →", "Read it on GitHub: "+v.upstream.id)
 			</p>
 		}
+		<details class="group mt-3 text-[13px]">
+			<summary class="cursor-pointer text-muted marker:text-faint hover:text-ink">Tell me more</summary>
+			<div class="mt-2 grid gap-2 text-muted">
+				<p>
+					A library can include a skill from someone else's repository instead of copying it. { v.library.name } includes
+					this one from <span class="mono">{ v.upstream.repositoryName() }</span>, so it stays exactly as its author wrote it.
+				</p>
+				<p>
+					if v.upstream.ref != "" && v.upstream.commit {
+						Every project gets the version { v.library.name } reviewed, commit <span class="mono">{ v.upstream.ref }</span>. It changes only when { v.library.name } reviews a newer one and publishes a release.
+					} else if v.upstream.ref != "" {
+						Projects get whatever <span class="mono">{ v.upstream.ref }</span> points to when they update, so it can change without a new release of { v.library.name }.
+					} else {
+						Projects get its latest release.
+					}
+				</p>
+				if v.name != pathBase(v.upstream.id) {
+					<p>It installs as <span class="mono">{ v.name }</span>.</p>
+				}
+				<p>Skillmart shows the skills a library writes itself, so read this one where it lives, on GitHub.</p>
+			</div>
+		</details>
 	</div>
 	@skillRelations(v)
 }

@@ -263,7 +263,9 @@ matters.
 - **A fork says where it came from and why**, linking to the upstream skill on GitHub at the commit it's based on.
 - **A curated skill isn't rendered.** Skillmart shows its name, level, where it comes from, and the library skills
   that use it, and links to its source on GitHub at the commit the library pins, rather than ingesting another
-  repository. A curated skill taken at a branch or tag says that it moves when the project updates, rather than that
+  repository. Its box explains this for someone who has never heard of trailguide: "This skill comes from pstack",
+  the library uses it without keeping a copy, so it isn't shown here, and it downloads straight from that
+  repository; "Tell me more" explains the pin (Josh, 2026-12-01). A curated skill taken at a branch or tag says that it moves when the project updates, rather than that
   the library reviewed a commit. Curated skills nothing recommends, which install only because a skill uses them, read
   "Installs with others" and come last.
 - **Installing is the checkout of that skill alone**: `trailguide add skill owner/repo:<skill ID>`, which adds the
@@ -276,7 +278,8 @@ matters.
   ones it curates, then IDs it publishes no skill for. Skillmart lists the skills, so a stack's README only needs to say what the stack is for and name
   its skills for GitHub readers (Josh, 2026-12-01).
 - **Library crumbs show the owner's avatar and the library's name, without the library icon before them**, which was
-  one icon too many beside the avatar (Josh, 2026-12-01).
+  one icon too many beside the avatar, **and end with the page the visitor is on**, such as public-library › 5k stack ›
+  Skills › 5k Build (Josh, 2026-12-01).
 
 ### Rule pages
 

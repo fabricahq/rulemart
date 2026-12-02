@@ -36,7 +36,7 @@ Preconditions:
   The address gains `?tab=skills`; the snapshot shows `region "Verification"` with `View stack` and the stack's two
   skills, `region "STANDALONE SKILLS · 4"`, and the curated skills. Each skill row's link is its title alone, as
   `link "Build"`; its ID, level badge (with what the level means, such as `Recommended` and
-  `: The public-library library recommends installing this skill...`), fork badge, and description sit beside it.
+  `: fabricahq/public-library recommends installing this skill...`), fork badge, and description sit beside it.
 - **Open a skill.** Run `control-skillmart browser click --role link --name Build --within-role main`. The address is
   `/fabricahq/public-library/skills/build` and the heading reads `Build`.
 - **Back to the library.** Run `control-skillmart browser back`. The Skills tab is current again.

@@ -430,7 +430,7 @@ templ crumbLink(href, name string) {
 // currentCrumb is the last crumb, the page the visitor is on, so the crumbs say where they are as well as how they got
 // there.
 templ currentCrumb(name string) {
-	<span class="text-ink" aria-current="page">{ name }</span>
+	<span class="text-ink">{ name }</span>
 }
 
 // retiredRule says when and why a library release retired a rule, and what replaced it, then shows its last
