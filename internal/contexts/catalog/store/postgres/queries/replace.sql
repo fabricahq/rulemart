@@ -151,10 +151,12 @@ LEFT JOIN library_releases r ON r.library_id = l.id
 WHERE l.host = @host AND l.host_repository_id = @host_repository_id;
 
 -- name: UpsertStack :execrows
-INSERT INTO stacks (library_id, name, title, summary, html)
-VALUES (@library_id, @name, @title, @summary, @html)
-ON CONFLICT (library_id, name) DO UPDATE SET title = excluded.title, summary = excluded.summary, html = excluded.html
-WHERE (stacks.title, stacks.summary, stacks.html) IS DISTINCT FROM (excluded.title, excluded.summary, excluded.html);
+INSERT INTO stacks (library_id, name, title, summary, html, overview)
+VALUES (@library_id, @name, @title, @summary, @html, @overview)
+ON CONFLICT (library_id, name) DO UPDATE SET title = excluded.title, summary = excluded.summary, html = excluded.html,
+    overview = excluded.overview
+WHERE (stacks.title, stacks.summary, stacks.html, stacks.overview)
+    IS DISTINCT FROM (excluded.title, excluded.summary, excluded.html, excluded.overview);
 
 -- name: DeleteStacksExcept :execrows
 DELETE FROM stacks WHERE library_id = @library_id AND NOT (name = ANY (@names::text[]));
@@ -162,10 +164,10 @@ DELETE FROM stacks WHERE library_id = @library_id AND NOT (name = ANY (@names::t
 -- name: UpsertSkill :execrows
 INSERT INTO skills (library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown,
                     markdown_html, source_path, built_path, curated, origin_source, origin_repository, origin_path, origin_id, origin_ref,
-                    origin_reason, uses, rules, history)
+                    origin_reason, uses, rules, history, overview, opening_html)
 VALUES (@library_id, @name, @skill_id, @stack, @level, @title, @description, @skill_type, @version, @html, @markdown,
         @markdown_html, @source_path, @built_path, @curated, @origin_source, @origin_repository, @origin_path, @origin_id, @origin_ref,
-        @origin_reason, @uses, @rules, @history)
+        @origin_reason, @uses, @rules, @history, @overview, @opening_html)
 ON CONFLICT (library_id, name) DO UPDATE SET
     skill_id = excluded.skill_id, stack = excluded.stack, level = excluded.level, title = excluded.title,
     description = excluded.description, skill_type = excluded.skill_type, version = excluded.version,
@@ -173,15 +175,17 @@ ON CONFLICT (library_id, name) DO UPDATE SET
     source_path = excluded.source_path,
     built_path = excluded.built_path, curated = excluded.curated, origin_source = excluded.origin_source,
     origin_repository = excluded.origin_repository, origin_path = excluded.origin_path, origin_id = excluded.origin_id, origin_ref = excluded.origin_ref,
-    origin_reason = excluded.origin_reason, uses = excluded.uses, rules = excluded.rules, history = excluded.history
+    origin_reason = excluded.origin_reason, uses = excluded.uses, rules = excluded.rules, history = excluded.history,
+    overview = excluded.overview, opening_html = excluded.opening_html
 WHERE (skills.skill_id, skills.stack, skills.level, skills.title, skills.description, skills.skill_type,
        skills.version, skills.html, skills.markdown, skills.markdown_html, skills.source_path, skills.built_path, skills.curated,
        skills.origin_source, skills.origin_repository, skills.origin_path, skills.origin_id, skills.origin_ref, skills.origin_reason,
-       skills.uses, skills.rules, skills.history)
+       skills.uses, skills.rules, skills.history, skills.overview, skills.opening_html)
     IS DISTINCT FROM (excluded.skill_id, excluded.stack, excluded.level, excluded.title, excluded.description,
        excluded.skill_type, excluded.version, excluded.html, excluded.markdown, excluded.markdown_html, excluded.source_path,
        excluded.built_path, excluded.curated, excluded.origin_source, excluded.origin_repository, excluded.origin_path, excluded.origin_id,
-       excluded.origin_ref, excluded.origin_reason, excluded.uses, excluded.rules, excluded.history);
+       excluded.origin_ref, excluded.origin_reason, excluded.uses, excluded.rules, excluded.history, excluded.overview,
+       excluded.opening_html);
 
 -- name: DeleteSkillsExcept :execrows
 DELETE FROM skills WHERE library_id = @library_id AND NOT (name = ANY (@names::text[]));

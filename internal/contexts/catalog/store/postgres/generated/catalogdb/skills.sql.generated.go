@@ -12,6 +12,8 @@ import (
 const listAllSkills = `-- name: ListAllSkills :many
 SELECT s.name, s.skill_id, s.stack, s.level, s.title, s.description, s.skill_type, s.version, s.curated,
        s.origin_source, s.origin_repository, s.origin_path, s.origin_id, s.origin_ref, s.origin_reason, s.uses, s.rules,
+       -- Lists show a page's summary, cover, and video, never its body.
+       (CASE WHEN jsonb_typeof(s.overview) = 'object' THEN s.overview - 'html' ELSE s.overview END)::jsonb AS overview,
        l.owner, l.name AS library_name, l.owner_avatar_url,
        (l.host || ':' || l.host_repository_id = ANY ($1::text[]))::boolean AS vetted,
        coalesce(st.title, '')::text AS stack_title, coalesce(st.summary, '')::text AS stack_summary
@@ -47,6 +49,7 @@ type ListAllSkillsRow struct {
 	OriginReason     string
 	Uses             []string
 	Rules            []string
+	Overview         []byte
 	Owner            string
 	LibraryName      string
 	OwnerAvatarUrl   string
@@ -85,6 +88,7 @@ func (q *Queries) ListAllSkills(ctx context.Context, arg ListAllSkillsParams) ([
 			&i.OriginReason,
 			&i.Uses,
 			&i.Rules,
+			&i.Overview,
 			&i.Owner,
 			&i.LibraryName,
 			&i.OwnerAvatarUrl,
@@ -103,7 +107,7 @@ func (q *Queries) ListAllSkills(ctx context.Context, arg ListAllSkillsParams) ([
 }
 
 const listSkills = `-- name: ListSkills :many
-SELECT id, library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown, source_path, built_path, curated, origin_source, origin_repository, origin_id, origin_ref, origin_reason, uses, rules, history, markdown_html, origin_path FROM skills WHERE library_id = $1 ORDER BY name
+SELECT id, library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown, source_path, built_path, curated, origin_source, origin_repository, origin_id, origin_ref, origin_reason, uses, rules, history, markdown_html, origin_path, overview, opening_html FROM skills WHERE library_id = $1 ORDER BY name
 `
 
 func (q *Queries) ListSkills(ctx context.Context, libraryID int64) ([]Skill, error) {
@@ -141,6 +145,8 @@ func (q *Queries) ListSkills(ctx context.Context, libraryID int64) ([]Skill, err
 			&i.History,
 			&i.MarkdownHtml,
 			&i.OriginPath,
+			&i.Overview,
+			&i.OpeningHtml,
 		); err != nil {
 			return nil, err
 		}
@@ -153,14 +159,15 @@ func (q *Queries) ListSkills(ctx context.Context, libraryID int64) ([]Skill, err
 }
 
 const listStacks = `-- name: ListStacks :many
-SELECT name, title, summary, html FROM stacks WHERE library_id = $1 ORDER BY name
+SELECT name, title, summary, html, overview FROM stacks WHERE library_id = $1 ORDER BY name
 `
 
 type ListStacksRow struct {
-	Name    string
-	Title   string
-	Summary string
-	Html    string
+	Name     string
+	Title    string
+	Summary  string
+	Html     string
+	Overview []byte
 }
 
 func (q *Queries) ListStacks(ctx context.Context, libraryID int64) ([]ListStacksRow, error) {
@@ -177,6 +184,7 @@ func (q *Queries) ListStacks(ctx context.Context, libraryID int64) ([]ListStacks
 			&i.Title,
 			&i.Summary,
 			&i.Html,
+			&i.Overview,
 		); err != nil {
 			return nil, err
 		}

@@ -627,10 +627,10 @@ func (q *Queries) UpsertRule(ctx context.Context, arg UpsertRuleParams) (int64, 
 const upsertSkill = `-- name: UpsertSkill :execrows
 INSERT INTO skills (library_id, name, skill_id, stack, level, title, description, skill_type, version, html, markdown,
                     markdown_html, source_path, built_path, curated, origin_source, origin_repository, origin_path, origin_id, origin_ref,
-                    origin_reason, uses, rules, history)
+                    origin_reason, uses, rules, history, overview, opening_html)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
         $12, $13, $14, $15, $16, $17, $18, $19, $20,
-        $21, $22, $23, $24)
+        $21, $22, $23, $24, $25, $26)
 ON CONFLICT (library_id, name) DO UPDATE SET
     skill_id = excluded.skill_id, stack = excluded.stack, level = excluded.level, title = excluded.title,
     description = excluded.description, skill_type = excluded.skill_type, version = excluded.version,
@@ -638,15 +638,17 @@ ON CONFLICT (library_id, name) DO UPDATE SET
     source_path = excluded.source_path,
     built_path = excluded.built_path, curated = excluded.curated, origin_source = excluded.origin_source,
     origin_repository = excluded.origin_repository, origin_path = excluded.origin_path, origin_id = excluded.origin_id, origin_ref = excluded.origin_ref,
-    origin_reason = excluded.origin_reason, uses = excluded.uses, rules = excluded.rules, history = excluded.history
+    origin_reason = excluded.origin_reason, uses = excluded.uses, rules = excluded.rules, history = excluded.history,
+    overview = excluded.overview, opening_html = excluded.opening_html
 WHERE (skills.skill_id, skills.stack, skills.level, skills.title, skills.description, skills.skill_type,
        skills.version, skills.html, skills.markdown, skills.markdown_html, skills.source_path, skills.built_path, skills.curated,
        skills.origin_source, skills.origin_repository, skills.origin_path, skills.origin_id, skills.origin_ref, skills.origin_reason,
-       skills.uses, skills.rules, skills.history)
+       skills.uses, skills.rules, skills.history, skills.overview, skills.opening_html)
     IS DISTINCT FROM (excluded.skill_id, excluded.stack, excluded.level, excluded.title, excluded.description,
        excluded.skill_type, excluded.version, excluded.html, excluded.markdown, excluded.markdown_html, excluded.source_path,
        excluded.built_path, excluded.curated, excluded.origin_source, excluded.origin_repository, excluded.origin_path, excluded.origin_id,
-       excluded.origin_ref, excluded.origin_reason, excluded.uses, excluded.rules, excluded.history)
+       excluded.origin_ref, excluded.origin_reason, excluded.uses, excluded.rules, excluded.history, excluded.overview,
+       excluded.opening_html)
 `
 
 type UpsertSkillParams struct {
@@ -674,6 +676,8 @@ type UpsertSkillParams struct {
 	Uses             []string
 	Rules            []string
 	History          []byte
+	Overview         []byte
+	OpeningHtml      string
 }
 
 func (q *Queries) UpsertSkill(ctx context.Context, arg UpsertSkillParams) (int64, error) {
@@ -702,6 +706,8 @@ func (q *Queries) UpsertSkill(ctx context.Context, arg UpsertSkillParams) (int64
 		arg.Uses,
 		arg.Rules,
 		arg.History,
+		arg.Overview,
+		arg.OpeningHtml,
 	)
 	if err != nil {
 		return 0, err
@@ -710,10 +716,12 @@ func (q *Queries) UpsertSkill(ctx context.Context, arg UpsertSkillParams) (int64
 }
 
 const upsertStack = `-- name: UpsertStack :execrows
-INSERT INTO stacks (library_id, name, title, summary, html)
-VALUES ($1, $2, $3, $4, $5)
-ON CONFLICT (library_id, name) DO UPDATE SET title = excluded.title, summary = excluded.summary, html = excluded.html
-WHERE (stacks.title, stacks.summary, stacks.html) IS DISTINCT FROM (excluded.title, excluded.summary, excluded.html)
+INSERT INTO stacks (library_id, name, title, summary, html, overview)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (library_id, name) DO UPDATE SET title = excluded.title, summary = excluded.summary, html = excluded.html,
+    overview = excluded.overview
+WHERE (stacks.title, stacks.summary, stacks.html, stacks.overview)
+    IS DISTINCT FROM (excluded.title, excluded.summary, excluded.html, excluded.overview)
 `
 
 type UpsertStackParams struct {
@@ -722,6 +730,7 @@ type UpsertStackParams struct {
 	Title     string
 	Summary   string
 	Html      string
+	Overview  []byte
 }
 
 func (q *Queries) UpsertStack(ctx context.Context, arg UpsertStackParams) (int64, error) {
@@ -731,6 +740,7 @@ func (q *Queries) UpsertStack(ctx context.Context, arg UpsertStackParams) (int64
 		arg.Title,
 		arg.Summary,
 		arg.Html,
+		arg.Overview,
 	)
 	if err != nil {
 		return 0, err

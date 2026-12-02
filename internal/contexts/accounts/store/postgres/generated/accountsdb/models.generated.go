@@ -192,6 +192,8 @@ type Skill struct {
 	History          []byte
 	MarkdownHtml     string
 	OriginPath       string
+	Overview         []byte
+	OpeningHtml      string
 }
 
 type Stack struct {
@@ -201,4 +203,5 @@ type Stack struct {
 	Title     string
 	Summary   string
 	Html      string
+	Overview  []byte
 }

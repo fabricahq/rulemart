@@ -1,0 +1,79 @@
+package web
+
+// overviewPage is an overview page on its Overview tab: the tagline as its headline, the pitch, the demo video, the
+// gallery of slides or screenshots, then the page's sections.
+templ overviewPage(o *overviewView) {
+	<div class="mb-9">
+		<p class="text-balance text-[30px] font-semibold leading-[1.18] tracking-[-0.01em] text-ink max-tiny:text-[24px]">{ o.tagline }</p>
+		if o.pitchHTML != "" {
+			<div class="mt-3 text-[17px] leading-[1.6] text-muted [&_p]:m-0">
+				@templ.Raw(o.pitchHTML)
+			</div>
+		}
+		if o.video != nil {
+			@overviewVideo(o.video)
+		}
+		if len(o.gallery) > 0 {
+			@overviewGallery(o.gallery)
+		}
+		if o.restHTML != "" {
+			<div class="prose mt-8">
+				@templ.Raw(o.restHTML)
+			</div>
+		}
+	</div>
+}
+
+// overviewVideo is an overview page's demo video, which loads nothing but its poster until the visitor plays it.
+templ overviewVideo(v *videoView) {
+	<figure class="mt-6">
+		<video
+			class="aspect-video w-full rounded-card border border-border bg-surface"
+			controls
+			preload="none"
+			playsinline
+			crossorigin="anonymous"
+			poster={ v.poster }
+			if v.title != "" {
+				aria-label={ v.title }
+			}
+		>
+			<source src={ v.src } type={ v.mediaType }/>
+			if v.captions != "" {
+				<track kind="captions" src={ v.captions } srclang="en" label="Captions" default/>
+			}
+			<a href={ templ.SafeURL(v.src) }>Download the video</a>
+		</video>
+		if v.title != "" {
+			<figcaption class="mt-2 text-[13.5px] text-muted">{ v.title }</figcaption>
+		}
+	</figure>
+}
+
+// overviewGallery is an overview page's slides or screenshots, side by side in a row that scrolls and snaps to each,
+// with buttons gallery.js wires to step through them.
+templ overviewGallery(images []galleryImage) {
+	<section class="mt-6" aria-label="Slides and screenshots" data-gallery>
+		<div class="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2" tabindex="0" data-gallery-track>
+			for i, image := range images {
+				<figure class="w-full shrink-0 snap-center" aria-label={ galleryLabel(i, len(images)) }>
+					<img class="aspect-[16/10] w-full rounded-card border border-border bg-surface object-contain" src={ image.src } alt={ image.alt } loading="lazy" decoding="async"/>
+					if image.caption != "" {
+						<figcaption class="mt-2 text-[14px] text-ink">{ image.caption }</figcaption>
+					}
+				</figure>
+			}
+		</div>
+		if len(images) > 1 {
+			<div class="mt-1 hidden items-center justify-end gap-2 text-[13px] text-muted" data-gallery-controls>
+				<button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border hover:border-border-strong" aria-label="Previous slide" data-gallery-previous>
+					<svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"></path></svg>
+				</button>
+				<span class="tabular-nums" aria-live="polite" data-gallery-position>1 / { galleryCount(len(images)) }</span>
+				<button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border hover:border-border-strong" aria-label="Next slide" data-gallery-next>
+					<svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg>
+				</button>
+			</div>
+		}
+	</section>
+}

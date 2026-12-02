@@ -48,6 +48,12 @@ type skillView struct {
 	fork, upstream *originView
 	// html is the README rendered, markdown the SKILL.md projects install, and markdownHTML its body rendered.
 	html, markdown, markdownHTML string
+	// overview is the skill's overview page, or nil, and openingHTML what its Overview tab shows of its README when it
+	// has none.
+	overview    *overviewView
+	openingHTML string
+	// overviewSummary is the overview page's summary, or empty.
+	overviewSummary string
 	// sourceURL and builtURL are the skill's folders on GitHub at the latest release; empty for a curated skill.
 	sourceURL, builtURL string
 	// commands install the skill, with the skills it uses, and cartKey is its key in the cart.
@@ -65,6 +71,14 @@ func (s skillView) readURL() string {
 		return s.upstream.url
 	}
 	return s.sourceURL
+}
+
+// listLine is what lists say of the skill: its overview page's summary or tagline, or else its description.
+func (s skillView) listLine() string {
+	if s.overview != nil {
+		return cmp.Or(s.overviewSummary, s.overview.tagline)
+	}
+	return s.description
 }
 
 // isCurated reports whether the library curates the skill from another repository.
@@ -116,7 +130,9 @@ type stackView struct {
 	library           libraryView
 	name, title, href string
 	summary, html     string
-	skills            []skillView
+	// overview is the stack's overview page, or nil.
+	overview *overviewView
+	skills   []skillView
 	// uses are the skills outside the stack that install with its skills, each once: the ones its skills use, and the
 	// ones those use in turn. The library's own come first, then the ones it curates, then IDs it publishes no skill
 	// for, each in the order the skills name them.
@@ -155,6 +171,10 @@ func newStackView(lib libraryView, page views.LibrarySkills, st domain.Stack) st
 	v := stackView{
 		library: lib, name: st.Name, title: st.Title, href: stackHref(lib.href, st.Name), summary: st.Summary, html: domain.LinksForLibrary(st.HTML, lib.fullName()),
 		sourceURL: domain.TreeURL(lib.fullName(), lib.latestTag) + "/skills/src/stacks/" + domain.EscapePath(st.Name),
+		overview:  newOverviewView(lib.fullName(), st.Overview),
+	}
+	if st.Overview != nil {
+		v.summary = st.Overview.ListSummary()
 	}
 	var ids []string
 	members := page.StackSkills(st.Name)
@@ -213,6 +233,8 @@ func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) ski
 		description: s.Description, level: s.Level, version: s.Version, html: domain.LinksForLibrary(s.HTML, lib.fullName()), markdown: s.Markdown,
 		markdownHTML: domain.LinksForLibrary(s.MarkdownHTML, lib.fullName()),
 		cartKey:      domain.SkillCartKey(lib.fullName(), s.Name),
+		overview:     newOverviewView(lib.fullName(), s.Overview), openingHTML: domain.LinksForLibrary(s.OpeningHTML, lib.fullName()),
+		overviewSummary: summaryOf(s.Overview),
 	}
 	v.prompt, v.commands = skillsInstall(lib, []string{s.ID})
 	if s.Stack != "" {
@@ -222,7 +244,7 @@ func newSkillView(lib libraryView, page views.LibrarySkills, s domain.Skill) ski
 		}
 		v.stack = &stackRef{name: s.Stack, title: title, href: stackHref(lib.href, s.Stack)}
 		v.stack.skillsHref = v.stack.href
-		if st, ok := page.Stack(s.Stack); ok && st.HTML != "" {
+		if st, ok := page.Stack(s.Stack); ok && (st.HTML != "" || st.Overview != nil) {
 			v.stack.skillsHref = stackSkillsHref(v.stack.href, true)
 		}
 	}
@@ -329,6 +351,9 @@ type skillCardView struct {
 	stack string
 	// unvetted marks a skill of a library Skillmart hasn't vetted, whose link search engines aren't asked to follow.
 	unvetted bool
+	// video marks a skill with a demo video, and poster is where the video's poster is served.
+	video  bool
+	poster string
 }
 
 func boolOrder(b bool) int {
@@ -407,21 +432,24 @@ func (s *server) skill(w http.ResponseWriter, r *http.Request) {
 		redirect(w, r, withQuery(skillHref(lib.href, found.Name), r))
 		return
 	}
+	v := newSkillView(lib, page, found)
 	tab := skillTab(r.URL.Query().Get("tab"))
-	if tab != skillFileTab && tab != skillVersionsTab {
-		tab = skillReadmeTab
+	if tab != skillFileTab && tab != skillVersionsTab && (tab != skillReadmeTab || v.html == "") {
+		tab = skillOverviewTab
 	}
-	s.render(w, r, http.StatusOK, skillPage(s.pageChrome(lib.href), newSkillView(lib, page, found), tab))
+	s.render(w, r, http.StatusOK, skillPage(s.pageChrome(lib.href), v, tab))
 }
 
 // stackTab names a tab of a stack's page.
 type stackTab string
 
 const (
-	// stackReadmeTab is a stack's README, its page's first tab when it has one, and stackSkillsTab its skills, its
-	// page's first tab when it has no README.
-	stackReadmeTab stackTab = "readme"
-	stackSkillsTab stackTab = "skills"
+	// stackOverviewTab is a stack's overview page, its page's first tab when it has one; stackReadmeTab its README,
+	// its first tab when it has a README and no overview page; and stackSkillsTab its skills, its first tab when it
+	// has neither.
+	stackOverviewTab stackTab = "overview"
+	stackReadmeTab   stackTab = "readme"
+	stackSkillsTab   stackTab = "skills"
 )
 
 // stack shows a stack's page: its README, or its skills when the tab parameter names them or it has no README.
@@ -464,10 +492,25 @@ func (s *server) skillsOf(w http.ResponseWriter, r *http.Request) (views.Library
 type skillTab string
 
 const (
+	// skillOverviewTab is a skill's page itself: its overview page, or else the opening of its README.
+	skillOverviewTab skillTab = ""
 	skillReadmeTab   skillTab = "readme"
 	skillFileTab     skillTab = "skill"
 	skillVersionsTab skillTab = "versions"
 )
+
+// skillTabs returns the tabs of an own skill's page, with the one current names on: Overview, README when it has one,
+// SKILL.md, and Versions.
+func skillTabs(v skillView, current skillTab) []tab {
+	tabs := []tab{{name: "Overview", href: v.href, count: -1, on: current == skillOverviewTab}}
+	if v.html != "" {
+		tabs = append(tabs, tab{name: "README", href: v.href + "?tab=readme", count: -1, on: current == skillReadmeTab})
+	}
+	return append(tabs,
+		tab{name: "SKILL.md", href: v.href + "?tab=skill", count: -1, on: current == skillFileTab},
+		tab{name: "Versions", href: v.href + "?tab=versions", count: len(v.history), on: current == skillVersionsTab},
+	)
+}
 
 // curatedSource returns the source a curated skill is in, or empty.
 func curatedSource(s skillView) string {
@@ -552,7 +595,7 @@ func featuredSkills(cards []views.SkillCard) []featuredSkill {
 	var featured []featuredSkill
 	for _, c := range own[:min(len(own), maxFeaturedSkills)] {
 		featured = append(featured, featuredSkill{
-			title: c.Skill.Title, description: c.Skill.Description, library: c.Library.Name, stack: c.StackTitle,
+			title: c.Skill.Title, description: c.Skill.ListLine(), library: c.Library.Name, stack: c.StackTitle,
 			href: skillHref(libraryHref(c.Library.Owner, c.Library.Name), c.Skill.Name), owner: c.Library.Owner,
 			avatar: c.Library.OwnerAvatarURL,
 		})
@@ -643,17 +686,31 @@ func levelSentence(level string) (before, after string) {
 // hasReadme reports whether the stack has a README, and so a README tab.
 func (v stackView) hasReadme() bool { return v.html != "" }
 
-// tab returns the tab of the stack's page that the tab parameter asks for: Skills when it names them or the stack has
-// no README, and otherwise the README.
+// hasPage reports whether the stack has an overview page or a README, a tab its page opens on before its skills.
+func (v stackView) hasPage() bool { return v.overview != nil || v.hasReadme() }
+
+// tab returns the tab of the stack's page that the tab parameter asks for, when the stack has it, or else its first
+// tab: its overview page, its README, or its skills.
 func (v stackView) tab(param string) stackTab {
-	if param == string(stackSkillsTab) || !v.hasReadme() {
+	switch {
+	case param == string(stackSkillsTab) || !v.hasPage():
 		return stackSkillsTab
+	case param == string(stackReadmeTab) && v.hasReadme(), v.overview == nil:
+		return stackReadmeTab
 	}
-	return stackReadmeTab
+	return stackOverviewTab
 }
 
-// skillsHref is the stack's Skills tab: its page itself when it has no README.
-func (v stackView) skillsHref() string { return stackSkillsHref(v.href, v.hasReadme()) }
+// readmeHref is the stack's README tab: its page itself when it has no overview page.
+func (v stackView) readmeHref() string {
+	if v.overview == nil {
+		return v.href
+	}
+	return v.href + "?tab=" + string(stackReadmeTab)
+}
+
+// skillsHref is the stack's Skills tab: its page itself when it has no overview page or README.
+func (v stackView) skillsHref() string { return stackSkillsHref(v.href, v.hasPage()) }
 
 // stackSkillsHref is the Skills tab of the stack whose page is href: the page itself when it has no README.
 func stackSkillsHref(href string, hasReadme bool) string {
@@ -667,8 +724,11 @@ func stackSkillsHref(href string, hasReadme bool) string {
 // skills.
 func stackTabs(v stackView, current stackTab) []tab {
 	var tabs []tab
+	if v.overview != nil {
+		tabs = append(tabs, tab{name: "Overview", href: v.href, count: -1, on: current == stackOverviewTab})
+	}
 	if v.hasReadme() {
-		tabs = append(tabs, tab{name: "README", href: v.href, count: -1, on: current == stackReadmeTab})
+		tabs = append(tabs, tab{name: "README", href: v.readmeHref(), count: -1, on: current == stackReadmeTab})
 	}
 	return append(tabs, tab{name: "Skills", href: v.skillsHref(), count: len(v.skills), on: current == stackSkillsTab})
 }
@@ -677,3 +737,11 @@ func stackTabs(v stackView, current stackTab) []tab {
 func levelBefore(level string) string { before, _ := levelSentence(level); return before }
 
 func levelAfter(level string) string { _, after := levelSentence(level); return after }
+
+// summaryOf returns o's summary, or empty when o is nil or has none.
+func summaryOf(o *domain.Overview) string {
+	if o == nil {
+		return ""
+	}
+	return o.Summary
+}

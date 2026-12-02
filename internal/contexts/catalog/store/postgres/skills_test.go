@@ -12,13 +12,19 @@ import (
 // skill.
 func withSkills(lib domain.Library) domain.Library {
 	upstream := domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", Folder: "skills/verify", Ref: "abc", Reason: "Any harness."}
-	lib.Stacks = []domain.Stack{{Name: "verification", Title: "Verification", Summary: "Prove it.", HTML: "<p>Prove it.</p>"}}
+	lib.Stacks = []domain.Stack{{Name: "verification", Title: "Verification", Summary: "Prove it.", HTML: "<p>Prove it.</p>",
+		Overview: &domain.Overview{Tagline: "Prove it works.", HTML: "<p>Prove the work.</p>", Commit: "abc"}}}
 	lib.Skills = []domain.Skill{
 		{Name: "acme-correct", ID: "upstream:skills/correct", Level: domain.LevelRecommended, Title: "acme-correct",
 			Upstream: &domain.SkillOrigin{Source: "upstream", Repository: "https://github.com/acme/skills.git", Folder: "skills/correct", Ref: "abc"}},
 		{Name: "build", ID: "skills/build", Level: domain.LevelRecommended, Title: "Build", Description: "Build it.", Type: "playbook",
 			Version: "2.0.1", Uses: []string{"upstream:skills/correct"}, Rules: []string{"techs/go/return-errors"},
-			History: []domain.SkillVersion{{Version: "2.0.1", Release: 1, Change: "new", Summaries: []string{"Add the skill."}}}},
+			History:     []domain.SkillVersion{{Version: "2.0.1", Release: 1, Change: "new", Summaries: []string{"Add the skill."}}},
+			OpeningHTML: "<p>Build.</p>",
+			Overview: &domain.Overview{Tagline: "Ship slices.", Summary: "Slices.", Cover: "skills/src/skills/build/media/p.png",
+				Video:   &domain.OverviewVideo{File: "skills/src/skills/build/media/v.mp4", Poster: "skills/src/skills/build/media/p.png"},
+				Gallery: []domain.OverviewImage{{File: "skills/src/skills/build/media/g.png", Alt: "G"}}, ShowsImages: true,
+				HTML: "<p>Ship each slice.</p>", Commit: "abc"}},
 		{Name: "verify", ID: "skills/verify", Stack: "verification", Level: domain.LevelAvailable, Title: "Verify", Version: "1.0.0", Fork: &upstream},
 	}
 	return lib
@@ -52,8 +58,15 @@ func TestLibrarySkillsReadBackWhatReplaceLibraryWrote(t *testing.T) {
 		build.History[0].Summaries[0] != "Add the skill." {
 		t.Errorf("build = %+v", build)
 	}
-	if verify.Fork == nil || verify.Fork.Reason != "Any harness." || verify.Stack != "verification" {
+	if verify.Fork == nil || verify.Fork.Reason != "Any harness." || verify.Stack != "verification" || verify.Overview != nil {
 		t.Errorf("verify = %+v", verify)
+	}
+	if o := build.Overview; o == nil || o.Tagline != "Ship slices." || o.Video == nil || o.Video.File != "skills/src/skills/build/media/v.mp4" ||
+		len(o.Gallery) != 1 || !o.ShowsImages || o.HTML != "<p>Ship each slice.</p>" || o.Commit != "abc" || build.OpeningHTML != "<p>Build.</p>" {
+		t.Errorf("build's overview = %+v, opening %q", build.Overview, build.OpeningHTML)
+	}
+	if o := page.Stacks[0].Overview; o == nil || o.Tagline != "Prove it works." {
+		t.Errorf("the stack's overview = %+v", o)
 	}
 	if page.RuleTitles["techs/go/return-errors"] == "" {
 		t.Errorf("rule titles = %v, want the title of the rule build applies", page.RuleTitles)
@@ -62,6 +75,10 @@ func TestLibrarySkillsReadBackWhatReplaceLibraryWrote(t *testing.T) {
 	all, err := s.AllSkills(context.Background(), vetted, false)
 	if err != nil || len(all) != 3 || all[2].StackTitle != "Verification" || all[2].Skill.Fork == nil || all[2].Skill.Fork.Reason != "Any harness." {
 		t.Fatalf("AllSkills = %+v, %v", all, err)
+	}
+	// Lists read a page's summary and video, never its body.
+	if o := all[1].Skill.Overview; o == nil || o.Summary != "Slices." || o.Video == nil || o.HTML != "" {
+		t.Errorf("AllSkills' build overview = %+v, want its summary and video without its body", o)
 	}
 
 	lib.Skills, lib.Stacks = lib.Skills[1:2], nil

@@ -79,6 +79,24 @@ func RawURL(fullName, tag, file string) string {
 	return "https://raw.githubusercontent.com/" + fullName + "/refs/tags/" + tag + "/" + EscapePath(file)
 }
 
+// CommitRawURL returns where GitHub serves file in the repository fullName at commit, such as an overview page's
+// image.
+func CommitRawURL(fullName, commit, file string) string {
+	return "https://raw.githubusercontent.com/" + fullName + "/" + commit + "/" + EscapePath(file)
+}
+
+// MediaOrigin serves overview pages' videos and captions from libraries' repositories on GitHub. GitHub's raw host
+// serves a video as application/octet-stream with nosniff, which Safari won't play, and Skillmart pays for every byte
+// it serves itself; jsDelivr serves each file with its type, takes range requests, and caches a commit's files for
+// good, at no cost to Skillmart.
+const MediaOrigin = "https://cdn.jsdelivr.net"
+
+// MediaURL returns where MediaOrigin serves file in the repository fullName at commit, such as an overview page's
+// video.
+func MediaURL(fullName, commit, file string) string {
+	return MediaOrigin + "/gh/" + fullName + "@" + commit + "/" + EscapePath(file)
+}
+
 // ReleaseNotesURL returns the GitHub Release page trailguide creates for library release number of the repository
 // fullName.
 func ReleaseNotesURL(fullName string, number int) string {

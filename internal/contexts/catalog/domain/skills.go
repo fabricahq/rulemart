@@ -5,6 +5,7 @@
 package domain
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"maps"
@@ -41,10 +42,13 @@ type Stack struct {
 	Name string
 	// Title is the README's first heading, or Name when it has none.
 	Title string
-	// Summary is the README's first paragraph as plain text, for lists.
+	// Summary is the line lists show for the stack: its overview page's summary or tagline, or else its README's
+	// first paragraph as plain text.
 	Summary string
 	// HTML is the README rendered, without the heading Title repeats; empty when the stack has no README.
 	HTML string
+	// Overview is the stack's overview page, or nil.
+	Overview *Overview
 }
 
 // Skill is one skill a library publishes at its latest release: one it builds from skills/src/, or one it curates
@@ -71,6 +75,11 @@ type Skill struct {
 	Version string
 	// HTML is the skill's README.md rendered, without the heading Title repeats; empty when it has none.
 	HTML string
+	// Overview is the skill's overview page, or nil.
+	Overview *Overview
+	// OpeningHTML is what its Overview tab shows of its README when it has no overview page: its Overview section,
+	// or else its opening, rendered; empty when it has no README, or nothing before its first section.
+	OpeningHTML string
 	// Markdown is the SKILL.md projects install, as skills/dist/ holds it; empty for a curated skill.
 	Markdown string
 	// MarkdownHTML is Markdown's body rendered, without its frontmatter; empty for a curated skill.
@@ -218,6 +227,10 @@ func (a *assembly) readStacks(r ReleaseSnapshot, paths []string) ([]Stack, error
 		stack := Stack{Name: name, Title: name}
 		text, err := a.readRepositoryFile(r, readme)
 		if errors.Is(err, ErrFileMissing) {
+			if stack.Overview, err = a.readStackOverview(r, name, stack.Title); err != nil {
+				return nil, fmt.Errorf("%s: %v", r.Tag, err)
+			}
+			stack.Summary = cmp.Or(stack.Overview.ListSummary(), stack.Summary)
 			stacks = append(stacks, stack)
 			continue
 		}
@@ -227,9 +240,21 @@ func (a *assembly) readStacks(r ReleaseSnapshot, paths []string) ([]Stack, error
 		if stack.Title, stack.Summary, stack.HTML, err = a.renderReadme(r, readme, string(text), name); err != nil {
 			return nil, fmt.Errorf("%s: %s: %v", r.Tag, readme, err)
 		}
+		if stack.Overview, err = a.readStackOverview(r, name, stack.Title); err != nil {
+			return nil, fmt.Errorf("%s: %v", r.Tag, err)
+		}
+		stack.Summary = cmp.Or(stack.Overview.ListSummary(), stack.Summary)
 		stacks = append(stacks, stack)
 	}
 	return stacks, nil
+}
+
+// readStackOverview reads the overview page of the stack named name, titled title, in release r, or nil when it has
+// none.
+func (a *assembly) readStackOverview(r ReleaseSnapshot, name, title string) (*Overview, error) {
+	return a.readOverview(r, skillcatalog.StackSourcePath(name), title, func(files map[string][]byte) (skillcatalog.Overview, bool, error) {
+		return skillcatalog.StackOverview(files, name)
+	})
 }
 
 // readOwnSkill reads the skill named name that the library builds: its SKILL.md as skills/dist/ holds it, its
@@ -275,8 +300,23 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 			return Skill{}, fmt.Errorf("%s: %v", readme, err)
 		}
 		s.Title, s.HTML = title, html
+		if opening := readmeOpening(string(body)); opening != "" {
+			if _, _, s.OpeningHTML, err = a.renderReadme(r, readme, opening, s.Title); err != nil {
+				return Skill{}, fmt.Errorf("%s: %v", readme, err)
+			}
+			linked := readmeTabLinks(s.OpeningHTML)
+			if err := a.budget.spend(int64(len(linked) - len(s.OpeningHTML))); err != nil {
+				return Skill{}, fmt.Errorf("%s: %v", readme, err)
+			}
+			s.OpeningHTML = linked
+		}
 	} else if !errors.Is(err, ErrFileMissing) {
 		return Skill{}, fmt.Errorf("%s: %v", readme, err)
+	}
+	if s.Overview, err = a.readOverview(r, s.SourcePath, s.Title, func(files map[string][]byte) (skillcatalog.Overview, bool, error) {
+		return skillcatalog.SkillOverview(files, skillcatalog.Source{Path: s.SourcePath, Stack: s.Stack})
+	}); err != nil {
+		return Skill{}, err
 	}
 	if fork, ok := forks[name]; ok {
 		s.Fork = &SkillOrigin{
