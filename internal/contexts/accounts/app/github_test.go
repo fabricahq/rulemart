@@ -402,7 +402,7 @@ func TestAFailedReadKeepsTheLastSnapshotAndSaysSo(t *testing.T) {
 	site := newGitHubSite(t, fake, false)
 	first := site.snapshot(t)
 
-	fake.Fail = func(path string) bool { return strings.Contains(path, "/contents/") }
+	fake.SetFail(func(path string) bool { return strings.Contains(path, "/contents/") })
 	site.now = site.now.Add(domain.RefreshInterval)
 	got, err := site.accounts.Refresh(ctx, site.account, site.session)
 
@@ -486,7 +486,7 @@ func TestAFailedReadOverAnOutdatedSnapshotKeepsNoLibrariesUntilTheNextRead(t *te
 	postgrestest.Exec(t, site.connString, `UPDATE github_snapshots SET snapshot = (snapshot - 'format') ||
 		jsonb_build_object('libraries', (SELECT jsonb_agg(l - 'writable') FROM jsonb_array_elements(snapshot->'libraries') l))`)
 
-	fake.Fail = func(path string) bool { return strings.Contains(path, "/contents/") }
+	fake.SetFail(func(path string) bool { return strings.Contains(path, "/contents/") })
 	site.now = site.now.Add(domain.RefreshInterval)
 	got, err := site.accounts.Snapshot(ctx, site.account, site.session)
 
@@ -497,7 +497,7 @@ func TestAFailedReadOverAnOutdatedSnapshotKeepsNoLibrariesUntilTheNextRead(t *te
 		t.Errorf("after a failed read, the snapshot is %+v; want failed, never read, and no libraries", got)
 	}
 
-	fake.Fail = nil
+	fake.SetFail(nil)
 	site.now = site.now.Add(domain.RefreshInterval)
 	got, err = site.accounts.Refresh(ctx, site.account, site.session)
 
@@ -579,12 +579,12 @@ func TestMaintainsFailsWhenTheTokenIsRefusedOrGitHubFails(t *testing.T) {
 	site := newGitHubSite(t, fake, false)
 	repo := domain.Repository{Owner: "mona", Name: "rules"}
 
-	fake.Fail = func(path string) bool { return strings.HasPrefix(path, "/repos/") }
+	fake.SetFail(func(path string) bool { return strings.HasPrefix(path, "/repos/") })
 	if got, err := site.accounts.Maintains(context.Background(), site.session, repo); err == nil || errors.Is(err, ErrNoGitHubToken) || got {
 		t.Errorf("with GitHub failing: got %v, %v; want another error", got, err)
 	}
 
-	fake.Fail = nil
+	fake.SetFail(nil)
 	fake.Users[0].Token = "gho_rotated"
 	if got, err := site.accounts.Maintains(context.Background(), site.session, repo); !errors.Is(err, ErrNoGitHubToken) || got {
 		t.Errorf("with a refused token: got %v, %v; want ErrNoGitHubToken", got, err)
@@ -958,8 +958,8 @@ func TestAnInstallationGitHubRefusesToDescribeIsntTakenForRemoved(t *testing.T) 
 		postgrestest.QueryRow(t, site.connString, "SELECT count(*) FROM github_snapshots", &n)
 		return n
 	}
-	site.fake.Fail = func(path string) bool { return strings.HasPrefix(path, "/app/installations/") }
-	site.fake.FailStatus = http.StatusForbidden
+	site.fake.SetFail(func(path string) bool { return strings.HasPrefix(path, "/app/installations/") })
+	site.fake.SetFailStatus(http.StatusForbidden)
 	site.fake.Installations[0].Suspended = true
 
 	if err := deliver("delivery-1", "deleted"); err == nil {
@@ -969,7 +969,7 @@ func TestAnInstallationGitHubRefusesToDescribeIsntTakenForRemoved(t *testing.T) 
 		t.Fatalf("a refused read changed the installation or discarded the snapshot")
 	}
 
-	site.fake.Fail = nil
+	site.fake.SetFail(nil)
 	if err := deliver("delivery-1", "deleted"); err != nil || !suspended() {
 		t.Fatalf("GitHub's redelivery once GitHub answers: got %v, suspended %t, want it acted on", err, suspended())
 	}
@@ -995,7 +995,7 @@ func TestARepeatedDeliveryDoesntAskGitHub(t *testing.T) {
 		t.Fatal(err)
 	}
 	reads := site.fake.Requests(installationRoute)
-	site.fake.Fail = func(path string) bool { return strings.HasPrefix(path, "/app/installations/") }
+	site.fake.SetFail(func(path string) bool { return strings.HasPrefix(path, "/app/installations/") })
 
 	if err := deliver("delivery-1", "suspend"); !errors.Is(err, domain.ErrRepeatedDelivery) {
 		t.Errorf("the delivery again while GitHub fails: got %v, want ErrRepeatedDelivery", err)
@@ -1008,7 +1008,7 @@ func TestARepeatedDeliveryDoesntAskGitHub(t *testing.T) {
 	if err := deliver("delivery-2", "unsuspend"); err == nil || errors.Is(err, domain.ErrRepeatedDelivery) || !suspended() {
 		t.Fatalf("a new delivery while GitHub fails: got %v, suspended %t, want it to fail and change nothing", err, suspended())
 	}
-	site.fake.Fail = nil
+	site.fake.SetFail(nil)
 	if err := deliver("delivery-2", "unsuspend"); err != nil || suspended() {
 		t.Errorf("GitHub's redelivery once GitHub answers: got %v, suspended %t, want it acted on", err, suspended())
 	}
@@ -1314,7 +1314,7 @@ func TestAccessRemovedDuringAReadStaysRemoved(t *testing.T) {
 				t.Fatal(err)
 			}
 			var once sync.Once
-			fake.Fail = func(path string) bool {
+			fake.SetFail(func(path string) bool {
 				if !strings.Contains(path, "/repos/mona/billing/contents") {
 					return false
 				}
@@ -1324,7 +1324,7 @@ func TestAccessRemovedDuringAReadStaysRemoved(t *testing.T) {
 					}
 				})
 				return tc.fail
-			}
+			})
 			site.now = site.now.Add(domain.RefreshInterval)
 
 			got, _ := site.accounts.Refresh(ctx, site.account, site.session)
@@ -1385,7 +1385,7 @@ func TestAccessRemovedAsAFailingRefreshBeginsStaysRemoved(t *testing.T) {
 			}
 		})
 	}}
-	fake.Fail = func(path string) bool { return path == "/user/orgs" }
+	fake.SetFail(func(path string) bool { return path == "/user/orgs" })
 	site.now = site.now.Add(domain.RefreshInterval)
 
 	got, err := site.accounts.Refresh(ctx, site.account, site.session)
@@ -1453,7 +1453,7 @@ func TestARetryAfterAccessChangedClaimsItsRead(t *testing.T) {
 			reads := func() int { return fake.Requests("GET /user/orgs") }
 			before := reads()
 			var discard, between sync.Once
-			fake.Fail = func(path string) bool {
+			fake.SetFail(func(path string) bool {
 				if strings.Contains(path, "/contents/") {
 					discard.Do(func() {
 						if err := site.accounts.ForgetInstallations(ctx, site.account.ID); err != nil {
@@ -1462,7 +1462,7 @@ func TestARetryAfterAccessChangedClaimsItsRead(t *testing.T) {
 					})
 				}
 				return false
-			}
+			})
 			refresh := func() domain.Snapshot {
 				got, err := site.accounts.Refresh(ctx, site.account, site.session)
 				if err != nil {
@@ -1534,7 +1534,7 @@ func TestARepeatedInstallationCallbackWhoseReadFailsKeepsTheSnapshot(t *testing.
 		t.Fatal(err)
 	}
 
-	fake.Fail = func(path string) bool { return path == "/user/orgs" }
+	fake.SetFail(func(path string) bool { return path == "/user/orgs" })
 	got, err := site.accounts.Install(ctx, site.account, site.session, 5)
 
 	if !errors.Is(err, ErrGitHubRead) {
