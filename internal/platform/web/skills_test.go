@@ -204,7 +204,7 @@ func TestALevelNoteNamesTheLibraryInFull(t *testing.T) {
 	assertShows(t, page, "example/rules recommends installing this skill when you add its skills and rules.")
 	// The link reaches the keyboard and screen readers; the words around it, which the badge's own label repeats,
 	// don't.
-	if !strings.Contains(page, `<a class="text-inherit decoration-border-strong underline-offset-3 hover:text-ink" href="/example/rules">example/rules</a><span aria-hidden="true"> recommends`) {
+	if !strings.Contains(page, `<a class="text-inherit decoration-border underline-offset-3 hover:text-ink hover:decoration-border-strong" href="/example/rules">example/rules</a><span aria-hidden="true"> recommends`) {
 		t.Errorf("the level's note doesn't link the library's name to its page")
 	}
 	if strings.Contains(page, "rules library recommends") {
