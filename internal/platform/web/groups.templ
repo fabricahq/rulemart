@@ -16,7 +16,7 @@ templ groupPage(c chrome, g groupPageView) {
 					<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(g.kind.othersHref()) }>Other groups</a>
 				}
 				<span>›</span>
-				<span class="mono">{ g.label.id }</span>
+				@currentCrumb(g.label.display())
 			</div>
 			<h1 class="title-xl flex flex-wrap items-center gap-x-[14px] gap-y-2">
 				if g.label.canonical {
