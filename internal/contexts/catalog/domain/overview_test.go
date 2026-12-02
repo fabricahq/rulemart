@@ -60,7 +60,7 @@ func TestReadmeOpening(t *testing.T) {
 		{"its opening", "# Build\n\nIntro line.\n\nSecond paragraph.\n\n## Usage\n\nRun it.\n", "Intro line.\n\nSecond paragraph.\n"},
 		{"a heading inside code", "# Build\n\n```sh\n## not a heading\n```\n\n## Usage\n", "```sh\n## not a heading\n```\n"},
 		{"nothing before its sections", "# Build\n\n## Usage\n\nRun it.\n", ""},
-		{"links that lead outside it", "# Build\n\nSee [setup][guide] and [Usage](#usage).\n\n## Usage\n\nRun it.\n\n[guide]: docs/setup.md\n[top]: #build\n", "See [setup][guide] and [Usage](?tab=readme#usage).\n\n[guide]: docs/setup.md\n[top]: ?tab=readme#build\n"},
+		{"reference definitions after it", "# Build\n\nSee [setup][guide] and [Usage](#usage).\n\n## Usage\n\nRun it.\n\n[guide]: docs/setup.md\n[top]: #build\n", "See [setup][guide] and [Usage](#usage).\n\n[guide]: docs/setup.md\n[top]: #build\n"},
 	} {
 		if got := readmeOpening(test.readme); got != test.want {
 			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
@@ -95,5 +95,14 @@ func TestAssembleCountsAWebImageAsShowingImages(t *testing.T) {
 	}
 	if o := lib.Skills[1].Overview; o == nil || !o.ShowsImages {
 		t.Errorf("build's overview = %+v, want one that shows images", o)
+	}
+}
+
+// An excerpt's links to a heading open the README tab, and code that shows such a link stays as written.
+func TestReadmeTabLinks(t *testing.T) {
+	html := `<p>See <a href="#usage">Usage</a> and <code>[Usage](#usage)</code>.</p>`
+	want := `<p>See <a href="?tab=readme#usage">Usage</a> and <code>[Usage](#usage)</code>.</p>`
+	if got := readmeTabLinks(html); got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

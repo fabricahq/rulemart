@@ -144,8 +144,7 @@ func readmeOpening(text string) string {
 	if body == "" {
 		return ""
 	}
-	// The excerpt keeps the README's reference definitions, wherever they are, so its reference links still resolve,
-	// and its links to a heading open the README tab there, since the Overview tab may not have that heading.
+	// The excerpt keeps the README's reference definitions, wherever they are, so its reference links still resolve.
 	var missing []string
 	for _, definition := range referenceDefinitions(lines) {
 		if !strings.Contains(body, definition) {
@@ -155,14 +154,17 @@ func readmeOpening(text string) string {
 	if len(missing) > 0 {
 		body += "\n\n" + strings.Join(missing, "\n")
 	}
-	return fragmentLink.ReplaceAllString(body, "${1}?tab=readme#") + "\n"
+	return body + "\n"
 }
 
 // referenceDefinition matches a Markdown link reference definition, such as [setup]: docs/setup.md.
 var referenceDefinition = regexp.MustCompile(`^ {0,3}\[[^\]]+\]:\s*\S`)
 
-// fragmentLink matches the start of a link, inline or in a reference definition, to a heading of the same page.
-var fragmentLink = regexp.MustCompile(`(?m)(\]\(\s*|^ {0,3}\[[^\]]+\]:\s*)#`)
+// readmeTabLinks points html's links to a heading, an excerpt of a README rendered for the Overview tab, at the README
+// tab, which has every heading the excerpt may link to.
+func readmeTabLinks(html string) string {
+	return strings.ReplaceAll(html, `href="#`, `href="?tab=readme#`)
+}
 
 // referenceDefinitions returns the link reference definitions among lines, outside code fences.
 func referenceDefinitions(lines []string) []string {
