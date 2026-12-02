@@ -33,16 +33,17 @@ Preconditions:
 - **Reach the stack.** Run `control-skillmart browser click --role link --name Skills --within-role navigation --within-name Skillmart`,
   then `control-skillmart browser click --role link --name "STACK Verification 2 skills ›"`. The address is
   `/fabricahq/public-library/stacks/verification`.
-- **Read it.** Run `control-skillmart browser snapshot --within-role main`. It shows the crumbs (the library's avatar
-  and `link "public-library"`, then `Stacks`, with no library icon), `heading "Verification" [level=1]`, and a
+- **Read it.** Run `control-skillmart browser snapshot --within-role main`. It shows the crumbs, `link "public-library"`
+  then `Stacks` (the snapshot leaves out the avatar and icons; check in the record's screenshot that the crumbs show the
+  owner's avatar with no library icon before it), `heading "Verification" [level=1]`, and a
   `navigation` with `link "README"` and `link "Skills, 2"`, followed by the README's text; and
   `region "INSTALL THE STACK"` with `button "Add 2 skills to cart"`. A stack without a README shows only the Skills
   tab and opens on it.
 - **Read its skills.** Run `control-skillmart browser click --role link --name "Skills, 2"`. The address ends in
   `?tab=skills`, and the snapshot lists `Create verification skill` and `Maintain verification skill` (each row's
   link is the title alone, followed by its ID, level badge, fork badge, and summary). When the stack's skills use
-  skills outside it, `heading "Skills they use · N"` follows, each once, the library's own before curated ones. The
-  visitor can tell what the stack is for and that the button adds both skills.
+  skills outside it, `heading "Skills they use · N"` follows, each once: the library's own, then curated ones, then IDs
+  the library publishes no skill for. The visitor can tell what the stack is for and that the button adds both skills.
 - **Add the stack.** Run `control-skillmart browser click --role button --name "Add 2 skills to cart"`. In the
   record's screenshot, the panel shows `In cart` with `Checkout`, a toast reads `Added 2 skills to cart`, and the
   header's cart badge reads 2.

@@ -131,7 +131,7 @@ func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 	skills.Stacks[0].HTML = "<p>Skills that prove the work.</p>\n"
 	for i, s := range skills.Skills {
 		if s.Name == "verify" {
-			skills.Skills[i].Uses = []string{"skills/missing", "upstream:skills/correct", "skills/build"}
+			skills.Skills[i].Uses = []string{"skills/missing", "skills/build"}
 		}
 	}
 	c.skills["example/rules"] = skills
@@ -152,7 +152,7 @@ func TestAStacksPageHasReadmeAndSkillsTabs(t *testing.T) {
 	}
 
 	tab := get(t, handler, library+"/stacks/verification?tab=skills").Body.String()
-	// build is the library's own, and uses acme-correct, which verify also names; skills/missing isn't published.
+	// build is the library's own; acme-correct comes only through build; skills/missing isn't published.
 	assertShows(t, tab, "README Skills 1", "Verify", "Skills they use · 3", "Build acme-correct curated skills/missing")
 	if strings.Contains(tab, "Skills that prove the work.") {
 		t.Errorf("the Skills tab should leave out the README")

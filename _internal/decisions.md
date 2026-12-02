@@ -272,8 +272,8 @@ matters.
 - **A stack's page has two tabs, README and Skills (N)**, beside the install box, and opens on its README, or on
   Skills when it has none. The Skills tab is `?tab=skills`, or the page's own address for a stack without a README;
   any other value opens the README. It lists the stack's skills, then "Skills they use": the skills outside the stack
-  that install with them, the ones they use and the ones those use in turn, each once, the library's own before the
-  ones it curates. Skillmart lists the skills, so a stack's README only needs to say what the stack is for and name
+  that install with them, the ones they use and the ones those use in turn, each once: the library's own, then the
+  ones it curates, then IDs it publishes no skill for. Skillmart lists the skills, so a stack's README only needs to say what the stack is for and name
   its skills for GitHub readers (Josh, 2026-12-01).
 - **Library crumbs show the owner's avatar and the library's name, without the library icon before them**, which was
   one icon too many beside the avatar (Josh, 2026-12-01).
