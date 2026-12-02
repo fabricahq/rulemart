@@ -162,7 +162,7 @@ func newSkillCard(c views.SkillCard, level string) skillCardView {
 		card.stack = cmp.Or(c.StackTitle, s.Stack)
 	}
 	if s.Fork != nil {
-		card.forkedFrom = s.Fork.Source
+		card.fork = newOriginView(*s.Fork)
 	}
 	if s.Upstream != nil {
 		card.curatedFrom = s.Upstream.Source
