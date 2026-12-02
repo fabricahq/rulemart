@@ -511,7 +511,7 @@ func TestRuleOverviewLeavesReadingGuidanceAndImpactToTheFullRule(t *testing.T) {
 	}
 	file := get(t, handler, errorsRule+"?tab=file").Body.String()
 	assertShows(t, file, "Metadata When to apply When changing return errors with context. Why it matters Bare errors hide where a failure started.")
-	if !strings.Contains(file, `<details class="rule-meta group mb-6 rounded-card border border-border" open data-rule-meta>`) {
+	if !strings.Contains(file, `<details class="metadata-box group mb-6 rounded-card border border-border" open data-metadata>`) {
 		t.Error("the Full rule tab's metadata isn't a box that opens and closes, open at first")
 	}
 }

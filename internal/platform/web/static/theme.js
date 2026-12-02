@@ -3,9 +3,9 @@
  * in this browser only. System leaves the page to the prefers-color-scheme rules in the stylesheet. menus.js closes
  * the menu when focus or a click leaves it.
  *
- * It also remembers whether the visitor left a rule's metadata box open or closed, in localStorage's
- * skillmart-rule-meta, and applies that to the next rule they read before the page paints, as the page's
- * data-rule-meta, which the stylesheet follows until the box itself opens or closes to match. */
+ * It also remembers whether the visitor left a rule's or skill's metadata box open or closed, in localStorage's
+ * skillmart-metadata, and applies that to the next one they read before the page paints, as the page's
+ * data-metadata, which the stylesheet follows until the box itself opens or closes to match. */
 (() => {
   const key = 'skillmart-theme';
   /** Return light, dark, or system; treat an absent or unrecognized value as system. */
@@ -40,18 +40,18 @@
       apply();
     }
   });
-  const metaKey = 'skillmart-rule-meta';
+  const metaKey = 'skillmart-metadata';
   try {
-    if (localStorage.getItem(metaKey) === 'closed') document.documentElement.dataset.ruleMeta = 'closed';
+    if (localStorage.getItem(metaKey) === 'closed') document.documentElement.dataset.metadata = 'closed';
   } catch {
     /* Storage may be blocked: the box opens. */
   }
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-rule-meta]').forEach((box) => {
-      box.open = document.documentElement.dataset.ruleMeta !== 'closed';
+    document.querySelectorAll('[data-metadata]').forEach((box) => {
+      box.open = document.documentElement.dataset.metadata !== 'closed';
       box.addEventListener('toggle', () => {
         const state = box.open ? 'open' : 'closed';
-        document.documentElement.dataset.ruleMeta = state;
+        document.documentElement.dataset.metadata = state;
         try {
           localStorage.setItem(metaKey, state);
         } catch {

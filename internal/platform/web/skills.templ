@@ -698,6 +698,17 @@ templ skillFile(v skillView) {
 		</div>
 		if v.markdownHTML != "" {
 			<div class="prose" data-switch-pane="rendered">
+				// The frontmatter leads, as it does in the file.
+				if fields := domain.SkillFrontmatterFields(v.markdown); len(fields) > 0 {
+					@metadataBox() {
+						for _, f := range fields {
+							<tr>
+								<th scope="row" class="mono normal-case tracking-normal">{ f.Key }</th>
+								<td class="whitespace-pre-line">{ f.Value }</td>
+							</tr>
+						}
+					}
+				}
 				@templ.Raw(v.markdownHTML)
 			</div>
 		}

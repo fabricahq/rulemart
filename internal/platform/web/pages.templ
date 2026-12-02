@@ -498,35 +498,43 @@ templ ruleContent(r ruleView) {
 	</div>
 }
 
-// whenToApply is a rule's metadata, its reading guidance and why it matters, as a table of keys and values in a box
-// above its text, as the rule's file holds them in its frontmatter. The box collapses, and theme.js remembers whether
-// the visitor left it open or closed for the next rule they read.
+// whenToApply is a rule's metadata, its reading guidance and why it matters, in a metadataBox above its text, as the
+// rule's file holds them in its frontmatter.
 templ whenToApply(r ruleView) {
-	<details class="rule-meta group mb-6 rounded-card border border-border" open data-rule-meta>
+	@metadataBox() {
+		<tr>
+			<th scope="row">When to apply</th>
+			<td>
+				if r.whenToReadHTML != "" {
+					@templ.Raw(r.whenToReadHTML)
+				} else {
+					{ r.whenToRead }
+				}
+			</td>
+		</tr>
+		if r.impactDescription != "" {
+			<tr>
+				<th scope="row">Why it matters</th>
+				<td>{ r.impactDescription }</td>
+			</tr>
+		}
+	}
+}
+
+// metadataBox is a rule's or skill's metadata, the rows it's given, as a table of keys and values in a box above its
+// text. The box collapses, and theme.js remembers whether the visitor left it open or closed for the next rule or
+// skill they read.
+templ metadataBox() {
+	<details class="metadata-box group mb-6 rounded-card border border-border" open data-metadata>
 		<summary class="flex cursor-pointer list-none items-center gap-1.5 px-4 py-2.5 text-[11px] font-semibold tracking-[.1em] text-faint uppercase hover:text-ink [&::-webkit-details-marker]:hidden">
 			<svg class="size-3.5 shrink-0 group-open:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="m6 3.5 4.5 4.5L6 12.5"></path>
 			</svg>
 			Metadata
 		</summary>
-		<table class="when-to-apply">
+		<table class="metadata-table">
 			<tbody>
-				<tr>
-					<th scope="row">When to apply</th>
-					<td>
-						if r.whenToReadHTML != "" {
-							@templ.Raw(r.whenToReadHTML)
-						} else {
-							{ r.whenToRead }
-						}
-					</td>
-				</tr>
-				if r.impactDescription != "" {
-					<tr>
-						<th scope="row">Why it matters</th>
-						<td>{ r.impactDescription }</td>
-					</tr>
-				}
+				{ children... }
 			</tbody>
 		</table>
 	</details>

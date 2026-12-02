@@ -226,3 +226,24 @@ func TestAForkedSkillsBadgeExplainsItself(t *testing.T) {
 		t.Error("the skill page should give the fork's reason once, in its Forked from panel, not in the badge's note")
 	}
 }
+
+// A skill's SKILL.md tab leads with its frontmatter, as the file does, in the same collapsible Metadata box as a rule's,
+// with the fields under metadata as fields of their own.
+func TestSkillFileTabShowsItsFrontmatterAsMetadata(t *testing.T) {
+	c := skillsCatalog()
+	page := c.skills["example/rules"]
+	for i, s := range page.Skills {
+		if s.Name == "verify" {
+			page.Skills[i].Markdown = "---\nname: verify\ndescription: Verify the app.\nmetadata:\n  trailguide-skill-type: review\n  trailguide-rules-used: |\n    techs/go/return-errors\n---\n\n# Verify\n\nProve it works.\n"
+			page.Skills[i].MarkdownHTML = "<h1>Verify</h1>\n<p>Prove it works.</p>\n"
+		}
+	}
+	c.skills["example/rules"] = page
+
+	body := get(t, newSite(t, c), library+"/skills/verify?tab=skill").Body.String()
+
+	assertShows(t, body, "Metadata name verify description Verify the app. trailguide-skill-type review trailguide-rules-used techs/go/return-errors Verify Prove it works.")
+	if !strings.Contains(body, `open data-metadata>`) {
+		t.Error("the SKILL.md tab's frontmatter isn't in the collapsible Metadata box")
+	}
+}

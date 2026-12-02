@@ -220,16 +220,16 @@
   .faq-answer li { margin-bottom: 6px; }
   .faq-answer b { color: var(--ink); }
 
-  /* A rule's metadata, a table of keys and values in a box above its text, whose reading guidance renders as its body
-     does. Before theme.js applies a remembered choice to the box, the page's data-rule-meta keeps a closed one from
-     flashing open. */
-  .prose .when-to-apply { margin: 0; }
-  .prose .when-to-apply th { width: 1%; white-space: nowrap; padding: 12px 18px 12px 16px; vertical-align: top; border-top: 1px solid var(--border); border-bottom: 0; }
-  .prose .when-to-apply td { padding: 11px 16px 11px 0; border-top: 1px solid var(--border); border-bottom: 0; }
-  .prose .when-to-apply td p, .prose .when-to-apply td li { color: inherit; }
-  .prose .when-to-apply td > :last-child { margin-bottom: 0; }
-  [data-rule-meta="closed"] .rule-meta > :not(summary) { display: none; }
-  [data-rule-meta="closed"] .rule-meta summary svg { rotate: none; }
+  /* A rule's or skill's metadata, a table of keys and values in a box above its text; a rule's reading guidance renders
+     as its body does. Before theme.js applies a remembered choice to the box, the page's data-metadata keeps a closed
+     one from flashing open. */
+  .prose .metadata-table { margin: 0; }
+  .prose .metadata-table th { width: 1%; white-space: nowrap; padding: 12px 18px 12px 16px; vertical-align: top; border-top: 1px solid var(--border); border-bottom: 0; }
+  .prose .metadata-table td { padding: 11px 16px 11px 0; border-top: 1px solid var(--border); border-bottom: 0; }
+  .prose .metadata-table td p, .prose .metadata-table td li { color: inherit; }
+  .prose .metadata-table td > :last-child { margin-bottom: 0; }
+  [data-metadata="closed"] .metadata-box > :not(summary) { display: none; }
+  [data-metadata="closed"] .metadata-box summary svg { rotate: none; }
 
   /* A release or diff that a link's fragment names stands out, and when it's among the last on its page, the page
      leaves room below it, so it can still scroll to the top rather than stop short at the page's end. */
