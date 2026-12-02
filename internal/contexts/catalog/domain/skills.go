@@ -95,7 +95,8 @@ type Skill struct {
 func (s Skill) IsCurated() bool { return s.Upstream != nil }
 
 // SkillOrigin is a skill in another repository: Source, the name the library's configuration gives the repository,
-// Repository, its URL as written, ID, the skill's ID in it, such as pstack/skills/correct, Ref, the commit or ref the
+// Repository, its URL as written, ID, the skill's folder in the repository, such as pstack/skills/correct, which a
+// source that takes one folder of the repository, such as pstack, calls skills/correct, Ref, the commit or ref the
 // library takes it at, and for a fork, Reason, why the library changed it, when its configuration says.
 type SkillOrigin struct {
 	Source, Repository, ID, Ref, Reason string
@@ -276,7 +277,10 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 		return Skill{}, fmt.Errorf("%s: %v", readme, err)
 	}
 	if fork, ok := forks[name]; ok {
-		s.Fork = &SkillOrigin{Source: fork.Source, Repository: fork.Repository, ID: fork.ID, Ref: fork.BasedOn, Reason: fork.Reason}
+		s.Fork = &SkillOrigin{
+			Source: fork.Source, Repository: fork.Repository, ID: path.Join(fork.Path, fork.ID), Ref: fork.BasedOn,
+			Reason: fork.Reason,
+		}
 	}
 	s.History = a.skillHistory(id)
 	if len(s.History) > 0 {
@@ -317,7 +321,7 @@ func curatedSkill(id string, library *trailguide.Library) Skill {
 	}
 	return Skill{
 		Name: name, ID: id, Level: level, Title: name,
-		Upstream: &SkillOrigin{Source: source, Repository: origin.Repository, ID: upstreamID, Ref: origin.Ref},
+		Upstream: &SkillOrigin{Source: source, Repository: origin.Repository, ID: path.Join(origin.Path, upstreamID), Ref: origin.Ref},
 	}
 }
 

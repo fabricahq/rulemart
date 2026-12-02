@@ -1,4 +1,4 @@
-Set up trailguide (0.11.1 or later) in this project, which doesn't use it yet, then add these engineering rules.
+Set up trailguide (0.13.0 or later) in this project, which doesn't use it yet, then add these engineering rules.
 
 From fabricahq/public-rules:
 - The whole group techs/golang, including rules the library adds to it later
@@ -7,7 +7,7 @@ From fabricahq/public-rules:
 - The rule techs/go/return-errors, forked from version 1.0.0 as a local rule I can edit
 
 Run:
-# From the root of your project, with trailguide 0.11.1 or later (trailguide --version)
+# From the root of your project, with trailguide 0.13.0 or later (trailguide --version)
 
 # Set up trailguide
 curl -fsSL https://trailguide.fabricahq.com/install.sh | sh

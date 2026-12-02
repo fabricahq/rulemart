@@ -118,6 +118,29 @@ func TestAssembleReadsASchemaThreeLibrarysSkillsAndStacks(t *testing.T) {
 	}
 }
 
+// A source that takes one folder of its repository names its skills from that folder, so the origins Skillmart links
+// to on GitHub are the skills' folders in the repository.
+func TestAssembleFindsSkillsInASourcesFolder(t *testing.T) {
+	release := schemaThreeReleaseWith(t, func(f files) {
+		f[".trailguide/library.yaml"] = strings.Replace(schemaThreeManifest,
+			"    ref: 0123456789abcdef0123456789abcdef01234567\n",
+			"    ref: 0123456789abcdef0123456789abcdef01234567\n    path: plugins/acme\n", 1)
+	})
+	lib, err := Assemble(repo, []ReleaseSnapshot{release}, limits, markup{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	correct, verify := lib.Skills[0], lib.Skills[2]
+	if correct.ID != "upstream:skills/correct" || correct.Upstream == nil ||
+		correct.Upstream.ID != "plugins/acme/skills/correct" {
+		t.Errorf("acme-correct = %+v, want upstream:skills/correct from plugins/acme/skills/correct", correct)
+	}
+	if verify.Fork == nil || verify.Fork.ID != "plugins/acme/skills/verify" {
+		t.Errorf("verify's fork = %+v, want plugins/acme/skills/verify", verify.Fork)
+	}
+}
+
 func TestSkillCartKey(t *testing.T) {
 	key := SkillCartKey("acme/lib", "build")
 	item, err := ParseCartKey(key)
