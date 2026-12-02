@@ -184,7 +184,7 @@ func TestCrumbsEndWithTheCurrentPage(t *testing.T) {
 	handler := newSite(t, skillsCatalog())
 	for path, want := range map[string]string{
 		library + "/stacks/verification": "rules › Stacks › Verification",
-		library + "/skills/verify":       "rules › Verification stack › Skills › Verify",
+		library + "/skills/verify":       "rules › Verification › Skills › Verify",
 		library + "/skills/build":        "rules › Skills › Build",
 		library + "/skills/acme-correct": "rules › Curated skills › acme-correct",
 	} {

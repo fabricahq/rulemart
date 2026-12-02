@@ -397,7 +397,7 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 				@libraryCrumb(v.library, v.library.href)
 				<span>›</span>
 				if v.stack != nil {
-					@crumbLink(v.stack.href, v.stack.title+" stack")
+					@crumbLink(v.stack.href, v.stack.title)
 					<span>›</span>
 					@crumbLink(v.stack.href+"?tab="+string(stackSkillsTab), "Skills")
 				} else if v.isCurated() {

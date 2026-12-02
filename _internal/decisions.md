@@ -278,7 +278,7 @@ matters.
   ones it curates, then IDs it publishes no skill for. Skillmart lists the skills, so a stack's README only needs to say what the stack is for and name
   its skills for GitHub readers (Josh, 2026-12-01).
 - **Library crumbs show the owner's avatar and the library's name, without the library icon before them**, which was
-  one icon too many beside the avatar, **and end with the page the visitor is on**, such as public-library › 5k stack ›
+  one icon too many beside the avatar, **and end with the page the visitor is on**, such as public-library › 5k ›
   Skills › 5k Build (Josh, 2026-12-01).
 
 ### Rule pages

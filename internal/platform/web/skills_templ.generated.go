@@ -2070,7 +2070,7 @@ func skillPage(c chrome, v skillView, current skillTab) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if v.stack != nil {
-				templ_7745c5c3_Err = crumbLink(v.stack.href, v.stack.title+" stack").Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = crumbLink(v.stack.href, v.stack.title).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
