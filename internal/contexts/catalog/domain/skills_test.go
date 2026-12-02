@@ -120,7 +120,7 @@ func TestAssembleReadsASchemaThreeLibrarysSkillsAndStacks(t *testing.T) {
 }
 
 // A source that takes one folder of its repository names its skills from that folder, so the origins Skillmart links
-// to on GitHub are the skills' folders in the repository.
+// to on GitHub are the skills' folders in the repository, and each origin keeps the folder the source takes.
 func TestAssembleFindsSkillsInASourcesFolder(t *testing.T) {
 	release := schemaThreeReleaseWith(t, func(f files) {
 		f[".trailguide/library.yaml"] = strings.Replace(schemaThreeManifest,
@@ -134,10 +134,10 @@ func TestAssembleFindsSkillsInASourcesFolder(t *testing.T) {
 
 	correct, verify := lib.Skills[0], lib.Skills[2]
 	if correct.ID != "upstream:skills/correct" || correct.Upstream == nil ||
-		correct.Upstream.Folder != "plugins/acme/skills/correct" {
+		correct.Upstream.Folder != "plugins/acme/skills/correct" || correct.Upstream.Path != "plugins/acme" {
 		t.Errorf("acme-correct = %+v, want upstream:skills/correct from plugins/acme/skills/correct", correct)
 	}
-	if verify.Fork == nil || verify.Fork.Folder != "plugins/acme/skills/verify" {
+	if verify.Fork == nil || verify.Fork.Folder != "plugins/acme/skills/verify" || verify.Fork.Path != "plugins/acme" {
 		t.Errorf("verify's fork = %+v, want plugins/acme/skills/verify", verify.Fork)
 	}
 }

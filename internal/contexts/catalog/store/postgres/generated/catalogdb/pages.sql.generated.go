@@ -110,6 +110,10 @@ SELECT l.id, l.owner, l.name, l.description, l.owner_avatar_url, l.license_expre
        EXISTS (
            SELECT 1 FROM skills s JOIN libraries curator ON curator.id = s.library_id
            WHERE s.curated
+             -- A row whose origin_id doesn't join origin_path to its ID in the source was rewritten by a release that
+             -- predates origin_path, which may have moved the source to the whole repository, so it counts too.
+             AND (s.origin_path = ''
+                  OR s.origin_id <> s.origin_path || '/' || substr(s.skill_id, strpos(s.skill_id, ':') + 1))
              AND curator.host || ':' || curator.host_repository_id = ANY ($1::text[])
              AND lower(regexp_replace(s.origin_repository,
                  '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)|(\.git)?/*$', '', 'g'))
@@ -180,7 +184,7 @@ type GetLibraryRow struct {
 // listing was made, with the login of the account that made it, or when it was first ingested, without a listing, and
 // where its releases keep their files: the layout of each release whose layout differs from the release before's,
 // the first included, in layout_releases and layouts, in number order, and whether a library vetted holds curates a
-// skill from it.
+// skill from its whole repository, as FindCartLibraries says.
 func (q *Queries) GetLibrary(ctx context.Context, arg GetLibraryParams) (GetLibraryRow, error) {
 	row := q.db.QueryRow(ctx, getLibrary,
 		arg.Vetted,
