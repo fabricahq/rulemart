@@ -77,14 +77,6 @@ func splitPitch(html string) (pitch, rest string) {
 	return trimmed[:end+len("</p>")], strings.TrimSpace(trimmed[end+len("</p>"):])
 }
 
-// coverURL returns where the cover of o, a page of the library fullName, is served, or empty.
-func coverURL(fullName string, o *domain.Overview) string {
-	if o == nil || o.Cover == "" {
-		return ""
-	}
-	return domain.CommitRawURL(fullName, o.Commit, o.Cover)
-}
-
 // galleryLabel names the image at index i of n in a gallery, for screen readers.
 func galleryLabel(i, n int) string { return "Slide " + strconv.Itoa(i+1) + " of " + strconv.Itoa(n) }
 
