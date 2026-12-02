@@ -299,12 +299,16 @@ templ stackCards(stacks []stackView) {
 
 // librarySkills lists a library's skills by stack, then its standalone skills, then the skills it curates.
 templ librarySkills(v librarySkillsView) {
+		if len(v.stacks) > 0 {
+			@labelHeading("mb-3") {
+				Stacks · { strconv.Itoa(len(v.stacks)) }
+			}
+		}
 		for _, st := range v.stacks {
 			<section class="mb-8" aria-labelledby={ "stack-" + st.name }>
 				<div class="mb-2.5 flex flex-wrap items-end justify-between gap-3">
 					<div class="min-w-0">
-						<p class={ labelStyle }>Stack</p>
-						<h2 id={ "stack-" + st.name } class="text-[20px] leading-[1.3] font-semibold"><a class="text-ink no-underline hover:underline" href={ templ.SafeURL(st.href) }>{ st.title }</a></h2>
+						<h3 id={ "stack-" + st.name } class="text-[20px] leading-[1.3] font-semibold"><a class="text-ink no-underline hover:underline" href={ templ.SafeURL(st.href) }>{ st.title }</a></h3>
 						if st.summary != "" {
 							<p class="mt-1 max-w-[44rem] text-[14px] text-muted">{ st.summary }</p>
 						}
