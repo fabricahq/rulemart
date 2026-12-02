@@ -216,7 +216,9 @@ templ libraryGroupPage(c chrome, lib libraryView, g groupView, selection groupSe
 			<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
 				@libraryCrumb(lib, lib.href+selection.query())
 				<span>›</span>
-				<span class="mono">{ g.label.id }</span>
+				@crumbLink(groupsBackHref(lib, selection), "Rules")
+				<span>›</span>
+				@currentCrumb(g.label.display())
 			</div>
 			<h1 class="title-xl flex flex-wrap items-center gap-[14px]">
 				@groupTile(g.label, g.icon, tileTitle)
@@ -330,11 +332,6 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 				@unvettedWarning(false)
 			}
 			@ruleCrumbs(r) {
-				if r.group.canonical {
-					<span class="mono">{ r.group.id }</span>
-				} else {
-					@notCanonical(flagSM)
-				}
 				<span>›</span>
 				@currentCrumb(r.title)
 			}
@@ -346,7 +343,6 @@ templ ruleFrame(c chrome, h head, r ruleView, current ruleTab, aside templ.Compo
 					{ r.title }
 				</h1>
 				<div class="mt-2.5 flex flex-wrap items-center gap-x-[10px] gap-y-1.5 text-[13px] text-muted">
-					<span class="mono text-faint">{ r.id }</span>
 					if r.retired != nil {
 						<span class="rounded-full border border-border-strong px-2.5 text-[12px] font-medium text-ink">Retired</span>
 						<span>Last version <span class="mono">{ r.version }</span></span>
@@ -397,20 +393,18 @@ templ ruleTabs(r ruleView, current ruleTab) {
 	}
 }
 
-// ruleCrumbs is where a rule is, at the top of its pages: its library's avatar and name, then its group's icon and
-// name, which lead to the group across libraries, then what the children add.
+// ruleCrumbs is where a rule is, at the top of its pages: its library's avatar and name, Rules, and its group, which
+// lead to the library's page, its Rules tab, and the group in it, then what the children add.
 templ ruleCrumbs(r ruleView) {
 	<div class="mb-[14px] flex flex-wrap items-center gap-1.5 text-[13px] text-faint">
 		@libraryCrumb(r.library, r.library.href)
 		<span>›</span>
-		@groupTile(r.group, r.groupIcon, tileXS)
-		<a class="text-muted no-underline hover:text-ink hover:underline" href={ templ.SafeURL(r.acrossHref) }>
-			if r.group.canonical {
-				{ r.group.name }
-			} else {
-				<span class="mono">{ r.group.id }</span>
-			}
-		</a>
+		@crumbLink(r.library.groupsHref(), "Rules")
+		<span>›</span>
+		@crumbLink(libraryGroupHref(r.library.href, r.group.id), r.group.display())
+		if !r.group.canonical {
+			@notCanonical(flagSM)
+		}
 		{ children... }
 	</div>
 }

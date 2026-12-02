@@ -186,7 +186,7 @@ func TestCrumbsEndWithTheCurrentPage(t *testing.T) {
 		library + "/stacks/verification": "rules › Stacks › Verification",
 		library + "/skills/verify":       "rules › Verification › Skills › Verify",
 		library + "/skills/build":        "rules › Skills › Build",
-		library + "/skills/acme-correct": "rules › Curated skills › acme-correct",
+		library + "/skills/acme-correct": "rules › Skills › acme-correct",
 	} {
 		if text := visibleText(t, get(t, handler, path).Body.String()); !strings.Contains(text, want) {
 			t.Errorf("%s's crumbs don't read %q:\n%s", path, want, text)

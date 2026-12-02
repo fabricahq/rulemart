@@ -147,8 +147,8 @@ matters.
   count. Signed in, the Libraries filter starts with My libraries, the libraries the dashboard lists: those the
   visitor and their organizations publish, and those their projects use; signed out, `mine=1` is ignored. On a phone
   the sidebar folds into a "Filters" disclosure, closed while no filter is on, whose summary counts the choices.
-- **A page that lists rules from more than one library names each rule's library**, by its mark, Fabrica's logo or
-  its owner's avatar, and `owner/name`, in the one rule row every list shows: title, impact, library, and stars, and
+- **A page that lists rules from more than one library names each rule's library**, by its mark, its owner's avatar
+  as the crumbs show it, and `owner/name`, in the one rule row every list shows: title, impact, library, and stars, and
   the starred list adds the group. A group page's count under its title counts current rules only, and the libraries
   they come from, even while retired ones show.
 - **Libraries are listed by owner and name wherever several appear**, so no library can buy its place. A trailguide
@@ -279,11 +279,12 @@ matters.
   its skills for GitHub readers (Josh, 2026-12-01).
 - **Library crumbs show the owner's avatar and the library's name, without the library icon before them**, which was
   one icon too many beside the avatar, **and end with the page the visitor is on**, such as public-library › 5k ›
-  Skills › 5k Build (Josh, 2026-12-01).
+  Skills › 5k Build, or public-library › Rules › Code design › the rule's title. Crumbs and titles name pages
+  without their IDs or slugs, which are noise there (Josh, 2026-12-02).
 
 ### Rule pages
 
-- **A rule's page** has crumbs that lead its group to the group across libraries, the title, the impact badge, the
+- **A rule's page** has crumbs that lead its group to the group's page in the library, the title without its ID, the impact badge, the
   version, and `#tag` links to search; the engage row; Overview, Full rule, and Versions tabs; and Install, Assets,
   and facts panels. The Overview shows when to apply the rule, why it matters (its impact description), and its intro
   and outline; Full rule shows its whole text rendered or as Markdown.

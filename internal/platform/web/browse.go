@@ -110,9 +110,6 @@ func newLibraryRefView(lib views.LibraryRef) libraryRefView {
 // fullName returns the library's repository as owner/name.
 func (l libraryRefView) fullName() string { return l.owner + "/" + l.name }
 
-// fabrica reports whether the library is one of Fabrica's, which lists mark with Fabrica's logo and set first.
-func (l libraryRefView) fabrica() bool { return isFabrica(l.owner) }
-
 // isFabrica reports whether owner is Fabrica's GitHub account.
 func isFabrica(owner string) bool { return strings.EqualFold(owner, domain.FabricaOwner) }
 

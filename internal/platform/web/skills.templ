@@ -400,8 +400,6 @@ templ skillPage(c chrome, v skillView, current skillTab) {
 					@crumbLink(v.stack.href, v.stack.title)
 					<span>›</span>
 					@crumbLink(v.stack.href+"?tab="+string(stackSkillsTab), "Skills")
-				} else if v.isCurated() {
-					@crumbLink(v.library.skillsTabHref(), "Curated skills")
 				} else {
 					@crumbLink(v.library.skillsTabHref(), "Skills")
 				}

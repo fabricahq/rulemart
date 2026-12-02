@@ -136,15 +136,15 @@ changes: {techs/go/return-errors: {change: new, summaries: [Add the rule.]}}
 }
 
 // A listed library's links to a group's rules in every library include unvetted libraries, so they reach its rules,
-// even in a group only it holds, from a rule's page.
+// from the group's page in the library.
 func TestAnUnvettedLibrarysLinksToAGroupAcrossLibrariesReachItsRules(t *testing.T) {
 	lib := gittest.NewLibrary(t)
-	lib.Group("techs/house-style", "House style")
-	lib.Rule("techs/house-style/keep-it-plain", "Keep it plain", "Write the plainest code that works.")
+	lib.Group("techs/go", "Go")
+	lib.Rule("techs/go/keep-it-plain", "Keep it plain", "Write the plainest code that works.")
 	lib.Release(1, `schemaVersion: 1
 release: 1
-rules: {techs/house-style/keep-it-plain: 1.0.0}
-changes: {techs/house-style/keep-it-plain: {change: new, summaries: [Add the rule.]}}
+rules: {techs/go/keep-it-plain: 1.0.0}
+changes: {techs/go/keep-it-plain: {change: new, summaries: [Add the rule.]}}
 `)
 	db, connString := databasetest.New(t)
 	ctx := context.Background()
@@ -169,7 +169,7 @@ changes: {techs/house-style/keep-it-plain: {change: new, summaries: [Add the rul
 	}
 	handler := newSite(t, app.Pages{Store: webStore, Groups: groups})
 
-	for _, path := range []string{library + "/techs/house-style/keep-it-plain"} {
+	for _, path := range []string{library + "/techs/go"} {
 		hrefs := linksTo(t, get(t, handler, path).Body.String(), groupPrefix)
 		if len(hrefs) != 1 {
 			t.Fatalf("%s: got links %q to the group in every library, want one", path, hrefs)
