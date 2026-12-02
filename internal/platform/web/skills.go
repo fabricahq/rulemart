@@ -577,13 +577,10 @@ func levelName(level string) string {
 
 // curatedTitle says what a curated skill's "From source" badge means: library, as owner/repo, installs the skill from
 // source's repository instead of keeping a copy of its own.
-// forkTitle says that library keeps its own copy of a skill forked from o's source, and why, as the library records it.
+// forkTitle says, as briefly as it can, that library changed its own copy of a skill from o's source. The skill's page
+// says more, in its Forked from panel.
 func forkTitle(o originView, library string) string {
-	text := library + " keeps its own copy of this skill, forked from " + o.source + " and changed to suit it."
-	if o.reason != "" {
-		text += " " + strings.TrimSpace(o.reason)
-	}
-	return text
+	return library + " changed its own copy of this skill from " + o.source + "."
 }
 
 func curatedTitle(source, library string) string {

@@ -198,12 +198,12 @@ func TestACuratedSkillsBadgeExplainsItself(t *testing.T) {
 	}
 }
 
-// A forked skill's badge reads "Forked from" its source on the skill's page, and Fork in lists, and each says, at once
-// on hover or focus and to screen readers, that the library keeps its own copy and why; the page's leads to the
-// original.
+// A forked skill's badge reads "Forked from" its source on the skill's page, and Fork in lists, and each says in a line,
+// at once on hover or focus and to screen readers, that the library changed its own copy; the page's leads to the
+// original, and leaves why to its Forked from panel.
 func TestAForkedSkillsBadgeExplainsItself(t *testing.T) {
 	handler := newSite(t, skillsAcrossLibraries())
-	want := "example/rules keeps its own copy of this skill, forked from upstream and changed to suit it. Work in any agent harness."
+	want := "example/rules changed its own copy of this skill from upstream."
 
 	page := get(t, handler, library+"/skills/verify").Body.String()
 	if text := visibleText(t, page); !strings.Contains(text, "Forked from upstream : "+want) {
@@ -214,5 +214,8 @@ func TestAForkedSkillsBadgeExplainsItself(t *testing.T) {
 	}
 	if text := visibleText(t, get(t, handler, "/skills").Body.String()); !strings.Contains(text, "Fork : "+want) {
 		t.Errorf("the list's fork badge doesn't explain itself: %s", text)
+	}
+	if strings.Count(visibleText(t, page), "Work in any agent harness.") != 1 {
+		t.Error("the skill page should give the fork's reason once, in its Forked from panel, not in the badge's note")
 	}
 }

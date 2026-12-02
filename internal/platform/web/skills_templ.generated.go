@@ -1310,8 +1310,8 @@ func levelNote(level, library, libraryHref string) templ.Component {
 	})
 }
 
-// forkNote is a forked skill's badge, with a note that opens at once on hover or focus, saying that library keeps its
-// own copy of the skill, forked from its source, why, as the library records it, and leading to the original. In a
+// forkNote is a forked skill's badge, with a note that opens at once on hover or focus, saying in a line that library
+// changed its own copy of the skill from its source, and leading to the original; the skill's page says why. In a
 // row, compact, it reads Fork, since names run long, and sits at the row's right; a row inside a link gets no link to
 // the original, since links can't nest.
 func forkNote(fork *originView, library string, compact bool) templ.Component {
