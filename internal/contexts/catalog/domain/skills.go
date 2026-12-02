@@ -54,7 +54,7 @@ type Skill struct {
 	// part of its ID. It's the skill's address on Skillmart.
 	Name string
 	// ID is the skill's ID in the library: skills/<name> for its own, or source:id for a curated one, such as
-	// pstack:pstack/skills/correct.
+	// pstack:skills/correct.
 	ID string
 	// Stack is the name of the stack the skill belongs to, or empty for a standalone or curated skill.
 	Stack string
@@ -95,11 +95,12 @@ type Skill struct {
 func (s Skill) IsCurated() bool { return s.Upstream != nil }
 
 // SkillOrigin is a skill in another repository: Source, the name the library's configuration gives the repository,
-// Repository, its URL as written, ID, the skill's folder in the repository, such as pstack/skills/correct, which a
-// source that takes one folder of the repository, such as pstack, calls skills/correct, Ref, the commit or ref the
-// library takes it at, and for a fork, Reason, why the library changed it, when its configuration says.
+// Repository, its URL as written, Folder, the skill's folder in the repository, such as pstack/skills/correct, which a
+// source that takes the repository's pstack folder calls skills/correct, Ref, the commit or ref the library takes it
+// at, and for a fork, Reason, why the library changed it, when its configuration says. Source and Folder don't make
+// the skill's ID in the library when the source takes one folder of the repository.
 type SkillOrigin struct {
-	Source, Repository, ID, Ref, Reason string
+	Source, Repository, Folder, Ref, Reason string
 }
 
 // SkillVersion is one version of a skill, as the library release that published it records it.
@@ -278,7 +279,7 @@ func (a *assembly) readOwnSkill(r ReleaseSnapshot, paths []string, name string, 
 	}
 	if fork, ok := forks[name]; ok {
 		s.Fork = &SkillOrigin{
-			Source: fork.Source, Repository: fork.Repository, ID: path.Join(fork.Path, fork.ID), Ref: fork.BasedOn,
+			Source: fork.Source, Repository: fork.Repository, Folder: path.Join(fork.Path, fork.ID), Ref: fork.BasedOn,
 			Reason: fork.Reason,
 		}
 	}
@@ -321,7 +322,7 @@ func curatedSkill(id string, library *trailguide.Library) Skill {
 	}
 	return Skill{
 		Name: name, ID: id, Level: level, Title: name,
-		Upstream: &SkillOrigin{Source: source, Repository: origin.Repository, ID: path.Join(origin.Path, upstreamID), Ref: origin.Ref},
+		Upstream: &SkillOrigin{Source: source, Repository: origin.Repository, Folder: path.Join(origin.Path, upstreamID), Ref: origin.Ref},
 	}
 }
 

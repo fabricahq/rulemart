@@ -221,10 +221,10 @@ func newSkillLink(lib libraryView, page views.LibrarySkills, id string) skillLin
 
 // newOriginView describes the skill in another repository that o names.
 func newOriginView(o domain.SkillOrigin) *originView {
-	v := &originView{source: o.Source, id: o.ID, repository: o.Repository, ref: shortRef(o.Ref), commit: isCommit(o.Ref), reason: o.Reason}
+	v := &originView{source: o.Source, id: o.Folder, repository: o.Repository, ref: shortRef(o.Ref), commit: isCommit(o.Ref), reason: o.Reason}
 	if repo, ok := gitHubRepository(o.Repository); ok {
 		ref := cmp.Or(o.Ref, "HEAD")
-		v.url = domain.RepositoryURL(repo) + "/tree/" + domain.EscapePath(ref) + "/" + domain.EscapePath(o.ID)
+		v.url = domain.RepositoryURL(repo) + "/tree/" + domain.EscapePath(ref) + "/" + domain.EscapePath(o.Folder)
 	}
 	return v
 }
